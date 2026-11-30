@@ -49,6 +49,7 @@ window.CourseProgress=(function(){
     /* tools: listed and ticked, never part of the percentage */
     {mod:'w9',    short:'B9', name:'Week 9 · The textbook\'s chapter 10, example by example (optional)', total:10,live:true,opt:true,href:'week9-book.html'},
     {mod:'practice',     short:'PA', name:'Practice arena — endless randomised problems', total:8,live:true,opt:true,href:'practice.html'},
+    {mod:'dof',          short:'DF', name:'Degrees of freedom — why n − 1, n − 2 and (I − 1)(J − 1)', total:6,live:true,opt:true,href:'degrees-of-freedom.html'},
     {mod:'sampling-sim', short:'SIM',name:'Sampling-distribution simulator',              total:1,live:true,opt:true,href:'sampling-sim.html'},
     {mod:'exam',         short:'EX', name:'Exam cards — every question from five real exams', total:28,live:true,opt:true,href:'exam-cards.html'}
   ];

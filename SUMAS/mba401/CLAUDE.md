@@ -276,3 +276,4 @@ releases, the progress-denominator trap) still applies. What differs:
   a branch × topping table with forced cells, the t curve against df, a
   six-question self-check. `StatsTrack` module `dof` (6 steps), listed as an
   optional tool in courseprogress.js, nav.js TOOLS, the hub and courses.json.
+- **29 Nov 2026 — `degrees-of-freedom.html` section 2 gained Part C** (x̄ sits closer to its own sample than µ: slide a centre c, Σ(x − c)² lowest at x̄, gap n(x̄ − µ)², 1,000-sample averages nσ² / σ² / (n − 1)σ²) **and Part D** (s still slightly below σ on average, normal populations included). HEG/statistics has a ported copy.
