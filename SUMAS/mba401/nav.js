@@ -83,6 +83,7 @@
     { n: 10, title: 'Final exam', parts: [{ mod: 'w10', k: '', t: 'Final exam', locked: true }] }
   ];
   var TOOLS = [
+    ['review-game.html', 'Review game', 'Weeks 1 to 6 in small steps'],
     ['practice.html', 'Practice arena', 'endless randomised problems'],
     ['exam-cards.html', 'Exam cards', 'every question from five real exams'],
     ['sampling-sim.html', 'Sampling simulator', 'watch the Central Limit Theorem happen'],
