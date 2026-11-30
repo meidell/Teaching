@@ -154,8 +154,11 @@ body.cls .ch .opt{font-size:clamp(15px,1.6vw,20px);}
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const pick=a=>a[Math.floor(Math.random()*a.length)];
+let rng=Math.random;
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function seeded(id,code,fn){let h=code*7919;for(const c of id)h=(h*31+c.charCodeAt(0))|0;rng=mulberry(h);try{return fn();}finally{rng=Math.random;}}
+const ri=(a,b)=>a+Math.floor(rng()*(b-a+1));
+const pick=a=>a[Math.floor(rng()*a.length)];
 const rd=(x,d)=>{const p=Math.pow(10,d);return Math.round(x*p+(x>=0?1e-9:-1e-9))/p;};
 const F=(x,d)=>{const s=rd(x,d).toFixed(d);return s==='-0'||/^-0\.0+$/.test(s)?s.slice(1):s;};
 const sum=a=>a.reduce((x,y)=>x+y,0);
@@ -182,7 +185,7 @@ const CHAINS=[
   ]};}},
 {id:'w1b',wk:1,t:'Median or mean for seven order values',gen(){
   let xs;do{xs=Array.from({length:6},()=>ri(18,42));xs.push(ri(85,130));}while(new Set(xs).size<7);
-  const shown=xs.slice().sort(()=>Math.random()-.5),srt=xs.slice().sort((a,b)=>a-b),md=srt[3],rg=srt[6]-srt[0],mn=rd(sum(xs)/7,2);
+  const shown=xs.map(x=>[rng(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]),srt=xs.slice().sort((a,b)=>a-b),md=srt[3],rg=srt[6]-srt[0],mn=rd(sum(xs)/7,2);
   return{scene:`Seven orders paid at the counter on Tuesday evening came to <b>${shown.map(x=>'€'+x).join(', ')}</b>.`,steps:[
    {q:'Sort the seven values from smallest to largest. The median is the value in the middle, the 4th of 7. What is the median, in euros?',a:md,dp:0,tol:0,hint:'With n = 7 values the middle one is number (7 + 1) ÷ 2 = 4.',work:`Sorted: ${srt.join(', ')}. The 4th value is <span class="ans">€${md}</span>.`},
    {q:'The range is the largest value minus the smallest value. What is the range, in euros?',a:rg,dp:0,tol:0,hint:'Range = maximum − minimum',work:`${srt[6]} − ${srt[0]} = <span class="ans">€${rg}</span>`},
@@ -430,14 +433,14 @@ function renderBoard(){
 }
 
 function start(id){
-  const ch=CHAINS.find(c=>c.id===id),g=ch.gen();
-  cur={ch,g,i:0,phase:'ask',allFirst:true,log:[],tries:0,hinted:false,pts:0};
+  const ch=CHAINS.find(c=>c.id===id),code=1000+Math.floor(Math.random()*9000),g=seeded(ch.id,code,()=>ch.gen());
+  cur={ch,g,code,i:0,phase:'ask',allFirst:true,log:[],tries:0,hinted:false,pts:0};
   render();window.scrollTo({top:$('play').offsetTop-70,behavior:'smooth'});
 }
 
 function renderPlay(){
   const {ch,g}=cur;const cls=mode==='class';
-  let h=`<div class="toprow"><button class="btn sm ghost" id="back" type="button">← Back to the board</button><span style="font-size:13px;color:var(--grey);font-weight:700;">${WEEKS[ch.wk]}</span></div>`;
+  let h=`<div class="toprow"><button class="btn sm ghost" id="back" type="button">← Back to the board</button><span style="font-size:13px;color:var(--grey);font-weight:700;">${WEEKS[ch.wk]} · round code <b style="color:var(--ink)">${cur.code}</b></span></div>`;
   h+=`<div class="scene"><div class="ct">${ch.t}</div>${g.scene}</div>`;
   if(cur.log.length)h+='<ul class="done-steps">'+cur.log.map((l,k)=>`<li><span class="mk">${l.mk}</span>Step ${k+1}: <b>${l.ans}</b></li>`).join('')+'</ul>';
   if(cur.phase==='end'){
@@ -552,7 +555,20 @@ function soloDone(ok,shown){
   cur.phase='shown';renderPlay();
 }
 
-render();
+function renderKey(){
+  document.querySelector('.modes').style.display='none';
+  ['rulesClass','rulesSolo','players','soloScore','play'].forEach(i=>$(i).style.display='none');
+  const b=$('board');b.style.display='';
+  b.innerHTML=`<div class="gbox"><h2>Answer key for the host</h2><p>Open this page on your own phone or laptop, not on the projector. Choose the chain that is on the screen, type the round code shown above its green box, and press Show the answers.</p>
+  <div class="plset" style="margin-top:8px"><select id="kCh" style="font:inherit;padding:7px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);max-width:100%">${CHAINS.map(c=>`<option value="${c.id}">Week ${c.wk} · ${c.t}</option>`).join('')}</select>
+  <input id="kCode" inputmode="numeric" placeholder="round code" style="flex:0 0 120px"><button class="btn sm" id="kGo" type="button">Show the answers</button></div></div><div id="kOut"></div>`;
+  const go=()=>{const id=$('kCh').value,code=parseInt($('kCode').value,10);if(!(code>=1000&&code<=9999)){$('kOut').innerHTML='<p class="fb no">Type the four-digit round code.</p>';return;}
+    const ch=CHAINS.find(c=>c.id===id),g=seeded(id,code,()=>ch.gen());
+    $('kOut').innerHTML=`<div class="scene"><div class="ct">${ch.t} · round code ${code}</div>${g.scene}</div>`+g.steps.map((s,k)=>`<div class="step" style="margin:0 0 10px"><div class="sh">Step ${k+1} · answer <span class="who" style="color:#2F855A;font-weight:900">${esc(ansText(s))}</span></div><div style="font-size:14px;color:var(--ink-soft)">${s.q}</div><div class="work show" style="font-size:14px">${s.work}</div></div>`).join('');};
+  $('kGo').onclick=go;$('kCode').onkeydown=e=>{if(e.key==='Enter')go();};
+}
+if(location.hash==='#key')renderKey();else render();
+window.addEventListener('hashchange',()=>{if(location.hash==='#key')renderKey();});
 })();
 </script>
 
