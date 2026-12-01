@@ -573,7 +573,7 @@ Jan Erik: "do my course actually cover the difficulty level of the exams?" Every
 ## 1 Dec 2026 — séance 7: the deck and the transcript
 
 Jan Erik, the day of the séance: "make slides and a transcript for seance7".
-**`_build/slides_s7.py` writes BOTH `seance7-slides.html` (36 slides) and
+**`_build/slides_s7.py` writes BOTH `seance7-slides.html` (37 slides) and
 `seance7-transcript.html`** (about 4 700 words) from one call per slide —
 `S(sec, card, title, body, note, say, key, cue)` — so the two cannot drift;
 then `python3 _build/slides_pdf.py seance7`. Edit the generator only.
@@ -589,3 +589,26 @@ slide taller than the screen is zoomed down, never below 0.7, screen only;
 measured headless at 1280×720, 1440×900, 1024×768 and 1920×1080, nothing
 cut. Topbar of seance7.html: 🖥️ Diapositives · ⬇ PDF · 📄 Transcript
 (instructor device only), hidden under 700 px, as séance 6.
+
+**Same day, two measures of k_e** — Jan Erik: "which one is it?" (card 3
+built the capitalisation rate by premiums, card 5 gave k_e by the CAPM, with
+nothing linking them). Card 3 now says the rate IS a cost of equity; card 5
+has a table "Deux façons de mesurer le même k_e" (formula, risk, investor
+assumed, where used) and the exam rule: use the method whose data the
+question gives; a beta and no premium (case 1) → capitalisation rate = CAPM
+k_e. Ormonts' premiums changed to 1,5 + 7 + 1 + 0,5 = 10 % so the market
+premium (7 %) is the same as in its CAPM; NO answer changed. Deck slide 14
+is the new comparison (now 37 slides; transcript slide numbers shifted).
+Still inconsistent, inherited from flc: Alpibois' market premium 8,5 % vs
+Jorat's 7,5 % in the same case.
+
+- **Teacher key for séance 7 (1 Dec 2026)**: `_private/dump7.py` (run from fl3/; injects
+  wrappers around buildNum/buildClassify/buildQuiz into a temporary probe copy of the page,
+  serves the repo on :8799, dumps headlessly → `_private/k7.json`) → `_private/build_s7_corrige.py`
+  (séance 6's builder, with model answers for w7_valeur, w7_ormonts, w7_rapport) →
+  `_private/seance7-corrige.html` → headless Chrome → `_private/seance7-corrige.pdf` (8 pages;
+  copy on the Desktop as `FL3-seance7-corrige.pdf`). Re-run all three after editing the page.
+- **Teacher key for séance 3 (1 Dec 2026)**: `python3 _private/dump7.py 3` (the dump now takes
+  the séance number and also records buildJournal) → `_private/build_s3_corrige.py` (models for
+  w3_ajust, w3_forme; no "soldes après" table, because the page opens only part of each balance
+  sheet) → `_private/seance3-corrige.pdf` (Desktop: `FL3-seance3-corrige.pdf`).

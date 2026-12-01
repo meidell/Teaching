@@ -146,7 +146,7 @@ S('7.1', '3 · La valeur de rendement', 'La valeur de rendement traite l’entre
    'Et chaque correction se prend après impôt. Le bénéfice que l’on corrige est un bénéfice après impôt ; une charge de 60\'000 en moins fait monter le bénéfice avant impôt de 60\'000, et le bénéfice après impôt, à 20 %, de 48\'000 seulement. Ensuite on fait la moyenne des années corrigées.'])
 
 S('7.1', '3 · La valeur de rendement', 'Le taux de capitalisation se construit par primes, et un point de taux déplace la valeur d’environ 10 %', """
-<div class="formula"><small>La méthode « build-up » : un exemple de taux</small>1,5 % taux sans risque + 5,5 % prime de risque du marché + 2 % prime d’illiquidité + 1 % prime de taille = 10 %</div>
+<div class="formula"><small>La méthode « build-up » : un exemple de taux</small>1,5 % taux sans risque + 7 % prime de risque du marché + 1 % prime d’illiquidité + 0,5 % prime de taille = 10 %</div>
 <ul class="pts">
 <li>Le <b>taux sans risque</b> : le rendement des obligations de la Confédération à dix ans.</li>
 <li>La <b>prime d’illiquidité</b> : les actions d’une PME ne se vendent pas en un clic. La <b>prime de taille</b> : une petite entreprise dépend souvent d’une personne.</li>
@@ -156,7 +156,7 @@ S('7.1', '3 · La valeur de rendement', 'Le taux de capitalisation se construit 
 <tr><td class="k">Valeur de rendement, en CHF</td><td class="n">2'222'222</td><td class="n">2'000'000</td><td class="n">1'818'182</td></tr>
 </table>""",
   'Exemple de la diapositive : 200\'000 n’est pas un chiffre des cas. Insister : le rapport montre toujours la valeur à ± 1 point.',
-  ['Le taux par lequel on divise s’appelle le taux de capitalisation. Il n’est pas fixé par convention : on le construit en additionnant des primes, c’est la méthode build-up. On part du taux sans risque, le rendement des obligations de la Confédération à dix ans. On ajoute une prime de risque du marché, ce que les investisseurs exigent en plus pour détenir des actions. On ajoute une prime d’illiquidité, parce qu’une action de PME ne se revend pas en un clic en bourse. Et une prime de taille ou de dépendance, parce qu’une petite entreprise dépend souvent de son patron. 1,5 plus 5,5 plus 2 plus 1 font 10 %. Chaque prime doit être justifiée dans le rapport.',
+  ['Le taux par lequel on divise s’appelle le taux de capitalisation. C’est le rendement que les propriétaires exigent, donc un coût des fonds propres. Il n’est pas fixé par convention : on le construit en additionnant des primes, c’est la méthode build-up. On part du taux sans risque, le rendement des obligations de la Confédération à dix ans. On ajoute une prime de risque du marché, ce que les investisseurs exigent en plus pour détenir des actions. On ajoute une prime d’illiquidité, parce qu’une action de PME ne se revend pas en un clic en bourse. Et une prime de taille ou de dépendance, parce qu’une petite entreprise dépend souvent de son patron. 1,5 plus 7 plus 1 plus 0,5 font 10 %. Chaque prime doit être justifiée dans le rapport.',
    'Regardez le tableau. Le taux est au dénominateur. Un bénéfice durable de 200\'000 vaut 2 millions à 10 %, 2\'222\'000 à 9 %, 1\'818\'000 à 11 %. Un seul point de taux déplace la valeur d’environ 10 %. C’est pourquoi un évaluateur montre toujours la valeur à plus ou moins un point.',
    'Le piège associé : capitaliser le dernier bénéfice comptable, sans correction et sans moyenne. Après une bonne année, on surévalue ; après un sinistre, on sous-évalue.'])
 
@@ -207,6 +207,21 @@ S('7.1', '5 · Le DCF entity : les flux, le WACC, la valeur terminale', 'Les flu
   ['Le taux d’actualisation du DCF est le WACC, weighted average cost of capital, le coût moyen pondéré du capital. Puisque le flux revient aux actionnaires et aux prêteurs, on actualise au rendement moyen qu’ils exigent, pondéré par la part de chacun dans le financement. On prend la structure cible, celle que l’entreprise vise durablement, et à la valeur de marché, pas les chiffres du bilan.',
    'Pour la dette, on prend le taux d’intérêt multiplié par un moins le taux d’impôt, parce que les intérêts réduisent l’impôt. Une dette à 6 % avec un impôt de 25 % coûte en réalité 4,5 %.',
    'Pour les fonds propres, on utilise le CAPM, le modèle d’évaluation des actifs financiers. Le coût des fonds propres est égal au taux sans risque, plus le bêta multiplié par la prime de risque du marché. Le bêta mesure à quel point l’action réagit aux mouvements du marché. Bêta 1 : elle bouge comme le marché. Bêta 1,5 : elle bouge une fois et demie plus, donc les actionnaires exigent une prime une fois et demie plus grande. Un taux sans risque de 1,5 %, un bêta de 1,4 et une prime de 7,5 % donnent 1,5 plus 10,5, soit 12 %. Vous retrouverez ce calcul dans le cas 1.'])
+
+S('7.1', '5 · Le DCF entity : les flux, le WACC, la valeur terminale', 'Le taux de capitalisation et le ke du CAPM mesurent le même coût des fonds propres de deux façons', """
+<table class="t">
+<tr><th></th><th>Par primes (build-up)</th><th>Par le CAPM</th></tr>
+<tr><td class="k">La formule</td><td>taux sans risque + prime de risque du marché + illiquidité + taille</td><td>taux sans risque + β × prime de risque du marché</td></tr>
+<tr><td class="k">Le risque</td><td>la prime du marché une fois (β = 1), plus des primes de PME</td><td>le bêta de sociétés cotées comparables</td></tr>
+<tr><td class="k">L’investisseur supposé</td><td>un propriétaire de PME, peu diversifié, qui ne peut pas vendre vite</td><td>un investisseur diversifié qui vend en bourse</td></tr>
+<tr><td class="k">Où on l’utilise</td><td>la valeur de rendement, les praticiens</td><td>le WACC du DCF</td></tr>
+</table>
+<p class="small" style="margin-top:.5em">À l’examen, appliquez la méthode dont l’énoncé donne les données. Un bêta et aucune prime (cas 1) : le taux de capitalisation est le ke du CAPM.</p>""",
+  'Question attendue : « lequel est le bon ? » Réponse : les deux mesurent k_e ; on choisit selon l’usage et les données. Ormonts : 10 % par primes, 12 % par le CAPM, même prime de marché 7 %.',
+  ['Vous avez maintenant vu deux formules pour le rendement qu’exigent les propriétaires. Le taux de capitalisation, construit par primes, et le ke du CAPM. Ce n’est pas une contradiction : les deux mesurent le coût des fonds propres. Ils mesurent le risque différemment.',
+   'La méthode par primes met la prime de risque du marché une seule fois, comme si l’entreprise était aussi risquée que le marché, puis elle ajoute ce qui rend une PME plus risquée : on ne peut pas revendre ses actions vite, elle est petite, elle dépend de son patron. Elle pense à un propriétaire qui a mis une grande partie de sa fortune dans une seule entreprise.',
+   'Le CAPM pense à un investisseur diversifié, qui peut vendre ses actions en bourse demain. Pour lui, seul compte le risque qu’il ne peut pas diversifier, mesuré par le bêta. Il n’ajoute donc ni prime d’illiquidité ni prime de taille. En pratique, beaucoup d’évaluateurs de PME ajoutent quand même une prime au CAPM, et le rapport doit le dire.',
+   'La règle pour ce soir et pour l’examen : appliquez la méthode dont l’énoncé donne les données. Dans le cas 1, on vous donne un bêta et aucune prime : le taux de capitalisation est le ke du CAPM. Dans le cas 2, la fromagerie a les deux : 10 % par primes, 12 % par le CAPM, avec la même prime de marché de 7 %. Le bêta de 1,5 la juge plus risquée que les primes ne le disent.'])
 
 S('7.1', '5 · Le DCF entity : les flux, le WACC, la valeur terminale', 'La valeur terminale capitalise le flux de l’année qui suit le plan, et elle pèse souvent 70 à 85 % de la valeur', """
 <div class="formula"><small>La valeur terminale, à la fin de l’année n</small>VT = FCF<sub>n</sub> × (1 + g) ÷ (WACC − g)</div>
@@ -277,7 +292,7 @@ S('7.2', 'Les données · CHF', 'Les données du cas 1 : deux sociétés qui veu
 <tr><td class="k">Croissance · dettes financières nettes</td><td></td><td class="n">1 % · 600'000</td></tr>
 <tr><td class="k">Structure · dette · impôt</td><td></td><td class="n">60/40 · 6 % · 25 %</td></tr>
 </table>
-<p class="small" style="margin-top:.4em">Le taux de capitalisation des praticiens est le coût des fonds propres selon le CAPM. « True and fair » : les réserves latentes sont déjà dissoutes et les impôts latents déjà déduits.</p>""",
+<p class="small" style="margin-top:.4em">Le cas donne un bêta et aucune prime : le taux de capitalisation des praticiens est le coût des fonds propres selon le CAPM. « True and fair » : les réserves latentes sont déjà dissoutes et les impôts latents déjà déduits.</p>""",
   'Rien à ajouter aux données. Préciser « true and fair » si on vous le demande.',
   ['Les données. Les valeurs substantielles sont déjà « true and fair », c’est-à-dire que les réserves latentes sont dissoutes et les impôts latents déduits : vous n’avez pas à les recalculer. Le point nouveau par rapport à la séance 3 : le taux de capitalisation n’est plus donné. Vous le dérivez du CAPM pour chaque société, avec son propre bêta. Pour Jorat, vous avez en plus un plan de flux sur trois ans pour faire un DCF, et une structure de financement pour calculer un WACC.'])
 
@@ -327,7 +342,7 @@ S('7.3', 'Les données · CHF', 'Fromagerie des Ormonts SA reçoit une offre de 
 S('7.3', 'Les données · CHF', 'Les résultats, le plan 2027–2029, le coût du capital et le marché', """
 <ul class="pts">
 <li><b>Résultats après impôt :</b> 2024 330'000 · 2025 380'000 · 2026 310'000. En 2026, une charge extraordinaire de 60'000 (sinistre non assuré). Le patron se verse 90'000, un directeur coûterait 150'000. L’amortissement sur la valeur réelle de l’immeuble serait de 10'000 plus élevé par an. Bénéfice durable = moyenne simple des trois années corrigées.</li>
-<li><b>Taux de capitalisation :</b> 1,5 % + 5,5 % + 2 % d’illiquidité + 1 % de taille.</li>
+<li><b>Taux de capitalisation :</b> 1,5 % + 7 % de prime de risque du marché + 1 % d’illiquidité + 0,5 % de taille.</li>
 <li><b>Plan :</b> EBIT 460'000 · 480'000 · 500'000 ; amortissements 120'000 ; investissements 150'000 · 140'000 · 130'000 ; hausse du besoin en fonds de roulement 20'000 · 10'000 · 10'000 ; croissance ensuite 1 %.</li>
 <li><b>Coût du capital :</b> taux sans risque 1,5 %, bêta 1,5, prime 7 % ; dette à 5 % avant impôt ; structure cible 75 % fonds propres.</li>
 <li><b>Marché :</b> EBITDA 2026 560'000 ; EBIT 2026 440'000 ; VE/EBITDA 6 ; PER 10. <b>L’offre : 3'200 par action</b> pour 100 % des actions.</li>
@@ -462,7 +477,7 @@ S('7.5', 'Vrai ou faux · Votre rapport', 'Cas 3, seul·e : le rapport d’un ex
 </ol>""",
   'Juste : 2, 5, 6, 9. Erreur : 1 (impôts latents), 3 (flux de 2029 au lieu de 2030), 4 (dettes retirées après un PER), 7 (EVA ≠ bénéfice), 8 (moyenne), 10 (la moins-value augmente la VS).',
   ['Le cas 3. Un expert mandaté par l’acheteur a rendu un rapport sur la fromagerie. Notez bien qui l’a mandaté : un expert payé par l’acheteur a intérêt, consciemment ou non, à une valeur basse. La page cite dix affirmations de son rapport. Vous avez vos propres chiffres du cas 2 : comparez, et décidez pour chacune si elle est juste ou si elle contient une erreur. Lisez l’explication après chaque réponse.',
-   'Puis, dans le champ en bas, votre rapport en cinq lignes au conseil de la fromagerie. Suivez le plan du rapport, la diapositive 30 : la fourchette de tant à tant, la méthode qui donne le bas et celle qui donne le haut, l’hypothèse qui explique l’écart, le prix à partir duquel vous recommandez d’accepter, et la réserve que vous formulez.'],
+   'Puis, dans le champ en bas, votre rapport en cinq lignes au conseil de la fromagerie. Suivez le plan du rapport, la diapositive 31 : la fourchette de tant à tant, la méthode qui donne le bas et celle qui donne le haut, l’hypothèse qui explique l’écart, le prix à partir duquel vous recommandez d’accepter, et la réserve que vous formulez.'],
   key=KEY('Les dix affirmations', [('1 · VS 2\'580\'000', 'Erreur : impôts latents oubliés (− 182\'000 = 2\'398\'000)'), ('2 · bénéfice durable 300\'000', 'Juste'),
                                    ('3 · VT 380\'000 ÷ 9 %', 'Erreur : flux de 2030, 383\'800 → 4\'264\'444 (− 42\'222 à fin 2029)'),
                                    ('4 · PER moins les dettes', 'Erreur : le PER donne les fonds propres, 3\'000 par action'),
@@ -623,9 +638,9 @@ html = """<!doctype html>
 
 <div class="how">
   <h2>Comment l’utiliser</h2>
-  <p><b>Le rythme.</b> Partie 1 de 17h30 à 19h00 : l’exposé 7.1 (diapositives 3 à 16) jusqu’à 18h00 environ, les contrôles 1 et 2 (diapositive 17), puis les cas 1 et 2 seuls jusqu’à 19h00. Pause. Partie 2 de 19h15 à 21h00 : l’exposé 7.4 (diapositives 25 à 31) jusqu’à 19h40, les contrôles 3 et 4 (diapositive 32), le cas 3 jusqu’à 20h20 environ (Ormonts terminé en même temps), le quiz, puis la correction jusqu’à 20h55.</p>
+  <p><b>Le rythme.</b> Partie 1 de 17h30 à 19h00 : l’exposé 7.1 (diapositives 3 à 17) jusqu’à 18h00 environ, les contrôles 1 et 2 (diapositive 18), puis les cas 1 et 2 seuls jusqu’à 19h00. Pause. Partie 2 de 19h15 à 21h00 : l’exposé 7.4 (diapositives 26 à 32) jusqu’à 19h40, les contrôles 3 et 4 (diapositive 33), le cas 3 jusqu’à 20h20 environ (Ormonts terminé en même temps), le quiz, puis la correction jusqu’à 20h55.</p>
   <p><b>Les cas se font seuls.</b> C’est ce que la classe a demandé le 24 novembre. Vous ne corrigez pas pendant les cas ; vous répondez aux questions individuelles par le chat, une indication à la fois. Les montants sont dans les encadrés jaunes de ce transcript et dans les notes du deck (touche S), jamais sur une diapositive : le PDF des diapositives va aux étudiants.</p>
-  <p><b>La correction.</b> Le bouton « Who did this page », en bas à gauche de la page de la séance sur votre appareil, compte pour chaque montant combien d’étudiants l’ont trouvé. Ne reprenez que ce qui a été manqué. La diapositive 35 donne les explications des quatre montants les plus souvent manqués.</p>
+  <p><b>La correction.</b> Le bouton « Who did this page », en bas à gauche de la page de la séance sur votre appareil, compte pour chaque montant combien d’étudiants l’ont trouvé. Ne reprenez que ce qui a été manqué. La diapositive 36 donne les explications des quatre montants les plus souvent manqués.</p>
 </div>
 
 %s
