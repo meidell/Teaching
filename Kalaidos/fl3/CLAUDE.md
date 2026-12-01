@@ -569,3 +569,23 @@ difficulty." The grammar of the four pages, to keep for any further rebuild:
 ## 24 Nov 2026 — exam coverage check, two gaps closed
 
 Jan Erik: "do my course actually cover the difficulty level of the exams?" Every question of the 2027 exam (variantes A/B) was mapped to its séance: all covered, séances 3, 7, 8, 9 above exam level. Two gaps closed the same night: séance 1 §1.2 got a paragraph on the founders' liability for an overvalued apport en nature (art. 753 CO, the réviseur art. 755 CO); séance 7's theory control got a fifth item `t5` (the exam's one-flow constant-growth DCF: FCF of next year ÷ (WACC − g), minus net financial debt — 900'000, 1,5 %, 7,5 %, 4'000'000 → 11'000'000) and a fourth exam trap on the same point. Denominator of séance 7: 95. Never copy the exam's cases or figures.
+
+## 1 Dec 2026 — séance 7: the deck and the transcript
+
+Jan Erik, the day of the séance: "make slides and a transcript for seance7".
+**`_build/slides_s7.py` writes BOTH `seance7-slides.html` (36 slides) and
+`seance7-transcript.html`** (about 4 700 words) from one call per slide —
+`S(sec, card, title, body, note, say, key, cue)` — so the two cannot drift;
+then `python3 _build/slides_pdf.py seance7`. Edit the generator only.
+7.1 and 7.4 are covered in full (one slide per theory paragraph, the
+pitfalls, the controls); the three cases get their data and an « À vous »
+slide listing what to compute, with NO amounts on a slide (the PDF goes to
+students); every amount is in the speaker notes (S) and in the yellow key
+boxes of the transcript (controls 1–4, cases 1–3, the expert's ten
+statements, the quiz). Slide 35 = the correction, chosen with pagewatch's
+« Who did this page ». The only invented figure: 200'000 capitalised at
+9/10/11 % (slide 9). This deck carries a FIT script (not in deck.py): a
+slide taller than the screen is zoomed down, never below 0.7, screen only;
+measured headless at 1280×720, 1440×900, 1024×768 and 1920×1080, nothing
+cut. Topbar of seance7.html: 🖥️ Diapositives · ⬇ PDF · 📄 Transcript
+(instructor device only), hidden under 700 px, as séance 6.
