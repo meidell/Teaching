@@ -404,3 +404,18 @@ in wind.* Everything the `SUMAS/wind` section says about the engine
   `w5slides/week5-grid-bottleneck.pdf` reprinted (36 pages). No figure changed.
 
 - **The wind quiz (25 Nov 2026)** — Jan Erik: "we need a bit of fun … build the same kahoot game as for the HEG applied statistics … questions related to the capstone on wind energy from and off the site … 45 questions … explain them and give maybe hints if too difficult". `revision.js` (45 questions: 15 easy, 15 medium, 15 difficult, 30 s each; `s` = the week the idea comes from, `s:0` = general wind knowledge shown as "wind basics": cube law, Betz limit, Denmark, DONG → Ørsted; every explanation says why, the difficult ones add "How to get there"; every computed answer checked in Python; the right answers spread over A–D by a fixed swap) + `revision.html` (phones, needs `capstone-ba_auth`) + `revision-tv.html` (room screen, instructor account; shows the share of wrong answers on each reveal) — copies of `HEG/statistics/revision*`. Hub panel `#quiz` above "How this course works"; the screen link only with `jem_fb_session`. State at `capstone-ba/_release/revision/state`: until the new `_release` block in `firebase-database-rules.json` is published that path falls under the `$sid` rule, which already accepts the write (so the game works today; publishing makes it instructor-only). New questions go at the END only: scores are computed from the question index. Tested headless with a stubbed database (390 and 1280 px, screen reveal with three made-up players): no errors, no sideways scroll.
+
+- **`week6-slides.html` REDESIGNED 2 Dec 2026 (the day of the session).** Jan Erik: "make the
+  slides look better than this … much better" (the PDF was an A4 printout with small tables and
+  empty space). Now a fixed **1280×720 stage** scaled to the window (`fit()`), printed one slide
+  per 1280×720 page (`@page`), so the PDF is the screen. China = rust `--cn`, Europe = blue `--eu`.
+  Charts drawn in HTML/SVG from the slide's own figures: the 73 % donut (3), the top-five bars (4),
+  the capex split and three saving cards (6), Siemens Gamesa's margin columns (7), the squeeze as
+  a five-box chain with the loop back (8), parts shares as bars (9), the mining → refining →
+  magnets columns (10), the export-control timeline (11), vessel GW bars (12). Dark title, break
+  and close slides with line-drawn turbines. Plain titles (WRITING.md) on 4, 5, 6, 7, 8, 9, 10, 11,
+  12, 17, 18, 19, 21, 22, 25, 26 ("Cheap or secure?" → "Chinese turbines are cheaper; European
+  turbines are more secure"; the close → "Europe will pay for its wind in euros or in dependence").
+  Slide 11 said the suspension "ran out yesterday": now "on 10 November 2026". No figure changed.
+  N (notes) was dropped: the deck had none. Measured: nothing overflows at 1280×720; PDF reprinted
+  (26 pages, same file name). The transcript's last line quotes the old close title.
