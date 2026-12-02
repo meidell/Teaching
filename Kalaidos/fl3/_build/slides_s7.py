@@ -313,7 +313,7 @@ S('7.2', 'Alpibois SA · Menuiserie du Jorat SA · Jorat · un point de WACC en 
                                   ('Jorat, WACC', 'kd 6 × 0,75 = 4,5 % · WACC 0,6 × 12 + 0,4 × 4,5 = 9,0 %'),
                                   ('Jorat, DCF à 9 %', 'VT 303\'000 ÷ 0,08 = 3\'787\'500 · flux actualisés 238\'532 + 235\'670 + 231\'655 = 705\'858 · VT actualisée 2\'924\'645 (81 %) · VE 3\'630\'502 · fonds propres 3\'030\'502 = 1\'515 par action'),
                                   ('Jorat, DCF à 10 %', 'VT 3\'366\'667 · VE 3\'222\'590 · 1\'311 par action (−13 %)'),
-                                  ('Rapport d’échange', '1\'250 ÷ 1\'000 = 1,25, cinq actions Alpibois pour quatre Jorat ; sur le DCF de Jorat, 1,515'),
+                                  ('Rapport d’échange', '1\'250 ÷ 1\'000 = 1,25 action Alpibois pour chaque action Jorat remise, soit 5 actions Alpibois pour 4 actions Jorat. Même méthode pour les deux sociétés : avec le DCF de Jorat (1\'515) face aux praticiens d’Alpibois (1\'000), Jorat obtiendrait 1,515 — c’est son argument, et la réponse d’Alpibois est de demander aussi son propre DCF'),
                                   ('Fourchette attendue', 'environ 1\'250 (praticiens) à 1\'515 (DCF à 9 %), 1\'311 à 10 % ; défendre une valeur dans cette fourchette, avec la raison (le DCF dépend à 81 % de la VT)')]),
   cue='Environ vingt-cinq minutes. Pendant ce temps, suivre « Who did this page » : vb4 et vb5 (la VT et la VE) sont les deux montants les plus souvent manqués. Répondre aux questions par le chat, une indication à la fois.', cls='todo')
 

@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Secret Santa 2026</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
+<!--
+  Secret Santa 2026 — a family page, not part of any school (2 Dec 2026).
+  How it stays secret: when a person chooses their 4-digit code, the page makes
+  a key pair in their browser; the private key is stored only ENCRYPTED with
+  their code (PBKDF2 250k + AES-GCM) under santa/p/<name>. Once all seven have
+  chosen a code, the first browser that sees it draws all three rounds and
+  stores each person's result encrypted to that person's public key (ECDH P-256)
+  under santa/draw (write-once). The database holds no readable assignment; a
+  person needs their own code to open theirs. Weak points, stated plainly: a
+  4-digit code can be guessed offline by someone determined (10'000 tries), and
+  the browser that performs the draw holds it in memory for a moment (never shown).
+  A forgotten code cannot be recovered: Erik deletes santa/p/<name> (and, after
+  the draw, santa/draw) in the Firebase console, and the draw is made again.
+  Rules block "santa" in firebase-database-rules.json must be published.
+-->
+<style>
+:root{--red:#b3122e;--red2:#7d0b1f;--green:#0f5132;--green2:#0b3d27;--gold:#e8b949;--cream:#fff8ec;--ink:#2a1a12;}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--cream);
+  background:radial-gradient(ellipse at top,#16402c 0%,#0b2a1c 45%,#071a12 100%) fixed;line-height:1.5}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:28px 18px 60px}
+header{text-align:center;margin-bottom:18px}
+.lights{display:flex;justify-content:center;gap:14px;margin:0 auto 10px;height:22px}
+.lights i{width:11px;height:17px;border-radius:50% 50% 45% 45%;display:block;animation:tw 1.6s infinite alternate}
+.lights i:nth-child(4n+1){background:#ff4d4d;box-shadow:0 0 10px #ff4d4d}
+.lights i:nth-child(4n+2){background:var(--gold);box-shadow:0 0 10px var(--gold);animation-delay:.4s}
+.lights i:nth-child(4n+3){background:#5ad18a;box-shadow:0 0 10px #5ad18a;animation-delay:.8s}
+.lights i:nth-child(4n+4){background:#6fb7ff;box-shadow:0 0 10px #6fb7ff;animation-delay:1.2s}
+@keyframes tw{from{opacity:.35}to{opacity:1}}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,7vw,56px);margin:.1em 0 .1em;color:#fff;
+  text-shadow:0 2px 0 var(--red2),0 0 24px rgba(232,185,73,.35)}
+h1 span{color:var(--gold)}
+.sub{color:#e9dcc4;max-width:560px;margin:0 auto}
+.card{background:var(--cream);color:var(--ink);border-radius:18px;padding:22px 22px 20px;margin:18px 0;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;
+  background:repeating-linear-gradient(45deg,var(--red) 0 12px,#fff 12px 24px)}
+.card h2{font-family:Georgia,serif;margin:.2em 0 .5em;color:var(--red2);font-size:24px}
+.rounds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 2px}
+.rd{background:#fff;border:1px solid #ecdcc0;border-radius:12px;padding:10px 12px;font-size:14.5px}
+.rd b{display:block;color:var(--green);font-size:15.5px}
+.rd .amt{color:var(--red);font-weight:800;font-size:18px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.nm{appearance:none;border:2px solid #e3cfa9;background:#fff;color:var(--ink);border-radius:14px;padding:14px 10px;
+  font-size:18px;font-weight:700;cursor:pointer;transition:transform .12s,border-color .12s}
+.nm:hover{transform:translateY(-2px);border-color:var(--red)}
+.nm small{display:block;font-weight:500;font-size:12.5px;color:#7a6a58;margin-top:2px}
+.nm.has small{color:var(--green)}
+label.f{display:block;font-weight:700;margin:12px 0 6px}
+.pin{font-size:30px;letter-spacing:.5em;text-align:center;width:100%;max-width:240px;padding:10px 0 10px .5em;
+  border:2px solid #e3cfa9;border-radius:12px;font-family:ui-monospace,Menlo,monospace;color:var(--ink);background:#fff}
+.pin:focus{outline:none;border-color:var(--red)}
+.btn{appearance:none;border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:800;font-size:16px;
+  padding:12px 22px;cursor:pointer;margin-top:14px;box-shadow:0 3px 0 var(--red2)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--red2);box-shadow:none;border:2px solid #e3cfa9;padding:9px 16px;font-size:14px}
+.msg{margin-top:10px;font-weight:600;min-height:1.4em}
+.msg.err{color:var(--red)} .msg.ok{color:var(--green)}
+.note{font-size:13.5px;color:#6d5d4c;margin-top:12px}
+.who{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.wait li{margin:3px 0}
+.gifts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
+.gift{background:#fff;border-radius:14px;border:1px solid #ecdcc0;padding:12px 10px 14px;text-align:center}
+.gift h3{margin:0 0 2px;font-size:15px;color:var(--green)}
+.gift .lim{font-size:13px;color:#7a6a58;margin-bottom:8px}
+.box{position:relative;width:110px;height:96px;margin:30px auto 8px;cursor:pointer}
+.box .b{position:absolute;left:8px;right:8px;bottom:0;height:64px;background:var(--red);border-radius:4px}
+.box .lid{position:absolute;left:0;right:0;top:14px;height:22px;background:#d01a3a;border-radius:4px;transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.box .rib{position:absolute;left:50%;width:14px;margin-left:-7px;top:14px;bottom:0;background:var(--gold)}
+.box .bow{position:absolute;left:50%;top:0;margin-left:-22px;width:44px;height:20px;transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.box .bow::before,.box .bow::after{content:"";position:absolute;top:2px;width:20px;height:16px;border:5px solid var(--gold);border-radius:50% 50% 50% 50%}
+.box .bow::before{left:0;transform:rotate(-20deg)} .box .bow::after{right:0;transform:rotate(20deg)}
+.gift.g2 .box .b{background:var(--green)} .gift.g2 .box .lid{background:#16764a}
+.gift.g3 .box .b{background:#1d4e89} .gift.g3 .box .lid{background:#2763ad}
+.gift.open .lid,.gift.open .bow{transform:translateY(-26px) rotate(-12deg)}
+.res{min-height:3.2em;font-family:Georgia,serif;font-size:22px;font-weight:700;color:var(--red2)}
+.res small{display:block;font-family:inherit;font-size:13px;color:#7a6a58;font-weight:500}
+.hidden{display:none!important}
+footer{text-align:center;color:#cbb994;font-size:13px;margin-top:26px}
+@media (max-width:620px){.rounds,.gifts{grid-template-columns:1fr}.gift{display:grid;grid-template-columns:120px 1fr;align-items:center;text-align:left;gap:6px}.gift .box{grid-row:span 3}}
+@media (prefers-reduced-motion:reduce){.lights i{animation:none}.box .lid,.box .bow{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header>
+    <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1>Secret <span>Santa</span> 2026</h1>
+    <p class="sub">Seven of us, three draws. Choose your name, choose a 4-digit code, and the page shows you who you give to. Only you see your own result.</p>
+  </header>
+
+  <div class="card">
+    <h2>🎄 The three draws</h2>
+    <div class="rounds">
+      <div class="rd"><b>Round 1</b>Everyone buys one gift for the person drawn for them.<div class="amt">100 CHF</div>Erik buys one extra gift in this round.</div>
+      <div class="rd"><b>Round 2</b>A new draw: everyone buys one gift for a different person.<div class="amt">100 CHF</div>Mette buys one extra gift in this round.</div>
+      <div class="rd"><b>Lunch on 24 December</b>A third draw for a prank gift: something funny, not something useful.<div class="amt">max 20 CHF</div></div>
+    </div>
+    <p class="note">The page never gives you yourself, never gives you the same person twice, and does not draw until all seven have chosen a code.</p>
+  </div>
+
+  <!-- step 1: pick a name -->
+  <div class="card" id="stPick">
+    <h2>🎅 Who are you?</h2>
+    <div class="names" id="names"></div>
+    <div class="msg" id="pickMsg"></div>
+  </div>
+
+  <!-- step 2: code -->
+  <div class="card hidden" id="stCode">
+    <div class="who"><h2 id="codeTitle"></h2><button class="btn ghost" id="notMe">Not you? Choose another name</button></div>
+    <p id="codeLead"></p>
+    <label class="f" for="pin1" id="pin1L">Your 4-digit code</label>
+    <input class="pin" id="pin1" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]*">
+    <div id="pin2W"><label class="f" for="pin2">Type the same code again</label>
+    <input class="pin" id="pin2" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]*"></div>
+    <div><button class="btn" id="go">Continue</button></div>
+    <div class="msg" id="codeMsg"></div>
+    <p class="note" id="codeNote"></p>
+  </div>
+
+  <!-- step 3: waiting or reveal -->
+  <div class="card hidden" id="stMine">
+    <div class="who"><h2 id="mineTitle"></h2><button class="btn ghost" id="lock">Lock the page</button></div>
+    <div id="waitBox" class="hidden">
+      <p>The draw happens as soon as all seven have chosen a code. Still waiting for:</p>
+      <ul class="wait" id="waitList"></ul>
+      <p class="note">This page checks again every 20 seconds. You can also close it and come back later with your code.</p>
+    </div>
+    <div id="giftBox" class="hidden">
+      <p>Click a present to open it. Keep it to yourself!</p>
+      <div class="gifts">
+        <div class="gift g1"><h3>Round 1</h3><div class="lim">a gift of 100 CHF</div><div class="box" role="button" tabindex="0" aria-label="Open round 1"><div class="b"></div><div class="rib"></div><div class="lid"></div><div class="bow"></div></div><div class="res" id="res1"></div></div>
+        <div class="gift g2"><h3>Round 2</h3><div class="lim">a gift of 100 CHF</div><div class="box" role="button" tabindex="0" aria-label="Open round 2"><div class="b"></div><div class="rib"></div><div class="lid"></div><div class="bow"></div></div><div class="res" id="res2"></div></div>
+        <div class="gift g3"><h3>Lunch · 24 Dec</h3><div class="lim">a prank gift, max 20 CHF</div><div class="box" role="button" tabindex="0" aria-label="Open the lunch draw"><div class="b"></div><div class="rib"></div><div class="lid"></div><div class="bow"></div></div><div class="res" id="res3"></div></div>
+      </div>
+    </div>
+    <div class="msg" id="mineMsg"></div>
+  </div>
+
+  <footer>❄ Your result is locked with your code. If you forget your code, nobody can recover it: tell Erik, and the draw is made again. ❄</footer>
+</div>
+
+<script>
+(function(){
+var DB='https://teaching-70f1c-default-rtdb.europe-west1.firebasedatabase.app/santa';
+var NAMES=['Leo','Nathalie','Anya','Mette','Erik','Mathilde','Sarah'];
+var EXTRA={r1:'Erik',r2:'Mette'};
+var $=function(id){return document.getElementById(id);};
+var te=new TextEncoder(),td=new TextDecoder(),S=crypto.subtle;
+function b64(buf){var s='',a=new Uint8Array(buf);for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s);}
+function unb64(s){var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+function rnd(n){return crypto.getRandomValues(new Uint8Array(n));}
+function show(id){['stPick','stCode','stMine'].forEach(function(x){$(x).classList.toggle('hidden',x!==id);});}
+function msg(id,t,cls){var m=$(id);m.textContent=t||'';m.className='msg'+(cls?' '+cls:'');}
+async function get(path){var r=await fetch(DB+path+'.json',{cache:'no-store'});if(!r.ok)throw new Error('read '+r.status);return r.json();}
+async function put(path,v){var r=await fetch(DB+path+'.json',{method:'PUT',body:JSON.stringify(v)});return r.ok;}
+
+var P={},me=null,priv=null,poll=null;
+
+/* ---- step 1 ---- */
+async function loadPeople(){
+  try{P=(await get('/p'))||{};msg('pickMsg','');}
+  catch(e){P={};msg('pickMsg','The page cannot reach the database right now. Try again in a minute.','err');}
+  $('names').innerHTML=NAMES.map(function(n){var h=!!P[n];
+    return '<button class="nm'+(h?' has':'')+'" data-n="'+n+'">'+n+'<small>'+(h?'✓ has a code':'no code yet')+'</small></button>';}).join('');
+}
+$('names').addEventListener('click',function(e){var b=e.target.closest('.nm');if(b)pick(b.getAttribute('data-n'));});
+function pick(n){
+  me=n;localStorage.setItem('santa_name',n);
+  var has=!!P[n];
+  $('codeTitle').textContent='Hello '+n+' 👋';
+  $('codeLead').textContent=has?'Type your 4-digit code to see your draw.':'Choose a 4-digit code. You will need it every time you open this page, on any phone or computer.';
+  $('pin1L').textContent=has?'Your 4-digit code':'Choose your 4-digit code';
+  $('pin2W').classList.toggle('hidden',has);
+  $('codeNote').textContent=has?'Not you, and the name already has a code? Choose your own name with the button above.':'Pick a code nobody else can guess (not 1234, not your birthday). It cannot be changed or recovered.';
+  $('pin1').value='';$('pin2').value='';msg('codeMsg','');
+  show('stCode');setTimeout(function(){$('pin1').focus();},50);
+}
+$('notMe').onclick=function(){localStorage.removeItem('santa_name');me=null;loadPeople();show('stPick');};
+['pin1','pin2'].forEach(function(id){$(id).addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,4);});
+  $(id).addEventListener('keydown',function(e){if(e.key==='Enter')$('go').click();});});
+
+/* ---- keys ---- */
+async function pinKey(pin,salt){
+  var base=await S.importKey('raw',te.encode(me+'|'+pin),'PBKDF2',false,['deriveKey']);
+  return S.deriveKey({name:'PBKDF2',salt:salt,iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function register(pin){
+  var kp=await S.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);
+  var pub=await S.exportKey('jwk',kp.publicKey),pk=await S.exportKey('pkcs8',kp.privateKey);
+  var salt=rnd(16),iv=rnd(12),k=await pinKey(pin,salt);
+  var enc=await S.encrypt({name:'AES-GCM',iv:iv},k,pk);
+  var ok=await put('/p/'+me,{pub:JSON.stringify({kty:pub.kty,crv:pub.crv,x:pub.x,y:pub.y}),enc:b64(enc),salt:b64(salt),iv:b64(iv),ts:Date.now()});
+  if(!ok)return false;
+  priv=kp.privateKey;return true;
+}
+async function unlock(pin){
+  var rec=await get('/p/'+me);if(!rec)return false;
+  try{var k=await pinKey(pin,unb64(rec.salt));
+    var pk=await S.decrypt({name:'AES-GCM',iv:unb64(rec.iv)},k,unb64(rec.enc));
+    priv=await S.importKey('pkcs8',pk,{name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);return true;}
+  catch(e){return false;}
+}
+$('go').onclick=async function(){
+  var p1=$('pin1').value,has=!!P[me];
+  if(!/^\d{4}$/.test(p1)){msg('codeMsg','The code must be exactly 4 digits.','err');return;}
+  if(!has&&p1!==$('pin2').value){msg('codeMsg','The two codes are not the same. Type them again.','err');return;}
+  this.disabled=true;msg('codeMsg','One moment…');
+  try{
+    if(has){if(!(await unlock(p1))){msg('codeMsg','That is not the right code for '+me+'.','err');this.disabled=false;return;}}
+    else{if(!(await register(p1))){msg('codeMsg','The code could not be saved. Someone may have just chosen a code for '+me+': reload the page.','err');this.disabled=false;return;}}
+  }catch(e){msg('codeMsg','Something went wrong ('+e.message+'). Reload the page and try again.','err');this.disabled=false;return;}
+  this.disabled=false;$('pin1').value='';$('pin2').value='';
+  openMine();
+};
+
+/* ---- the draw ---- */
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var r=new Uint32Array(1);crypto.getRandomValues(r);var j=r[0]%(i+1);var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function cycle(){var s=shuffle(NAMES),m={};s.forEach(function(n,i){m[n]=s[(i+1)%s.length];});return m;}
+function pickOne(list){var r=new Uint32Array(1);crypto.getRandomValues(r);return list[r[0]%list.length];}
+function makeDraw(){
+  for(var t=0;t<10000;t++){
+    var r1=cycle(),r2=cycle(),r3=cycle(),bad=false;
+    NAMES.forEach(function(g){if(r2[g]===r1[g]||r3[g]===r1[g]||r3[g]===r2[g])bad=true;});
+    if(bad)continue;
+    var x1=pickOne(NAMES.filter(function(n){return n!==EXTRA.r1&&n!==r1[EXTRA.r1]&&n!==r2[EXTRA.r1]&&n!==r3[EXTRA.r1];}));
+    var x2=pickOne(NAMES.filter(function(n){return n!==EXTRA.r2&&n!==r2[EXTRA.r2]&&n!==r1[EXTRA.r2]&&n!==r3[EXTRA.r2];}));
+    var out={};NAMES.forEach(function(g){out[g]={r1:[r1[g]],r2:[r2[g]],r3:[r3[g]]};});
+    out[EXTRA.r1].r1.push(x1);out[EXTRA.r2].r2.push(x2);
+    return out;
+  }
+  throw new Error('no draw found');
+}
+async function sealFor(pubJwk,obj){
+  var pub=await S.importKey('jwk',JSON.parse(pubJwk),{name:'ECDH',namedCurve:'P-256'},false,[]);
+  var eph=await S.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);
+  var k=await S.deriveKey({name:'ECDH',public:pub},eph.privateKey,{name:'AES-GCM',length:256},false,['encrypt']);
+  var iv=rnd(12),ct=await S.encrypt({name:'AES-GCM',iv:iv},k,te.encode(JSON.stringify(obj)));
+  var e=await S.exportKey('jwk',eph.publicKey);
+  return {e:JSON.stringify({kty:e.kty,crv:e.crv,x:e.x,y:e.y}),iv:b64(iv),ct:b64(ct)};
+}
+async function doDraw(){
+  var d=makeDraw(),r={};
+  for(var i=0;i<NAMES.length;i++){var n=NAMES[i];r[n]=await sealFor(P[n].pub,d[n]);}
+  d=null;
+  await put('/draw',{ts:Date.now(),r:r});   /* write-once: if another browser drew first, this is refused and we read theirs */
+}
+async function openFor(rec){
+  var e=await S.importKey('jwk',JSON.parse(rec.e),{name:'ECDH',namedCurve:'P-256'},false,[]);
+  var k=await S.deriveKey({name:'ECDH',public:e},priv,{name:'AES-GCM',length:256},false,['decrypt']);
+  return JSON.parse(td.decode(await S.decrypt({name:'AES-GCM',iv:unb64(rec.iv)},k,unb64(rec.ct))));
+}
+
+/* ---- step 3 ---- */
+async function openMine(){
+  show('stMine');$('mineTitle').textContent=me+'’s draw 🎁';msg('mineMsg','');
+  clearTimeout(poll);
+  try{
+    P=(await get('/p'))||{};
+    var missing=NAMES.filter(function(n){return !P[n];});
+    var draw=await get('/draw');
+    if(!draw&&!missing.length){msg('mineMsg','Everybody is here — drawing now…');await doDraw();draw=await get('/draw');msg('mineMsg','');}
+    if(!draw){
+      $('waitBox').classList.remove('hidden');$('giftBox').classList.add('hidden');
+      $('waitList').innerHTML=missing.map(function(n){return '<li>'+n+'</li>';}).join('');
+      poll=setTimeout(openMine,20000);return;
+    }
+    $('waitBox').classList.add('hidden');
+    if(!draw.r||!draw.r[me]){msg('mineMsg','There is no draw for '+me+'. Tell Erik.','err');return;}
+    var mine;try{mine=await openFor(draw.r[me]);}
+    catch(e){msg('mineMsg','Your draw was made with an older code of yours and cannot be opened. Tell Erik: the draw must be made again.','err');return;}
+    fill(mine);$('giftBox').classList.remove('hidden');
+  }catch(e){msg('mineMsg','The page cannot reach the database right now ('+e.message+'). Try again in a minute.','err');}
+}
+function fill(m){
+  function line(list,extraNote){return list.map(function(n,i){return n+(i>0?'<small>and your extra gift</small>':'');}).join('<br>')+(extraNote||'');}
+  $('res1').innerHTML=line(m.r1);$('res2').innerHTML=line(m.r2);$('res3').innerHTML=line(m.r3);
+  document.querySelectorAll('.gift').forEach(function(g){g.classList.remove('open');g.querySelector('.res').style.visibility='hidden';});
+}
+document.querySelectorAll('.gift .box').forEach(function(b){
+  function o(){var g=b.closest('.gift');g.classList.add('open');g.querySelector('.res').style.visibility='visible';}
+  b.addEventListener('click',o);b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();o();}});
+});
+$('lock').onclick=function(){priv=null;clearTimeout(poll);fill({r1:[],r2:[],r3:[]});loadPeople();show('stPick');};
+
+/* ---- start ---- */
+(async function(){
+  await loadPeople();
+  var n=localStorage.getItem('santa_name');
+  if(n&&NAMES.indexOf(n)>=0)pick(n);else show('stPick');
+})();
+
+/* ---- snow ---- */
+(function(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var c=$('snow'),x=c.getContext('2d'),W,H,F=[];
+  function size(){W=c.width=innerWidth;H=c.height=innerHeight;}
+  size();addEventListener('resize',size);
+  for(var i=0;i<90;i++)F.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,s:.3+Math.random()*1.1,d:Math.random()*6});
+  (function tick(){x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.85)';
+    F.forEach(function(f){f.y+=f.s;f.d+=.01;f.x+=Math.sin(f.d)*.4;if(f.y>H+5){f.y=-5;f.x=Math.random()*W;}
+      x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill();});
+    requestAnimationFrame(tick);})();
+})();
+})();
+</script>
+</body>
+</html>
