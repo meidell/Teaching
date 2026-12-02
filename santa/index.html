@@ -8,17 +8,12 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
 <!--
   Secret Santa 2026 — a family page, not part of any school (2 Dec 2026).
-  How it stays secret: when a person chooses their 4-digit code, the page makes
-  a key pair in their browser; the private key is stored only ENCRYPTED with
-  their code (PBKDF2 250k + AES-GCM) under santa/p/<name>. Once all seven have
-  chosen a code, the first browser that sees it draws all three rounds and
-  stores each person's result encrypted to that person's public key (ECDH P-256)
-  under santa/draw (write-once). The database holds no readable assignment; a
-  person needs their own code to open theirs. Weak points, stated plainly: a
-  4-digit code can be guessed offline by someone determined (10'000 tries), and
-  the browser that performs the draw holds it in memory for a moment (never shown).
-  A forgotten code cannot be recovered: Erik deletes santa/p/<name> (and, after
-  the draw, santa/draw) in the Firebase console, and the draw is made again.
+  The draw was made IN ADVANCE (2 Dec 2026) and is in this file, scrambled per name (see
+  "the draw" in the script). Each person chooses a 4-digit code the first time (santa/p/<name>,
+  create-once); the page shows a result only after that code. The scrambling is not encryption
+  in any real sense: someone who reads this source can decode every result. A forgotten code:
+  Erik deletes santa/p/<name> in the Firebase console and the person chooses a new one; the
+  draw does not change.
   Rules block "santa" in firebase-database-rules.json must be published.
 -->
 <style>
@@ -107,7 +102,7 @@ footer{text-align:center;color:#cbb994;font-size:13px;margin-top:26px}
       <div class="rd"><b>Tirage 2</b>Un nouveau tirage : chacun·e achète un cadeau pour une autre personne.<div class="amt">100 CHF</div></div>
       <div class="rd"><b>Déjeuner du 24 décembre</b>Un troisième tirage pour un cadeau-farce : quelque chose de drôle, pas quelque chose d’utile.<div class="amt">20 CHF au plus</div></div>
     </div>
-    <p class="note">La page ne vous tire jamais vous-même, ne vous donne jamais deux fois la même personne, et ne fait le tirage que lorsque les sept ont choisi un code.</p>
+    <p class="note">La page ne vous tire jamais vous-même, ne vous donne jamais deux fois la même personne. Le tirage est déjà fait : vous voyez le vôtre dès que vous avez choisi votre code.</p>
   </div>
 
   <!-- step 1: pick a name -->
@@ -149,7 +144,7 @@ footer{text-align:center;color:#cbb994;font-size:13px;margin-top:26px}
     <div class="msg" id="mineMsg"></div>
   </div>
 
-  <footer>❄ Votre résultat est verrouillé par votre code. Si vous oubliez votre code, personne ne peut le retrouver : prévenez Erik, et le tirage sera refait. ❄</footer>
+  <footer>❄ Votre résultat s’affiche seulement avec votre code. Si vous oubliez votre code, prévenez Erik : il l’efface et vous en choisissez un nouveau. ❄</footer>
 </div>
 
 <script>
@@ -226,63 +221,25 @@ $('go').onclick=async function(){
   openMine();
 };
 
-/* ---- the draw ---- */
-function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var r=new Uint32Array(1);crypto.getRandomValues(r);var j=r[0]%(i+1);var t=a[i];a[i]=a[j];a[j]=t;}return a;}
-function cycle(){var s=shuffle(NAMES),m={};s.forEach(function(n,i){m[n]=s[(i+1)%s.length];});return m;}
-function pickOne(list){var r=new Uint32Array(1);crypto.getRandomValues(r);return list[r[0]%list.length];}
-function makeDraw(){
-  for(var t=0;t<10000;t++){
-    var r1=cycle(),r2=cycle(),r3=cycle(),bad=false;
-    NAMES.forEach(function(g){if(r2[g]===r1[g]||r3[g]===r1[g]||r3[g]===r2[g])bad=true;});
-    if(bad)continue;
-    var x1=pickOne(NAMES.filter(function(n){return n!==EXTRA.r1&&n!==r1[EXTRA.r1]&&n!==r2[EXTRA.r1]&&n!==r3[EXTRA.r1];}));
-    var x2=pickOne(NAMES.filter(function(n){return n!==EXTRA.r2&&n!==r2[EXTRA.r2]&&n!==r1[EXTRA.r2]&&n!==r3[EXTRA.r2];}));
-    var out={};NAMES.forEach(function(g){out[g]={r1:[r1[g]],r2:[r2[g]],r3:[r3[g]]};});
-    out[EXTRA.r1].r1.push(x1);out[EXTRA.r2].r2.push(x2);
-    return out;
-  }
-  throw new Error('no draw found');
-}
-async function sealFor(pubJwk,obj){
-  var pub=await S.importKey('jwk',JSON.parse(pubJwk),{name:'ECDH',namedCurve:'P-256'},false,[]);
-  var eph=await S.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);
-  var k=await S.deriveKey({name:'ECDH',public:pub},eph.privateKey,{name:'AES-GCM',length:256},false,['encrypt']);
-  var iv=rnd(12),ct=await S.encrypt({name:'AES-GCM',iv:iv},k,te.encode(JSON.stringify(obj)));
-  var e=await S.exportKey('jwk',eph.publicKey);
-  return {e:JSON.stringify({kty:e.kty,crv:e.crv,x:e.x,y:e.y}),iv:b64(iv),ct:b64(ct)};
-}
-async function doDraw(){
-  var d=makeDraw(),r={};
-  for(var i=0;i<NAMES.length;i++){var n=NAMES[i];r[n]=await sealFor(P[n].pub,d[n]);}
-  d=null;
-  await put('/draw',{ts:Date.now(),r:r});   /* write-once: if another browser drew first, this is refused and we read theirs */
-}
-async function openFor(rec){
-  var e=await S.importKey('jwk',JSON.parse(rec.e),{name:'ECDH',namedCurve:'P-256'},false,[]);
-  var k=await S.deriveKey({name:'ECDH',public:e},priv,{name:'AES-GCM',length:256},false,['decrypt']);
-  return JSON.parse(td.decode(await S.decrypt({name:'AES-GCM',iv:unb64(rec.iv)},k,unb64(rec.ct))));
+/* ---- the draw (made in advance, 2 Dec 2026) ----
+   Jan Erik: "do the draw in advance so that they immediately see their candidates".
+   Drawn once offline with the same rules (no self, no person twice, everyone receives in each round,
+   Erik's extra in round 1, Mette's in round 2); each person's result is AES-GCM ciphertext below.
+   This is SCRAMBLING, not protection: the key is derived from the name, so anyone who reads this
+   code can decode every result. The page shows a result only after the person's own code. */
+var SEALED={"Leo":{"iv":"a5TEtCcE1qBKFYR4","ct":"vUBYsN0B/TnDP0hp4ItLobHJ3irsuSyWSSDZAm5LJaxoY9n9dY/WEy6AXHtOrIAnM1PcmHlyRJEQbo7kV8H4v1Z9ErqL"},"Nathalie":{"iv":"7bW4TwAE9Bo6nVt6","ct":"z2GyCeqtb348m16YfQOZSDNexS0HosmADgOTiSRuAfepvQY2qLEmTZ3C1aMDfEi55WWGL8HE5Vyw8de0ocYefkx9P5rm"},"Anya":{"iv":"0bxWw17zzaYq/GUU","ct":"kWe3BW+RuiMdDmEdBD7RK55E77lQ6ZikjgBGO8Agyi3fOF7BV16kDKt8iaqTtEyQaOgsh/VhsdoA78hqRLOKHyc="},"Mette":{"iv":"cQWSzygk0/zDvKzL","ct":"TgTTZnrgQmGqcH3Vi83CTvaZFTR/MbiXSaR2csKHrnRMgDXlc/r3HdTDS0NOITMME0NP/NELI3yV4N1PBhmgRfe/GbGbWbjRi3pcFw=="},"Erik":{"iv":"esaPcs14uDAQlzgd","ct":"QekIgP4p6G03lZryiEhxe6575KwGbisLAr7Fkixg0HGHBF/tAyXO0p7N44ss3lyBwM9A7kk/zvz1BkethBwZb00EgYb6lHmRxU1zwcI="},"Mathilde":{"iv":"JN3xwFzJ0t+vqDg6","ct":"oVxjGJ+gZ/H1Uf3Q/fFvuFHSwmemmLVsSNw/EK5rZngnFxnPPOQ44hymdQB+yS84DKObE7Ajf0cImWbxX1f0/1NJ+6U="},"Sarah":{"iv":"O2cN+yssBhbOHU5Y","ct":"oe+7Ut6sTEpSRlholam9duGGwm9+ATL6rxKPkPpmzrMZvzooSNQqsTZjXih99Quw0vfGlV1aM3E++azVlaLGKzFl2Z4="}};
+async function openSealed(n){
+  var k=await S.importKey('raw',await S.digest('SHA-256',te.encode('santa-2026|'+n)),'AES-GCM',false,['decrypt']);
+  var e=SEALED[n];return JSON.parse(td.decode(await S.decrypt({name:'AES-GCM',iv:unb64(e.iv)},k,unb64(e.ct))));
 }
 
 /* ---- step 3 ---- */
 async function openMine(){
   show('stMine');$('mineTitle').textContent='Le tirage de '+me+' 🎁';msg('mineMsg','');
-  clearTimeout(poll);
-  try{
-    P=(await get('/p'))||{};
-    var missing=NAMES.filter(function(n){return !P[n];});
-    var draw=await get('/draw');
-    if(!draw&&!missing.length){msg('mineMsg','Tout le monde est là : tirage en cours…');await doDraw();draw=await get('/draw');msg('mineMsg','');}
-    if(!draw){
-      $('waitBox').classList.remove('hidden');$('giftBox').classList.add('hidden');
-      $('waitList').innerHTML=missing.map(function(n){return '<li>'+n+'</li>';}).join('');
-      poll=setTimeout(openMine,20000);return;
-    }
-    $('waitBox').classList.add('hidden');
-    if(!draw.r||!draw.r[me]){msg('mineMsg','Il n’y a pas de tirage pour '+me+'. Prévenez Erik.','err');return;}
-    var mine;try{mine=await openFor(draw.r[me]);}
-    catch(e){msg('mineMsg','Votre tirage a été fait avec un ancien code et ne peut pas être ouvert. Prévenez Erik : le tirage doit être refait.','err');return;}
-    fill(mine);$('giftBox').classList.remove('hidden');
-  }catch(e){msg('mineMsg','La page n’arrive pas à joindre la base de données ('+e.message+'). Réessayez dans une minute.','err');}
+  $('waitBox').classList.add('hidden');
+  if(!priv){show('stPick');return;}
+  try{fill(await openSealed(me));$('giftBox').classList.remove('hidden');}
+  catch(e){msg('mineMsg','Votre tirage ne peut pas être ouvert. Prévenez Erik.','err');}
 }
 function fill(m){
   function line(list,extraNote){return list.map(function(n,i){return n+(i>0?'<small>et votre cadeau de plus</small>':'');}).join('<br>')+(extraNote||'');}
@@ -293,7 +250,7 @@ document.querySelectorAll('.gift .box').forEach(function(b){
   function o(){var g=b.closest('.gift');g.classList.add('open');g.querySelector('.res').style.visibility='visible';}
   b.addEventListener('click',o);b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();o();}});
 });
-$('lock').onclick=function(){priv=null;clearTimeout(poll);fill({r1:[],r2:[],r3:[]});loadPeople();show('stPick');};
+$('lock').onclick=function(){priv=null;fill({r1:[],r2:[],r3:[]});loadPeople();show('stPick');};
 
 /* ---- start ---- */
 (async function(){
