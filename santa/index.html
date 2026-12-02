@@ -137,16 +137,6 @@ footer{text-align:center;color:#cbb994;font-size:13px;margin-top:26px}
       <p>Le tirage se fait dès que les sept ont choisi un code. Il manque encore :</p>
       <ul class="wait" id="waitList"></ul>
       <p class="note">La page vérifie toutes les 20 secondes. Vous pouvez aussi la fermer et revenir plus tard avec votre code.</p>
-      <div id="nowBox" class="hidden" style="border-top:1px dashed #e3cfa9;margin-top:14px;padding-top:12px">
-        <p><b>Faire le tirage maintenant.</b> La page crée un code à 4 chiffres pour chaque personne qui manque, fait le tirage, puis vous montre ces codes une seule fois. Envoyez à chacun·e son code en privé : son tirage l’attend dès qu’il ou elle le tape.</p>
-        <button class="btn" id="drawNow">Faire le tirage maintenant</button>
-      </div>
-      <div id="codesBox" class="hidden" style="border-top:1px dashed #e3cfa9;margin-top:14px;padding-top:12px">
-        <p><b>Le tirage est fait.</b> Voici les codes. Copiez-les maintenant : la page ne pourra plus jamais les afficher.</p>
-        <ul class="wait" id="codesList" style="font-size:18px"></ul>
-        <button class="btn ghost" id="copyCodes">Copier les codes</button>
-        <button class="btn" id="codesDone">J’ai copié les codes, voir mon tirage</button>
-      </div>
     </div>
     <div id="giftBox" class="hidden">
       <p>Cliquez sur un paquet pour l’ouvrir. Gardez le secret !</p>
@@ -167,7 +157,6 @@ footer{text-align:center;color:#cbb994;font-size:13px;margin-top:26px}
 var DB='https://teaching-70f1c-default-rtdb.europe-west1.firebasedatabase.app/santa';
 var NAMES=['Leo','Nathalie','Anya','Mette','Erik','Mathilde','Sarah'];
 var EXTRA={r1:'Erik',r2:'Mette'};
-var ADMIN='Erik';   /* only Erik, unlocked with his own code, sees "Faire le tirage maintenant" */
 var $=function(id){return document.getElementById(id);};
 var te=new TextEncoder(),td=new TextDecoder(),S=crypto.subtle;
 function b64(buf){var s='',a=new Uint8Array(buf);for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s);}
@@ -204,19 +193,18 @@ $('notMe').onclick=function(){localStorage.removeItem('santa_name');me=null;load
   $(id).addEventListener('keydown',function(e){if(e.key==='Enter')$('go').click();});});
 
 /* ---- keys ---- */
-async function pinKey(pin,salt,who){
-  var base=await S.importKey('raw',te.encode((who||me)+'|'+pin),'PBKDF2',false,['deriveKey']);
+async function pinKey(pin,salt){
+  var base=await S.importKey('raw',te.encode(me+'|'+pin),'PBKDF2',false,['deriveKey']);
   return S.deriveKey({name:'PBKDF2',salt:salt,iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 }
-async function register(pin,who){
-  who=who||me;
+async function register(pin){
   var kp=await S.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);
   var pub=await S.exportKey('jwk',kp.publicKey),pk=await S.exportKey('pkcs8',kp.privateKey);
-  var salt=rnd(16),iv=rnd(12),k=await pinKey(pin,salt,who);
+  var salt=rnd(16),iv=rnd(12),k=await pinKey(pin,salt);
   var enc=await S.encrypt({name:'AES-GCM',iv:iv},k,pk);
-  var ok=await put('/p/'+who,{pub:JSON.stringify({kty:pub.kty,crv:pub.crv,x:pub.x,y:pub.y}),enc:b64(enc),salt:b64(salt),iv:b64(iv),ts:Date.now()});
+  var ok=await put('/p/'+me,{pub:JSON.stringify({kty:pub.kty,crv:pub.crv,x:pub.x,y:pub.y}),enc:b64(enc),salt:b64(salt),iv:b64(iv),ts:Date.now()});
   if(!ok)return false;
-  if(who===me)priv=kp.privateKey;return true;
+  priv=kp.privateKey;return true;
 }
 async function unlock(pin){
   var rec=await get('/p/'+me);if(!rec)return false;
@@ -275,32 +263,6 @@ async function openFor(rec){
   return JSON.parse(td.decode(await S.decrypt({name:'AES-GCM',iv:unb64(rec.iv)},k,unb64(rec.ct))));
 }
 
-/* ---- draw now (Erik only, 2 Dec 2026): codes are made for the missing people, shown once ---- */
-var CODES=null;
-$('drawNow').onclick=async function(){
-  if(me!==ADMIN||!priv)return;
-  if(!confirm('Créer un code pour chaque personne qui manque et faire le tirage maintenant ?'))return;
-  clearTimeout(poll);this.disabled=true;msg('mineMsg','Création des codes et tirage en cours…');
-  try{
-    P=(await get('/p'))||{};
-    var miss=NAMES.filter(function(n){return !P[n];}),codes={};
-    for(var i=0;i<miss.length;i++){var n=miss[i],c;
-      do{var r=new Uint32Array(1);crypto.getRandomValues(r);c=String(r[0]%10000).padStart(4,'0');}while(/^(\d)\1{3}$/.test(c)||c==='1234');
-      if(!(await register(c,n))){msg('mineMsg','Le code de '+n+' n’a pas pu être enregistré : '+n+' vient peut-être de choisir le sien. Rechargez la page et recommencez.','err');this.disabled=false;return;}
-      codes[n]=c;}
-    P=(await get('/p'))||{};
-    if(!(await get('/draw')))await doDraw();
-    CODES=codes;
-    $('codesList').innerHTML=Object.keys(codes).map(function(n){return '<li><b>'+n+'</b> : <span style="font-family:ui-monospace,Menlo,monospace;letter-spacing:.15em">'+codes[n]+'</span></li>';}).join('')||'<li>Tout le monde avait déjà un code.</li>';
-    $('nowBox').classList.add('hidden');$('codesBox').classList.remove('hidden');msg('mineMsg','');
-  }catch(e){msg('mineMsg','Une erreur s’est produite ('+e.message+'). Rechargez la page.','err');this.disabled=false;}
-};
-$('copyCodes').onclick=function(){
-  var t='Père Noël secret — https://janerikmeidell.com/santa/\n'+Object.keys(CODES||{}).map(function(n){return n+' : '+CODES[n];}).join('\n');
-  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){msg('mineMsg','Codes copiés.','ok');},function(){msg('mineMsg','La copie a échoué : recopiez les codes à la main.','err');});
-};
-$('codesDone').onclick=function(){if(!confirm('Les codes ne pourront plus être affichés. Continuer ?'))return;CODES=null;$('codesBox').classList.add('hidden');$('codesList').innerHTML='';openMine();};
-
 /* ---- step 3 ---- */
 async function openMine(){
   show('stMine');$('mineTitle').textContent='Le tirage de '+me+' 🎁';msg('mineMsg','');
@@ -313,7 +275,6 @@ async function openMine(){
     if(!draw){
       $('waitBox').classList.remove('hidden');$('giftBox').classList.add('hidden');
       $('waitList').innerHTML=missing.map(function(n){return '<li>'+n+'</li>';}).join('');
-      $('nowBox').classList.toggle('hidden',me!==ADMIN);
       poll=setTimeout(openMine,20000);return;
     }
     $('waitBox').classList.add('hidden');
