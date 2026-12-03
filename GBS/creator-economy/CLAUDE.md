@@ -524,3 +524,9 @@ block, progress = steps pressed. Two instructions from Jan Erik shape every page
   page address, question, S4/S5 from `_wall` that morning) · what the six pages show · next = Session 6.
   All eight Netlify pages answered 200 that morning. `week6-slides.html` was re-dated to 3 Dec, its close
   now points to 17 Dec. Not linked from the hub.
+- **Step 1 example of a finished weekly check (3 Dec 2026).** Jan Erik: "create a view (in this session)
+  of what such a check would look like". A folded `<details class="wkx">` under Step 1's list in
+  `week6.html`: an INVENTED page (brand-deal-prices.netlify.app, live 29 Oct → Week 5), its Q1–Q3, the
+  Search Console and Bing results as two cards, the 9 rows under Session 3's nine headings (quoted 2 of 9,
+  highlighted; influencermarketinghub.com 3 of 9 instead), and what the two boxes get. CSS `.wkx*` in the
+  page's own style block; the table fits at 1280 and scrolls inside its box under 760 px.
