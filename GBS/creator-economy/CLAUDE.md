@@ -511,3 +511,16 @@ block, progress = steps pressed. Two instructions from Jan Erik shape every page
   answers, scores in `creator_jeo_rev`; the BI team-board loader was removed (teams A–F, editable).
   Both linked from the hub (`#revGames`; the quiz screen only on a `jem_fb_session` device). Tested
   headless: lobby → card → question → reveal, phone card, Jeopardy cell, no errors, 390 px.
+
+- **`presentations-slides.html` — team presentations, Thu 3 Dec 2026.** Jan Erik: "we never did session 6 —
+  so that will be today — but before I do that I want them to present what they have done so far (the
+  netlify page and the results + more if required) … after that I want to continue with session 6 (and so
+  on)". So **Session 6 is taught from 3 Dec (continuing 17 Dec), Session 7 after it**; the hub's TERM dates
+  were not shifted. (The board nevertheless holds S6 verdicts and standards from PCMO and Team A, 26 Nov,
+  and one S7 statement from Team A.) The week6-slides engine, 12 slides: why · five parts (the question ·
+  the page · Google and Bing indexing · the weekly checks, quoted in N of M · October prediction and next
+  change; S4/S5 only if asked) · preparation (Search Console, Bing, the sheet, run today's 9 checks if
+  missing) · how it runs · one slide per team (Team A, 3B, PCMO, Kussh Koding, GBS Corporation, Avengers:
+  page address, question, S4/S5 from `_wall` that morning) · what the six pages show · next = Session 6.
+  All eight Netlify pages answered 200 that morning. `week6-slides.html` was re-dated to 3 Dec, its close
+  now points to 17 Dec. Not linked from the hub.
