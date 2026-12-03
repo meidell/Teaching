@@ -3,9 +3,10 @@
 
    The old model was a name box: progress lived in one browser's
    localStorage, so a student who did Week 1 on a laptop and Week 2 on a
-   phone looked like two half-finished students. This gives each student
-   a name + a six-digit course code, so any device can pick up where the
-   last one left off.
+   phone looked like two half-finished students. A name and a personal
+   password let students pick up where they left off on another device.
+   GBS students choose a four-digit code for new accounts. Existing
+   accounts keep the password or code already in the roster.
 
      <body data-course="omba401">
      <script src="/shared/config.js"   defer></script>
@@ -55,6 +56,7 @@ window.CourseLogin = (function () {
   if (C.lms) { CFG.lmsBoot(); return window.CourseLogin; }
 
   var DB = CFG.DB, NS = C.ns, K = C.key, T = C.theme;
+  var personalCode = C.school === 'GBS';
 
   var STR = {
     en: {
@@ -114,8 +116,24 @@ window.CourseLogin = (function () {
       merged:"Connecté. Récupération de votre progression…"
     }
   };
-  function L(){ var l=document.documentElement.getAttribute('data-lang');
-                return STR[(l==='fr'||l==='en')?l:(C.lang==='fr'?'fr':'en')]; }
+  var GBS_STR = Object.assign({}, STR.en, {
+    sibDiff:"You are signed in as {name} in {course}. Use the code or password you already use for this course to continue.",
+    lead:"Choose a personal four-digit code the first time you sign in. This browser remembers your sign-in. On another device, use the same name and code or your previous password.",
+    tabNew:"First time", tabBack:"I already have an account",
+    pwL:"Choose your four-digit code", pwP:"Enter four digits",
+    codeL:"Your code or previous password", codeP:"Enter what you already use",
+    needPw:"Enter exactly four digits from 0 to 9.",
+    needBoth:"Enter your name and your code or previous password.",
+    dupe:"That name is already registered. Use the code or password you already have. If you share a name with another student, add your middle name.",
+    bad:"That code or password does not match. If you have forgotten it, ask your instructor.",
+    madeH:"You are signed in",
+    madeP:"This browser remembers your sign-in. Use the same name and code on another device."
+  });
+  function L(){
+    if(personalCode)return GBS_STR;
+    var l=document.documentElement.getAttribute('data-lang');
+    return STR[(l==='fr'||l==='en')?l:(C.lang==='fr'?'fr':'en')];
+  }
 
   /* ---- subgroups ------------------------------------------------------
      GROUPS is [] for every course that has none, and every branch below
@@ -132,7 +150,10 @@ window.CourseLogin = (function () {
 
   function san(s){return (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-  function setCookie(k,v){try{document.cookie=k+'='+encodeURIComponent(v)+';path=/;max-age=31536000;samesite=lax';}catch(e){}}
+  function setCookie(k,v){
+    var secure=personalCode&&location.protocol==='https:'?';secure':'';
+    try{document.cookie=k+'='+encodeURIComponent(v)+';path=/;max-age=31536000;samesite=lax'+secure;}catch(e){}
+  }
   function getCookie(k){try{var m=document.cookie.match('(?:^|; )'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'=([^;]*)');return m?decodeURIComponent(m[1]):'';}catch(e){return '';}}
 
   function get(path){return fetch(DB+'/'+NS+'/'+path+'.json').then(function(r){return r.json();});}
@@ -188,6 +209,9 @@ window.CourseLogin = (function () {
   function saveAuth(a){
     if(hasGroups()&&!a.grp)a.grp=defGroup();
     a.ts=Date.now();
+    persistAuth(a);
+  }
+  function persistAuth(a){
     var j=JSON.stringify(a);
     try{localStorage.setItem(K+'_auth',j);localStorage.setItem(K+'_name',a.name);localStorage.setItem(K+'_sid',a.sid);}catch(e){}
     setCookie(K+'_auth',j);setCookie(K+'_name',a.name);setCookie(K+'_sid',a.sid);
@@ -349,8 +373,8 @@ window.CourseLogin = (function () {
           '<label for="cl-name" id="cl-nameL"></label><input id="cl-name" autocomplete="name">'+
           '<div id="cl-grpwrap"><label id="cl-grpL"></label><div class="cl-grps" id="cl-grps"></div>'+
             '<div class="cl-ghelp" id="cl-ghelp"></div></div>'+
-          '<div id="cl-pwwrap"><label for="cl-pw" id="cl-pwL"></label><input id="cl-pw" autocomplete="new-password" autocapitalize="none"></div>'+
-          '<div id="cl-codewrap"><label for="cl-code" id="cl-codeL"></label><input id="cl-code" autocomplete="current-password" autocapitalize="none"></div>'+
+          '<div id="cl-pwwrap"><label for="cl-pw" id="cl-pwL"></label><input id="cl-pw" autocomplete="new-password" autocapitalize="none"'+(personalCode?' type="password" inputmode="numeric" pattern="[0-9]{4}"':'')+'></div>'+
+          '<div id="cl-codewrap"><label for="cl-code" id="cl-codeL"></label><input id="cl-code" autocomplete="current-password" autocapitalize="none"'+(personalCode?' type="password"':'')+'></div>'+
           '<button id="cl-go"></button><div id="cl-err"></div>'+
           '<button id="cl-later"></button>'+
         '</div>'+
@@ -457,14 +481,14 @@ window.CourseLogin = (function () {
     if(!name||name.indexOf(' ')<0||sid.length<3){err(t.needName);return;}
     if(hasGroups()&&!pickedGrp){err(t.needGrp);return;}
     var pw=(document.getElementById('cl-pw').value||'').trim();
-    /* any password at all (23 Oct 2026, Jan Erik: "no restriction about length or complexity") */
-    if(!pw){err(t.needPw);return;}
+    var validPassword=personalCode?/^[0-9]{4}$/.test(pw):!!pw;
+    if(!validPassword){err(t.needPw);return;}
     err('…');
     get('_roster/'+sid).then(function(existing){
       if(existing&&existing.error){ err(t.refused); return; }
       if(existing&&existing.pass){ setMode('back'); err(t.dupe); return; }
-      /* the student's own choice since 18 Oct 2026 (it used to be a random
-         six-digit code; those still sign in — a code is just a short password) */
+      /* Keep pass as a string so leading zeroes survive and the existing
+         roster, app hand-off and sibling sign-in can use the same record. */
       var pass=pw, ts=Date.now();
       var grp=hasGroups()?pickedGrp:null;
       var rec={name:name,pass:pass,ts:ts};
@@ -500,7 +524,7 @@ window.CourseLogin = (function () {
     document.getElementById('cl-form').style.display='none';
     var d=document.getElementById('cl-done');
     d.style.display='block';
-    d.innerHTML='<div class="cl-pass"><div class="t">'+esc(t.madeH)+'</div><div class="v">'+esc(a.pass)+'</div>'+
+    d.innerHTML='<div class="cl-pass"><div class="t">'+esc(t.madeH)+'</div>'+(personalCode?'':'<div class="v">'+esc(a.pass)+'</div>')+
                 '<p>'+esc(t.madeP)+'</p>'+
                 (hasGroups()&&a.grp?'<p style="margin-top:9px;opacity:.9">'+esc(t.grpL)+' <b>'+esc(groupLabel(a.grp))+'</b></p>':'')+
                 '</div>'+
@@ -703,6 +727,7 @@ window.CourseLogin = (function () {
   function boot2(){
     var a=auth();
     if(a){
+      if(personalCode)persistAuth(a);
       renderPill();
       mergeDown(a.sid).then(function(ch){ adopt(a,ch); });
       healRoster(a);
