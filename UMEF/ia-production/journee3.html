@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<base href="/UMEF/ia-production/">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Journée 3 · Tester, déployer et surveiller Jàppo Pay · MIA 506</title>
+<meta name="description" content="Testez le contrat du service Jàppo Pay, déployez après GitHub Actions, migrez vers Supabase et examinez les alertes dans Streamlit.">
+<meta name="theme-color" content="#176B87">
+<meta name="robots" content="noindex, follow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+<link rel="stylesheet" href="/shared/themes/umef-full.css">
+<script src="/shared/theme.js"></script>
+<script src="lang.js"></script>
+<link rel="stylesheet" href="mlops.css">
+<style>
+.card pre{background:var(--accent-pale);color:var(--ink);border-radius:9px;padding:12px 14px;overflow:auto;margin:12px 0;line-height:1.5;}
+.j3-links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}
+.j3-inspect{min-height:3.4em;}
+@media(max-width:640px){
+  .topbar-inner,.part-head{flex-wrap:wrap;gap:6px;}
+  .topbar-inner>.tb-spacer{display:none;}
+  .part-head .pt{white-space:normal;}
+}
+</style>
+<script src="/shared/admin-gate.js"></script>
+<script src="answers.js"></script>
+<script src="/shared/fb-auth.js"></script>
+<script src="exercises.js"></script>
+<script src="presence.js"></script>
+</head>
+<body data-course="mia506">
+<div class="topbar">
+  <div class="topbar-inner">
+    <img class="brand" src="swiss_umef_logo.jpg" alt="Swiss UMEF">
+    <span class="course">IA EN PRODUCTION · JOURNÉE 3</span>
+    <span class="who" id="topWho"></span>
+    <span class="tb-spacer"></span>
+    <a class="home" id="slidesLink" href="journee3-slides.html" target="_blank" rel="noopener" style="background:var(--accent);color:#fff;padding:5px 12px;border-radius:99px;">▶ Diapositives</a>
+    <a class="home" href="journee2.html">Journée 2</a>
+    <a class="home" href="index.html">← Cours</a>
+  </div>
+  <div class="topbar-bars">
+    <div class="tbar"><span class="tbl">Cette journée</span><div class="tk"><div class="tf" id="progFill"></div></div><span class="tp" id="progPct">0%</span></div>
+    <div class="tbar"><span class="tbl">Cours</span><div class="cbar" id="courseBar"></div><span class="tp" id="coursePct">0%</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+
+<section class="screen active" id="home">
+  <div class="hero">
+    <div class="eyebrow">Journée 3 · vendredi 4 décembre 2026 · MIA 506</div>
+    <h1>Testez, déployez et surveillez le service de Jàppo Pay</h1>
+    <p class="sub">Votre service de la journée 2 charge déjà un modèle qui porte un numéro de version. Jàppo Pay veut savoir ce qui se passe si des opérations arrivent mal formées, si un changement casse le service, ou si les paiements changent après le déploiement.</p>
+    <div class="liveinfo"><span class="li"><b>09h00–15h00</b></span><span class="li">Utilisez un navigateur, un terminal Python et vos comptes GitHub, Render et Supabase.</span></div>
+  </div>
+  <div id="presSlot"></div>
+  <div class="objectives">
+    <h4>À la fin de la journée, vous saurez</h4>
+    <ul>
+      <li>Vérifier les données à l’entrée et tester le service avec pytest et avec un binôme.</li>
+      <li>Faire vérifier chaque changement par GitHub Actions avant que Render le déploie, puis conserver les résultats dans PostgreSQL.</li>
+      <li>Lire les mesures dans Streamlit et expliquer une alerte à partir d’un incident simulé.</li>
+    </ul>
+  </div>
+  <div class="materials">
+    <h4>Préparez le dépôt et les fichiers de la journée 2</h4>
+    <div class="mi" data-read="r1"><span class="box">✓</span><span>Ouvrez votre dépôt Jàppo Pay et l’adresse de son service Render. Gardez <code>modele.py</code>, <code>registre.json</code> et les fichiers <code>.joblib</code>.</span></div>
+    <div class="mi" data-read="r2"><span class="box">✓</span><span>Téléchargez le kit de la journée 3. Il contient le contrat, les tests, le service et les outils de surveillance.</span></div>
+    <div class="mi" data-read="r3"><span class="box">✓</span><span>Reconnectez-vous sur le site du cours pour retrouver votre carnet. Si le modèle de la journée 2 vous manque, reprenez <a href="journee2.html">la journée 2</a> ou commencez avec la démo locale du kit.</span></div>
+  </div>
+  <div class="j3-links">
+    <button class="btn ghost" id="j3-connect" type="button">Se connecter au carnet</button>
+    <a class="btn" href="files/service-v3.zip" download>Télécharger le kit de la journée 3</a>
+    <a class="btn ghost" href="journee3-slides.html" target="_blank" rel="noopener">Ouvrir les diapositives</a>
+    <a class="btn ghost" href="files/service-v3/README.md">Lire l’aide au démarrage</a>
+  </div>
+  <div class="section-list" id="sectionList"></div>
+  <div class="foot"><a class="backlink" href="index.html">← Retour au cours</a></div>
+</section>
+
+<section class="screen" id="s1">
+  <button class="crumb" data-home>← Menu de la journée</button>
+  <div class="sec-head"><div class="kicker">Section 3.1</div><h2>Vérifiez les nouvelles opérations avant de les importer</h2></div>
+
+<div class="card">
+  <details><summary>Rappelez-vous ce que la version 2 vérifie déjà</summary><p>La journée 2 vérifie que les champs nécessaires arrivent et que le modèle reçoit les colonnes prévues après préparation. Aujourd’hui, vous vérifiez aussi les valeurs reçues.</p></details>
+  <p>Jàppo Pay vous envoie un lot fictif de dix opérations daté du 4 décembre 2026. Certaines lignes pourraient parvenir au modèle alors qu’elles ne respectent pas les règles attendues.</p>
+  <p>Un <b>contrat de données</b> définit les champs, leurs types et les valeurs acceptées. Dans ce cas, le montant est un entier en FCFA, strictement positif et au plus égal à 5 000 000 FCFA. Le champ <code>nouvel_appareil</code> contient l’entier 0 ou 1. La date doit exister dans le calendrier et respecter <code>AAAA-MM-JJ HH:MM:SS</code>. Chaque identifiant apparaît une seule fois dans le lot.</p>
+  <ol>
+    <li>Dans votre dépôt de la journée 2, créez la branche <code>j3</code>. Copiez le contenu du kit, y compris le dossier <code>.github</code>, à la racine de cette branche. Gardez les trois éléments du modèle indiqués sur la page d’accueil.</li>
+    <li>Ouvrez <a href="files/service-v3/donnees/jappo_lot_2026-12-04.csv" download>le nouveau CSV</a>. Avant de le tester, choisissez deux lignes à vérifier et écrivez la règle qui devrait s’appliquer.</li>
+    <li>Ouvrez un terminal à la racine du dépôt avec Python 3.12. Activez votre environnement virtuel en suivant <a href="files/service-v3/README.md">l’aide au démarrage</a>, ou ouvrez un environnement de développement GitHub qui propose Python 3.12. Exécutez les commandes ci-dessous.</li>
+  </ol>
+  <pre><code>python -m pip install -r requirements-test.txt
+python importer.py donnees/jappo_lot_2026-12-04.csv</code></pre>
+  <p>Le script lit le CSV et utilise le même contrat que l’API. Repérez le numéro de la première ligne refusée et relevez le total. Quand vous importerez, seules les lignes conformes iront dans la base.</p>
+  <details><summary>Comparez avec un exemple de stock</summary><p>Un magasin reçoit deux entrées de 15 unités avec le même identifiant. Le nombre 15 respecte la règle sur les quantités. L’identifiant répété le fait compter deux fois si l’import ne le vérifie pas.</p></details>
+</div>
+<div class="wb"><label for="w3_contrat">Écrivez deux lignes en défaut, la règle appliquée et le total des lignes conformes et refusées.</label><textarea id="w3_contrat" data-work="w3_contrat" data-worklabel="Écrivez deux lignes en défaut, la règle appliquée et le total des lignes conformes et refusées." rows="4"></textarea></div>
+  <div class="sec-status" data-sec="s1" data-need="Renseignez le résultat de la validation dans votre carnet."></div>
+  <div class="nav-foot"><button class="btn ghost" data-home>← Menu de la journée</button><button class="btn" data-next="s2">Passez à la section 2 →</button></div>
+</section>
+
+<section class="screen" id="s2">
+  <button class="crumb" data-home>← Menu de la journée</button>
+  <div class="sec-head"><div class="kicker">Section 3.2</div><h2>Transformez un défaut en test pytest</h2></div>
+
+<div class="card">
+  <details><summary>Retrouvez la règle du montant</summary><p>Un montant de zéro est refusé. Le plus petit montant accepté par le contrat du cours est 1 FCFA.</p></details>
+  <p>Un <b>test automatisé</b> donne une entrée connue au code et compare sa réponse à un résultat attendu. <b>pytest</b> trouve ces tests, les exécute et indique lesquels échouent. Un test de régression vérifie qu’un défaut déjà découvert ne revient pas.</p>
+  <ol>
+    <li>Exécutez <code>python -m pytest -q</code>. Ouvrez <code>tests/test_service.py</code> et repérez le test du montant négatif et celui du champ absent.</li>
+    <li>Ajoutez un cas avec un montant de <b>0 FCFA</b> à la liste de <code>test_entree_refusee</code>. Expliquez pourquoi la borne doit être stricte.</li>
+    <li>Dans votre copie locale de <code>contrat.py</code>, remplacez temporairement <code>gt=0</code> par <code>ge=0</code> pour le montant. Exécutez pytest. Relevez le test rouge et les deux statuts qu’il compare. Remettez <code>gt=0</code> et relancez.</li>
+  </ol>
+  <details><summary>Décrivez un test équivalent pour un billet de train</summary><p>Si la réservation exige au moins une place, testez une demande de zéro place et attendez un refus. Testez aussi une place et attendez une réservation acceptée.</p></details>
+</div>
+<div class="wb"><label for="w3_pytest">Notez le nom du test ajouté, ce que le test rouge a montré et combien de tests passent après la correction.</label><textarea id="w3_pytest" data-work="w3_pytest" data-worklabel="Notez le nom du test ajouté, ce que le test rouge a montré et combien de tests passent après la correction." rows="4"></textarea></div>
+  <div class="sec-status" data-sec="s2" data-need="Renseignez les résultats rouge et vert dans votre carnet."></div>
+  <div class="nav-foot"><button class="btn ghost" data-prev="s1">← Section précédente</button><button class="btn" data-next="s3">Passez à la section 3 →</button></div>
+</section>
+
+<section class="screen" id="s3">
+  <button class="crumb" data-home>← Menu de la journée</button>
+  <div class="sec-head"><div class="kicker">Section 3.3</div><h2>Vérifiez les réponses d’un autre service avec votre binôme</h2></div>
+
+<div class="card">
+  <details><summary>Rappelez-vous ce que dit la réponse 422</summary><p>Le service a reçu la requête et a refusé l’opération, car elle ne respecte pas le contrat. Le modèle ne produit pas de décision pour cette opération.</p></details>
+  <p>Une <b>API</b> est une interface que le logiciel de paiement appelle pour obtenir la décision du serveur. Vous faites un test de contrat sur le service d’atelier dont le propriétaire vous donne l’adresse. Le projet et les comptes restent individuels.</p>
+  <ol>
+    <li>Échangez les adresses que vous utilisez pour l’atelier. Ouvrez <code>/docs</code> sur le service convenu. Exécutez <code>GET /</code> et relevez la version.</li>
+    <li>Sur <code>POST /predire</code>, cliquez sur <b>Try it out</b>. Collez <a href="files/service-v3/donnees/operation.json">l’opération fictive complète</a>. Relevez le statut et les trois champs de réponse.</li>
+    <li>Reprenez la même opération. Mettez le montant à <code>0</code> et envoyez une fois. Reprenez l’opération complète et retirez le champ <code>nouvel_appareil</code>, puis envoyez une fois. Comparez ces statuts avec ceux que vous attendiez. Utilisez seulement les opérations de l’exercice, une à la fois, avec l’accord du binôme.</li>
+    <li>Donnez au propriétaire une observation qu’il peut reproduire. Si son service est encore en version 2, notez le comportement observé, puis refaites la vérification sur sa version 3 après la section 3.4.</li>
+  </ol>
+  <p>La documentation interactive de la version 2 peut ne pas afficher un champ pour le JSON. Dans ce cas, demandez au binôme de faire l’appel normal depuis son client de la journée 2. Si le service est en cours de déploiement, lancez localement <code>python -m uvicorn demo:app</code> et répétez les trois appels sur <code>http://127.0.0.1:8000/docs</code>. Indiquez dans le carnet que le test porte sur la démo.</p>
+</div>
+<div class="wb"><label for="w3_pair">Écrivez la version et les trois statuts obtenus, puis formulez une observation que le propriétaire peut reproduire.</label><textarea id="w3_pair" data-work="w3_pair" data-worklabel="Écrivez la version et les trois statuts obtenus, puis formulez une observation que le propriétaire peut reproduire." rows="4"></textarea></div>
+  <div class="sec-status" data-sec="s3" data-need="Renseignez le test de votre binôme ou de la démo."></div>
+  <div class="nav-foot"><button class="btn ghost" data-prev="s2">← Section précédente</button><button class="btn" data-next="s4">Passez à la section 4 →</button></div>
+</section>
+
+<section class="screen" id="s4">
+  <button class="crumb" data-home>← Menu de la journée</button>
+  <div class="sec-head"><div class="kicker">Section 3.4</div><h2>Laissez Render déployer une révision dont les tests passent</h2></div>
+
+<div class="card">
+  <details><summary>Rappelez-vous comment vous mettiez la version 2 en ligne</summary><p>Le dépôt contenait le code et le modèle. Render construisait le service à partir d’une révision du dépôt. Vous mesuriez ensuite le redémarrage.</p></details>
+  <p>L’<b>intégration continue (CI)</b> fait tourner les tests à chaque changement envoyé sur GitHub. Le <b>déploiement continu (CD)</b> publie automatiquement un changement qui a passé les contrôles. Le fichier <code>.github/workflows/tests.yml</code> installe Python 3.12 et appelle pytest.</p>
+  <ol>
+    <li>Dans le dépôt, ajoutez les fichiers du kit et votre test. Envoyez la branche <code>j3</code>. Dans l’onglet <b>Actions</b>, ouvrez <b>Vérifier le service</b> et notez le résultat de pytest.</li>
+    <li>Créez un nouveau service Render Docker pour la branche <code>j3</code>. Dans <b>Settings → Auto-Deploy</b>, choisissez <b>After CI Checks Pass</b>. Ouvrez <code>GET /</code> pour relever la révision qui répond.</li>
+    <li>Dans cette branche et ce service d’atelier, envoyez la modification temporaire utilisée en section 3.2. Vérifiez que GitHub affiche le test rouge. Vérifiez que Render n’a pas publié cette révision et que la précédente répond toujours. Annulez la modification et poussez une version qui repasse au vert.</li>
+    <li>Comparez la révision verte de GitHub à celle qui répond sur Render. Si le démarrage prend du temps, lisez les événements de déploiement avant de refaire un test.</li>
+  </ol>
+  <p>Vérifiez les réglages dans les guides de <a href="https://docs.github.com/en/actions/tutorials/build-and-test-code/python">GitHub Actions</a> et de <a href="https://render.com/docs/deploys#configuring-auto-deploys">Render</a>.</p>
+</div>
+<div class="wb"><label for="w3_ci">Collez le lien du passage GitHub Actions, puis indiquez la révision refusée et celle qui répond sur Render après correction.</label><textarea id="w3_ci" data-work="w3_ci" data-worklabel="Collez le lien du passage GitHub Actions, puis indiquez la révision refusée et celle qui répond sur Render après correction." rows="4"></textarea></div>
+  <div class="sec-status" data-sec="s4" data-need="Renseignez les deux résultats de la chaîne de déploiement."></div>
+  <div class="nav-foot"><button class="btn ghost" data-prev="s3">← Section précédente</button><button class="btn" data-next="s5">Passez à la section 5 →</button></div>
+</section>
+
+<section class="screen" id="s5">
+  <button class="crumb" data-home>← Menu de la journée</button>
+  <div class="sec-head"><div class="kicker">Section 3.5</div><h2>Importez les transactions dans Supabase et enregistrez les prédictions</h2></div>
+
+<div class="card">
+  <details><summary>Rappelez-vous ce que le registre de la journée 2 conserve</summary><p>Il conserve les versions du modèle et leurs fichiers. Aujourd’hui le journal conserve les appels qui ont eu lieu après le déploiement.</p></details>
+  <p><b>PostgreSQL</b> stocke des données dans des tables et permet de les lire avec SQL. <b>Supabase</b> héberge une base PostgreSQL. Vous importez les transactions historiques dans <code>jappo.transactions</code>. Le service écrit ses appels dans <code>jappo.evenements</code>.</p>
+  <ol>
+    <li>Créez un projet Supabase d’atelier. Ouvrez <b>Connect → Session pooler</b>. Copiez la chaîne de connexion avec le mot de passe du projet. Mettez <code>sslmode=require</code> dans la chaîne et définissez la variable <code>DATABASE_URL</code> dans votre terminal. Dans un terminal Bash, la commande ci-dessous vous permet de coller la chaîne sans l’afficher. Ne la copiez ni dans le dépôt ni dans votre carnet.</li>
+    <li>Créez les tables puis importez le petit lot. Relancez l’import du même lot et observez les lignes nouvellement ajoutées. Téléchargez ensuite le <a href="files/jappo_transactions.csv" download>CSV de référence de la journée 1</a> dans le dossier courant et importez-le.</li>
+  </ol>
+  <pre><code>read -rsp 'DATABASE_URL : ' DATABASE_URL
+export DATABASE_URL
+echo
+python importer.py --initialiser
+python importer.py donnees/jappo_lot_2026-12-04.csv --ecrire
+python importer.py jappo_transactions.csv --ecrire</code></pre>
+  <ol start="3">
+    <li>Dans Render, ajoutez <code>DATABASE_URL</code> aux variables d’environnement du service v3. Sur <code>GET /</code>, vérifiez <code>stockage_actif: true</code>. Envoyez une opération conforme et une opération refusée depuis <code>/docs</code>.</li>
+    <li>Dans le SQL Editor de Supabase, exécutez les deux requêtes ci-dessous. Relevez le nombre de transactions importées et les deux statuts d’API. Le journal garde la durée mesurée côté serveur avant l’écriture, la version du modèle et, quand elle existe, sa décision.</li>
+  </ol>
+  <pre><code>select count(*) from jappo.transactions;
+select code_http, count(*) from jappo.evenements
+where origine = 'api' group by code_http order by code_http;</code></pre>
+  <p>Si Render est encore en train de démarrer, lancez <code>python -m uvicorn demo:app</code> dans un terminal qui contient la même variable, puis vérifiez les deux statuts dans Supabase. Consultez le <a href="https://supabase.com/docs/guides/database/connecting-to-postgres">guide de connexion de Supabase</a>.</p>
+</div>
+<div class="wb"><label for="w3_bdd">Notez le nombre de lignes du premier et du second import et les statuts lus dans le journal. Indiquez si la démo ou le service Render a écrit ces statuts.</label><textarea id="w3_bdd" data-work="w3_bdd" data-worklabel="Notez le nombre de lignes du premier et du second import et les statuts lus dans le journal. Indiquez si la démo ou le service Render a écrit ces statuts." rows="4"></textarea></div>
+  <div class="sec-status" data-sec="s5" data-need="Renseignez la preuve d’import et la preuve de journalisation."></div>
+  <div class="nav-foot"><button class="btn ghost" data-prev="s4">← Section précédente</button><button class="btn" data-next="s6">Passez à la section 6 →</button></div>
+</section>
+
+<section class="screen" id="s6">
+  <button class="crumb" data-home>← Menu de la journée</button>
+  <div class="sec-head"><div class="kicker">Section 3.6</div><h2>Lisez les mesures dans le tableau de bord Streamlit</h2></div>
+
+<div class="card">
+  <details><summary>Retrouvez les deux statuts qui vous servent dans le journal</summary><p>200 correspond à une réponse de prédiction. 422 signale un refus du contrat. Les statuts 500 à 599 sont des erreurs côté serveur.</p></details>
+  <p><b>Streamlit</b> affiche les résultats d’un programme Python dans une page interactive. Le <b>p95 de latence</b> est la durée de la 95e observation sur 100 lorsque vous classez les durées de la plus courte à la plus longue. Sur les 40 événements de l’atelier, prenez la 38e durée classée.</p>
+  <p>Le <b>taux d’erreurs serveur</b> divise les réponses 5xx par tous les appels de la fenêtre. Douze erreurs sur quarante donnent 30%. Un refus 422 reste visible dans son propre compteur.</p>
+  <ol>
+    <li>Dans le terminal relié à la base, installez Streamlit puis chargez une référence fictive de 40 événements.</li>
+    <li>Lancez le tableau de bord. Choisissez <code>reference</code>. Lisez le nombre d’appels, le p95 en millisecondes et la médiane des montants, c’est-à-dire la valeur qui coupe les montants classés en deux moitiés. Passez à <code>api</code> pour voir les réponses de votre service.</li>
+  </ol>
+  <pre><code>python -m pip install -r requirements-monitoring.txt
+python simulation.py reference
+python -m streamlit run dashboard.py</code></pre>
+  <p>Laissez le tableau de bord ouvert. Il relit toutes les 15 secondes les 40 derniers événements de la série sélectionnée. Consultez <a href="https://docs.streamlit.io/develop/api-reference/execution-flow/st.fragment">la documentation de Streamlit</a> pour voir comment le panneau s’actualise.</p>
+</div>
+<div class="wb"><label for="w3_tableau">Pour la série de référence, donnez le nombre d’appels, le p95 en millisecondes et la médiane des montants en FCFA.</label><textarea id="w3_tableau" data-work="w3_tableau" data-worklabel="Pour la série de référence, donnez le nombre d’appels, le p95 en millisecondes et la médiane des montants en FCFA." rows="4"></textarea></div>
+  <div class="sec-status" data-sec="s6" data-need="Renseignez les mesures de référence dans votre carnet."></div>
+  <div class="nav-foot"><button class="btn ghost" data-prev="s5">← Section précédente</button><button class="btn" data-next="s7">Passez à la section 7 →</button></div>
+</section>
+
+<section class="screen" id="s7">
+  <button class="crumb" data-home>← Menu de la journée</button>
+  <div class="sec-head"><div class="kicker">Section 3.7</div><h2>Simulez un incident, une reprise et une dérive des données</h2></div>
+
+<div class="card">
+  <details><summary>Rappelez-vous où chercher quand le service répond lentement</summary><p>Lisez d’abord le p95 et le taux d’erreurs. Comparez ensuite les montants et les décisions aux résultats habituels.</p></details>
+  <p>Un <b>incident</b> est un problème qui empêche le service de fonctionner comme prévu. Une <b>dérive des données</b> est un changement dans les entrées reçues. Une dérive peut survenir pendant que le service continue de répondre. Pour l’atelier, l’alerte se déclenche dès 10% de réponses 5xx, un p95 de 250 ms, ou une variation d’au moins 20% du montant médian. Chaque calcul demande au moins 20 observations adaptées à la mesure.</p>
+  <div class="wb"><label for="w3_prediction">Prévoyez quel indicateur changera si les montants doublent alors que le serveur continue à répondre normalement.</label><textarea id="w3_prediction" data-work="w3_prediction" data-worklabel="Ma prévision avant de simuler la dérive" rows="3"></textarea></div>
+  <ol>
+    <li>Dans un terminal relié à la base, lancez <code>python surveillance.py incident --toutes-les 15</code>. Ce programme calcule les alertes automatiquement et enregistre leurs changements d’état. Dans Streamlit, choisissez <code>incident</code>.</li>
+    <li>Dans un autre terminal, exécutez <code>python simulation.py incident</code>. Attendez le passage de l’alerte. Relevez les statuts qui ont changé. Exécutez ensuite <code>python simulation.py incident --reprise</code> et vérifiez l’état après l’arrivée de 40 nouveaux événements.</li>
+    <li>Après la reprise, arrêtez la boucle d’incident avec Ctrl+C. Lancez <code>python surveillance.py derive --toutes-les 15</code>. Sélectionnez <code>derive</code> dans Streamlit, puis exécutez <code>python simulation.py derive</code> dans l’autre terminal. Attendez l’alerte et comparez la médiane avec <code>reference</code>. Dites ce que vous vérifieriez avant de juger la performance du modèle.</li>
+    <li>Écrivez un rapport court. Donnez le signal, la mesure avant et après, votre première action et le résultat qui vous permettrait de clore l’incident. Arrêtez la boucle locale avec Ctrl+C.</li>
+  </ol>
+  <details>
+    <summary>Ouvrez la simulation sur cette page si la base est indisponible</summary>
+    <p>Cette maquette reprend les lots fictifs du kit. Préparez votre prédiction ci-dessus, puis choisissez les séries et comparez les alertes. Dans votre carnet, indiquez que vos mesures viennent de la maquette.</p>
+    <div class="j3-links" id="j3-scenarios"><button class="btn small ghost" type="button" data-scene="reference">Lire la référence</button><button class="btn small ghost" type="button" data-scene="incident">Observer l’incident</button><button class="btn small ghost" type="button" data-scene="reprise">Observer la reprise</button><button class="btn small ghost" type="button" data-scene="derive">Observer la dérive</button></div>
+    <div class="srcnote j3-inspect" id="j3-indicators" aria-live="polite">Choisissez une série après avoir écrit votre prédiction.</div>
+  </details>
+  <details><summary>Examinez le même type de signal dans une bibliothèque</summary><p>Si le nombre de recherches en anglais double alors que le catalogue répond en 80 ms comme d’habitude, la clientèle a changé. Mesurez ensuite si elle trouve les documents recherchés avant de conclure que le moteur s’est dégradé.</p></details>
+  <div class="j3-links"><a class="btn ghost" href="journee3-suite.html">Ouvrir les exercices à reprendre après le cours</a></div>
+</div>
+<div class="wb"><label for="w3_incident">Écrivez le signal, la mesure avant et après, votre première action et votre critère de retour à la normale.</label><textarea id="w3_incident" data-work="w3_incident" data-worklabel="Écrivez le signal, la mesure avant et après, votre première action et votre critère de retour à la normale." rows="4"></textarea></div>
+  <div class="sec-status" data-sec="s7" data-need="Enregistrez votre prédiction et votre rapport d’incident."></div>
+  <div class="nav-foot"><button class="btn ghost" data-prev="s6">← Section précédente</button><button class="btn" data-next="s8">Passez à la section 8 →</button></div>
+</section>
+
+<section class="screen" id="s8">
+  <button class="crumb" data-home>← Menu de la journée</button>
+  <div class="sec-head"><div class="kicker">Section 3.8</div><h2>Vérifiez ce que vous pouvez expliquer sans les outils</h2></div>
+
+<div class="card">
+  <p>Répondez aux dix questions. Le quiz s’ouvre quand l’enseignant le lance et vous explique chaque réponse. Il sert à vous entraîner.</p>
+  <div class="qlock" id="quizLock"></div>
+  <div class="scorechip" id="scoreChip"></div>
+  <div id="quizBox"></div>
+  <div class="result" id="quizResult"><div class="big" id="quizScore">—</div><p id="quizMsg"></p></div>
+  <div class="j3-links"><a class="btn ghost" href="journee3-suite.html">Reprendre les exercices individuellement</a></div>
+</div>
+
+  <div class="sec-status" data-sec="s8" data-need="Terminez le quiz d’auto-évaluation."></div>
+  <div class="nav-foot"><button class="btn ghost" data-prev="s7">← Section précédente</button><button class="btn" data-home>Revenez au menu de la journée</button></div>
+</section>
+</div>
+<script src="journee3-config.js"></script>
+<script src="journee.js"></script>
+<script src="journee3-atelier.js"></script>
+<script src="/shared/config.js"></script>
+<script>if(window.AdminGate&&AdminGate.isUnlocked())window.COURSE_LOGIN_AUTO=false;</script>
+<script src="/shared/login.js" defer></script>
+<script src="/shared/progress.js" defer></script>
+<script src="courseprogress.js"></script>
+<script>CourseProgress.render({bar:document.getElementById('courseBar'),pct:document.getElementById('coursePct'),compact:true});</script>
+<script src="/shared/announce.js" defer></script>
+<script src="/shared/chat.js" defer></script>
+<script src="/shared/boardlink.js" defer></script>
+<script src="/track.js" defer></script>
+</body>
+</html>

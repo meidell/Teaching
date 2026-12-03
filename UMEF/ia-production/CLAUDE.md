@@ -286,3 +286,19 @@ zero-downtime redeploys, redeploys on every commit (render.com/docs/free, checke
   modele.py on a 0.1-CPU free instance — expect 30–90 s of training at every start on day 1's file).
 - Day 3 consequence: GitHub Actions on these repos (tests on every commit) → Render auto-deploys; the
   "canary" idea needs a second service or a flag in registre.json.
+
+## Journée 3 · vendredi 4 décembre 2026, 09h00–15h00
+
+La J2 reste le point de départ : les étudiants gardent le service v2, le
+registre et les artefacts. La page J3 ajoute huit sections et son carnet
+(`w3`). Le kit `files/service-v3.zip` reprend le code de
+`files/service-v3/` pour une branche `j3` et un deuxième service Render.
+Les essais croisés sont des vérifications convenues du contrat sur les
+opérations fictives. Le workflow pytest est dans le kit afin que chaque
+dépôt étudiant l’exécute avant son déploiement Render. Le schéma `jappo`
+sépare les transactions importées, le journal et les états d’alerte.
+Le lot du 4 décembre contient 4 lignes conformes et 6 refus. Les simulations
+écrivent une référence, un incident, une reprise et une dérive dans des
+séries distinctes des appels d’API. La maquette intégrée reprend les mêmes
+chiffres. Les diapositives portent les horaires détaillés, et les exercices
+de reprise restent individuels.
