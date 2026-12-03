@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<base href="/GBS/financial-modelling/">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Session 6 · Test Meridia’s valuation and defend a price · GBS</title>
+<meta name="description" content="Test Meridia’s valuation with a sensitivity grid, operating scenarios and listed logistics companies. Compare the ranges and defend a price per share.">
+<meta name="theme-color" content="#101F44">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+<link rel="stylesheet" href="/shared/themes/gbs.css">
+<link rel="stylesheet" href="finmod.css">
+<style>
+.tbl{overflow-x:auto;margin:8px 0 12px;}
+.tbl table{border-collapse:collapse;font-size:13px;min-width:100%;background:#fff;font-variant-numeric:tabular-nums;}
+.tbl th,.tbl td{border:1px solid var(--line);padding:5px 9px;text-align:right;vertical-align:top;white-space:nowrap;}
+.tbl th:first-child,.tbl td:first-child{text-align:left;white-space:normal;min-width:190px;}
+.tbl th{background:var(--surface);color:var(--navy);font-size:11.5px;}
+.tbl tr.tot td{font-weight:800;background:#FAFBFC;}
+.tbl tr.sec td{background:var(--surface);color:var(--navy);font-weight:800;font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;}
+.tbl td.bad{background:#FBE5E7;color:#9B2335;font-weight:800;}
+.tbl td.good{background:#E6F4EC;color:#2F855A;font-weight:800;}
+.tbl td.hl{background:#FFF0D6;font-weight:800;color:var(--navy);}
+.tbl td.src{text-align:left;white-space:normal;font-size:12px;color:var(--grey);min-width:220px;}
+.fact{background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:11px 14px;margin:8px 0;font-size:13.5px;line-height:1.55;}
+.fact b{color:var(--navy);}
+.chkrow{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:8px;align-items:center;padding:7px 0;border-top:1px dashed var(--line);font-size:13.5px;}
+.chkrow:first-child{border-top:none;}
+.chkrow input{font:inherit;font-size:13.5px;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;width:100%;}
+.chkrow .r{font-size:12.5px;font-weight:700;min-width:60px;}
+.chkrow.ok input{border-color:#2F855A;} .chkrow.ok .r{color:#2F855A;} .chkrow.no .r{color:#9B2335;}
+@media(max-width:560px){.chkrow{grid-template-columns:1fr 90px;}.chkrow .r{grid-column:1/-1;}}
+.drv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 12px;margin:10px 0;}
+.drv label{display:block;font-size:11.5px;font-weight:800;color:var(--navy);margin-bottom:3px;line-height:1.3;}
+.drv input,.drv select{width:100%;font:inherit;font-size:14px;border:1.5px solid var(--line);border-radius:9px;padding:7px 9px;background:#FFFBEA;color:#1F3FBF;}
+.memo{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0;font-size:13px;line-height:1.55;}
+.memo h4{font-size:13.5px;color:var(--navy);margin:12px 0 4px;} .memo h4:first-child{margin-top:0;}
+.memo .miss{color:#9B2335;font-weight:700;}
+.memo table{border-collapse:collapse;font-size:12px;} .memo td,.memo th{border:1px solid var(--line);padding:4px 8px;text-align:right;} .memo td:first-child,.memo th:first-child{text-align:left;}
+.memowrap{overflow-x:auto;}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;}
+.fx{font-family:Georgia,serif;font-size:14.5px;color:var(--navy);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 13px;margin:8px 0;overflow-wrap:anywhere;}
+.session-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin:14px 0;}
+.session-links a{color:var(--accent-deep);font-weight:700;}
+.banner .session-links a{color:var(--accent-bright);}
+.banner ol{margin:12px 0 0;padding-left:20px;}
+.grid-table th:first-child,.grid-table td:first-child{min-width:120px;}
+.grid-table td>button{display:block;width:100%;border:0;background:transparent;font:inherit;color:inherit;cursor:pointer;padding:5px 7px;}
+.grid-table td:has(>button){padding:0;}
+.grid-table button[aria-pressed="true"]{outline:2px solid var(--accent-deep);outline-offset:-2px;font-weight:800;}
+.valuation-ranges{display:grid;gap:8px;margin:12px 0;}
+.valuation-range{display:grid;gap:3px;font-size:13px;}
+.valuation-track{position:relative;height:10px;background:var(--surface);border-radius:8px;}
+.valuation-track>span,.valuation-track>b{position:absolute;background:var(--accent-deep);}
+.valuation-track>span{height:100%;border-radius:8px;}
+.valuation-track>b{top:-2px;width:3px;height:14px;background:var(--navy);transform:translateX(-50%);}
+.valuation-axis>div{display:flex;justify-content:space-between;color:var(--grey);font-size:12px;}
+</style>
+</head>
+<body data-course="finmod" data-module="w7">
+
+<div class="topbar">
+  <img class="logo" src="geneva-logo.svg" alt="Geneva Business School">
+  <span class="tb-sess">Session 06 · Thu 3 Dec</span>
+  <div class="cbar" id="cbar"></div>
+  <div class="tb-spacer"></div>
+  <span class="who" id="tbWho"></span>
+  <a class="home" href="week7-slides.html" target="_blank" rel="noopener">Slides</a>
+  <a class="home" href="index.html">← Course</a>
+</div>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="kick">Session 6 · Thursday 3 December 2026 · 18:45–20:45</div>
+    <h1>Test Meridia’s valuation and defend a price per share</h1>
+    <p class="lead">Boreal’s board has last session’s estimate of €3.38 per Meridia share. It wants to know how much that estimate can move and what evidence could make you revise it. This is Meridia’s value as a stand-alone business as of 31 December 2025.</p>
+    <ol>
+      <li>Calculate what happens when you change one or two valuation assumptions.</li>
+      <li>Compare three operating forecasts and benchmark Meridia against listed logistics companies.</li>
+      <li>Put the valuation ranges side by side and write the price you would defend to the board.</li>
+    </ol>
+    <div class="session-links"><a href="week6.html">Reopen Session 5</a><a href="week7-homework.html">Open the individual homework</a></div>
+  </div>
+
+  <div class="sprog">
+    <span class="lbl" id="spLbl">0 / 7</span>
+    <div class="track"><div class="fill" id="spFill"></div></div>
+    <span class="lbl" id="spPct">0%</span>
+  </div>
+
+  <div class="plan">
+    <h2>Follow the session in order</h2>
+    <ol>
+      <li><a href="#s1">Change one assumption in the base valuation.</a></li>
+      <li><a href="#s2">Change the discount rate and long-term growth together.</a></li>
+      <li><a href="#s3">Switch between three operating forecasts.</a></li>
+      <li><a href="#s4">Value Meridia using listed logistics companies.</a></li>
+      <li><a href="#s5">Compare the ranges and choose which evidence to trust.</a></li>
+      <li><a href="#s6">Complete the ten-question checkpoint.</a></li>
+      <li><a href="week7-homework.html">Hand in your individual recommendation.</a></li>
+    </ol>
+  </div>
+
+  <section class="step" id="s1">
+    <span class="tick">✓</span>
+    <h2>1. Change one assumption in the base valuation</h2>
+    <details><summary>Recall what we used to value Meridia in Session 5</summary><p>We discounted the cash Meridia expects to generate for both lenders and shareholders. That is the <b>free cash flow to the firm (FCFF)</b>. The <b>weighted average cost of capital (WACC)</b> combines the costs of debt and equity and is the rate used to discount that cash.</p></details>
+    <p>Meridia’s forecast ends in FY2030. The <b>terminal value</b> estimates what the business is worth at the end of FY2030 from the cash it generates after that date. Boreal’s board wants to see what happens if that cash grows faster or slower.</p>
+    <div class="fact"><b>Work through the base case.</b> At 7.59% WACC and 2.00% long-term growth, FY2030 FCFF of €12.04 million grows to about €12.28 million in FY2031. Divide €12.28 million by 0.0759 − 0.02. The terminal value is about €219.69 million at the end of FY2030. Discount it by five years and add €42.66 million of discounted FY2026–FY2030 cash flows. Subtract €60 million of net debt and divide by 40 million shares. The result is €3.38 per share using the unrounded inputs.</div>
+    <p>A <b>one-way sensitivity</b> measures how a result changes when you change one input and hold the other inputs fixed.</p>
+    <div class="cap"><label for="prediction">Predict what happens to the price per share if growth rises from 2.00% to 3.00% and WACC stays at 7.59%.</label><input type="text" id="prediction" data-work="w7_prediction" data-worklabel="W7 · My prediction when growth rises"></div>
+    <div class="drv"><div><label for="one-growth">Set long-term annual growth (%)</label><input id="one-growth" type="number" value="2" step="0.25"></div></div>
+    <div id="one-result" class="fact" aria-live="polite"></div>
+    <details><summary>Try the same calculation for a retailer</summary><p>A retailer expects €2 million of cash in the first year beyond its forecast. At a 9% discount rate and 1% annual growth, its terminal value at the end of the forecast is €2 million ÷ (0.09 − 0.01) = €25 million. Hold that first-year cash flow fixed and raise growth to 2%. The result is €28.57 million.</p></details>
+    <div class="fact" id="check-one"></div>
+    <button class="btn" type="button" data-complete="s1">Save my prediction and continue</button>
+    <div class="savenote" id="note-s1" aria-live="polite"></div>
+  </section>
+
+  <section class="step" id="s2">
+    <span class="tick">✓</span>
+    <h2>2. Change WACC and growth together</h2>
+    <details><summary>Recall what the one-way test held fixed</summary><p>The forecast cash flows and the discount rate stayed at their base values. Only long-term growth changed.</p></details>
+    <p>A <b>two-way sensitivity table</b> recalculates the same result for each pair of values for two inputs. Boreal wants to see what happens if the discount rate rises and growth falls at the same time.</p>
+    <div class="fact"><b>Calculate one cell by hand.</b> At 8.59% WACC and 1.00% growth, FY2031 FCFF rounds to €12.16 million. Divide the unrounded cash flow by 0.0859 − 0.01. Discount the terminal value for five years at 8.59%. Discount each forecast cash flow at 8.59% too. After debt and shares, the cell shows €2.19 per share.</div>
+    <p>Put <b>WACC down the rows</b> and <b>growth across the columns</b>. Predict which corner gives the lowest value, then click that cell and the centre cell. In a spreadsheet data table with this layout, the row input is the growth cell and the column input is the WACC cell.</p>
+    <div class="cap"><label for="corner">Write which corner you expect to give the lowest price and why.</label><input type="text" id="corner" data-work="w7_corner" data-worklabel="W7 · My sensitivity corner prediction"></div>
+    <div class="drv">
+      <div><label for="grid-wacc">Set the middle WACC (%)</label><input id="grid-wacc" type="number" value="7.59" step="0.25"></div>
+      <div><label for="grid-growth">Set the middle annual growth (%)</label><input id="grid-growth" type="number" value="2" step="0.25"></div>
+    </div>
+    <button class="btn small ghost" id="reset-grid" type="button">Reset the grid to Meridia’s base inputs</button>
+    <div class="tbl grid-table" id="grid"></div>
+    <div id="grid-result" class="fact" aria-live="polite"></div>
+    <details><summary>Read a second grid for a hotel</summary><p>Use €3 million for first-year cash beyond the forecast. The terminal value at 10% WACC and 2% growth is €37.50 million. In the same WACC row, raising growth to 3% gives €42.86 million. The business, date and row are the same. Only the growth column changes.</p></details>
+    <div class="fact" id="check-grid"></div>
+    <button class="btn" type="button" data-complete="s2">Save my sensitivity reading and continue</button>
+    <div class="savenote" id="note-s2" aria-live="polite"></div>
+  </section>
+
+  <section class="step" id="s3">
+    <span class="tick">✓</span>
+    <h2>3. Change the operating forecast with one switch</h2>
+    <details><summary>Recall which numbers changed in the grid</summary><p>Every cell changed WACC, long-term growth, or both. The five annual operating cash flows came from the same base forecast.</p></details>
+    <p>A <b>scenario</b> changes a group of assumptions that describe one possible business outcome. A single switch chooses the corresponding set of operating inputs and sends the whole forecast to the valuation.</p>
+    <p>Meridia’s lender expects fewer new pallets, slimmer margins and slower collections. In the lender case FY2026 FCFF drops to €3.38 million from €9.19 million in the base case. At 7.59% WACC and 2.00% growth, the lender case values equity at €2.27 per share.</p>
+    <p>Predict why the expansion case can produce a higher value even though Meridia invests a larger share of revenue in its facilities. Then select all three cases. Look for the changes in FY2026 and FY2030 cash flow. Use the base case and lender case from Session 5 and the new expansion assumptions shown here. The discount rate, long-term growth, opening net debt and share count stay fixed.</p>
+    <div class="drv"><div><label for="scenario">Choose the operating forecast</label><select id="scenario"><option value="base">Base case</option><option value="lender">Lender case</option><option value="expansion">Expansion case</option></select></div></div>
+    <div class="tbl" id="scenario-table"></div>
+    <div id="scenario-result" class="fact" aria-live="polite"></div>
+    <details><summary>Apply a scenario switch to a bakery</summary><p>A bakery’s base case sells 100 loaves per day at €4 each. A cautious case sells 80 at €3.80 each, so daily revenue falls from €400 to €304. A scenario switch replaces both inputs together. The revenue formula still multiplies loaves by price.</p></details>
+    <div class="fact" id="check-scenario"></div>
+    <button class="btn" type="button" data-complete="s3">Save my scenario check and continue</button>
+    <div class="savenote" id="note-s3" aria-live="polite"></div>
+  </section>
+
+  <section class="step" id="s4">
+    <span class="tick">✓</span>
+    <h2>4. Value Meridia using listed logistics companies</h2>
+    <details><summary>Recall what we subtract before dividing by shares</summary><p>Subtract net debt from enterprise value to find equity value. Meridia’s starting net debt is €60 million and it has 40 million shares in the case.</p></details>
+    <p>A <b>listed comparable</b> is a company whose shares trade publicly and whose business can help us judge a private company’s value. <b>Enterprise value (EV)</b> measures the value of the operations. For this exercise, estimate it as the market value of shareholders’ equity plus net debt. <b>EBITDA</b> is earnings before interest, tax, depreciation and amortisation. Dividing EV by annual EBITDA tells you how many times that year’s EBITDA the whole business is valued at.</p>
+    <div class="fact"><b>Calculate the DHL Group row.</b> Multiply €46.73 per share by about 1,119.24 million shares outside treasury. Add €21,516 million of net debt. Divide by FY2025 EBITDA of €10,964 million, which is €6,103 million of operating profit plus €4,861 million of depreciation and amortisation. The approximate multiple is 6.73×.</div>
+    <p>Predict whether all three companies deserve equal weight before you reveal the ratios. Divide each company’s EV by its own EBITDA, using its own currency in both parts of the ratio. Apply a ratio to Meridia’s FY2026 base EBITDA of €30.99 million. Subtract Meridia’s €60 million of net debt and divide by 40 million shares. Using trailing peer earnings with Meridia’s next-year forecast makes this a screening comparison.</p>
+    <button class="btn small ghost" id="toggle-peers" type="button" aria-expanded="false">Show the ratios and Meridia values</button>
+    <div class="tbl" id="peer-table"></div>
+    <ul>
+      <li>DHL Group includes express parcels, forwarding and warehousing. Read the <a href="https://reporting-hub.group.dhl.com/2025-fy/en/the-company/key-figures/">2025 stock data and net debt</a>, <a href="https://reporting-hub.group.dhl.com/2025-fy/en/consolidated-financial-statements/notes-to-the-consolidated-financial-statements-of-deutsche-post-ag/balance-sheet-disclosures/">treasury shares</a> and <a href="https://reporting-hub.group.dhl.com/2025-fy/en/consolidated-financial-statements/notes-to-the-consolidated-financial-statements-of-deutsche-post-ag/segment-reporting-disclosures/">depreciation and amortisation</a>.</li>
+      <li>Kuehne+Nagel has global air and sea forwarding. Its net debt here adds CHF 874 million of borrowings, CHF 614 million of short-term debt and CHF 2,469 million of leases, then subtracts CHF 750 million of cash. Read the <a href="https://2025-annual-report.kuehne-nagel.com/annual-report/corporate-governance/group-structure-and-shareholders">2025 market capitalisation</a>, <a href="https://2025-annual-report.kuehne-nagel.com/annual-report/consolidated-financial-statements-2025/balance-sheet">balance sheet</a> and <a href="https://2025-annual-report.kuehne-nagel.com/annual-report/consolidated-financial-statements-2025/income-statement">EBITDA</a>.</li>
+      <li>DSV includes Schenker only from the 2025 acquisition date in its reported-year earnings. The year-end equity and debt already reflect the deal. This row uses EBITDA before special items. Read the <a href="https://investor.dsv.com/static-files/473ce9ab-291b-42fc-90d0-bff4ee07e4f6">2025 annual report</a>, especially the shareholder and financial performance sections.</li>
+    </ul>
+    <p>The simplified EV estimates use net debt including leases and omit other adjustments such as minority interests. Meridia is a much smaller cold-storage operator. This retrospective comparison uses 2025 reports published after year-end. In a live valuation, record what information was available on the valuation date.</p>
+    <details><summary>Apply a similar multiple to a software company</summary><p>A listed software company has €72 million of enterprise value and €9 million of EBITDA, so it trades at 8×. With €5 million of EBITDA, a smaller candidate would have €40 million of enterprise value at that multiple. If it has €8 million of net debt, the implied equity value is €32 million.</p></details>
+    <div class="fact" id="check-peer"></div>
+    <button class="btn" type="button" data-complete="s4">Save my comparable-company check and continue</button>
+    <div class="savenote" id="note-s4" aria-live="polite"></div>
+  </section>
+
+  <section class="step" id="s5">
+    <span class="tick">✓</span>
+    <h2>5. Compare the ranges on one scale</h2>
+    <details><summary>Recall the difference between a peer multiple and an exit multiple</summary><p>The peer multiple gives a value for Meridia today using its FY2026 earnings. An exit multiple gives a terminal value at the end of FY2030 using FY2030 earnings. You discount that terminal value back to the valuation date.</p></details>
+    <p>A <b>football field chart</b> draws one price range for each method on a common scale. The line shows the low and high estimates. The marker shows the base estimate or the middle peer estimate. The ends come from your selected inputs and do not carry a probability.</p>
+    <p>The rate-and-growth range holds the base cash flows fixed and uses WACC from 6.59% to 8.59% and long-term growth from 1.00% to 3.00%. The operating range holds WACC and growth fixed. The exit range uses 8× to 10× FY2030 EBITDA, with Session 5’s 9.1× as the reference. The peer range spans all three listed companies.</p>
+    <div id="football" aria-hidden="true"></div>
+    <div class="tbl" id="range-table"></div>
+    <p>Choose a range that fits the evidence you trust. Write what you would verify before allowing the board to move toward the top of that range. For example, you could ask whether the growth rate is supported by enough investment after FY2030.</p>
+    <div class="cap"><label for="judgement">Which range would you put first in the board paper, and why?</label><textarea id="judgement" data-work="w7_judgement" data-worklabel="W7 · The valuation evidence I trust"></textarea></div>
+    <details><summary>Compare two ranges for a hotel</summary><p>A hotel’s cash-flow model gives €8–€10 per share. Listed hotel operators imply €10–€14. The analysts investigate differences in property ownership and reinvestment before deciding how much weight each range deserves.</p></details>
+    <div class="fact" id="check-range"></div>
+    <button class="btn" type="button" data-complete="s5">Save my reading of the ranges and continue</button>
+    <div class="savenote" id="note-s5" aria-live="polite"></div>
+  </section>
+
+  <section class="step" id="s6">
+    <span class="tick">✓</span>
+    <h2>6. Check the calculations before you recommend a price</h2>
+    <p>Answer all ten questions. Type numbers without a currency sign and round to two decimals. After you check your answers, use the feedback to correct any number you missed.</p>
+    <div id="checkpoint"></div>
+    <div class="btn-row"><button class="btn" type="button" data-complete="s6">Check my ten answers</button><a class="btn ghost" href="week7-homework.html">Open the individual homework</a></div>
+    <div class="savenote" id="note-s6" aria-live="polite"></div>
+  </section>
+
+  <div class="foot">
+    <div id="whoami"></div>
+    <details id="valuation-terms"><summary>Review the valuation terms used in this lesson</summary>
+      <p><b>WACC</b> is the rate used to discount operating cash flows. <b>Long-term growth</b> is the annual growth assumed after FY2030. <b>FCFF</b> is the cash available to both lenders and shareholders. <b>EV</b> is the value of the operating business. <b>EBITDA</b> is earnings before interest, tax, depreciation and amortisation.</p>
+    </details>
+    <a href="index.html">← Return to the course</a>
+    <p>Meridia Cold and Boreal Logistics are fictional. The peer figures come from the companies’ 2025 annual reports and are used here as a dated classroom comparison.</p>
+  </div>
+</div>
+<script src="courseprogress.js"></script>
+<script src="/shared/config.js"></script>
+<script src="/shared/login.js" defer></script>
+<script src="/shared/progress.js" defer></script>
+<script src="/shared/announce.js" defer></script>
+<script src="/shared/chat.js" defer></script>
+<script src="valuation7.js" defer></script>
+<script src="week7-work.js" defer></script>
+<script src="/track.js" defer></script>
+</body>
+</html>

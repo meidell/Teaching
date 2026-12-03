@@ -42,7 +42,7 @@ window.CourseProgress=(function(){
     {mod:'w4',  short:'W4', name:'Week 04 · The three statements, linked',    total:7, live:true, href:'week4.html'},
     {mod:'w5',  short:'W5', name:'Week 05 · Forecast, plug, circularity',     total:7, live:true, href:'week5.html'},
     {mod:'w6',  short:'W6', name:'Week 06 · Free cash flow, honestly',        total:6, live:true, href:'week6.html'},
-    {mod:'w7',  short:'W7', name:'Week 07 · The number you would defend',     total:6, live:false},
+    {mod:'w7',  short:'W7', name:'Week 07 · Test Meridia’s valuation',       total:7, live:true, href:'week7.html'},
     {mod:'w8',  short:'W8', name:'Week 08 · Sources, uses, and who pays',     total:6, live:false},
     {mod:'w9',  short:'W9', name:'Week 09 · Accretion or dilution',           total:6, live:false},
     {mod:'w10', short:'W10',name:'Week 10 · The LBO, on paper',               total:6, live:false},

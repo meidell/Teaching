@@ -316,3 +316,12 @@ archetype: `finmod.css` = `bi.css` + additions at the END; `courseprogress.js`
   DOWN for the bakery, UP for Meridia); EV − net debt 450.0 = 1,531.2. Part 5 = the Session 4 homework
   answers. Meridia only with FY2025 (FCF 9.28) and the method. "▶ Slides" in week6.html's top bar; hub card
   has `slides` and `bring`.
+
+- **Session 6 (3 Dec 2026, module `w7`)** continues the €3.38 Session 5 DCF.
+  The lecture is `week7-slides.html`; `week7.html` has the five worked
+  sections and checkpoint; `week7-homework.html` has the individual
+  recommendation (`w7_memo`). Both pages share seven progress steps.
+  `valuation7.js` carries the operating forecasts and 2025 DHL Group,
+  Kuehne+Nagel and DSV figures. The lesson links the original reports.
+  The hub now shows the actual dates of Sessions 5 and 6. Session 7 has
+  no confirmed date in the hub.
