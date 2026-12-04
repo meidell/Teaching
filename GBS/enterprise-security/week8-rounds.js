@@ -1,15 +1,4 @@
 /* The same fictional updates appear on the projector and in the team workbook. */
-window.ESCWA_NIST_PRACTICE = {
-  situation: 'At Arvane’s terminal, Truck 1 is ready to leave. The electronic list says its cargo has been cleared. The signed shift sheet has no clearance for it. If the truck waits, it may miss its delivery slot. You can make one call before you give the driver a decision.',
-  checks: [
-    'Call the terminal supervisor to check the signed records',
-    'Call IT to check when the electronic list was last updated',
-    'Call the duty manager to decide whether other departures should wait'
-  ],
-  update: 'The terminal supervisor finds a separate signed clearance for Truck 1. IT confirms the electronic list is showing yesterday’s records. Truck 2 is also ready to leave. Its only clearance is on the electronic list.',
-  task: 'Decide what happens to each truck. Name the evidence you used and the person who can authorise a departure.'
-};
-
 window.ESCWA_ROUNDS = [
   {
     hour: 0, time: 'Friday, 17:00 Geneva time', step: 's2',
