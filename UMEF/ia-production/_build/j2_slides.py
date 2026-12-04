@@ -134,23 +134,21 @@ SLIDES = [
       + out("Fichier modele-1.0.0.joblib : 3933 ko · empreinte d56d4d94c80c9366 …\nEntraîner : 3.4 s · charger : 0.012 s · écart maximal : 0.0")),
     S("keep", "Étape 4", "Ce qu’il faut retenir",
       '<ul><li>Charger un fichier prend quelques millisecondes ; entraîner prend des secondes. Le serveur de vendredi payait cela à chaque démarrage.</li>'
-      '<li>Notez la taille de ce fichier. Vous la comparerez à celle de la seconde forêt.</li>'
+      '<li>La forêt pèse 4 Mo (cent arbres) ; la régression logistique, 2 ko.</li>'
       '<li>L’écart entre le modèle rechargé et le modèle en mémoire est exactement 0 : le fichier <b>est</b> le modèle.</li>'
       '<li>L’empreinte change dès qu’un octet change : deux fichiers de même empreinte sont le même modèle.</li></ul>'),
     S("do", "Étape 5", "Une seconde version, le registre, la promotion",
-      '<ul><li>Entraînez la seconde forêt avec 30 arbres et au moins 10 opérations d’entraînement par feuille. Une feuille est le groupe final d’un arbre.</li>'
-      '<li>Essayez un seuil de 0,60. Vérifiez sur la semaine de test que la forêt bloque au plus 100 clients honnêtes.</li>'
+      '<ul><li>Un second modèle qui diffère par au moins une chose : ici la régression logistique, seuil 0,9.</li>'
       '<li><code>enregistrer()</code> écrit <code>modele-1.1.0.joblib</code> et rend l’entrée du registre : version, fichier, empreinte, date, seuil, fraudes bloquées, clients honnêtes bloqués, stade.</li>'
       '<li><code>promouvoir(version)</code> met <code>"production"</code> sur une version, <code>"archive"</code> sur les autres, et écrit <code>registre.json</code>.</li>'
       '<li>Remplacez les <code>...</code>, choisissez la version à promouvoir, exécutez.</li></ul>'),
     S("sol", "Étape 5", "Solution",
       code('    joblib.dump(art, fichier)\n    ...\n            "empreinte": hashlib.sha256(open(fichier, "rb").read()).hexdigest(),\n\ndef promouvoir(version):\n    for e in REGISTRE:\n        e["stade"] = "production" if e["version"] == version else "archive"\n    with open("registre.json", "w") as f:\n        json.dump(REGISTRE, f, indent=1)\n\npromouvoir("1.1.0")', True)
-      + '<p>Exemple sur la semaine de test Jàppo Pay du 25 au 30 octobre 2026.</p>'
-      + out("version                 modele  seuil  fraudes_bloquees  honnetes_bloques      stade\n  1.0.0 RandomForestClassifier    0.4                15                78    archive\n  1.1.0 RandomForestClassifier    0.6                14                59 production")),
+      + out("version                 modele  seuil  fraudes_bloquees  honnetes_bloques      stade\n  1.0.0 RandomForestClassifier    0.4                15                77    archive\n  1.1.0     LogisticRegression    0.9                14                77 production")),
     S("do", "Étape 5", "Écrivez quelle version vous mettez en production, et pourquoi",
       '<p>Dans le champ sous la fenêtre : ce qui change entre 1.0.0 et 1.1.0, les deux comptes de chacune sur la semaine de test, la taille de chaque fichier, et votre choix avec la raison.</p>'
       '<p>Les deux choix se défendent. Ce qui compte : la raison est écrite avec les nombres.</p>'
-      '<p>Par exemple, la forêt 1.1.0 bloque une fraude de moins et 19 clients honnêtes de moins que la version 1.0.0 sur cette semaine de test. Expliquez quelle conséquence pèse le plus dans votre choix.</p>'),
+      '<p>Exemple : « 1.1.0 : une fraude de moins sur 57 (pas une différence sûre), un fichier deux mille fois plus petit, une réponse deux fois plus rapide, des poids que je peux expliquer. »</p>'),
     S("keep", "Étape 5", "Ce qu’il faut retenir",
       '<ul><li>Un <b>registre</b> dit quelles versions existent, ce que chacune vaut, et laquelle répond aux clients.</li>'
       '<li><b>Une seule</b> version en production, sinon la question « quel modèle répond ? » n’a plus de réponse.</li>'
@@ -165,7 +163,7 @@ SLIDES = [
       '<li>La réponse porte la <b>version</b> qui a répondu.</li></ul>'),
     S("sol", "Étape 6", "Solution",
       code('    entree = [e for e in registre if e["stade"] == "production"][0]\n    return joblib.load(entree["fichier"])\n\nART = charger_production()\n\ndef predire_v2(operation):\n    manquants = [c for c in VARIABLES_BRUTES if c not in operation]\n    if manquants:\n        return {"erreur": "champs manquants : " + ", ".join(manquants), "version": ART["version"]}\n    X = preparer(pd.DataFrame([operation]))\n    if list(X.columns) != ART["variables"]:\n        return {"erreur": "variables inattendues : " + ", ".join(map(str, X.columns)), "version": ART["version"]}\n    p = float(ART["modele"].predict_proba(X)[0, 1])\n    return {"probabilite_fraude": round(p, 3),\n            "decision": "bloquer" if p >= ART["seuil"] else "accepter",\n            "version": ART["version"]}', True)
-      + out("{'probabilite_fraude': 0.666, 'decision': 'bloquer', 'version': '1.1.0'}\n{'probabilite_fraude': 0.027, 'decision': 'accepter', 'version': '1.1.0'}\nTous les tests passent · version servie : 1.1.0")),
+      + out("{'probabilite_fraude': 0.991, 'decision': 'bloquer', 'version': '1.1.0'}\n{'probabilite_fraude': 0.034, 'decision': 'accepter', 'version': '1.1.0'}\nTous les tests passent · version servie : 1.1.0")),
     S("do", "Étape 7", "La page exécute votre modele.py dans un espace vide",
       '<ol><li>Cliquez sur <b>Assembler et tester modele.py</b> : la page colle votre étape 2 et votre étape 6, affiche le fichier et l’exécute dans un espace <b>vide</b> : aucune variable du matin, seulement vos fichiers. C’est la situation du serveur.</li>'
       '<li>Rouge : le message nomme la variable du matin utilisée par erreur. Corrigez l’étape 2 ou 6, pas la fenêtre 7.</li>'
