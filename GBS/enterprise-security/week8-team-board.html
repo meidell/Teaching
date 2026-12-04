@@ -17,7 +17,11 @@ body{background:var(--navy-surface);color:#fff;}
 .button,.nav select{font:inherit;font-size:15px;font-weight:750;color:var(--navy);background:#fff;border:1px solid transparent;border-radius:8px;padding:7px 11px;}
 .button{cursor:pointer;}
 .button:disabled{opacity:.45;cursor:default;}
+.button.winner-pick{background:var(--accent-bright);}
 .bar a{color:var(--accent-bright);}
+.winner{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--accent-bright);color:var(--navy);border-radius:12px;padding:12px 18px;margin-bottom:14px;}
+.winner[hidden]{display:none;}
+.winner strong{font-size:clamp(20px,3vw,32px);}
 #report,.empty{background:#fff;color:var(--ink);border-radius:14px;padding:clamp(16px,4vw,36px);}
 #report h1{font-size:clamp(30px,5vw,54px);margin-bottom:10px;}
 #report h2{font-size:clamp(21px,3vw,32px);margin:16px 0 4px;}
@@ -40,10 +44,15 @@ body{background:var(--navy-surface);color:#fff;}
       <button class="button" id="next" type="button">Next →</button>
       <button class="button" id="refresh" type="button">Refresh</button>
       <button class="button" id="fullscreen" type="button">Full screen</button>
+      <button class="button winner-pick" id="pickWinner" type="button" hidden>Show as winner</button>
     </div>
   </header>
   <p id="boardStatus" role="status">Opening the Session 8 team reports…</p>
   <div id="signIn" class="empty" hidden></div>
+  <aside class="winner" id="winner" hidden>
+    <strong id="winnerLabel" role="status"></strong>
+    <button class="button" id="clearWinner" type="button">Clear winner</button>
+  </aside>
   <article id="report" aria-label="Selected team report" hidden></article>
 </main>
 <script src="/shared/config.js"></script>
@@ -57,6 +66,9 @@ body{background:var(--navy-surface);color:#fff;}
   const report = $('report');
   const status = $('boardStatus');
   const root = CourseConfig.DB + '/escwa';
+  const winnerKey = 'escwa_w8_tv_winner';
+  let winner = '';
+  try { winner = sessionStorage.getItem(winnerKey) || ''; } catch {}
   let records = new Map();
   let displayed = null;
   let loading = false;
@@ -89,6 +101,12 @@ body{background:var(--navy-surface);color:#fff;}
     const entry = records.get(select.value);
     $('prev').disabled = select.selectedIndex <= 1;
     $('next').disabled = select.selectedIndex >= select.options.length - 1;
+    $('pickWinner').hidden = !entry;
+    $('pickWinner').disabled = Boolean(entry && select.value === winner);
+    $('pickWinner').textContent = entry ? 'Show Team ' + select.value + ' as winner' : 'Show as winner';
+    $('winner').hidden = !records.has(winner);
+    const winnerLabel = records.has(winner) ? 'Team ' + winner + ' wins the tabletop' : '';
+    if ($('winnerLabel').textContent !== winnerLabel) $('winnerLabel').textContent = winnerLabel;
     report.hidden = !entry;
     if (entry === displayed) return;
     displayed = entry;
@@ -187,6 +205,23 @@ body{background:var(--navy-surface);color:#fff;}
   $('prev').addEventListener('click', () => move(-1));
   $('next').addEventListener('click', () => move(1));
   $('refresh').addEventListener('click', refresh);
+  function setWinner(team) {
+    winner = team;
+    try {
+      if (team) sessionStorage.setItem(winnerKey, team);
+      else sessionStorage.removeItem(winnerKey);
+    } catch {}
+    show();
+  }
+  $('pickWinner').addEventListener('click', () => {
+    if (!records.has(select.value)) return;
+    setWinner(select.value);
+    window.scrollTo(0, 0);
+  });
+  $('clearWinner').addEventListener('click', () => {
+    setWinner('');
+    if (!$('pickWinner').hidden) $('pickWinner').focus();
+  });
   $('fullscreen').addEventListener('click', async () => {
     try { await document.documentElement.requestFullscreen(); } catch {}
   });
