@@ -68,7 +68,7 @@ course messages). Jan Erik + Claude Code are the coding Developers; capacity six
 items and one round of corrections per sprint. **Four sprints**: 5→12 Dec, 12→19 Dec,
 19 Dec→9 Jan, 9→16 Jan (16 Jan = the site shown to the client). The client's hidden
 answers, the stakeholders and the surprise messages per sprint:
-`_private/camj-client-enseignant.md`. ⚠ **Not yet aligned**: `projet.html` (still the
+`_private/camj-client-enseignant.md`. The site itself lives OUTSIDE this repo: `~/Documents/Sites/CAMJ Site`, private repo github.com/meidell/camj-site, a Render static site publishing `site/` (its own `CLAUDE.md` holds the build rules). Weekly rhythm (on the page): brief Saturday evening, delivery Tuesday, corrections until Thursday evening, final delivery Friday. ⚠ **Not yet aligned**: `projet.html` (still the
 tracker), the hub's three-sprint panel, `courses.json` desc, and the sprint
 sections of J3–J6 (they still speak of the tracker and three sprints).
 
