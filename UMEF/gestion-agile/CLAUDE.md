@@ -16,9 +16,7 @@ the root `CLAUDE.md`; read that first.
   (`journee.js`, `agile.css` = mlops.css, `courseprogress.js`, `presence.js`,
   `exercises.js`, `answers.js`, `lang.js`, `admin.html`; teams organise
   their project work in Jira and Miro). Pages `journeeN.html`, module ids `w1…w6`, progress keys
-  `mpm503_wN_progress_v1`. **Every 90-min block opens on a simulation, a game
-  or a demonstration, then the team applies it to its REAL project** (the
-  syllabus, §1 and §7). Section modes: `do` (🎲 simulation / 🛠 atelier),
+  `mpm503_wN_progress_v1`. The syllabus (§1 and §7) calls for simulations or demonstrations followed by application to the project. Day 2 uses theory followed by an exercise in each half of the day. Section modes: `do` (🎲 simulation / 🛠 atelier),
   `co` (🔁 mise en commun — written out in full, "if it does not take place,
   read it"), `quiz`. ⚠ **No `min` on sections, no `#dayTl`, no section
   timings** (WRITING.md rule 7); the only `.timer`s are the rules of the two
@@ -48,6 +46,23 @@ the root `CLAUDE.md`; read that first.
   Atlassian has renamed them, fix the eight `buildSteps` strings.
 - **Writing**: WRITING.md. Every case figure carries its source and year and a
   labelled indicative rate (1 £ = 1,15 €, 1 $ = 0,90 €).
+
+## Course sequence as of 4 December 2026
+
+Day 2 now teaches Scrum before the project uses user stories. In the morning,
+students work through the pillars, values, accountabilities, artifacts and
+commitments, then reconstruct a sprint plan and interpret a failed test. In the
+afternoon, they study the events, rehearse a full sprint, launch their real Sprint 1
+with simple backlog items, and take the ten-question Scrum checkpoint. The project
+sprint dates are unchanged.
+
+Day 3 opens with the Sprint 1 review and retrospective, then continues with the
+former Day 2 material on stories, mapping, estimation, forecasting and Kanban. It
+ends with Sprint 2 planning around the contractual milestone. Day 4 starts with
+three preparatory sections on predictive planning, its application to the project,
+and the governance frameworks. Day 5 accepts Sprint 1 without a points estimate
+and compares only sprints with points. The historical notes below describe the
+previous sequence.
 
 ## What is built (24 Nov 2026)
 
