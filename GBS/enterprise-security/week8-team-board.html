@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/GBS/enterprise-security/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, follow">
+<title>Team reports · Session 8 · IIG</title>
+<link rel="stylesheet" href="/shared/themes/iig.css">
+<link rel="stylesheet" href="esc.css">
+<style>
+body{background:var(--navy-surface);color:#fff;}
+.wrap{max-width:1120px;}
+.bar,.nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.nav[hidden]{display:none;}
+.bar{justify-content:space-between;margin-bottom:15px;}
+.button,.nav select{font:inherit;font-size:15px;font-weight:750;color:var(--navy);background:#fff;border:1px solid transparent;border-radius:8px;padding:7px 11px;}
+.button{cursor:pointer;}
+.button:disabled{opacity:.45;cursor:default;}
+.bar a{color:var(--accent-bright);}
+#report,.empty{background:#fff;color:var(--ink);border-radius:14px;padding:clamp(16px,4vw,36px);}
+#report h1{font-size:clamp(30px,5vw,54px);margin-bottom:10px;}
+#report h2{font-size:clamp(21px,3vw,32px);margin:16px 0 4px;}
+#report p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(17px,2.1vw,26px);}
+#report details{border-top:1px solid var(--line);padding:12px 0;}
+#report summary{cursor:pointer;font-size:clamp(17px,2.1vw,23px);font-weight:750;color:var(--navy);}
+#report details h3{font-size:clamp(16px,1.8vw,21px);margin-top:10px;}
+#boardStatus{font-size:14px;color:var(--accent-bright);margin:7px 0 14px;}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;}
+:fullscreen .bar a,:fullscreen #fullscreen{display:none;}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="bar">
+    <a href="week8.html">← Session 8</a>
+    <div class="nav" id="controls" hidden>
+      <button class="button" id="prev" type="button">← Previous</button>
+      <select id="team" aria-label="Select a team"></select>
+      <button class="button" id="next" type="button">Next →</button>
+      <button class="button" id="refresh" type="button">Refresh</button>
+      <button class="button" id="fullscreen" type="button">Full screen</button>
+    </div>
+  </header>
+  <p id="boardStatus" role="status">Opening the Session 8 team reports…</p>
+  <div id="signIn" class="empty" hidden></div>
+  <article id="report" aria-label="Selected team report" hidden></article>
+</main>
+<script src="/shared/config.js"></script>
+<script src="/shared/fb-auth.js"></script>
+<script src="week8-rounds.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const select = $('team');
+  const report = $('report');
+  const status = $('boardStatus');
+  const root = CourseConfig.DB + '/escwa';
+  let records = new Map();
+  let displayed = null;
+  let loading = false;
+
+  function text(tag, content) {
+    const node = document.createElement(tag);
+    node.textContent = content;
+    return node;
+  }
+
+  function details(label, children) {
+    const node = document.createElement('details');
+    node.append(text('summary', label), ...children);
+    return node;
+  }
+
+  function updateNavigation() {
+    const team = select.value;
+    select.replaceChildren(new Option('Choose a team', ''));
+    Array.from(records.keys()).sort().forEach(id => select.add(new Option('Team ' + id, id)));
+    select.value = records.has(team) ? team : '';
+    select.disabled = !records.size;
+    const n = records.size;
+    status.textContent = n ? `${n} ${n === 1 ? 'team has' : 'teams have'} handed in. Choose a team or use ← and →.`
+      : 'No teams have handed in yet. Ask the scribe to submit in step 5.';
+    show();
+  }
+
+  function show() {
+    const entry = records.get(select.value);
+    $('prev').disabled = select.selectedIndex <= 1;
+    $('next').disabled = select.selectedIndex >= select.options.length - 1;
+    report.hidden = !entry;
+    if (entry === displayed) return;
+    displayed = entry;
+    report.replaceChildren();
+    if (!entry) return;
+    const answers = entry.report;
+    report.append(
+      text('h1', 'Team ' + answers.team),
+      text('h2', 'What the team would change'),
+      text('p', entry.v),
+      text('h2', 'What the team ran short of'),
+      text('p', answers.prediction),
+      details('Read the team’s rules', [text('p', answers.rules)]),
+      ...ESCWA_ROUNDS.map(({ hour, title }, index) => {
+        const [facts, decision, notice] = answers.rounds[index];
+        const parts = [
+          text('h3', 'What the team knew'), text('p', facts),
+          text('h3', 'What the director decided'), text('p', decision),
+          text('h3', 'Who was told and what came next'), text('p', notice)
+        ];
+        if (hour === 24) parts.push(text('h3', 'What the team told the reporter'), text('p', answers.statement));
+        return details('Hour ' + hour + ' · ' + title, parts);
+      }),
+      details('Read the observer’s review', [text('p', answers.observer)])
+    );
+  }
+
+  function move(delta) {
+    const index = select.selectedIndex + delta;
+    if (index < 1 || index >= select.options.length) return;
+    select.selectedIndex = index;
+    show();
+    window.scrollTo(0, 0);
+  }
+
+  async function fetchJson(path, params) {
+    const response = await fetch(path + '?' + params, { cache: 'no-store', signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error('Could not read reports');
+    return response.json();
+  }
+
+  function valid(entry) {
+    const value = entry?.report;
+    return typeof entry?.v === 'string' && Number.isFinite(entry.ts)
+      && typeof value?.team === 'string' && /^[A-F]$/.test(value.team)
+      && [value.rules, value.prediction, value.statement, value.observer].every(item => typeof item === 'string')
+      && Array.isArray(value.rounds) && value.rounds.length === ESCWA_ROUNDS.length
+      && value.rounds.every(round => Array.isArray(round) && round.length === 3 && round.every(item => typeof item === 'string'));
+  }
+
+  async function refresh() {
+    if (loading) return;
+    loading = true;
+    $('refresh').disabled = true;
+    try {
+      const params = new URLSearchParams({auth: await FBAuth.token()});
+      const roster = await fetchJson(root + '.json', new URLSearchParams([...params, ['shallow', 'true']]));
+      const keys = Object.keys(roster || {}).filter(id => !id.startsWith('_'));
+      const entries = await Promise.allSettled(keys.map(id => fetchJson(root + '/' + encodeURIComponent(id) + '/work/w8_handin.json', params)));
+      const next = new Map();
+      entries.forEach(result => {
+        if (result.status !== 'fulfilled' || !valid(result.value)) return;
+        const entry = result.value;
+        const id = entry.report.team;
+        if (!next.has(id) || entry.ts >= next.get(id).ts) next.set(id, entry);
+      });
+      if (entries.some(entry => entry.status === 'rejected')) throw new Error('Some reports were unavailable');
+      next.forEach((entry, id) => {
+        const before = records.get(id);
+        if (before && before.ts === entry.ts && JSON.stringify(before) === JSON.stringify(entry)) next.set(id, before);
+      });
+      records = next;
+      updateNavigation();
+    } catch {
+      status.textContent = 'The reports could not be refreshed. Check your connection and press Refresh.';
+    } finally {
+      loading = false;
+      $('refresh').disabled = false;
+    }
+  }
+
+  function open(user) {
+    if (!user) {
+      status.textContent = 'Sign in as the instructor to open the team reports.';
+      $('signIn').hidden = false;
+      FBAuth.form($('signIn'), open, 'escwa');
+      return;
+    }
+    $('signIn').hidden = true;
+    $('controls').hidden = false;
+    refresh();
+    setInterval(() => { if (!document.hidden) refresh(); }, 12000);
+  }
+
+  select.addEventListener('change', show);
+  $('prev').addEventListener('click', () => move(-1));
+  $('next').addEventListener('click', () => move(1));
+  $('refresh').addEventListener('click', refresh);
+  $('fullscreen').addEventListener('click', async () => {
+    try { await document.documentElement.requestFullscreen(); } catch {}
+  });
+  document.addEventListener('keydown', event => {
+    if ($('controls').hidden || event.target.closest?.('input, select, textarea, summary')) return;
+    if (event.key === 'ArrowRight') move(1);
+    if (event.key === 'ArrowLeft') move(-1);
+  });
+
+  FBAuth.restore(open);
+})();
+</script>
+<script src="/track.js" defer></script>
+</body>
+</html>

@@ -154,6 +154,16 @@
   track.init({ module: 'w8', title, total: steps.length });
 
   const done = JSON.parse(read('done_w8') || '{}');
+  let instructorSession = false;
+  try { instructorSession = Boolean(JSON.parse(localStorage.getItem('jem_fb_session') || 'null')?.rt); } catch {}
+  const instructor = localStorage.getItem('jem_view') !== 'student'
+    && (instructorSession || localStorage.getItem('jem_instructor') || /(?:^|; )jem_instructor=1/.test(document.cookie));
+  const handinTeam = $('handinTeam');
+  const handinBtn = $('handinBtn');
+  const handinStatus = $('handinStatus');
+  handinTeam.value = read('team') || '';
+  $('teamHandin').hidden = Boolean(instructor);
+  $('teamBoardLink').hidden = !instructor;
   const progress = () => {
     const count = steps.filter(id => done[id]).length;
     $('spLbl').textContent = count + ' of ' + steps.length + ' steps complete';
@@ -186,6 +196,10 @@
     $('reviewStatus').textContent = done.s5 ? 'Your review is saved.' : finished
       ? 'Use your decision records to complete the review.'
       : 'Save your decisions in all five rounds to finish the review.';
+    handinBtn.disabled = handinTeam.disabled || !(finished && done.s5);
+    if (done.s5 && handinStatus.textContent === 'Save the review to open the hand-in.') {
+      handinStatus.textContent = 'Choose your team to hand in the report.';
+    }
   }
 
   document.querySelectorAll('textarea[required]').forEach(field => {
@@ -214,6 +228,42 @@
     showStage();
   });
 
+  $('handin').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (instructor || handinBtn.disabled || !rounds.every(round => round.saved()) || !nonBlank($('review'))) return;
+    const sid = track.sid();
+    if (!sid || sid === '_jem') {
+      handinStatus.textContent = 'Sign in as the team’s scribe, then submit the report.';
+      if (!sid) CourseLogin.open();
+      return;
+    }
+    const team = handinTeam.value;
+    if (!/^[A-F]$/.test(team)) return;
+    const record = {
+      v: $('change').value.trim(), label: 'S8 · Team ' + team + ' hand-in', mod: 'w8', ts: { '.sv': 'timestamp' },
+      report: {
+        team, rules: $('rules').value.trim(), observer: $('scorecardNotes').value.trim(),
+        prediction: $('predictionReview').value.trim(), statement: $('press').value.trim(),
+        rounds: ESCWA_ROUNDS.map(({ hour }) => Array.from({ length: 3 }, (_, i) => $('w8_h' + hour + '_' + i).value.trim()))
+      }
+    };
+    handinBtn.disabled = true;
+    handinTeam.disabled = true;
+    handinStatus.textContent = 'Sending the report…';
+    try {
+      const response = await fetch(CourseConfig.DB + '/escwa/' + encodeURIComponent(sid) + '/work/w8_handin.json', {
+        method: 'PUT', body: JSON.stringify(record), signal: AbortSignal.timeout(15000)
+      });
+      if (!response.ok) throw new Error('Hand-in failed');
+      handinStatus.textContent = 'Team ' + team + ' handed in its report. You can send it again if you update the review.';
+    } catch {
+      handinStatus.textContent = 'The report could not be confirmed. Your answers are still on this device. Try again.';
+    } finally {
+      handinTeam.disabled = false;
+      handinBtn.disabled = false;
+    }
+  });
+
   const prediction = {
     info: 'Information: knowing what is actually happening',
     ppl: 'People: someone with the authority to decide',
@@ -228,8 +278,6 @@
     $('oldRules').textContent = oldRules.join('\n\n');
   }
 
-  const instructor = localStorage.getItem('jem_view') !== 'student'
-    && (localStorage.getItem('jem_instructor') || /(?:^|; )jem_instructor=1/.test(document.cookie));
   $('projection').hidden = !instructor;
   $('reflectionsLink').hidden = !instructor;
 
