@@ -218,18 +218,19 @@ if all(valeur is not ... for valeur in (TAILLE_KO, EMPREINTE, charge, p_fichier,
   <div class="card">
     <span class="label play">Étape 5 · à vous</span>
     <h3>Produisez une seconde version, puis tenez le registre et marquez celle qui est en production</h3>
-    <p>En production, un modèle est remplacé plusieurs fois par an. Il faut donc savoir, à tout moment, quelles versions existent, ce que chacune vaut, et laquelle répond aux clients. Entraînez un second modèle qui diffère du premier par au moins une chose : un autre algorithme (forêt contre régression logistique), un autre nombre d’arbres, un autre seuil. (Une variable en plus demanderait aussi de refaire <code>X_train</code> et <code>X_test</code> : gardez cela pour chez vous.) Enregistrez-le dans <code>modele-1.1.0.joblib</code>.</p>
+    <p>Pour choisir quel modèle répondra aux clients, il faut comparer deux versions sur les mêmes opérations de test. La version 1.1.0 proposée utilise une forêt aléatoire de 30 arbres. Chaque feuille, le groupe final d’un arbre, contient au moins 10 opérations d’entraînement. Si votre première forêt utilise déjà ces réglages, changez le nombre d’arbres. Enregistrez la seconde forêt dans <code>modele-1.1.0.joblib</code>.</p>
+    <p>Essayez un seuil de 0,60 pour la seconde forêt. Comme à l’étape 8 de la journée 1, vérifiez combien de fraudes et de clients honnêtes elle bloque sur la semaine de test. Ajustez le seuil si elle bloque plus de 100 clients honnêtes.</p>
     <p>Puis écrivez le <b>registre</b> : un fichier <code>registre.json</code>, une liste avec une entrée par version. Chaque entrée dit : la version, le fichier, son empreinte, la date, le seuil, le nombre de fraudes bloquées et de clients honnêtes bloqués sur la semaine de test à ce seuil, et le <b>stade</b> : <code>"production"</code> pour la version qui répond aux clients, <code>"archive"</code> pour les autres. Une seule version est en production. La fonction <code>promouvoir(version)</code> change de version en production et réécrit le fichier.</p>
     <div class="codelab" id="e5" data-lang="python" data-ns="j2" data-step="étape 5" data-check='{"py":"chk5"}'
       data-hint="Chaque entrée du registre est un dictionnaire ; la liste s’écrit avec <code>json.dump(REGISTRE, open(&quot;registre.json&quot;, &quot;w&quot;), indent=1)</code>. Les comptes se calculent comme à l’étape 7 de vendredi, avec le modèle et le seuil de chaque version. La page recalcule chaque compte et chaque empreinte : ils doivent correspondre au fichier."
-      data-ok="Deux versions enregistrées, un registre juste, une seule version en production. Le registre est ce que le serveur lira pour savoir quel fichier charger.">from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
+      data-ok="Deux versions enregistrées, un registre juste, une seule version en production. Le registre est ce que le serveur lira pour savoir quel fichier charger.">from sklearn.ensemble import RandomForestClassifier
 
-# Le second modèle : changez au moins une chose par rapport au premier (ici : une régression logistique)
-modele_b = Pipeline([("echelle", StandardScaler()), ("lr", LogisticRegression(class_weight="balanced", max_iter=1000))])
+# Entraînez une forêt de 30 arbres sur les mêmes variables que la première version.
+modele_b = RandomForestClassifier(
+    n_estimators=30, min_samples_leaf=10, class_weight="balanced", random_state=0
+)
 modele_b.fit(X_train, y_train)
-SEUIL_B = 0.9                      # son seuil : lisez sa table comme à l'étape 8 de vendredi, au plus 100 clients honnêtes bloqués
+SEUIL_B = 0.60                     # Vérifiez les deux comptes sur la semaine de test.
 
 def compter(m, seuil):
     """Les fraudes bloquées et les clients honnêtes bloqués de ce modèle à ce seuil, sur la semaine de test."""
@@ -265,7 +266,7 @@ promouvoir(...)                    # la version que vous mettez en production, e
 print(pd.DataFrame(REGISTRE)[["version", "modele", "seuil", "fraudes_bloquees", "honnetes_bloques", "stade"]].to_string(index=False))</div>
     <div class="wb" data-board="Quelle version en production, et pourquoi|w2_versions">
       <div class="wq"><span class="qn">✍</span>Écrivez ce qui change entre vos versions 1.0.0 et 1.1.0, les deux comptes de chacune sur la semaine de test (fraudes bloquées, clients honnêtes bloqués), la taille de chaque fichier en kilo-octets, et laquelle vous mettez en production. Donnez la raison avec les nombres.</div>
-      <textarea data-work="w2_versions" data-worklabel="Mes deux versions, leurs résultats, et celle que je mets en production" placeholder="p. ex. 1.0.0 : forêt aléatoire de 100 arbres, seuil 0,4 : 15 fraudes sur 57, 77 clients honnêtes bloqués, 4 400 ko. 1.1.0 : régression logistique, seuil 0,9 : 14 fraudes, 77 clients, 2 ko. Je mets … en production parce que…"></textarea>
+      <textarea data-work="w2_versions" data-worklabel="Mes deux versions, leurs résultats, et celle que je mets en production" placeholder="Pour chaque version, écrivez le nombre d’arbres, le seuil, les deux comptes et la taille du fichier. Je mets … en production parce que…"></textarea>
     </div>
   </div>
 
