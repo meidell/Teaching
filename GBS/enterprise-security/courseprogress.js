@@ -27,7 +27,7 @@ window.CourseProgress=(function(){
     {mod:'w5',  short:'S5', name:'Session 05 · Cables, satellites and the sky',         total:6, live:true, href:'week5.html'},
     {mod:'w6',  short:'S6', name:'Session 06 · The update you trusted, and a number',   total:5, live:true, href:'week6.html'},
     {mod:'w7',  short:'S7', name:'Session 07 · Hybrid threats, resilient firms',        total:6, live:true, href:'week7.html'},
-    {mod:'w8',  short:'S8', name:'Session 08 · The tabletop: 72 hours',                 total:6, live:false},
+    {mod:'w8',  short:'S8', name:'Session 08 · The tabletop: 72 hours',                 total:6, live:true, href:'week8.html'},
     /* Session 09 is the midterm (11 Dec) — no page, no chapter. */
     {mod:'w10', short:'S10',name:'Session 10 · Who answers for it?',                    total:6, live:false},
     {mod:'w11', short:'S11',name:'Session 11 · Gates, guards and governments',          total:6, live:false},
