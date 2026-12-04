@@ -301,3 +301,7 @@ Slides and PDFs for the six days; a corrigé of the fixed-case controls. The
 Erik publishes it); until then sign-in, presence, quiz release and messages
 are refused. The Jira menu names in J1 §1.6 and the free-tier limits are
 still unverified.
+
+## Day 2 morning slides (4 Dec 2026)
+
+Jan Erik: "make slides for the day 2 morning". `_build/j2_slides.py` is the one source (template and keys copied from `UMEF/ia-production/_build/j2_slides.py`); run `python3 _build/j2_slides.py`. It writes `journee2-slides.html` (41 slides, linked from the Day 2 topbar, the Day 2 home and the hub's Day 2 card), `journee2-slides-enseignant.html` (50 slides with the "Solution" slides for every exercise and the quiz; unlinked, noindex, and the Day 2 buttons point to it on a device holding `jem_fb_session` outside student view) and `_private/journee2-slides.html`. The slides follow sections m1–m8 of `journee2.html` table by table: ⚠ change a table or an exercise on the page, change it in the generator too.
