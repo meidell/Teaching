@@ -153,6 +153,41 @@
   const track = window.StatsTrack;
   track.init({ module: 'w8', title, total: steps.length });
 
+  const practice = ESCWA_NIST_PRACTICE;
+  const firstCheck = $('nistCheck');
+  const firstChoices = $('nistChoices');
+  $('nistSituation').textContent = practice.situation;
+  $('nistEvidence').textContent = practice.update;
+  $('nistTask').textContent = practice.task;
+  practice.checks.forEach(check => {
+    const label = document.createElement('label');
+    label.className = 'choice';
+    const option = document.createElement('input');
+    option.type = 'radio';
+    option.name = 'nist-check';
+    option.value = check;
+    option.required = true;
+    option.checked = check === firstCheck.value;
+    label.append(option, ' ' + check);
+    firstChoices.append(label);
+  });
+  function revealNistUpdate() {
+    firstChoices.disabled = true;
+    $('nistLock').disabled = true;
+    $('nistLock').textContent = 'First call recorded';
+    $('nistUpdate').hidden = false;
+  }
+  $('nistForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const choice = firstChoices.querySelector('input:checked');
+    if (!choice || firstChoices.disabled) return;
+    firstCheck.value = choice.value;
+    firstCheck.dispatchEvent(new Event('input', { bubbles: true }));
+    revealNistUpdate();
+    $('nistUpdateTitle').focus();
+  });
+  if (practice.checks.includes(firstCheck.value)) revealNistUpdate();
+
   const done = JSON.parse(read('done_w8') || '{}');
   let instructorSession = false;
   try { instructorSession = Boolean(JSON.parse(localStorage.getItem('jem_fb_session') || 'null')?.rt); } catch {}
@@ -164,6 +199,7 @@
   handinTeam.value = read('team') || '';
   $('teamHandin').hidden = Boolean(instructor);
   $('teamBoardLink').hidden = !instructor;
+  if (instructor) $('nistPractice').dataset.board = 'Which check did you make first?|w8_nist_check;What happened to each truck?|w8_nist_decision';
   const progress = () => {
     const count = steps.filter(id => done[id]).length;
     $('spLbl').textContent = count + ' of ' + steps.length + ' steps complete';
