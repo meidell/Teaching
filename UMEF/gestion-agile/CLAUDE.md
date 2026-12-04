@@ -47,6 +47,31 @@ the root `CLAUDE.md`; read that first.
 - **Writing**: WRITING.md. Every case figure carries its source and year and a
   labelled indicative rate (1 £ = 1,15 €, 1 $ = 0,90 €).
 
+## ⚠ The CAMJ project replaces the request tracker (4 Dec 2026, evening)
+
+Jan Erik: "for week 2, in the morning, a proper go-through of what Scrum is, with
+overviews, tables, and the whole setup … for the afternoon … a real project
+motivated from caaj-demo.onrender.com … I will play the role of the programmers …
+the other roles outside the Scrum team … 4 weeks with 4 sprints". `journee2.html`
+was rewritten (12 sections, key `mpm503_w2_camj_progress_v1`): **morning** 2.1 the
+whole cycle + 3-5-3 overview + history + Cynefin (`ovRows`), 2.2 pillars and values
+tables (`pillarRows`, `valueRows`), 2.3 accountabilities table + stakeholders
+(`roleRows`), 2.4 events table + planning's three questions (`eventRows`), 2.5
+artifacts/commitments table (`artifactRows`), 2.6 a one-week sprint day by day, Jira
+mapping, myths (`mythRows`), 2.7 the bakery repair exercise (`w2_scrum_*`), 2.8 the
+same ten-question quiz (positions unchanged); the running example is J1's
+Boulangerie du Lac. **Afternoon** 2.9–2.12: the client is the invented **CAMJ**
+(the demo's centre; never the real centre's name), director Marc Ducret (played by
+Jan Erik); students interview him, write the product goal, backlog, DoD and the
+Sprint 1 brief (`w2_camj_*`; « Composer et copier la consigne » assembles it for the
+course messages). Jan Erik + Claude Code are the coding Developers; capacity six
+items and one round of corrections per sprint. **Four sprints**: 5→12 Dec, 12→19 Dec,
+19 Dec→9 Jan, 9→16 Jan (16 Jan = the site shown to the client). The client's hidden
+answers, the stakeholders and the surprise messages per sprint:
+`_private/camj-client-enseignant.md`. ⚠ **Not yet aligned**: `projet.html` (still the
+tracker), the hub's three-sprint panel, `courses.json` desc, and the sprint
+sections of J3–J6 (they still speak of the tracker and three sprints).
+
 ## Course sequence as of 4 December 2026
 
 Day 2 now teaches Scrum before the project uses user stories. In the morning,

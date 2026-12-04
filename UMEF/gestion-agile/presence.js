@@ -208,7 +208,7 @@ window.StatsPresence = (function () {
      (MBA406 has no A/B parts). The final exam (Week 10) is not a session. */
   var SESSIONS=[
     {mod:'w1', n:1, name:'Journée 1 · Pourquoi agile ? Scrum en pratique', pages:['w1']},
-    {mod:'w2', n:2, name:'Journée 2 · Comment fonctionne Scrum ?', pages:['w2']},
+    {mod:'w2', n:2, name:'Journée 2 · Scrum en entier, puis le projet du CAMJ', pages:['w2']},
     {mod:'w3', n:3, name:'Journée 3 · Backlog, estimation et flux', pages:['w3']},
     {mod:'w4', n:4, name:'Journée 4 · Concevoir et piloter un modèle hybride', pages:['w4']},
     {mod:'w5', n:5, name:'Journée 5 · Mise à l’échelle, organisation et conduite du changement', pages:['w5']},

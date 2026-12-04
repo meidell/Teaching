@@ -26,7 +26,7 @@ window.CourseProgress=(function(){
   var T=window.T||function(fr,en){return fr;};
   var CHAPTERS=[
     {mod:'w1', short:'J1', name:'Journée 1 · Pourquoi agile ? Scrum en pratique', total:8, live:true, href:'journee1.html'},
-    {mod:'w2', short:'J2', name:'Journée 2 · Comment fonctionne Scrum ?', total:8, live:true, href:'journee2.html'},
+    {mod:'w2', short:'J2', name:'Journée 2 · Scrum en entier, puis le projet du CAMJ', total:12, live:true, href:'journee2.html'},
     {mod:'w3', short:'J3', name:'Journée 3 · Backlog, estimation et flux', total:10, live:true, href:'journee3.html'},
     {mod:'w4', short:'J4', name:'Journée 4 · Concevoir et piloter un modèle hybride', total:10, live:true, href:'journee4.html'},
     {mod:'w5', short:'J5', name:'Journée 5 · Mise à l’échelle, organisation et conduite du changement', total:6, live:true, href:'journee5.html'},
