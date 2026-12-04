@@ -3,8 +3,10 @@
 `UMEF/gestion-agile/`, id = ns = storage prefix **`mpm503`** (renamed 24 Nov 2026
 from the calendar placeholder `agile`; nothing had been stored under it). MSc en
 Sciences de gestion, spécialisation Gestion de projet, 2e année, programme
-MSc-2-spec.GP-FR-26-27. **The syllabus says four students** (the 1 Nov contract
-said eight); the course is built for ONE team of four. French only. The
+MSc-2-spec.GP-FR-26-27. From Day 2, two teams of four each build their own
+workshop request tracker using the same [project brief](projet.html). Each
+team manages its work in Jira and Miro and deploys separately with Render and
+Firebase. French only. The
 site-wide rules (shared runtime, data model, rules, secrets, WRITING.md) stay in
 the root `CLAUDE.md`; read that first.
 
@@ -12,8 +14,8 @@ the root `CLAUDE.md`; read that first.
 
 - **Engine**: UMEF/ia-production's (itself mfb545's), copied and renamed
   (`journee.js`, `agile.css` = mlops.css, `courseprogress.js`, `presence.js`,
-  `exercises.js`, `answers.js`, `lang.js`, `admin.html`; no `teams.js` — one
-  team). Pages `journeeN.html`, module ids `w1…w6`, progress keys
+  `exercises.js`, `answers.js`, `lang.js`, `admin.html`; teams organise
+  their project work in Jira and Miro). Pages `journeeN.html`, module ids `w1…w6`, progress keys
   `mpm503_wN_progress_v1`. **Every 90-min block opens on a simulation, a game
   or a demonstration, then the team applies it to its REAL project** (the
   syllabus, §1 and §7). Section modes: `do` (🎲 simulation / 🛠 atelier),
