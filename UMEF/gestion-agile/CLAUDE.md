@@ -49,6 +49,17 @@ the root `CLAUDE.md`; read that first.
 
 ## ⚠ Change of plan, 5 Dec 2026: the students code, TWO teams of four (see the update below), five sprints
 
+> ⚠⚠ **THE MISSION, 5 Dec 2026 afternoon (Jan Erik: "mission not understood. I want them to
+> create an LMS for this school. change.")**: the teams build the CAMJ's **learning platform
+> (LMS)**, NOT its public website. Users: apprentices (course + quiz on phone), trainers
+> (class results), partner companies (own apprentices only), direction. Suggested stack on the
+> page: static pages on Netlify, invented example data in `donnees.js`, progress in
+> `localStorage`; a shared database / real accounts = backlog items. J3 milestone = the
+> workshop-safety module + quiz usable 19 Dec (first-years return to the workshop 4 Jan); J4
+> crisis scope change = the board president wants each partner company to see its own
+> apprentices' results. Client's answers: `_private/entretien-camj.html` (+ PDF) and
+> `_private/camj-client-enseignant.md`. Read every "site" below as "platform".
+>
 > ⚠ **Update, same day (5 Dec 2026, Jan Erik: "finalement, il y a deux equipes x 4"):
 > TWO Scrum teams of four, not one of eight.** Each team = PO, SM, two Developers (one
 > of them the integrator); PO and SM also write and test. Each team builds ITS OWN
