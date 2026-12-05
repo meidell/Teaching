@@ -30,7 +30,7 @@ SLIDES = [
       '<ul><li>La classe conduit un vrai projet avec Scrum : la plateforme de formation en ligne (LMS) d’un centre de formation d’apprentis, le CAMJ.</li>'
       '<li>Une plateforme de formation en ligne, en anglais <i>learning management system</i> (LMS), est un site où les apprenti·e·s suivent des cours et font des quiz, et où leurs formateurs voient qui a fait quoi.</li>'
       '<li>La classe forme <b>deux équipes Scrum de quatre</b>. Chaque équipe a un Product Owner, un Scrum Master et deux Developers, et construit sa propre version de la plateforme.</li>'
-      '<li>Chaque équipe construit sa plateforme elle-même avec ses assistants d’IA et la met en ligne sur Netlify, à sa propre adresse, comme le site de la journée 1.</li>'
+      '<li>Chaque équipe construit sa plateforme elle-même avec ses assistants d’IA garde son code sur GitHub et le met en ligne sur Render, à sa propre adresse.</li>'
       '<li>La plateforme doit être <b>terminée le samedi 16 janvier 2027</b>, quand le client la présente à son conseil de fondation : cinq sprints d’ici là.</li>'
       '<li>L’enseignant joue seulement les personnes extérieures à l’équipe : le client, les apprenti·e·s, les formateurs, les entreprises partenaires.</li>'
       '<li>Votre note de projet dépend de la façon dont vous menez ce travail, pas de la qualité de votre code.</li></ul>'),
@@ -55,7 +55,7 @@ SLIDES = [
           ["Product Owner (une personne)", "Parle au client. Décide de l’ordre du Product Backlog. Accepte ou refuse chaque élément livré."],
           ["Scrum Master (une personne)", "Tient les événements. Fait lever les obstacles. Ouvre chaque sprint dans Jira."],
           ["Developers (deux personnes)", "Écrivent les textes, font écrire le code par leur assistant d’IA, testent sur téléphone et sur ordinateur."],
-          ["L’intégrateur (l’un des deux Developers)", "Le seul de l’équipe qui publie la plateforme sur Netlify."],
+          ["L’intégrateur (l’un des deux Developers)", "Le seul de l’équipe qui fusionne le travail dans <code>main</code> sur GitHub ; Render publie alors tout seul."],
           ["Les parties prenantes (l’enseignant)", "Le directeur, les apprenti·e·s, les formateurs, les entreprises : ils vous écrivent pendant les sprints."]])),
     S("do", "2.9", "Parcourez la démonstration, chacun une vue différente",
       '<ol><li>Ouvrez la démonstration depuis la section 2.9.</li>'
@@ -157,13 +157,13 @@ SLIDES = [
           ["Product Owner", "Parle au client. Ordonne le Product Backlog. Vérifie chaque élément livré avec ses critères d’acceptation et dit s’il l’accepte."],
           ["Scrum Master", "Tient le Daily Scrum, la rétrospective et la planification. Fait lever les obstacles. Renvoie au Product Owner toute demande qui arrive directement à un Developer."],
           ["Les deux Developers", "Chacun prend un élément : il écrit les textes, demande le code à son assistant d’IA, teste la page sur téléphone, puis passe à l’élément suivant."],
-          ["L’intégrateur (l’un des deux Developers)", "Rassemble les fichiers de l’équipe dans le dossier <code>site</code> et publie sur Netlify. Il est le seul de l’équipe à publier."]])
+          ["L’intégrateur (l’un des deux Developers)", "Crée le dépôt GitHub et le site sur Render. Relit chaque pull request et la fusionne dans <code>main</code> ; Render publie alors tout seul. Il est le seul de l’équipe à fusionner."]])
       + '<p>Dans une équipe de quatre, le Product Owner et le Scrum Master aident aussi à écrire les textes et à tester. L’équipe s’organise elle-même : cette organisation est une proposition, qu’elle peut changer.</p>'),
     S("keep", "2.12", "Quatre règles pour construire la plateforme à quatre avec des assistants d’IA",
       '<ol><li><b>Une page = un fichier</b> : <code>index.html</code>, <code>cours.html</code>, <code>module.html</code>, <code>formateur.html</code>… Les données d’exemple, inventées, sont dans un seul fichier, <code>donnees.js</code>. Deux personnes ne modifient jamais le même fichier en même temps.</li>'
       '<li><b>Un même bloc de style</b>, écrit une fois et collé dans chaque demande à l’assistant, pour que toutes les pages se ressemblent.</li>'
       '<li><b>Les cours et les quiz viennent de vous</b>, à partir de ce que le client a dit. Relisez chaque texte que l’assistant propose. Ce que vous ne savez pas s’écrit « contenu à fournir » et devient une question pour le client.</li>'
-      '<li><b>Seul l’intégrateur publie</b> : il glisse le dossier <code>site</code> dans l’onglet « Deploys » de Netlify. La progression des apprenti·e·s s’enregistre dans le navigateur (<code>localStorage</code>).</li></ol>'),
+      '<li><b>Seul l’intégrateur fusionne</b> : chacun travaille dans sa branche et ouvre une pull request ; l’intégrateur la fusionne dans <code>main</code>, et Render met la plateforme en ligne. La progression des apprenti·e·s s’enregistre dans le navigateur (<code>localStorage</code>).</li></ol>'),
     S("do", "2.12", "Tenez la planification du sprint 1 : trois questions",
       T(["Question", "Ce que vous écrivez sur la page"], [
           ["1. Pourquoi ce sprint ?", "L’objectif du sprint 1 en une phrase : ce qu’un utilisateur pourra faire sur la plateforme mercredi soir. Le sprint dure quatre jours : visez petit et visible, par exemple choisir son profil et suivre un premier cours avec son quiz, sur téléphone."],
@@ -175,7 +175,7 @@ SLIDES = [
           ["<span class=\"bad\">« Fais une page de quiz. »</span>", "<span class=\"good\">« Écris module.html : le cours ci-dessous, puis ces cinq questions à choix multiple ; à la validation, affiche le score et enregistre-le dans localStorage ; le style ci-dessous. »</span>"]], sm=True)
       + '<p>Le Product Owner doit pouvoir dire oui ou non à chaque élément. L’assistant doit recevoir les textes exacts : sinon il en invente.</p>'),
     S("do", "2.12", "Mettez la première version en ligne avant la fin du cours",
-      '<ol><li>Dans chaque équipe, l’intégrateur crée le site de la plateforme sur Netlify et y publie une première page, même simple.</li>'
+      '<ol><li>Dans chaque équipe, l’intégrateur crée le dépôt GitHub et le site sur Render, et y publie une première page, même simple. Les étapes : la page « Les outils du projet » du cours.</li>'
       '<li>Il écrit l’adresse dans la quatrième case de la section 2.12 et la donne à son équipe.</li>'
       '<li>Le Scrum Master ouvre le sprint 1 dans Jira, avec son objectif et sa fin : mercredi 9 décembre, 20h00.</li>'
       '<li>Le Product Owner envoie l’adresse au client par la messagerie du cours.</li>'
@@ -192,7 +192,7 @@ SLIDES = [
     S("info", "", "Avant de partir aujourd’hui",
       '<ul><li>L’objectif de produit, le Product Backlog et la définition de « terminé » sont dans Jira.</li>'
       '<li>Le sprint 1 est ouvert dans Jira, avec son objectif et sa fin mercredi à 20h00.</li>'
-      '<li>La première page est en ligne sur Netlify et le client a reçu l’adresse.</li>'
+      '<li>La première page est en ligne sur Render et le client a reçu l’adresse.</li>'
       '<li>Chacun connaît son équipe, son rôle et l’heure du Daily Scrum.</li></ul>'
       '<p>Le samedi 12 décembre, le client essaie les deux plateformes sur son téléphone devant la classe. Chaque équipe présente ce qui est terminé, et seulement ce qui est terminé.</p>'),
 ]

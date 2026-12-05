@@ -49,6 +49,8 @@ the root `CLAUDE.md`; read that first.
 
 ## ⚠ Change of plan, 5 Dec 2026: the students code, TWO teams of four (see the update below), five sprints
 
+> ⚠⚠ **THE TOOLS, 5 Dec 2026 evening (Jan Erik: "they are beginners in coding and project management. We need them to code the site. project: Jira, Coding. CS, Github, Render (site + db + api avoid if possible) … build "tools" on the main landing page showing them step-by-step").** "CS" read as **GitHub Codespaces**. `outils.html` = the French step-by-step guide (anchors #circuit #depart #jira #github #codespaces #ia #livrer #render #miro #daily #relier #pannes); the hub has a section `#outils` "Les outils du projet · pas à pas" (ten cards into it), and it is in `menu.tools`. The workflow everywhere from Day 2 on: Jira ticket `CAMJ-n` → branch `CAMJ-n-…` in Codespaces → AI writes the whole file → preview `python3 -m http.server 8000` → commit with the key → Publish Branch → pull request → the INTEGRATOR alone merges into a protected `main` → Render static site (build empty or `echo ok`, publish `.`) redeploys → PO checks on phone → Done. **No database, no API** (minors' data, free-tier sleep); progress stays in localStorage, a shared DB is a backlog item for the client. **Netlify is gone from days 2–6, projet.html, the hub and j2pm_slides.py**; Day 1's bakery game (and the bakery DoD example in journee2/j2_slides) still say Netlify ON PURPOSE — that game already happened with drag-and-drop.
+
 > ⚠⚠ **THE MISSION, 5 Dec 2026 afternoon (Jan Erik: "mission not understood. I want them to
 > create an LMS for this school. change.")**: the teams build the CAMJ's **learning platform
 > (LMS)**, NOT its public website. Users: apprentices (course + quiz on phone), trainers
