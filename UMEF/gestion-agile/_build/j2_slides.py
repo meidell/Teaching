@@ -164,7 +164,7 @@ SLIDES = [
           ["1", "09h00–10h30", "Vous voyez le cycle complet de Scrum, ses principes et les trois responsabilités (sections 2.1 à 2.3)."],
           ["2", "10h45–12h15", "Vous voyez les cinq événements, les trois artefacts et un sprint d’une semaine. Vous réparez le plan de sprint de la boulangerie et vous répondez au quiz (sections 2.4 à 2.8)."],
           ["3", "13h30–15h00", "Votre client, le directeur du CAMJ, vient vous demander un site web. Vous menez l’entretien de découverte (sections 2.9 et 2.10)."],
-          ["4", "15h15–16h45", "Vous écrivez l’objectif de produit, le Product Backlog et la consigne du sprint 1 pour les programmeurs (sections 2.11 et 2.12)."]])),
+          ["4", "15h15–16h45", "Vous écrivez l’objectif de produit et le Product Backlog, vous planifiez le sprint 1 en équipe de huit et vous mettez le site en ligne (sections 2.11 à 2.13)."]])),
     S("do", "", "Pour commencer",
       '<ol><li>Ouvrez <b>janerikmeidell.com/UMEF/gestion-agile</b>, puis « Journée 2 ». Connectez-vous avec le même nom que samedi dernier.</li>'
       '<li>Ouvrez aussi le <b>Guide Scrum 2020 en français</b> (Ken Schwaber et Jeff Sutherland, 14 pages). Le lien est sur la page, sous « Préparez votre travail ». Ce matin, chaque règle vient de ce guide.</li>'
@@ -381,7 +381,7 @@ SLIDES = [
            ("Le formulaire en ligne, testé, utilisable", "Incrément", "Il remplit la définition de « terminé ».")]), True),
 
     S("info", "2.6", "Un sprint d’une semaine, jour par jour",
-      '<p>Vos sprints durent une semaine, d’un samedi de cours au suivant. Le sprint 3 dure trois semaines, à cause des vacances.</p>'
+      '<p>À partir de la journée 3, vos sprints durent une semaine, d’un samedi de cours au suivant ; le sprint 4 dure trois semaines, à cause des vacances. Cette semaine, vous tenez deux sprints plus courts.</p>'
       + T(["Jour", "Événement ou activité"], [
           ["Samedi, jour de cours", "La revue du sprint qui se termine, puis la rétrospective, puis la planification du sprint suivant."],
           ["Dimanche à vendredi", "Un Daily Scrum de 15 minutes chaque jour travaillé, à heure fixe, en ligne si vous êtes à distance."],
@@ -454,8 +454,8 @@ SLIDES = [
     S("info", "", "Cet après-midi : votre client vient vous demander un site web",
       '<ul><li>À 13h30, le directeur du CAMJ, un centre d’apprentissage des métiers techniques à La Chaux-de-Fonds, vient vous voir pour la première fois. L’enseignant joue ce rôle.</li>'
       '<li>Vous lisez sa lettre (section 2.9), vous choisissez qui est Product Owner et qui est Scrum Master, et vous préparez vos questions.</li>'
-      '<li>Vous menez l’entretien de découverte, puis vous écrivez l’objectif de produit, le Product Backlog et la consigne du sprint 1.</li>'
-      '<li>Les programmeurs, joués par l’enseignant avec un assistant de programmation, construisent le site à partir de votre consigne. Ils livrent la première version mardi 8 décembre.</li></ul>'
+      '<li>Vous menez l’entretien de découverte, puis vous écrivez l’objectif de produit et le Product Backlog, et vous planifiez le sprint 1.</li>'
+      '<li>La classe forme une seule équipe de huit, qui construit le site elle-même avec ses assistants d’IA. La première version est en ligne ce soir, et deux sprints suivent d’ici au 12 décembre.</li></ul>'
       '<p>Tout ce que vous avez vu ce matin sert cet après-midi : les responsabilités, la planification, le Product Backlog et la définition de « terminé ».</p>'),
 ]
 
