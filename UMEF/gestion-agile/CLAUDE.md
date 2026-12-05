@@ -47,7 +47,35 @@ the root `CLAUDE.md`; read that first.
 - **Writing**: WRITING.md. Every case figure carries its source and year and a
   labelled indicative rate (1 £ = 1,15 €, 1 $ = 0,90 €).
 
-## ⚠ The CAMJ project replaces the request tracker (4 Dec 2026, evening)
+## ⚠ Change of plan, 5 Dec 2026: the students code, one team of eight, five sprints
+
+Jan Erik (Day 2 morning): "they will organise the sprint themselves and do the coding.
+I will thus not take that role … add homework including two sprints until next
+saturday. make this a team of 8 instead of 2 x 4", then "this site must be ready for
+january 16 (end of project)". **This section overrides the programmer/brief model
+described below.** ONE Scrum team of eight: PO, SM, six Developers in three pairs, one
+of them the **integrator**, the only person who publishes (Netlify drag-and-drop of the
+`site` folder, as on Day 1; the stage sign-up is a Netlify form, `data-netlify="true"`).
+Students write the pages with their AI assistants; Jan Erik plays only the client and
+the stakeholders. No briefs (« consigne »), no capacity of six items, no programmers'
+questions anywhere on the student pages. **Five sprints**: S1 Sat 5 → Wed 9 Dec (written
+review: the PO sends the address + what is done Wed 20h00, ⚠ **the client answers in
+writing Thu 10 Dec at noon** — promised on the page), S2 Thu 10 → Fri 11 Dec (planned
+online Thu evening, reviewed at J3), S3 12 → 19 Dec (J3, the imposed milestone), S4 19
+Dec → 9 Jan (J4, after the crisis), S5 9 → 16 Jan (J5; the finished site shown at J6).
+J2 gained p4 « planifier le sprint 1 et mettre le site en ligne » (`w2_camj_sprint`,
+`w2_camj_elements`, `w2_camj_contenu` = the task plan, `w2_camj_site`) and p5 « 2.13
+Devoirs : deux sprints d’ici au 12 décembre » (`w2_hw_equipe`, `w2_hw_s1`, `w2_hw_retro1`,
+`w2_hw_s2`, `w2_hw_s2bilan`); w2 total 13. J3–J6 renumbered (+1): J3 reviews S1–S2 and
+plans S3; J4 reviews S3, crisis = the centre closed 24 Dec–3 Jan (three items instead of
+six) + one member away + the board's values, plans S4; J5 reviews S4, the sprint table
+has FOUR rows and counts only the sprints with points (≥ 2), plans S5; J6 reviews S5.
+Role plays split the eight 4 + 4. Field ids unchanged; their labels (and courses.json's)
+renamed. `projet.html` rewritten (#besoin #equipe #construire #rythme #sprints
+#livrables; `#consigne` gone). The private brief and the interview PDF were updated the
+same day. `~/Documents/Sites/CAMJ Site` (camj-site, Render) is no longer used.
+
+## ⚠ The CAMJ project replaces the request tracker (4 Dec 2026, evening) — SUPERSEDED in part, see above
 
 Jan Erik: "for week 2, in the morning, a proper go-through of what Scrum is, with
 overviews, tables, and the whole setup … for the afternoon … a real project
