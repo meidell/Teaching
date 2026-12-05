@@ -47,7 +47,19 @@ the root `CLAUDE.md`; read that first.
 - **Writing**: WRITING.md. Every case figure carries its source and year and a
   labelled indicative rate (1 £ = 1,15 €, 1 $ = 0,90 €).
 
-## ⚠ Change of plan, 5 Dec 2026: the students code, one team of eight, five sprints
+## ⚠ Change of plan, 5 Dec 2026: the students code, TWO teams of four (see the update below), five sprints
+
+> ⚠ **Update, same day (5 Dec 2026, Jan Erik: "finalement, il y a deux equipes x 4"):
+> TWO Scrum teams of four, not one of eight.** Each team = PO, SM, two Developers (one
+> of them the integrator); PO and SM also write and test. Each team builds ITS OWN
+> version of the CAMJ site (own Jira backlog, own Netlify address, own reviews). Both
+> teams meet the client together at J2 (the two POs lead the interview in turn); every
+> review (J3–J6) runs one team after the other; the client answers each team in
+> writing Thu 10 Dec at noon; on 16 Jan each team presents its site (20 min each).
+> No pairs: a task carries a person's name. Role plays are two against two INSIDE each
+> team (J4 contract, J5 CFO/compliance); the J5 PI-planning simulation = two members per
+> simulated team, inside each real team. Everything else in this section (coding by
+> the students, five sprints, dates) stands; read "team of eight" below as "each team".
 
 Jan Erik (Day 2 morning): "they will organise the sprint themselves and do the coding.
 I will thus not take that role … add homework including two sprints until next

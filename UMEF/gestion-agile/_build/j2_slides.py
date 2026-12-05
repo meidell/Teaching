@@ -164,7 +164,7 @@ SLIDES = [
           ["1", "09h00–10h30", "Vous voyez le cycle complet de Scrum, ses principes et les trois responsabilités (sections 2.1 à 2.3)."],
           ["2", "10h45–12h15", "Vous voyez les cinq événements, les trois artefacts et un sprint d’une semaine. Vous réparez le plan de sprint de la boulangerie et vous répondez au quiz (sections 2.4 à 2.8)."],
           ["3", "13h30–15h00", "Votre client, le directeur du CAMJ, vient vous demander un site web. Vous menez l’entretien de découverte (sections 2.9 et 2.10)."],
-          ["4", "15h15–16h45", "Vous écrivez l’objectif de produit et le Product Backlog, vous planifiez le sprint 1 en équipe de huit et vous mettez le site en ligne (sections 2.11 à 2.13)."]])),
+          ["4", "15h15–16h45", "Vous écrivez l’objectif de produit et le Product Backlog, vous planifiez le sprint 1 en équipe de quatre et vous mettez le site de votre équipe en ligne (sections 2.11 à 2.13)."]])),
     S("do", "", "Pour commencer",
       '<ol><li>Ouvrez <b>janerikmeidell.com/UMEF/gestion-agile</b>, puis « Journée 2 ». Connectez-vous avec le même nom que samedi dernier.</li>'
       '<li>Ouvrez aussi le <b>Guide Scrum 2020 en français</b> (Ken Schwaber et Jeff Sutherland, 14 pages). Le lien est sur la page, sous « Préparez votre travail ». Ce matin, chaque règle vient de ce guide.</li>'
@@ -453,9 +453,9 @@ SLIDES = [
       '<li>Les notifications vont en revue, le test tardif en rétrospective.</li></ol>', True),
     S("info", "", "Cet après-midi : votre client vient vous demander un site web",
       '<ul><li>À 13h30, le directeur du CAMJ, un centre d’apprentissage des métiers techniques à La Chaux-de-Fonds, vient vous voir pour la première fois. L’enseignant joue ce rôle.</li>'
-      '<li>Vous lisez sa lettre (section 2.9), vous choisissez qui est Product Owner et qui est Scrum Master, et vous préparez vos questions.</li>'
+      '<li>Vous lisez sa lettre (section 2.9), vous formez deux équipes de quatre, vous choisissez dans chacune qui est Product Owner et qui est Scrum Master, et vous préparez vos questions.</li>'
       '<li>Vous menez l’entretien de découverte, puis vous écrivez l’objectif de produit et le Product Backlog, et vous planifiez le sprint 1.</li>'
-      '<li>La classe forme une seule équipe de huit, qui construit le site elle-même avec ses assistants d’IA. La première version est en ligne ce soir, et deux sprints suivent d’ici au 12 décembre.</li></ul>'
+      '<li>Chaque équipe construit sa propre version du site avec ses assistants d’IA. La première version de chaque site est en ligne ce soir, et deux sprints suivent d’ici au 12 décembre.</li></ul>'
       '<p>Tout ce que vous avez vu ce matin sert cet après-midi : les responsabilités, la planification, le Product Backlog et la définition de « terminé ».</p>'),
 ]
 

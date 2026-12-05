@@ -29,8 +29,8 @@ SLIDES = [
      "ps": "MPM 503 · Gestion de projet agile et méthodes hybrides<br>Journée 2 · samedi 5 décembre 2026 · l’après-midi"},
     S("info", "", "Le projet jusqu’au 16 janvier 2027 : un vrai site, construit par vous et mis en ligne",
       '<ul><li>La classe conduit un vrai projet avec Scrum : le nouveau site public d’un centre de formation d’apprentis, le CAMJ.</li>'
-      '<li>La classe forme <b>une seule équipe Scrum de huit</b> : un Product Owner, un Scrum Master, six Developers.</li>'
-      '<li>Vous construisez le site vous-mêmes avec vos assistants d’IA et le mettez en ligne sur Netlify, comme en journée 1.</li>'
+      '<li>La classe forme <b>deux équipes Scrum de quatre</b>. Chaque équipe a un Product Owner, un Scrum Master et deux Developers, et construit sa propre version du site.</li>'
+      '<li>Chaque équipe construit son site elle-même avec ses assistants d’IA et le met en ligne sur Netlify, à sa propre adresse, comme en journée 1.</li>'
       '<li>Le site doit être <b>terminé le samedi 16 janvier 2027</b>, quand le client le présente à son conseil de fondation : cinq sprints d’ici là.</li>'
       '<li>L’enseignant joue seulement les personnes extérieures à l’équipe : le client, les futurs apprentis, les parents, les entreprises.</li>'
       '<li>Votre note de projet dépend de la façon dont vous menez ce travail, pas de la qualité de votre code.</li></ul>'),
@@ -50,12 +50,12 @@ SLIDES = [
       '<li>Ce n’est <b>pas</b> le site que vous construisez. Vous construisez le site <b>public</b> : celui que voient les jeunes, les parents et les entreprises.</li>'
       '<li>La démonstration vous montre qui sont les apprenti·e·s, les formateurs et les entreprises partenaires, et comment se passe le recrutement.</li></ul>'
       '<p>Un <b>entretien de découverte</b> est la première conversation avec un client, où l’équipe cherche à comprendre son besoin avant de proposer quoi que ce soit. Un bon entretien vous évite de construire pendant quatre semaines un site dont le client ne voulait pas.</p>'),
-    S("do", "2.9", "Répartissez les responsabilités dans l’équipe de huit",
+    S("do", "2.9", "Formez deux équipes de quatre et répartissez les responsabilités",
       T(["Qui", "Ce que cette personne fait dans le projet"], [
           ["Product Owner (une personne)", "Parle au client. Décide de l’ordre du Product Backlog. Accepte ou refuse chaque élément livré."],
           ["Scrum Master (une personne)", "Tient les événements. Fait lever les obstacles. Ouvre chaque sprint dans Jira."],
-          ["Developers (six personnes)", "Écrivent les textes, font écrire le code par leur assistant d’IA, testent sur téléphone et sur ordinateur."],
-          ["L’intégrateur (un des Developers)", "Le seul qui publie le site sur Netlify."],
+          ["Developers (deux personnes)", "Écrivent les textes, font écrire le code par leur assistant d’IA, testent sur téléphone et sur ordinateur."],
+          ["L’intégrateur (l’un des deux Developers)", "Le seul de l’équipe qui publie le site sur Netlify."],
           ["Les parties prenantes (l’enseignant)", "Le directeur, les jeunes, les parents, les entreprises : ils vous écrivent pendant les sprints."]])),
     S("do", "2.9", "Parcourez la démonstration, chacun une vue différente",
       '<ol><li>Ouvrez la démonstration depuis la section 2.9.</li>'
@@ -86,9 +86,9 @@ SLIDES = [
           ["Les contraintes", "Quelles dates comptent pour vous ? Y a-t-il quelque chose que le site ne doit pas montrer ? Tutoie-t-on les jeunes ?"],
           ["Le succès", "À quel chiffre verrez-vous que le site marche ? Que voulez-vous pouvoir montrer au conseil de fondation ?"]], sm=True), True),
     S("do", "2.10", "Menez l’entretien avec le directeur du CAMJ",
-      '<ol><li><b>Le Product Owner mène l’entretien.</b> Les autres membres posent une question chacun, à tour de rôle. Le Scrum Master annonce quand il reste dix minutes.</li>'
-      '<li><b>Un Developer prend des notes</b> dans la case « réponses » de la section 2.10. Il cite les mots exacts du client quand ils comptent, par exemple « le formulaire doit marcher sur téléphone ».</li>'
-      '<li><b>Reformulez avant de partir.</b> Le Product Owner résume en trois phrases ce que l’équipe a compris et demande au client : « Est-ce juste ? Qu’avons-nous oublié ? »</li>'
+      '<ol><li><b>Les deux équipes rencontrent le client ensemble. Les deux Product Owners mènent l’entretien</b> et posent leurs questions à tour de rôle ; les autres membres posent une question chacun. Un Scrum Master annonce quand il reste dix minutes.</li>'
+      '<li><b>Dans chaque équipe, un Developer prend des notes</b> dans la case « réponses » de la section 2.10. Il cite les mots exacts du client quand ils comptent, par exemple « le formulaire doit marcher sur téléphone ».</li>'
+      '<li><b>Reformulez avant de partir.</b> Chaque Product Owner résume en trois phrases ce que son équipe a compris et demande au client : « Est-ce juste ? Qu’avons-nous oublié ? »</li>'
       '<li><b>Notez les parties prenantes</b> : toutes les personnes citées pendant l’entretien, avec ce que chacune veut trouver ou faire sur le site. L’enseignant les jouera pendant les quatre semaines.</li></ol>'
       '<p>Ce que vous ne notez pas aujourd’hui, vous devrez le redemander, et le client s’en souviendra.</p>', True),
     S("keep", "2.10", "Vérifiez vos notes : quelqu’un d’absent doit pouvoir répondre à cinq questions",
@@ -151,15 +151,15 @@ SLIDES = [
           ["Sprint 4", "19 décembre 2026 → 9 janvier 2027, vacances comprises", "Journée 4", "Journée 5, samedi 9 janvier"],
           ["Sprint 5", "9 → 16 janvier 2027", "Journée 5", "Journée 6, samedi 16 janvier : le site terminé, présenté au client"]], sm=True)
       + '<p>Deux sprints courts cette semaine : deux cycles complets avant la journée 3 vous apprennent Scrum plus vite qu’un seul.</p>', True),
-    S("info", "2.12", "Comment l’équipe de huit construit le site",
+    S("info", "2.12", "Comment une équipe de quatre construit son site",
       T(["Qui", "Ce que cette personne fait"], [
           ["Product Owner", "Parle au client. Ordonne le Product Backlog. Vérifie chaque élément livré avec ses critères d’acceptation et dit s’il l’accepte."],
           ["Scrum Master", "Tient le Daily Scrum, la rétrospective et la planification. Fait lever les obstacles. Renvoie au Product Owner toute demande qui arrive directement à un Developer."],
-          ["Six Developers, en trois paires", "Chaque paire prend un élément : elle écrit les textes, demande le code à son assistant d’IA, teste la page sur téléphone, puis passe à l’élément suivant."],
-          ["L’intégrateur (un des Developers)", "Rassemble les fichiers dans le dossier <code>site</code> et publie sur Netlify. Il est le seul à publier."]])
-      + '<p>Les Developers s’organisent eux-mêmes : cette organisation est une proposition, que vous pouvez changer.</p>'),
-    S("keep", "2.12", "Quatre règles pour construire le site à huit avec des assistants d’IA",
-      '<ol><li><b>Une page = un fichier</b> : <code>index.html</code>, <code>metiers.html</code>, <code>stages.html</code>… Deux paires ne modifient jamais le même fichier en même temps.</li>'
+          ["Les deux Developers", "Chacun prend un élément : il écrit les textes, demande le code à son assistant d’IA, teste la page sur téléphone, puis passe à l’élément suivant."],
+          ["L’intégrateur (l’un des deux Developers)", "Rassemble les fichiers de l’équipe dans le dossier <code>site</code> et publie sur Netlify. Il est le seul de l’équipe à publier."]])
+      + '<p>Dans une équipe de quatre, le Product Owner et le Scrum Master aident aussi à écrire les textes et à tester. L’équipe s’organise elle-même : cette organisation est une proposition, qu’elle peut changer.</p>'),
+    S("keep", "2.12", "Quatre règles pour construire le site à quatre avec des assistants d’IA",
+      '<ol><li><b>Une page = un fichier</b> : <code>index.html</code>, <code>metiers.html</code>, <code>stages.html</code>… Deux personnes ne modifient jamais le même fichier en même temps.</li>'
       '<li><b>Un même bloc de style</b>, écrit une fois et collé dans chaque demande à l’assistant, pour que toutes les pages se ressemblent.</li>'
       '<li><b>Les textes viennent de vous</b>, à partir de ce que le client a dit. Relisez chaque texte que l’assistant propose. Ce que vous ne savez pas s’écrit « texte à fournir » et devient une question pour le client.</li>'
       '<li><b>Seul l’intégrateur publie</b> : il glisse le dossier <code>site</code> dans l’onglet « Deploys » de Netlify. Pour le formulaire de stage, demandez un formulaire Netlify (<code>data-netlify="true"</code>) et activez « Forms » dans Netlify.</li></ol>'),
@@ -167,33 +167,33 @@ SLIDES = [
       T(["Question", "Ce que vous écrivez sur la page"], [
           ["1. Pourquoi ce sprint ?", "L’objectif du sprint 1 en une phrase : ce qu’un visiteur pourra faire sur le site mercredi soir. Le sprint dure quatre jours : visez petit et visible, par exemple l’accueil et la page des métiers, lisibles sur téléphone."],
           ["2. Quoi ?", "Les éléments que les Developers peuvent <b>terminer</b> d’ici mercredi, avec leurs critères d’acceptation. Les Developers décident de la quantité : comptez les heures que chacun peut donner."],
-          ["3. Comment ?", "Des tâches d’un jour ou moins, chacune avec une paire et un jour, dans Jira : le sprint 1, son objectif, sa fin mercredi 9 décembre à 20h00."]])),
+          ["3. Comment ?", "Des tâches d’un jour ou moins, chacune avec un nom et un jour, dans Jira : le sprint 1, son objectif, sa fin mercredi 9 décembre à 20h00."]])),
     S("keep", "2.12", "Un élément que l’on peut vérifier, et une demande que l’assistant peut construire",
       T(["Trop vague", "Précis"], [
           ["<span class=\"bad\">« Une belle page d’accueil. »</span>", "<span class=\"good\">« Un jeune voit les huit métiers sur l’écran de son téléphone, sans faire défiler, et un bouton vers les stages. »</span>"],
           ["<span class=\"bad\">« Fais une page sur les métiers. »</span>", "<span class=\"good\">« Écris metiers.html : les huit métiers, pour chacun le nom, la durée en années et les deux phrases ci-dessous ; un menu vers index.html et stages.html ; le style ci-dessous. »</span>"]], sm=True)
       + '<p>Le Product Owner doit pouvoir dire oui ou non à chaque élément. L’assistant doit recevoir les textes exacts : sinon il en invente.</p>'),
     S("do", "2.12", "Mettez la première version en ligne avant la fin du cours",
-      '<ol><li>L’intégrateur crée le site sur Netlify et y publie une première page, même simple.</li>'
-      '<li>Il écrit l’adresse dans la quatrième case de la section 2.12 et la donne à toute l’équipe.</li>'
+      '<ol><li>Dans chaque équipe, l’intégrateur crée le site sur Netlify et y publie une première page, même simple.</li>'
+      '<li>Il écrit l’adresse dans la quatrième case de la section 2.12 et la donne à son équipe.</li>'
       '<li>Le Scrum Master ouvre le sprint 1 dans Jira, avec son objectif et sa fin : mercredi 9 décembre, 20h00.</li>'
       '<li>Le Product Owner envoie l’adresse au client par la messagerie du cours.</li>'
       '<li>L’équipe fixe l’heure et le canal du Daily Scrum de la semaine.</li></ol>'),
     S("info", "2.13", "Les devoirs : deux sprints complets d’ici au samedi 12 décembre",
       T(["Quand", "Ce que l’équipe fait"], [
           ["Chaque jour, dimanche à vendredi", "Un Daily Scrum de 15 minutes, en ligne, à l’heure fixée aujourd’hui. Le tableau Jira est à jour le jour même."],
-          ["Mercredi 9 décembre, 20h00", "Fin du sprint 1. Le Product Owner envoie au client l’adresse, ce qui est terminé et ce qui ne l’est pas. Rétrospective en ligne, une demi-heure au plus : une amélioration."],
-          ["Jeudi 10 décembre, midi", "Le client répond par écrit."],
+          ["Mercredi 9 décembre, 20h00", "Fin du sprint 1. Chaque Product Owner envoie au client l’adresse de son site, ce qui est terminé et ce qui ne l’est pas. Rétrospective en ligne, une demi-heure au plus : une amélioration."],
+          ["Jeudi 10 décembre, midi", "Le client répond par écrit à chaque équipe."],
           ["Jeudi 10 décembre au soir", "Planification du sprint 2 en ligne, une heure au plus, avec la réponse du client."],
           ["Vendredi 11 décembre au soir", "Fin du sprint 2 : dernière publication ; le Product Owner vérifie et note dans Jira ce qu’il accepte."],
-          ["Samedi 12 décembre", "Revue du sprint 2 en classe avec le client, rétrospective, planification du sprint 3."]], sm=True)
+          ["Samedi 12 décembre", "Revue du sprint 2 en classe avec le client, une équipe après l’autre ; puis chaque équipe tient sa rétrospective et planifie son sprint 3."]], sm=True)
       + '<p>Chacun note dans les cinq cases de la section 2.13 : l’organisation, le bilan du sprint 1, l’amélioration, le sprint 2 et son bilan.</p>', True),
     S("info", "", "Avant de partir aujourd’hui",
       '<ul><li>L’objectif de produit, le Product Backlog et la définition de « terminé » sont dans Jira.</li>'
       '<li>Le sprint 1 est ouvert dans Jira, avec son objectif et sa fin mercredi à 20h00.</li>'
       '<li>La première page est en ligne sur Netlify et le client a reçu l’adresse.</li>'
-      '<li>Chacun connaît son rôle, sa paire et l’heure du Daily Scrum.</li></ul>'
-      '<p>Le samedi 12 décembre, le client essaie le site sur son téléphone devant la classe. L’équipe présente ce qui est terminé, et seulement ce qui est terminé.</p>'),
+      '<li>Chacun connaît son équipe, son rôle et l’heure du Daily Scrum.</li></ul>'
+      '<p>Le samedi 12 décembre, le client essaie les deux sites sur son téléphone devant la classe. Chaque équipe présente ce qui est terminé, et seulement ce qui est terminé.</p>'),
 ]
 
 FOOT = "MPM 503 · Journée 2 · l’après-midi"
