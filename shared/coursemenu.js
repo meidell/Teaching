@@ -62,6 +62,7 @@
       'body.jcm-on{padding-left:250px}body.jcm-on #jt-btn,body.jcm-on #pw-btn{left:264px}' +
       'body.jcm-rail #jcm{width:46px}body.jcm-rail #jcm .hd{padding:14px 0 10px;justify-content:center}body.jcm-rail #jcm .t,body.jcm-rail #jcm .bd,body.jcm-rail #jcm .ft{display:none}body.jcm-rail{padding-left:46px}body.jcm-rail #jt-btn,body.jcm-rail #pw-btn{left:60px}' +
       '@media(min-width:900px){body.jcm-icon.jcm-rail #jcm{display:none}body.jcm-icon.jcm-rail{padding-left:0}body.jcm-icon.jcm-rail #jt-btn,body.jcm-icon.jcm-rail #pw-btn{left:14px}body.jcm-icon.jcm-rail .jcm-open{display:inline-flex}body.jcm-icon.jcm-on .jcm-open{display:none}}' +
+      '.jcm-open.jcm-ic{border:0!important;font-size:20px;padding:2px 8px;line-height:1}@media(min-width:900px){.topbar .jcm-open.jcm-ic{position:absolute;left:12px;top:9px;z-index:2}}' +
       '.jcm-open{display:none;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:5px 11px;font:700 12.5px system-ui,sans-serif;cursor:pointer;white-space:nowrap}' +
       '@media(max-width:899px){#jcm{transform:translateX(-105%);width:min(300px,86vw)}#jcm.show{transform:none}body.jcm-on,body.jcm-rail{padding-left:0}body.jcm-on #jt-btn,body.jcm-on #pw-btn,body.jcm-rail #jt-btn,body.jcm-rail #pw-btn{left:14px}body.jcm-rail #jcm .t,body.jcm-rail #jcm .bd,body.jcm-rail #jcm .ft{display:flex}body.jcm-rail #jcm .bd{display:block}.jcm-open{display:inline-flex}#jcm-dim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:899;display:none}#jcm-dim.show{display:block}}' +
       '@media print{#jcm,.jcm-open,#jcm-dim{display:none!important}body.jcm-on,body.jcm-rail{padding-left:0!important}}';
@@ -118,7 +119,7 @@
     /* the cur item scrolled into view */
     var cur = M.querySelector('.cur'); if (cur) setTimeout(function () { try { cur.scrollIntoView({ block: 'center' }); } catch (e) {} }, 50);
     /* the ☰ button in the course's blue bar (narrow screens) */
-    var ob = document.createElement('button'); ob.type = 'button'; ob.className = 'jcm-open'; ob.textContent = ICON ? '☰' : '☰ ' + T.menu; if (ICON) { ob.title = T.unfold; ob.setAttribute('aria-label', T.unfold); ob.style.fontSize = '16px'; ob.style.padding = '3px 10px'; } ob.onclick = function () { if (ICON && wide()) setRail(false); else show(true); };
+    var ob = document.createElement('button'); ob.type = 'button'; ob.className = 'jcm-open'; ob.textContent = ICON ? '☰' : '☰ ' + T.menu; if (ICON) { ob.title = T.unfold; ob.setAttribute('aria-label', T.unfold); ob.classList.add('jcm-ic'); } ob.onclick = function () { if (ICON && wide()) setRail(false); else show(true); };
     var host = document.querySelector('.topbar') || document.querySelector('nav.nav');
     /* a light bar (Kalaidos' white .topbar) gets the button in the course colour,
        and the button goes into the bar's inner row where it has one */
