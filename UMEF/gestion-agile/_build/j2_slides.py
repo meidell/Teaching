@@ -91,6 +91,10 @@ CSS += """
 .body.tight{font-size:20.5px;line-height:1.36}.body.tight li{margin-bottom:6px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.chips span{background:#EEF2F6;border:1px solid #C8D2DC;border-radius:99px;padding:3px 14px;font-size:18px;font-weight:700;color:#0f4c60}
 .ans{color:#1D6B3A;font-weight:800}
+.letter{background:#FBF8F1;border:1px solid #E2D8C3;border-left:6px solid #8A6D00;border-radius:10px;padding:16px 22px;font-size:20px;line-height:1.42}
+.letter .from{font-size:16px;color:#6B5400;font-weight:700;margin-bottom:10px}
+.letter p{margin:0 0 9px}
+.bad{color:#B42318;font-weight:700}.good{color:#1D6B3A;font-weight:700}
 td.rh{font-weight:800;color:#0f4c60;white-space:nowrap}
 """
 
@@ -456,11 +460,11 @@ SLIDES = [
 ]
 
 
-def render(slides, title):
+def render(slides, title, footer="MPM 503 · Journée 2 · le matin"):
     n = len(slides)
     parts = []
     for i, sl in enumerate(slides):
-        foot = '<div class="foot"><span>MPM 503 · Journée 2 · le matin</span><span>' + str(i + 1) + ' / ' + str(n) + '</span></div>'
+        foot = '<div class="foot"><span>' + footer + '</span><span>' + str(i + 1) + ' / ' + str(n) + '</span></div>'
         if sl["k"] == "title":
             parts.append('<section class="slide k-title"><h1>' + sl["title"] + '</h1><div class="ps">' + sl["ps"] + '</div>' + foot + '</section>')
         elif sl["k"] == "part":

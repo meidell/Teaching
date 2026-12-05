@@ -7,7 +7,10 @@
    in `jem_cmenu`). Narrower: a "☰ Course" button in the course's blue bar (.topbar / nav.nav) opens it
    over the page. Contents: the course home; every session with its date (published ones are links, the
    next one is marked, the current page is highlighted); the tool pages; and shortcuts to the tutor, the
-   messages and the class room when those are on the page. */
+   messages and the class room when those are on the page.
+   `menu.fold:"icon"` (5 Dec 2026, MPM 503 — Jan Erik: "if closed, do not colour the left bar, just show the
+   menu icon on top"): folded on a wide screen, the menu leaves no coloured rail; only the ☰ button in the
+   course's top bar stays, and a click on it opens the menu again. */
 (function () {
   if (window.__jemCMenu) return; window.__jemCMenu = 1;
   var B = document.body, ID = B && B.getAttribute('data-course'); if (!ID) return;
@@ -37,6 +40,7 @@
     var T = fr ? { course: 'Cours', home: 'Accueil du cours', sess: 'Séances', tools: 'Outils et références', next: 'prochaine', soon: 'pas encore en ligne', exam: 'examen', extra: 'Séance en plus', fold: 'Réduire le menu', unfold: 'Ouvrir le menu', menu: 'Cours', close: 'Fermer', tutor: 'Poser une question au tuteur', msg: 'Écrire à l’enseignant', room: 'Rejoindre en ligne', cal: 'Ajouter les séances à mon agenda', calA: 'Apple Calendrier ou Outlook (abonnement)', calG: 'Google Agenda', calF: 'Télécharger le fichier (.ics)', calN: 'Un abonnement se met à jour tout seul quand une date change.', s: 'S' }
       : { course: 'Course', home: 'Course home', sess: 'Sessions', tools: 'Tools and references', next: 'next', soon: 'not online yet', exam: 'exam', extra: 'Extra session', fold: 'Fold the menu', unfold: 'Open the menu', menu: 'Course', close: 'Close', tutor: 'Ask the course tutor', msg: 'Message the instructor', room: 'Join online', cal: 'Add the sessions to my calendar', calA: 'Apple Calendar or Outlook (subscribe)', calG: 'Google Calendar', calF: 'Download the file (.ics)', calN: 'A subscription updates itself when a date moves.', s: 'S' };
     var dshort = function (iso) { return new Date(iso + 'T12:00:00').toLocaleDateString(fr ? 'fr-CH' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
+    var ICON = c.menu.fold === 'icon'; if (ICON) B.classList.add('jcm-icon');
     var S = c.menu.sessions || [], nextS = S.filter(function (s) { return s.date >= today; })[0];
     var title = (c.title && (c.title[c.lang] || c.title.en || c.title.fr)) || c.id;
 
@@ -57,6 +61,7 @@
       '@media(min-width:900px){body.jcm-on .topbar>.home,body.jcm-rail .topbar>.home{display:none}}' +
       'body.jcm-on{padding-left:250px}body.jcm-on #jt-btn,body.jcm-on #pw-btn{left:264px}' +
       'body.jcm-rail #jcm{width:46px}body.jcm-rail #jcm .hd{padding:14px 0 10px;justify-content:center}body.jcm-rail #jcm .t,body.jcm-rail #jcm .bd,body.jcm-rail #jcm .ft{display:none}body.jcm-rail{padding-left:46px}body.jcm-rail #jt-btn,body.jcm-rail #pw-btn{left:60px}' +
+      '@media(min-width:900px){body.jcm-icon.jcm-rail #jcm{display:none}body.jcm-icon.jcm-rail{padding-left:0}body.jcm-icon.jcm-rail #jt-btn,body.jcm-icon.jcm-rail #pw-btn{left:14px}body.jcm-icon.jcm-rail .jcm-open{display:inline-flex}body.jcm-icon.jcm-on .jcm-open{display:none}}' +
       '.jcm-open{display:none;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:5px 11px;font:700 12.5px system-ui,sans-serif;cursor:pointer;white-space:nowrap}' +
       '@media(max-width:899px){#jcm{transform:translateX(-105%);width:min(300px,86vw)}#jcm.show{transform:none}body.jcm-on,body.jcm-rail{padding-left:0}body.jcm-on #jt-btn,body.jcm-on #pw-btn,body.jcm-rail #jt-btn,body.jcm-rail #pw-btn{left:14px}body.jcm-rail #jcm .t,body.jcm-rail #jcm .bd,body.jcm-rail #jcm .ft{display:flex}body.jcm-rail #jcm .bd{display:block}.jcm-open{display:inline-flex}#jcm-dim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:899;display:none}#jcm-dim.show{display:block}}' +
       '@media print{#jcm,.jcm-open,#jcm-dim{display:none!important}body.jcm-on,body.jcm-rail{padding-left:0!important}}';
@@ -73,7 +78,7 @@
       '<div class="cal" hidden></div><h6>' + T.sess + '</h6>' + S.map(function (s) {
         var sub = dshort(s.date) + (s.href ? '' : ' · ' + T.soon);
         var tag = s === nextS ? '<span class="tag">' + T.next + '</span>' : s.exam ? '<span class="tag" style="background:rgba(255,255,255,.2);color:#fff">' + T.exam + '</span>' : '';
-        return item(s.href, s.n === '+' ? '+' : T.s + s.n, s.n === '+' ? T.extra + ': ' + s.title : s.title, sub, tag);
+        return item(s.href, s.n === '+' ? '+' : typeof s.n === 'number' ? T.s + s.n : s.n, s.n === '+' ? T.extra + ': ' + s.title : s.title, sub, tag);
       }).join('') +
       ((c.menu.tools || []).length ? '<h6>' + T.tools + '</h6>' + c.menu.tools.map(function (t) { return item(t.href, null, t.label); }).join('') : '') + '</div>' +
       '<div class="ft"></div>';
@@ -113,7 +118,7 @@
     /* the cur item scrolled into view */
     var cur = M.querySelector('.cur'); if (cur) setTimeout(function () { try { cur.scrollIntoView({ block: 'center' }); } catch (e) {} }, 50);
     /* the ☰ button in the course's blue bar (narrow screens) */
-    var ob = document.createElement('button'); ob.type = 'button'; ob.className = 'jcm-open'; ob.textContent = '☰ ' + T.menu; ob.onclick = function () { show(true); };
+    var ob = document.createElement('button'); ob.type = 'button'; ob.className = 'jcm-open'; ob.textContent = ICON ? '☰' : '☰ ' + T.menu; if (ICON) { ob.title = T.unfold; ob.setAttribute('aria-label', T.unfold); ob.style.fontSize = '16px'; ob.style.padding = '3px 10px'; } ob.onclick = function () { if (ICON && wide()) setRail(false); else show(true); };
     var host = document.querySelector('.topbar') || document.querySelector('nav.nav');
     /* a light bar (Kalaidos' white .topbar) gets the button in the course colour,
        and the button goes into the bar's inner row where it has one */
