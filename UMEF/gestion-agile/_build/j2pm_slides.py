@@ -163,7 +163,7 @@ SLIDES = [
       '<ol><li><b>Une page = un fichier</b> : <code>index.html</code>, <code>cours.html</code>, <code>module.html</code>, <code>formateur.html</code>… Les données d’exemple, inventées, sont dans un seul fichier, <code>donnees.js</code>. Deux personnes ne modifient jamais le même fichier en même temps.</li>'
       '<li><b>Un même bloc de style</b>, écrit une fois et collé dans chaque demande à l’assistant, pour que toutes les pages se ressemblent.</li>'
       '<li><b>Les cours et les quiz viennent de vous</b>, à partir de ce que le client a dit. Relisez chaque texte que l’assistant propose. Ce que vous ne savez pas s’écrit « contenu à fournir » et devient une question pour le client.</li>'
-      '<li><b>Seul l’intégrateur fusionne</b> : chacun travaille dans sa branche et ouvre une pull request ; l’intégrateur la fusionne dans <code>main</code>, et Render met la plateforme en ligne. La progression des apprenti·e·s s’enregistre dans le navigateur (<code>localStorage</code>).</li></ol>'),
+      '<li><b>Seul l’intégrateur fusionne</b> : chacun travaille dans sa branche et ouvre une pull request ; l’intégrateur la fusionne dans <code>main</code>, et Render met la plateforme en ligne. Les scores des quiz vont dans une base de données Supabase, que le formateur lit depuis son ordinateur.</li></ol>'),
     S("do", "2.12", "Tenez la planification du sprint 1 : trois questions",
       T(["Question", "Ce que vous écrivez sur la page"], [
           ["1. Pourquoi ce sprint ?", "L’objectif du sprint 1 en une phrase : ce qu’un utilisateur pourra faire sur la plateforme mercredi soir. Le sprint dure quatre jours : visez petit et visible, par exemple choisir son profil et suivre un premier cours avec son quiz, sur téléphone."],
@@ -172,7 +172,7 @@ SLIDES = [
     S("keep", "2.12", "Un élément que l’on peut vérifier, et une demande que l’assistant peut construire",
       T(["Trop vague", "Précis"], [
           ["<span class=\"bad\">« Une belle page de cours. »</span>", "<span class=\"good\">« Un·e apprenti·e répond aux cinq questions du quiz sur son téléphone et voit son score. »</span>"],
-          ["<span class=\"bad\">« Fais une page de quiz. »</span>", "<span class=\"good\">« Écris module.html : le cours ci-dessous, puis ces cinq questions à choix multiple ; à la validation, affiche le score et enregistre-le dans localStorage ; le style ci-dessous. »</span>"]], sm=True)
+          ["<span class=\"bad\">« Fais une page de quiz. »</span>", "<span class=\"good\">« Écris module.html : le cours ci-dessous, puis ces cinq questions à choix multiple ; à la validation, affiche le score et ajoute-le à la table resultats de Supabase ; le style ci-dessous. »</span>"]], sm=True)
       + '<p>Le Product Owner doit pouvoir dire oui ou non à chaque élément. L’assistant doit recevoir les textes exacts : sinon il en invente.</p>'),
     S("do", "2.12", "Mettez la première version en ligne avant la fin du cours",
       '<ol><li>Dans chaque équipe, l’intégrateur crée le dépôt GitHub et le site sur Render, et y publie une première page, même simple. Les étapes : la page « Les outils du projet » du cours.</li>'
