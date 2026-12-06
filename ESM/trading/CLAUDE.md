@@ -70,6 +70,39 @@ they are in the grid and here only.
   merge). KPIs: closed trades, win rate, expectancy, mean gain/loss, profit
   factor, max drawdown of the cumulative result, plan respected %, mean R
   (= result ÷ |entrée − stop| × taille), cumulative; equity curve; CSV.
+- `biais.html` — **four rounds on a simulated EUR/CHF market (6 Dec 2026)**.
+  Jan Erik: "vulgarise finance comportementale … a live trading box that
+  allows us to make them live through Surconfiance, FOMO, aversion aux
+  pertes, biais de confirmation". A standalone tool (séance 14 belongs to an
+  intervenant), linked from the hub's tools. Prices are SCRIPTED from seeded
+  generators, the same for the whole class; the page says "marché simulé"
+  and never names a bias before the round's reveal (menu titles: Seize
+  prévisions · Une dépêche tombe · Deux positions, puis deux trades · Huit
+  articles). Account CHF 10 000 per round, 100 000 € = CHF 10 a pip, no
+  costs. **R1 overconfidence**: 16 calls (direction, confidence 50–100 %,
+  stake 100/250/500) on a random walk with 8 ups and 8 downs → mean
+  confidence vs hit rate, stake after a win vs after a loss. **R2 FOMO**:
+  free trading (`tradeBox`), a headline at tick 25, +71 pips by tick 60, a
+  scripted chat and buyer counter, back to +6 → did they buy after the jump,
+  how many pips late, size, stop. **R3 loss aversion**: close one of two
+  positions (+200 / −200); then two trades whose price is MIRRORED on the
+  student's direction — the first goes their way (+42 pips at the end), the
+  second against (−90) with two small returns; stop 10/20/30 pips that can
+  be moved away or removed → hold time and result of each, real loss vs
+  planned loss. **R4 confirmation**: a position + confidence, eight articles
+  (four for, four against), four may be opened → how many agree, confidence
+  before/after, keep / double / close. Each reveal says what the page had
+  prepared, the student's own figures, the definition and one protective
+  rule. Store `trading_biais_v1` = {first, last}; the FIRST attempt is
+  mirrored into hidden `[data-work]` fields `biais_r1`, `biais_r2`,
+  `biais_r3a`, `biais_r3b`, `biais_r4` (short sentences that board.html
+  tallies — the `data-board` on the bilan has the five panels) and
+  `biais_chiffres`; `biais_regle` is the student's own two sentences.
+  Replays show on screen only. Tested headless 6 Dec 2026 with Playwright's
+  clock (a biased and a disciplined run, 1280 and 390 px, dark): no page
+  errors, no sideways scroll. Not built: surtrading, revenge trading,
+  ancrage; a class view for students (they cannot list the cohort — the
+  class result is the board on the TV).
 - `trading.css` = fl3.css recoloured (orange `#DF5727`, accent-deep
   `#B5431A` for text on the wash, navy `#11317F`, cream `#F3F2EE`) + the
   course's widgets at the end (`.ob` order book, `.obout`, `.sr` pick rows,

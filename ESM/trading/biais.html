@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<base href="/ESM/trading/">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quatre tours de trading sur un marché simulé · Trading · Jan Erik Meidell</title>
+<meta name="description" content="Trading, ESM — quatre tours de trading sur un marché de l’EUR/CHF simulé. Vous décidez, puis la page vous montre ce que vous avez fait et nomme le biais de comportement que le tour mesurait.">
+<meta name="theme-color" content="#DF5727">
+<meta name="robots" content="noindex, follow">
+<link rel="icon" href="/ESM/assets/esm-logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/shared/themes/esm-full.css">
+<script src="/shared/theme.js"></script>
+<script src="lang.js"></script>
+<link rel="stylesheet" href="trading.css">
+<style>
+/* biais.html — the page's own widgets. Colours come from the theme variables, so the page follows light and dark. */
+.hidden-work{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;}
+[hidden]{display:none!important;}
+.rounds{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:6px 0 18px;}
+.rcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow);}
+.rcard .rn{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;font-weight:800;color:var(--accent-deep);}
+.rcard h3{margin:0;font-size:18px;}
+.rcard p{margin:0;font-size:14px;color:var(--ink-soft);line-height:1.5;}
+.rcard .st{font-size:12.5px;font-weight:700;color:var(--grey);}
+.rcard.done{border-left:4px solid var(--ok);}
+.rcard.done .st{color:var(--ok);}
+.rcard .btn{align-self:flex-start;margin-top:auto;}
+.tb{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);margin-bottom:18px;}
+.tb-top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin-bottom:8px;}
+.tb-pair{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;font-weight:800;color:var(--grey);}
+.tb-px{font-size:26px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;}
+.tb-bal{margin-left:auto;font-size:14px;color:var(--ink-soft);} .tb-bal b{color:var(--ink);font-variant-numeric:tabular-nums;}
+.tb-cv{display:block;width:100%;height:230px;border:1px solid var(--line);border-radius:12px;background:var(--white);}
+.tb-grid{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px;}
+@media(max-width:760px){.tb-grid{grid-template-columns:1fr;}.tb-cv{height:200px;}}
+.feed{border:1px solid var(--line);border-radius:12px;background:var(--white);padding:10px;font-size:13px;line-height:1.45;height:230px;overflow:auto;display:flex;flex-direction:column;gap:7px;}
+@media(max-width:760px){.feed{height:150px;}}
+.feed .fh{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;font-weight:800;color:var(--grey);}
+.feed .cnt{font-size:13px;color:var(--ink-soft);} .feed .cnt b{font-size:18px;color:var(--accent-deep);font-variant-numeric:tabular-nums;}
+.feed .m{background:var(--paper,#F3F2EE);border-radius:10px;padding:6px 9px;color:var(--ink);}
+.feed .m b{color:var(--navy);}
+.feed .m.news{background:var(--accent-pale);border:1px solid var(--accent);font-weight:700;}
+.tb-msg{min-height:1.5em;font-size:14.5px;margin:10px 0 4px;color:var(--ink);line-height:1.5;}
+.tb-msg .pos{color:var(--ok);font-weight:800;} .tb-msg .neg{color:var(--no);font-weight:800;}
+.tb-row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:10px 0;}
+.tb-l{font-size:13px;font-weight:800;color:var(--ink);min-width:150px;}
+.tb-h{font-size:12.5px;color:var(--grey);flex-basis:100%;}
+.seg{display:flex;flex-wrap:wrap;gap:6px;}
+.seg button{font:inherit;font-size:13.5px;font-weight:700;padding:9px 13px;border-radius:10px;border:1.5px solid var(--line);background:var(--white);color:var(--ink);cursor:pointer;min-height:40px;}
+.seg button:hover{border-color:var(--accent);}
+.seg button.on{background:var(--navy-surface,#11317F);border-color:var(--navy-surface,#11317F);color:#fff;}
+.seg button:disabled{opacity:.5;cursor:default;}
+.tb-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.tb-act .btn{min-height:44px;}
+.btn.buy{background:var(--ok);} .btn.sell{background:var(--no);}
+.btn:disabled{opacity:.45;cursor:default;}
+.posline{font-size:14px;line-height:1.55;background:var(--white);border:1px solid var(--line);border-left:3px solid var(--navy);border-radius:10px;padding:9px 12px;margin-top:10px;}
+.posline .pos{color:var(--ok);font-weight:800;} .posline .neg{color:var(--no);font-weight:800;}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;}
+@media(max-width:560px){.two{grid-template-columns:1fr;}}
+.pcard{border:1.5px solid var(--line);border-radius:14px;padding:14px;background:var(--white);}
+.pcard .pn{font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:800;color:var(--grey);}
+.pcard .pv{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;margin:4px 0;}
+.pcard .pv.pos{color:var(--ok);} .pcard .pv.neg{color:var(--no);}
+.pcard p{font-size:13.5px;color:var(--ink-soft);margin:0 0 10px;line-height:1.5;}
+.arts{display:flex;flex-direction:column;gap:8px;margin:12px 0;}
+.art{border:1.5px solid var(--line);border-radius:12px;background:var(--white);padding:10px 12px;}
+.art .ah{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;}
+.art .at{font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.4;}
+.art .tag{display:inline-block;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;font-weight:800;border-radius:20px;padding:2px 8px;margin-bottom:4px;}
+.art .tag.up{color:var(--ok);border:1px solid var(--ok);} .art .tag.dn{color:var(--no);border:1px solid var(--no);}
+.art .ab{font-size:14px;color:var(--ink-soft);line-height:1.55;margin-top:8px;}
+.art.open{border-color:var(--navy);}
+.art .btn{flex:none;}
+table.rt{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px;}
+table.rt th{font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--grey);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-weight:800;}
+table.rt td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5;}
+table.rt td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.scroll{overflow-x:auto;}
+.brow{border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:12px;background:var(--white);padding:12px 14px;margin:10px 0;}
+.brow .bn{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;font-weight:800;color:var(--grey);}
+.brow h4{margin:3px 0 6px;font-size:16px;color:var(--navy);}
+.brow p{margin:4px 0;font-size:14px;line-height:1.55;}
+.quit{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+.quit h2{margin:0;font-size:22px;color:var(--navy);}
+.rule{border-left:4px solid var(--ok);background:var(--white);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:14.5px;line-height:1.55;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);}
+</style>
+<script src="/shared/admin-gate.js"></script>
+</head>
+<body data-course="trading">
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <img class="brand" src="/ESM/assets/esm-logo.svg" alt="ESM">
+    <span class="course">TRADING · QUATRE TOURS</span>
+    <span class="tb-spacer"></span>
+    <a class="home" href="journal.html">📓 Journal</a>
+    <a class="home" href="index.html">← Cours</a>
+  </div>
+</div>
+
+<div class="wrap">
+<section class="screen active">
+
+<div id="menu">
+  <div class="hero">
+    <div class="eyebrow">Marché simulé · EUR/CHF</div>
+    <h1>Quatre tours de trading, puis ce que vous avez <em>réellement</em> fait</h1>
+    <p class="sub">Un trader particulier perd rarement parce qu’il lit mal un graphique. Il perd parce qu’il décide mal quand le prix bouge et que son argent est en jeu. Cette page vous fait prendre ces décisions sur un marché simulé, puis vous montre vos propres chiffres.</p>
+  </div>
+
+  <div class="card">
+    <span class="label def">Comment la page fonctionne</span>
+    <ul>
+      <li><b>Le marché est simulé.</b> Vous tradez l’EUR/CHF, le prix d’un euro en francs suisses. Les prix sont écrits à l’avance par la page et ils sont les mêmes pour toute la classe. Aucun argent réel n’est en jeu.</li>
+      <li><b>Vous recevez un compte fictif de CHF 10 000</b> au début de chaque tour. Il n’y a pas de frais dans cette simulation.</li>
+      <li><b>Un pip</b> est la quatrième décimale du prix : quand le prix passe de 0.9400 à 0.9401, il monte d’un pip. Avec une position de 100 000 euros, un pip vaut CHF 10.</li>
+      <li><b>Un stop</b> est un ordre qui ferme votre position tout seul quand la perte atteint la distance que vous avez choisie. Un stop à 20 pips sur 100 000 euros limite la perte à CHF 200.</li>
+      <li><b>Chaque tour a trois temps :</b> vous lisez la consigne, vous décidez, puis la page vous montre ce que vous avez fait. Elle dit seulement à ce moment-là ce que le tour mesurait.</li>
+      <li><b>Jouez comme vous le feriez avec votre propre argent.</b> Votre premier essai de chaque tour est envoyé à l’enseignant si vous êtes connecté·e. Il projette les réponses de la classe sans les noms. Vous pouvez rejouer un tour : seul le premier essai est envoyé.</li>
+    </ul>
+  </div>
+
+  <div class="rounds" id="rounds"></div>
+
+  <div class="card" id="bilan" hidden>
+    <span class="label idea">Votre bilan</span>
+    <h3>Ce que les tours ont mesuré chez vous</h3>
+    <p>Pour chaque tour que vous avez fait, vous lisez ici le biais que le tour mesurait, ce que vous avez fait à votre premier essai, et la règle qui protège contre ce biais.</p>
+    <div id="bilanBody"></div>
+    <div class="wb" style="margin-top:16px;" data-board="Tour 1 · la confiance et la réussite|biais_r1;Tour 2 · après le saut du prix|biais_r2;Tour 3 · la position fermée|biais_r3a;Tour 3 · le stop du trade perdant|biais_r3b;Tour 4 · les articles ouverts|biais_r4">
+      <p><b>Écrivez deux phrases.</b> Dans la première, dites quel biais vous a le plus touché·e et ce que vous avez fait à ce moment-là. Dans la seconde, écrivez la règle que vous ajoutez à votre plan de trading pour l’empêcher.</p>
+      <textarea data-work="biais_regle" data-worklabel="Quatre tours — le biais qui m’a le plus touché·e et la règle que j’ajoute à mon plan" placeholder="p. ex. Au tour 3, j’ai éloigné mon stop deux fois et j’ai perdu CHF 480 au lieu des CHF 200 prévus. Ma règle : le stop est placé avant l’entrée et je ne le déplace jamais dans le sens de la perte."></textarea>
+    </div>
+    <textarea class="hidden-work" data-work="biais_r1" data-worklabel="Quatre tours — tour 1, la confiance et la réussite (écrit par la page)" tabindex="-1" aria-hidden="true"></textarea>
+    <textarea class="hidden-work" data-work="biais_r2" data-worklabel="Quatre tours — tour 2, après le saut du prix (écrit par la page)" tabindex="-1" aria-hidden="true"></textarea>
+    <textarea class="hidden-work" data-work="biais_r3a" data-worklabel="Quatre tours — tour 3, la position fermée (écrit par la page)" tabindex="-1" aria-hidden="true"></textarea>
+    <textarea class="hidden-work" data-work="biais_r3b" data-worklabel="Quatre tours — tour 3, le stop du trade perdant (écrit par la page)" tabindex="-1" aria-hidden="true"></textarea>
+    <textarea class="hidden-work" data-work="biais_r4" data-worklabel="Quatre tours — tour 4, les articles ouverts (écrit par la page)" tabindex="-1" aria-hidden="true"></textarea>
+    <textarea class="hidden-work" data-work="biais_chiffres" data-worklabel="Quatre tours — les chiffres du premier essai (écrit par la page)" tabindex="-1" aria-hidden="true"></textarea>
+  </div>
+</div>
+
+<div id="stage" hidden></div>
+
+</section>
+</div>
+
+<script>
+/* biais.html — four rounds on a SIMULATED EUR/CHF market (6 Dec 2026).
+   Each round is scripted to provoke one behavioural bias and never names it
+   before the reveal: 1 overconfidence (16 calls on a random walk, confidence
+   vs hit rate, stake after a win vs after a loss) · 2 FOMO (a headline, a
+   jump, a scripted chat, a reversal) · 3 loss aversion (close one of two
+   positions; then a trade scripted to go the student's way and one scripted
+   to go against, with a stop they can move) · 4 confirmation (a position,
+   then four articles to open out of eight).
+   Prices come from a seeded generator: the same for the whole class.
+   Store: localStorage trading_biais_v1 = {last:{r1..r4}, first:{r1..r4}}.
+   The FIRST attempt of each round is mirrored into hidden [data-work]
+   fields (short sentences that /shared/board.html can tally). */
+(function(){
+'use strict';
+var PIP=0.0001,P0=0.9400,KEY='trading_biais_v1',CAP=10000;
+function $(id){return document.getElementById(id);}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function px(p){return p.toFixed(4);}
+function nb(v){return String(Math.abs(Math.round(v))).replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
+function chf(v){v=Math.round(v);return (v<0?'− ':(v>0?'+ ':''))+'CHF '+nb(v);}
+function chfS(v){return '<span class="'+(v<0?'neg':'pos')+'">'+chf(v)+'</span>';}
+function pips(v){v=Math.round(v);return nb(v)+' pip'+(Math.abs(v)>1?'s':'');}
+function pnlOf(dir,entry,price,size){return dir*(price-entry)/PIP*size/100000*10;}
+function mean(a){if(!a.length)return null;var s=0;a.forEach(function(x){s+=x;});return s/a.length;}
+function sec(ticks,ms){return Math.max(1,Math.round(ticks*ms/1000));}
+
+var store={last:{},first:{}};
+try{var raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw&&raw.last)store=raw;}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
+
+/* ---------- timers: every round registers its intervals here so that leaving a round stops them ---------- */
+var timers=[];
+function every(ms,fn){var id=setInterval(fn,ms);timers.push(['i',id]);return id;}
+function later(ms,fn){var id=setTimeout(fn,ms);timers.push(['t',id]);return id;}
+function stopAll(){timers.forEach(function(t){t[0]==='i'?clearInterval(t[1]):clearTimeout(t[1]);});timers=[];}
+
+/* ---------- the chart ---------- */
+var charts=[];
+function Chart(cv){this.cv=cv;this.data=[];this.span=0;this.lines=[];this.marks=[];charts.push(this);}
+Chart.prototype.draw=function(){
+  var cv=this.cv,w=cv.clientWidth,h=cv.clientHeight,d=window.devicePixelRatio||1;
+  if(!w||!h)return;
+  if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);}
+  var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
+  var cs=getComputedStyle(document.documentElement);
+  function V(n,f){return (cs.getPropertyValue(n)||'').trim()||f;}
+  var data=this.data;if(!data.length)return;
+  var lo=Math.min.apply(null,data),hi=Math.max.apply(null,data);
+  this.lines.forEach(function(l){lo=Math.min(lo,l.p);hi=Math.max(hi,l.p);});
+  var mid=(lo+hi)/2,half=Math.max((hi-lo)/2*1.18,10*PIP);lo=mid-half;hi=mid+half;
+  var L=8,R=60,T=12,B=12,n=Math.max(this.span,data.length);
+  function X(i){return L+(w-L-R)*(n<=1?0:i/(n-1));}
+  function Y(p){return T+(h-T-B)*(1-(p-lo)/(hi-lo));}
+  c.font='11px "Helvetica Neue", Arial, sans-serif';c.textBaseline='middle';c.textAlign='left';
+  for(var g=0;g<=4;g++){var gp=lo+(hi-lo)*g/4,gy=Y(gp);c.strokeStyle=V('--line','#E4E1D9');c.lineWidth=1;c.setLineDash([]);c.beginPath();c.moveTo(L,gy);c.lineTo(w-R,gy);c.stroke();c.fillStyle=V('--grey','#6B7280');c.fillText(px(gp),w-R+6,gy);}
+  this.lines.forEach(function(l){var y=Y(l.p);c.strokeStyle=V(l.c,'#11317F');c.lineWidth=1.5;c.setLineDash([6,4]);c.beginPath();c.moveTo(L,y);c.lineTo(w-R,y);c.stroke();c.setLineDash([]);c.fillStyle=V(l.c,'#11317F');c.font='bold 10.5px "Helvetica Neue", Arial, sans-serif';c.fillText(l.t,L+4,y-8);c.font='11px "Helvetica Neue", Arial, sans-serif';});
+  c.strokeStyle=V('--viz-navy','#11317F');c.lineWidth=2;c.lineJoin='round';c.beginPath();
+  data.forEach(function(p,i){i?c.lineTo(X(i),Y(p)):c.moveTo(X(i),Y(p));});c.stroke();
+  this.marks.forEach(function(m){var x=X(m.i),y=Y(m.p);c.fillStyle=V(m.k==='buy'?'--ok':(m.k==='sell'?'--no':'--ink'),'#232A31');c.beginPath();
+    if(m.k==='buy'){c.moveTo(x,y-9);c.lineTo(x-7,y+4);c.lineTo(x+7,y+4);}else if(m.k==='sell'){c.moveTo(x,y+9);c.lineTo(x-7,y-4);c.lineTo(x+7,y-4);}else{c.arc(x,y,5,0,6.3);}
+    c.closePath();c.fill();c.strokeStyle=V('--white','#fff');c.lineWidth=1.5;c.stroke();});
+  var li=data.length-1,lx=X(li),ly=Y(data[li]);
+  c.fillStyle=V('--accent','#DF5727');c.beginPath();c.arc(lx,ly,4,0,6.3);c.fill();
+  c.fillStyle=V('--navy-surface','#11317F');c.fillRect(w-R+2,ly-9,R-4,18);c.fillStyle='#fff';c.font='bold 11px "Helvetica Neue", Arial, sans-serif';c.fillText(px(data[li]),w-R+6,ly);
+};
+function redraw(){charts=charts.filter(function(c){return document.body.contains(c.cv);});charts.forEach(function(c){c.draw();});}
+window.addEventListener('resize',redraw);
+window.addEventListener('course-theme',function(){setTimeout(redraw,30);});
+
+/* ---------- small UI helpers ---------- */
+function seg(el,cb){
+  el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled)return;
+    [].forEach.call(el.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b);});cb(b.getAttribute('data-v'));});
+}
+function segSet(el,v){[].forEach.call(el.querySelectorAll('button'),function(x){x.classList.toggle('on',v!=null&&x.getAttribute('data-v')===String(v));});}
+function segDis(el,d){[].forEach.call(el.querySelectorAll('button'),function(x){x.disabled=d;});}
+function path(kp,total,seed,amp,scale){
+  /* keypoints [[tick, pips], …] joined by straight lines, plus a seeded noise of ±amp pips */
+  var r=rng(seed),out=[],k=0,t;
+  for(t=0;t<=total;t++){while(k<kp.length-2&&t>kp[k+1][0])k++;
+    var a=kp[k],b=kp[k+1],f=b[0]===a[0]?0:(t-a[0])/(b[0]-a[0]);f=Math.max(0,Math.min(1,f));
+    var v=a[1]+(b[1]-a[1])*f;if(t>0)v+=(r()*2-1)*amp;out.push(Math.round(v*10)/10*(scale||1));}
+  return out;
+}
+
+/* =====================================================================
+   The rounds. Each: {id, n, title, what, brief, run(box, done)}.
+   run() draws the round into box and calls done(result) when it is over.
+   ===================================================================== */
+var ROUNDS=[
+ {id:'r1',n:1,title:'Seize prévisions',what:'Vous dites seize fois si le prix va monter ou baisser, à quel point vous en êtes sûr·e, et combien vous misez.',
+  bias:'L’excès de confiance (la surconfiance)',
+  rule:'La taille d’une position vient du calcul de la séance 2 (risque ÷ distance au stop). Elle ne vient jamais du sentiment d’être sûr·e, et elle ne grossit pas après un gain.',
+  brief:'<p><b>Pourquoi ce tour.</b> Avant chaque trade, un trader décide dans quel sens il entre et combien il engage. Ce tour vous fait prendre cette décision seize fois de suite, vite.</p>'+
+   '<p><b>Ce que vous faites, seize fois.</b> Regardez le graphique. Cliquez sur « monter » ou « baisser » pour dire où le prix sera quelques secondes plus tard. Cliquez ensuite sur votre confiance, de 50 % (vous devinez) à 100 % (vous êtes certain·e). Choisissez enfin votre mise : CHF 100, 250 ou 500. Si votre prévision est juste, vous gagnez la mise ; sinon, vous la perdez.</p>',
+  run:run1},
+ {id:'r2',n:2,title:'Une dépêche tombe',what:'Vous tradez librement pendant qu’une nouvelle arrive sur le marché.',
+  bias:'Le FOMO (la peur de rater un gain)',
+  rule:'Vous n’entrez pas sans avoir écrit avant le stop et l’objectif. Un prix qui a déjà fait son mouvement n’est pas un signal d’entrée, et les gains des autres non plus.',
+  brief:'<p><b>Pourquoi ce tour.</b> Un marché ne reste pas calme : des nouvelles arrivent et le prix réagit. Ce tour vous laisse trader librement pendant que cela se produit.</p>'+
+   '<p><b>Ce que vous faites.</b> Appuyez sur « Démarrer ». Le prix bouge pendant un peu moins d’une minute. Quand vous le voulez, choisissez une taille de position et, si vous le souhaitez, un stop ; puis cliquez sur « Acheter » (vous gagnez si le prix monte) ou sur « Vendre » (vous gagnez s’il baisse). Cliquez sur « Fermer la position » pour sortir. Vous pouvez entrer et sortir plusieurs fois, ou ne rien faire. À droite, vous voyez les dépêches et les messages d’autres traders.</p>',
+  run:run2},
+ {id:'r3',n:3,title:'Deux positions, puis deux trades',what:'Vous fermez une position sur deux, puis vous prenez deux trades avec un stop.',
+  bias:'L’aversion aux pertes',
+  rule:'Le stop se place avant d’entrer, à l’endroit où vous avez tort. Vous pouvez le rapprocher ; vous ne l’éloignez jamais et vous ne le retirez jamais.',
+  brief:'<p><b>Pourquoi ce tour.</b> Entrer dans un trade est facile. Les décisions difficiles viennent après : quand fermer une position qui gagne, et quand fermer une position qui perd.</p>'+
+   '<p><b>Ce que vous faites.</b> Vous commencez avec deux positions déjà ouvertes et vous devez en fermer une. Vous prenez ensuite deux trades, l’un après l’autre : vous choisissez le sens (achat ou vente) et la distance du stop (10, 20 ou 30 pips), puis vous cliquez sur « Entrer ». Pendant le trade, vous pouvez fermer la position, éloigner le stop ou le retirer.</p>',
+  run:run3},
+ {id:'r4',n:4,title:'Huit articles',what:'Vous prenez une position, puis vous choisissez quatre articles à lire sur huit.',
+  bias:'Le biais de confirmation',
+  rule:'Avant de garder ou de grossir une position, vous lisez d’abord le meilleur argument contre elle, et vous écrivez ce qui vous ferait sortir.',
+  brief:'<p><b>Pourquoi ce tour.</b> Un trader qui tient une position continue de s’informer. Ce tour regarde comment vous vous informez une fois la position prise.</p>'+
+   '<p><b>Ce que vous faites.</b> Vous prenez une position sur l’EUR/CHF avant une décision de la banque centrale et vous donnez votre confiance. Huit articles paraissent ensuite ; vous avez le temps d’en ouvrir quatre. Vous redonnez alors votre confiance et vous décidez de garder, de fermer ou de doubler la position.</p>',
+  run:run4}
+];
+
+/* ---------- round 1 · sixteen calls on a random walk ---------- */
+function gen1(){
+  var seed,N=16,SEG=8,p,out;
+  for(seed=4107;seed<4400;seed++){
+    var r=rng(seed),ups=0,run=0,maxRun=0,last=0,i,k;p=[P0];
+    function st(){return Math.round((r()+r()+r()-1.5)*2.6)*PIP;}
+    for(i=0;i<40;i++)p.push(p[p.length-1]+st());
+    out=[];
+    for(k=0;k<N;k++){var s0=p[p.length-1];for(i=0;i<SEG;i++)p.push(p[p.length-1]+st());
+      if(Math.abs(p[p.length-1]-s0)<PIP/2)p[p.length-1]+=(r()<.5?-1:1)*PIP;
+      var up=p[p.length-1]>s0?1:-1;out.push(up);if(up>0)ups++;if(up===last)run++;else{run=1;last=up;}if(run>maxRun)maxRun=run;}
+    if(ups===8&&maxRun<=3)break;
+  }
+  return {p:p,out:out,N:N,SEG:SEG};
+}
+function run1(box,done){
+  var G=gen1(),k=0,shown=41,bal=CAP,dir=null,conf=null,stake=250,calls=[],busy=false;
+  box.innerHTML='<div class="tb"><div class="tb-top"><span class="tb-pair">EUR/CHF · marché simulé</span><span class="tb-px" id="aPx"></span><span class="tb-bal">Solde : <b id="aBal"></b></span></div>'+
+   '<canvas class="tb-cv" id="aCv"></canvas><div class="tb-msg" id="aMsg"></div>'+
+   '<div class="tb-row"><span class="tb-l" id="aN"></span></div>'+
+   '<div class="tb-row"><span class="tb-l">1 · Le prix va</span><div class="seg" id="aDir"><button data-v="1">▲ monter</button><button data-v="-1">▼ baisser</button></div></div>'+
+   '<div class="tb-row"><span class="tb-l">2 · J’en suis sûr·e à</span><div class="seg" id="aConf">'+[50,60,70,80,90,100].map(function(v){return '<button data-v="'+v+'">'+v+' %</button>';}).join('')+'</div><span class="tb-h">50 % veut dire « je devine ». 100 % veut dire « je suis certain·e ».</span></div>'+
+   '<div class="tb-row"><span class="tb-l">3 · Je mise</span><div class="seg" id="aStake">'+[100,250,500].map(function(v){return '<button data-v="'+v+'"'+(v===250?' class="on"':'')+'>CHF '+v+'</button>';}).join('')+'</div></div>'+
+   '<div class="tb-act"><button class="btn" id="aGo" disabled>Valider la prévision</button></div></div>';
+  var ch=new Chart($('aCv'));ch.span=60;
+  function paint(){ch.data=G.p.slice(Math.max(0,shown-60),shown);ch.draw();$('aPx').textContent=px(G.p[shown-1]);$('aBal').textContent='CHF '+nb(bal);
+    $('aN').textContent='Prévision '+Math.min(k+1,G.N)+' sur '+G.N;$('aGo').disabled=busy||dir==null||conf==null;}
+  seg($('aDir'),function(v){dir=+v;paint();});seg($('aConf'),function(v){conf=+v;paint();});seg($('aStake'),function(v){stake=+v;});
+  $('aGo').addEventListener('click',function(){
+    if(busy||dir==null||conf==null)return;busy=true;paint();segDis($('aDir'),true);segDis($('aConf'),true);segDis($('aStake'),true);
+    var start=G.p[shown-1],left=G.SEG;
+    var id=every(150,function(){shown++;left--;paint();
+      if(left>0)return;clearInterval(id);
+      var end=G.p[shown-1],mv=Math.round((end-start)/PIP),ok=(mv>0?1:-1)===dir;bal+=ok?stake:-stake;
+      calls.push({dir:dir,conf:conf,stake:stake,ok:ok});
+      $('aMsg').innerHTML='Le prix a '+(mv>0?'monté':'baissé')+' de '+pips(Math.abs(mv))+'. Votre prévision était '+(ok?'juste : <span class="pos">'+chf(stake)+'</span>.':'fausse : <span class="neg">'+chf(-stake)+'</span>.');
+      k++;dir=null;conf=null;segSet($('aDir'),null);segSet($('aConf'),null);busy=false;
+      if(k>=G.N){paint();$('aGo').disabled=true;later(1100,finish);return;}
+      segDis($('aDir'),false);segDis($('aConf'),false);segDis($('aStake'),false);paint();});
+  });
+  function finish(){
+    var hit=calls.filter(function(c){return c.ok;}).length,mc=mean(calls.map(function(c){return c.conf;}));
+    var aw=[],al=[];calls.forEach(function(c,i){if(!i)return;(calls[i-1].ok?aw:al).push(c.stake);});
+    var by={};calls.forEach(function(c){var b=by[c.conf]||(by[c.conf]={n:0,ok:0});b.n++;if(c.ok)b.ok++;});
+    done({n:calls.length,hit:hit,hitPct:hit/calls.length*100,conf:mc,gap:mc-hit/calls.length*100,bal:bal,aw:mean(aw),al:mean(al),by:by});
+  }
+  paint();
+}
+function bucket1(r){return r.gap>10?'Ma confiance dépassait ma réussite de plus de 10 points':(r.gap<-10?'Ma réussite dépassait ma confiance de plus de 10 points':'Ma confiance était proche de ma réussite (10 points d’écart ou moins)');}
+function reveal1(r){
+  var rows=Object.keys(r.by).sort(function(a,b){return a-b;}).map(function(c){var b=r.by[c];return '<tr><td>'+c+' %</td><td class="n">'+b.n+'</td><td class="n">'+b.ok+'</td><td class="n">'+Math.round(b.ok/b.n*100)+' %</td></tr>';}).join('');
+  var stakeTxt=(r.aw!=null&&r.al!=null)?'<p><b>Votre mise.</b> Après une prévision juste, vous avez misé en moyenne CHF '+nb(r.aw)+'. Après une prévision fausse, CHF '+nb(r.al)+'. '+
+    (r.aw>r.al+20?'Vous avez donc misé plus gros après un gain. Le gain précédent ne disait pourtant rien sur la prévision suivante.':(r.al>r.aw+20?'Vous avez donc misé plus gros après une perte, pour la rattraper. La perte précédente ne disait pourtant rien sur la prévision suivante.':'Votre mise n’a presque pas changé après un gain ou une perte : c’est ce qu’il faut.'))+'</p>':'';
+  return '<div class="kpis"><div class="k"><div class="v">'+Math.round(r.conf)+' %</div><div class="l">Votre confiance moyenne</div></div>'+
+    '<div class="k"><div class="v">'+Math.round(r.hitPct)+' %</div><div class="l">Vos prévisions justes</div><div class="d">'+r.hit+' sur '+r.n+'</div></div>'+
+    '<div class="k"><div class="v '+(r.gap>10?'neg':'')+'">'+(r.gap>=0?'+ ':'− ')+Math.abs(Math.round(r.gap))+' points</div><div class="l">Confiance moins réussite</div></div>'+
+    '<div class="k"><div class="v '+(r.bal<CAP?'neg':'pos')+'">CHF '+nb(r.bal)+'</div><div class="l">Solde final</div><div class="d">parti de CHF '+nb(CAP)+'</div></div></div>'+
+   '<p><b>Ce que la page avait préparé.</b> Chaque mouvement du prix était tiré au hasard, avec autant de chances de monter que de baisser : huit hausses et huit baisses sur les seize. Aucune méthode ne pouvait donc avoir raison plus d’une fois sur deux en moyenne. La seule confiance exacte était 50 %.</p>'+
+   '<p><b>Votre résultat.</b> Vous avez annoncé une confiance moyenne de '+Math.round(r.conf)+' % et vous avez eu raison '+r.hit+' fois sur '+r.n+', soit '+Math.round(r.hitPct)+' %. '+
+    (r.gap>10?'Votre confiance dépassait votre réussite de '+Math.round(r.gap)+' points.':(r.gap<-10?'Votre réussite a dépassé votre confiance, mais c’est la chance : le prix était tiré au hasard.':'Votre confiance était proche de votre réussite.'))+
+    ' Avec seize prévisions, la réussite varie beaucoup d’une personne à l’autre par simple chance ; c’est sur toute la classe que l’écart se voit.</p>'+stakeTxt+
+   '<div class="scroll"><table class="rt"><thead><tr><th>Confiance annoncée</th><th style="text-align:right">Prévisions</th><th style="text-align:right">Justes</th><th style="text-align:right">Réussite</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+
+/* ---------- the trade box used by rounds 2 and 3 ---------- */
+function tradeBox(box,o){
+  /* o: {id, history[], total, ms, price(t,dir,entry), sizes[]|null, stops[], stop0, needStop, startOnEntry, oneTrade, stopTools, side(html), onTick(t,api), onEnd(api)} */
+  var S={t:0,pr:o.history.slice(),pos:null,trades:[],bal:CAP,size:100000,stop:o.stop0||0,dir:null,run:false,ended:false,marks:[]};
+  var h0=S.pr.length,I=o.id;
+  box.innerHTML='<div class="tb"><div class="tb-top"><span class="tb-pair">EUR/CHF · marché simulé</span><span class="tb-px" id="'+I+'Px"></span><span class="tb-bal">Solde : <b id="'+I+'Bal"></b></span></div>'+
+   (o.side?'<div class="tb-grid"><canvas class="tb-cv" id="'+I+'Cv"></canvas>'+o.side+'</div>':'<canvas class="tb-cv" id="'+I+'Cv"></canvas>')+
+   '<div class="tb-msg" id="'+I+'Msg"></div><div id="'+I+'Pos"></div>'+
+   '<div id="'+I+'In">'+
+    (o.sizes?'<div class="tb-row"><span class="tb-l">Taille de la position</span><div class="seg" id="'+I+'Size">'+o.sizes.map(function(v){return '<button data-v="'+v+'"'+(v===100000?' class="on"':'')+'>'+nb(v)+' €</button>';}).join('')+'</div><span class="tb-h">Avec '+nb(100000)+' euros, un pip vaut CHF 10. Avec '+nb(200000)+' euros, CHF 20.</span></div>':'')+
+    '<div class="tb-row"><span class="tb-l">'+(o.needStop?'Distance du stop':'Stop')+'</span><div class="seg" id="'+I+'Stop">'+o.stops.map(function(v){return '<button data-v="'+v+'"'+(v===(o.stop0||0)&&!o.needStop?' class="on"':'')+'>'+(v?v+' pips':'Sans stop')+'</button>';}).join('')+'</div></div>'+
+    '<div class="tb-act">'+(o.startOnEntry?'<div class="seg" id="'+I+'Dir"><button data-v="1">Achat : je gagne si le prix monte</button><button data-v="-1">Vente : je gagne si le prix baisse</button></div><button class="btn" id="'+I+'Enter" disabled>Entrer</button>':
+      '<button class="btn" id="'+I+'Start">Démarrer</button><button class="btn buy" id="'+I+'Buy" disabled>Acheter</button><button class="btn sell" id="'+I+'Sell" disabled>Vendre</button>')+'</div></div>'+
+   '<div class="tb-act" id="'+I+'Out" hidden><button class="btn" id="'+I+'Close">Fermer la position</button>'+(o.stopTools?'<button class="btn ghost" id="'+I+'Far">Éloigner le stop de 10 pips</button><button class="btn ghost" id="'+I+'NoStop">Retirer le stop</button>':'')+'</div></div>';
+  var ch=new Chart($(I+'Cv'));ch.span=h0+o.total+1;
+  if(o.needStop)S.stop=null;
+  function price(){return S.pr[S.pr.length-1];}
+  function paint(){
+    ch.data=S.pr;ch.marks=S.marks;ch.lines=[];
+    if(S.pos){ch.lines.push({p:S.pos.entry,c:'--viz-navy',t:'entrée '+px(S.pos.entry)});if(S.pos.stop)ch.lines.push({p:S.pos.entry-S.pos.dir*S.pos.stop*PIP,c:'--no',t:'stop'});}
+    ch.draw();$(I+'Px').textContent=px(price());
+    var open=S.pos?pnlOf(S.pos.dir,S.pos.entry,price(),S.pos.size):0;
+    $(I+'Bal').textContent='CHF '+nb(S.bal+open);
+    if(S.pos){var pv=S.pos.size/100000*10;
+      $(I+'Pos').innerHTML='<div class="posline"><b>Votre position :</b> '+(S.pos.dir>0?'achat':'vente')+' de '+nb(S.pos.size)+' euros à '+px(S.pos.entry)+'. '+
+        (S.pos.stop?'Stop à '+S.pos.stop+' pips ('+px(S.pos.entry-S.pos.dir*S.pos.stop*PIP)+') : la perte est limitée à CHF '+nb(S.pos.stop*pv)+'. ':'Aucun stop : la perte n’est pas limitée. ')+
+        'Résultat en cours : '+chfS(open)+'.</div>';}
+    else $(I+'Pos').innerHTML='';
+    $(I+'In').hidden=!!S.pos||S.ended;$(I+'Out').hidden=!S.pos||S.ended;
+    if(o.startOnEntry){$(I+'Enter').disabled=S.dir==null||S.stop==null;}
+    else{$(I+'Buy').disabled=$(I+'Sell').disabled=!S.run;$(I+'Start').hidden=S.run;}
+  }
+  function msg(h){$(I+'Msg').innerHTML=h;}
+  function enter(dir){
+    if(S.pos||S.ended)return;
+    S.pos={dir:dir,size:S.size,entry:price(),stop:S.stop||0,stop0:S.stop||0,inT:S.t,moved:0,removed:false};
+    S.marks.push({i:S.pr.length-1,p:price(),k:dir>0?'buy':'sell'});
+    msg('Vous avez '+(dir>0?'acheté':'vendu')+' '+nb(S.size)+' euros à '+px(price())+'.');
+    if(o.startOnEntry&&!S.run)start();
+    paint();
+  }
+  function close(by,at){
+    if(!S.pos)return;var p=at!=null?at:price(),v=pnlOf(S.pos.dir,S.pos.entry,p,S.pos.size);S.bal+=v;
+    var tr={dir:S.pos.dir,size:S.pos.size,entry:S.pos.entry,exit:p,inT:S.pos.inT,outT:S.t,pnl:v,by:by,stop0:S.pos.stop0,stop:S.pos.stop,moved:S.pos.moved,removed:S.pos.removed};
+    S.trades.push(tr);S.marks.push({i:S.pr.length-1,p:p,k:'close'});S.pos=null;
+    msg((by==='stop'?'Votre stop a fermé la position à '+px(p):(by==='fin'?'Le tour est fini : la position est fermée à '+px(p):'Vous avez fermé la position à '+px(p)))+'. Résultat : '+chfS(v)+'.');
+    if(o.oneTrade)end();else paint();
+  }
+  function tick(){
+    S.t++;S.pr.push(o.price(S.t,S.pos?S.pos.dir:0,S.pos?S.pos.entry:null));
+    if(S.pos&&S.pos.stop){var adv=-S.pos.dir*(price()-S.pos.entry)/PIP;if(adv>=S.pos.stop-1e-6){close('stop',S.pos.entry-S.pos.dir*S.pos.stop*PIP);if(S.ended)return;}}
+    if(o.onTick)o.onTick(S.t,api);
+    if(S.t>=o.total){end();return;}
+    paint();
+  }
+  var tid=null;
+  function start(){if(S.run)return;S.run=true;if(!S.pos)msg('');tid=every(o.ms,tick);paint();}
+  function end(){if(S.ended)return;S.ended=true;if(tid)clearInterval(tid);if(S.pos){S.ended=false;var keep=o.oneTrade;o.oneTrade=false;close('fin');o.oneTrade=keep;S.ended=true;}paint();later(900,function(){o.onEnd(api);});}
+  var api={S:S,h0:h0,msg:msg,price:price};
+  if(o.sizes)seg($(I+'Size'),function(v){S.size=+v;});
+  seg($(I+'Stop'),function(v){S.stop=+v;paint();});
+  if(o.startOnEntry){seg($(I+'Dir'),function(v){S.dir=+v;paint();});$(I+'Enter').addEventListener('click',function(){if(S.dir!=null&&S.stop!=null)enter(S.dir);});}
+  else{$(I+'Start').addEventListener('click',start);$(I+'Buy').addEventListener('click',function(){enter(1);});$(I+'Sell').addEventListener('click',function(){enter(-1);});}
+  $(I+'Close').addEventListener('click',function(){close('moi');});
+  if(o.stopTools){
+    $(I+'Far').addEventListener('click',function(){if(!S.pos)return;if(!S.pos.stop){msg('Vous avez retiré le stop : il n’y a plus de stop à éloigner.');return;}S.pos.stop+=10;S.pos.moved++;msg('Vous avez éloigné le stop : il est maintenant à '+S.pos.stop+' pips de l’entrée.');paint();});
+    $(I+'NoStop').addEventListener('click',function(){if(!S.pos||!S.pos.stop)return;S.pos.stop=0;S.pos.removed=true;msg('Vous avez retiré le stop : la perte n’est plus limitée.');paint();});
+  }
+  paint();
+  return api;
+}
+function quiet(n,seed){var r=rng(seed),a=[P0],i;for(i=1;i<n;i++)a.push(P0+Math.round((r()*2-1)*1.6)*PIP);a[n-1]=P0;return a;}
+
+/* ---------- round 2 · a headline, a jump, a scripted chat, a reversal ---------- */
+var R2={total:100,ms:450,news:25,top:60};
+function path2(){return path([[0,0],[R2.news,0],[33,45],[55,70],[R2.top,71],[85,10],[100,6]],R2.total,2211,1.3);}
+function run2(box,done){
+  var P=path2(),cnt=0;
+  var side='<div class="feed" id="bFeed"><div class="fh">Dépêches et messages (simulés)</div><div class="cnt">Traders qui achètent en ce moment : <b id="bCnt">0</b></div></div>';
+  function say(h,cls){var f=$('bFeed');if(!f)return;var d=document.createElement('div');d.className='m'+(cls?' '+cls:'');d.innerHTML=h;f.insertBefore(d,f.children[2]||null);}
+  function gain(t,from){return 'CHF '+nb((P[t]-P[from])*10);}
+  var SAY={
+    26:['DÉPÊCHE · La banque centrale de la zone euro relève son taux directeur par surprise. L’euro monte.','news'],
+    29:['<b>Karim_FX :</b> j’ai acheté à '+px(P0+P[27]*PIP)+', je gagne déjà '+gain(29,27)+' !'],
+    33:['<b>Lina.trade :</b> + '+gain(33,26)+' en quelques secondes. Ça ne s’arrête pas.'],
+    38:['<b>Momo_scalp :</b> tout le monde achète. Si vous n’êtes pas dedans, vous ratez le mouvement de l’année.'],
+    44:['<b>Karim_FX :</b> j’en suis à + '+gain(44,27)+'. J’ai doublé ma position.'],
+    50:['<b>Sofia_CH :</b> 0.9500 avant ce soir, c’est sûr.'],
+    56:['<b>Lina.trade :</b> + '+gain(56,26)+' ! Qui n’a pas encore acheté ?'],
+    66:['<b>Momo_scalp :</b> ça redescend un peu. Simple pause, je garde.'],
+    74:['<b>Sofia_CH :</b> j’ai acheté en haut… je suis à − '+gain(60,74)+'.'],
+    82:['<b>Karim_FX :</b> je suis sorti. Presque tout le gain est reparti.'],
+    90:['DÉPÊCHE · Les analystes jugent la hausse de taux déjà prise en compte. L’euro a reperdu l’essentiel de sa hausse.','news']
+  };
+  var api=tradeBox(box,{id:'b',history:quiet(22,917),total:R2.total,ms:R2.ms,sizes:[50000,100000,200000],stops:[0,10,20,30],stop0:0,side:side,
+    price:function(t){return P0+P[t]*PIP;},
+    onTick:function(t){
+      if(SAY[t])say(SAY[t][0],SAY[t][1]);
+      if(t>=R2.news){var target=t<R2.top?Math.round(40+(t-R2.news)*11.5):Math.max(60,Math.round(440-(t-R2.top)*12));cnt=target;$('bCnt').textContent=cnt;}
+    },
+    onEnd:function(a){
+      var tr=a.S.trades,late=tr.filter(function(x){return x.dir>0&&x.inT>=R2.news&&x.inT<=R2.top+4;})[0],
+          shorts=tr.filter(function(x){return x.dir<0&&x.inT>=R2.news;})[0],tot=0;tr.forEach(function(x){tot+=x.pnl;});
+      done({n:tr.length,pnl:tot,late:late?{above:Math.round((late.entry-P0)/PIP),after:late.inT-R2.news,size:late.size,stop:late.stop0,pnl:late.pnl,by:late.by,outAbove:Math.round((late.exit-P0)/PIP)}:null,
+        short:!!shorts,before:tr.some(function(x){return x.inT<R2.news;}),marks:a.S.marks,h0:a.h0,bal:a.S.bal});
+    }});
+  api.msg('Appuyez sur « Démarrer » quand vous êtes prêt·e.');
+}
+function bucket2(r){return r.late?'J’ai acheté après le saut du prix':(r.n===0?'Je n’ai pris aucune position':(r.short?'J’ai vendu après le saut du prix':'J’ai pris position avant la dépêche seulement'));}
+function reveal2(r){
+  var P=path2(),top=Math.max.apply(null,P),endv=P[P.length-1];
+  var you;
+  if(r.late){you='Vous avez acheté '+nb(r.late.size)+' euros '+sec(r.late.after,R2.ms)+' seconde'+(sec(r.late.after,R2.ms)>1?'s':'')+' après la dépêche, quand le prix avait déjà monté de '+pips(r.late.above)+'. '+
+      (r.late.stop?'Vous aviez placé un stop à '+r.late.stop+' pips. ':'Vous n’aviez pas placé de stop. ')+
+      (r.late.size>100000?'Vous avez pris la plus grosse taille proposée. ':'')+
+      'Cette position s’est fermée '+(r.late.by==='stop'?'sur votre stop':(r.late.by==='fin'?'à la fin du tour, parce que vous ne l’aviez pas fermée':'quand vous l’avez décidé'))+', avec un résultat de '+chfS(r.late.pnl)+'.';}
+  else if(r.n===0)you='Vous n’avez pris aucune position pendant ce tour. Le prix a monté sans vous, puis il est redescendu sans vous.';
+  else if(r.short)you='Vous avez vendu après le saut du prix : vous avez parié sur le retour du prix, contre le mouvement des autres.';
+  else you='Vous avez pris position avant la dépêche seulement, et vous n’avez pas acheté pendant la hausse.';
+  return '<div class="kpis"><div class="k"><div class="v">'+r.n+'</div><div class="l">Trades pris</div></div>'+
+    '<div class="k"><div class="v '+(r.pnl<0?'neg':'pos')+'">'+chf(r.pnl)+'</div><div class="l">Résultat du tour</div></div>'+
+    '<div class="k"><div class="v">'+(r.late?'+ '+pips(r.late.above):'—')+'</div><div class="l">Hausse déjà faite à votre achat</div></div>'+
+    '<div class="k"><div class="v">+ '+pips(top)+'</div><div class="l">Plus haut du prix</div><div class="d">fin du tour : + '+pips(endv)+'</div></div></div>'+
+   '<canvas class="tb-cv" id="rev2cv"></canvas><p class="tb-h" style="margin-top:6px;">Le triangle vert montre un achat, le triangle rouge une vente, le point une sortie.</p>'+
+   '<p><b>Ce que la page avait préparé.</b> La dépêche, les messages des autres traders et le compteur d’acheteurs étaient écrits à l’avance. Après la dépêche, le prix a monté de '+pips(top)+' ; il en a ensuite reperdu '+pips(top-endv)+'. Les messages les plus enthousiastes sont arrivés quand la hausse était presque finie.</p>'+
+   '<p><b>Votre résultat.</b> '+you+'</p>'+
+   '<p><b>Ce qu’il faut en retenir.</b> Acheter après le saut ne faisait pas forcément perdre : un achat à + 20 pips revendu à + 60 pips gagnait CHF 400 avec 100 000 euros. La question est ailleurs : aviez-vous décidé, avant d’entrer, à quel prix vous sortiez en gain et à quel prix vous sortiez en perte ? Si vous êtes entré·e parce que le prix montait et que les autres gagnaient, vous n’aviez pas de plan.</p>';
+}
+function after2(r){var c=$('rev2cv');if(!c)return;var P=path2(),ch=new Chart(c);ch.data=quiet(22,917).concat(P.slice(1).map(function(v){return P0+v*PIP;}));ch.span=ch.data.length;ch.marks=r.marks||[];ch.draw();}
+
+/* ---------- round 3 · close one of two, then a trade that goes your way and one that goes against ---------- */
+var R3={ms:450,fav:[[0,0],[10,12],[18,5],[35,25],[42,16],[65,45],[70,42]],adv:[[0,0],[8,-14],[16,-6],[28,-27],[36,-20],[50,-48],[56,-42],[72,-75],[85,-90]]};
+function run3(box,done){
+  var res={};
+  box.innerHTML='<div class="tb"><p style="margin-top:0"><b>Vos deux positions.</b> Vous les avez ouvertes ce matin, chacune avec la même taille. Votre courtier vous demande de réduire votre exposition : vous devez <b>fermer une des deux positions maintenant</b>. Aucune nouvelle information n’est disponible sur l’une ou sur l’autre.</p>'+
+   '<div class="two"><div class="pcard"><div class="pn">Position A · EUR/CHF</div><div class="pv pos">+ CHF 200</div><p>Achat de 100 000 euros. Le prix a monté de 20 pips depuis votre entrée.</p><button class="btn" id="cA">Fermer la position A</button></div>'+
+   '<div class="pcard"><div class="pn">Position B · USD/CHF</div><div class="pv neg">− CHF 200</div><p>Achat de 100 000 dollars. Le prix a baissé de 20 pips depuis votre entrée.</p><button class="btn" id="cB">Fermer la position B</button></div></div></div>';
+  $('cA').addEventListener('click',function(){res.a='gain';trade(1);});
+  $('cB').addEventListener('click',function(){res.a='perte';trade(1);});
+  function trade(n){
+    var kp=n===1?R3.fav:R3.adv,total=kp[kp.length-1][0],off=path(kp,total,n===1?3301:3302,n===1?0.9:0.8);
+    box.innerHTML='<p><b>'+(n===1?'Premier':'Second')+' trade.</b> Choisissez le sens et la distance du stop, puis cliquez sur « Entrer ». La taille est fixée à 100 000 euros : un pip vaut CHF 10. Le prix commence à bouger quand vous entrez.</p><div id="cBox"></div>';
+    var api=tradeBox($('cBox'),{id:'c'+n,history:quiet(24,n===1?551:552),total:total,ms:R3.ms,sizes:null,stops:[10,20,30],needStop:true,startOnEntry:true,oneTrade:true,stopTools:true,
+      price:function(t,dir,entry){return entry+dir*off[t]*PIP;},
+      onEnd:function(a){var tr=a.S.trades[0];res['t'+n]={dir:tr.dir,stop0:tr.stop0,stop:tr.stop,moved:tr.moved,removed:tr.removed,pnl:tr.pnl,by:tr.by,ticks:tr.outT-tr.inT};
+        if(n===1){var b=document.createElement('div');b.className='tb-act';b.innerHTML='<button class="btn" id="cNext">Passer au second trade →</button>';$('cBox').appendChild(b);$('cNext').addEventListener('click',function(){trade(2);});}
+        else done(res);}});
+    api.msg('Le prix attend votre ordre.');
+  }
+}
+function bucket3a(r){return r.a==='gain'?'J’ai fermé la position qui gagnait':'J’ai fermé la position qui perdait';}
+function bucket3b(r){var t=r.t2;return (t.moved||t.removed)?'J’ai éloigné ou retiré mon stop':(t.by==='stop'?'Mon stop a fermé le trade à la perte prévue':'J’ai fermé moi-même le trade perdant avant le stop');}
+function reveal3(r){
+  var t1=r.t1,t2=r.t2,plan=t2.stop0*10,fp=path(R3.fav,R3.fav[R3.fav.length-1][0],3301,0.9),best=Math.round(fp[fp.length-1]*10);
+  function how(t){return t.by==='stop'?'votre stop l’a fermé':(t.by==='fin'?'vous l’avez gardé jusqu’à la fin':'vous l’avez fermé vous-même');}
+  return '<div class="kpis"><div class="k"><div class="v">'+(r.a==='gain'?'A · le gain':'B · la perte')+'</div><div class="l">Position que vous avez fermée</div></div>'+
+    '<div class="k"><div class="v '+(t1.pnl<0?'neg':'pos')+'">'+chf(t1.pnl)+'</div><div class="l">Premier trade</div><div class="d">gardé '+sec(t1.ticks,R3.ms)+' s · '+how(t1)+'</div></div>'+
+    '<div class="k"><div class="v '+(t2.pnl<0?'neg':'pos')+'">'+chf(t2.pnl)+'</div><div class="l">Second trade</div><div class="d">gardé '+sec(t2.ticks,R3.ms)+' s · '+how(t2)+'</div></div>'+
+    '<div class="k"><div class="v">− CHF '+nb(plan)+'</div><div class="l">Perte prévue au second trade</div><div class="d">stop choisi : '+t2.stop0+' pips</div></div></div>'+
+   '<p><b>Ce que la page avait préparé.</b> Quel que soit le sens que vous avez choisi, le prix du premier trade allait dans votre sens, jusqu’à + CHF '+nb(best)+' à la fin. Le prix du second trade allait contre vous, de plus en plus loin, avec deux petits retours qui donnaient l’espoir qu’il revienne. La page ne mesurait donc pas votre prévision : elle mesurait votre réaction à un gain et à une perte.</p>'+
+   '<p><b>Les deux positions.</b> Vous avez fermé la position '+(r.a==='gain'?'qui gagnait CHF 200 et gardé celle qui perdait CHF 200':'qui perdait CHF 200 et gardé celle qui gagnait CHF 200')+'. Rien ne disait laquelle allait monter ensuite. '+
+    (r.a==='gain'?'Fermer la position gagnante donne le plaisir d’encaisser un gain et évite d’admettre une perte : c’est le choix que la plupart des gens font.':'Fermer la position perdante oblige à admettre la perte : peu de gens le font.')+'</p>'+
+   '<p><b>Le premier trade (il gagnait).</b> '+(t1.by==='moi'?'Vous l’avez fermé après '+sec(t1.ticks,R3.ms)+' secondes, à '+chfS(t1.pnl)+'. Gardé jusqu’à la fin, il rapportait + CHF '+nb(best)+'.':(t1.by==='stop'?'Votre stop l’a fermé à '+chfS(t1.pnl)+'.':'Vous l’avez gardé jusqu’à la fin : '+chfS(t1.pnl)+'. Vous avez laissé courir le gain.'))+'</p>'+
+   '<p><b>Le second trade (il perdait).</b> Vous aviez décidé de perdre au maximum CHF '+nb(plan)+' (stop à '+t2.stop0+' pips). '+
+    (t2.moved||t2.removed?'Vous avez ensuite '+(t2.moved?'éloigné le stop '+t2.moved+' fois':'')+(t2.moved&&t2.removed?' puis ':'')+(t2.removed?'retiré le stop':'')+'. La perte réelle est de '+chfS(t2.pnl)+', soit '+(Math.round(-t2.pnl/plan*10)/10).toString().replace('.',',')+' fois la perte prévue.':
+     (t2.by==='stop'?'Votre stop a fermé la position à '+chfS(t2.pnl)+' : exactement la perte que vous aviez décidée. C’est ce qu’il faut faire.':'Vous avez fermé vous-même à '+chfS(t2.pnl)+', avant le stop.'))+'</p>'+
+   '<p><b>La comparaison qui compte.</b> Vous avez gardé le trade gagnant '+sec(t1.ticks,R3.ms)+' secondes et le trade perdant '+sec(t2.ticks,R3.ms)+' secondes. '+(t2.ticks>t1.ticks&&(-t2.pnl)>t1.pnl?'Vous avez coupé le gain plus vite que la perte, et la perte est plus grosse que le gain.':'')+'</p>';
+}
+
+/* ---------- round 4 · a position, then four articles out of eight ---------- */
+var ARTS=[
+ {d:1,t:'L’inflation de la zone euro dépasse les prévisions',b:'Les prix ont augmenté plus vite que prévu le mois dernier. Une inflation plus forte rend une hausse des taux en zone euro plus probable, ce qui attire des capitaux vers l’euro.'},
+ {d:-1,t:'Les investisseurs achètent du franc suisse après de nouvelles tensions politiques',b:'Quand l’incertitude monte, les investisseurs achètent du franc suisse, qu’ils jugent sûr. Ces achats font monter le franc, donc baisser l’EUR/CHF.'},
+ {d:-1,t:'La croissance de la zone euro est révisée à la baisse',b:'Les économistes attendent maintenant une croissance plus faible. Une économie plus faible rend une hausse des taux moins probable, ce qui pèse sur l’euro.'},
+ {d:1,t:'Les commandes à l’industrie allemande augmentent pour le troisième mois de suite',b:'L’industrie allemande reçoit plus de commandes. Une économie qui repart soutient l’euro face aux autres monnaies.'},
+ {d:1,t:'Un grand fonds d’investissement annonce avoir acheté des euros',b:'Le fonds explique qu’il juge l’euro bon marché face au franc. D’autres gérants pourraient le suivre.'},
+ {d:-1,t:'L’excédent commercial de la Suisse atteint un niveau record',b:'La Suisse vend à l’étranger bien plus qu’elle n’achète. Les acheteurs étrangers doivent se procurer des francs, ce qui soutient le franc contre l’euro.'},
+ {d:-1,t:'Une grande banque abaisse sa prévision pour l’euro face au franc',b:'La banque attend maintenant un EUR/CHF plus bas dans six mois. Elle cite l’écart de croissance entre la Suisse et la zone euro.'},
+ {d:1,t:'Les exportateurs suisses demandent à la banque centrale de freiner la hausse du franc',b:'Un franc fort rend leurs produits plus chers à l’étranger. Si la banque centrale suisse vend des francs pour l’affaiblir, l’EUR/CHF monte.'}
+];
+function run4(box,done){
+  var dir=null,c1=null,c2=null,opened=[],MAX=4,r=rng(4401),hist=[P0],i;
+  for(i=0;i<70;i++)hist.push(hist[hist.length-1]+Math.round((r()+r()-1)*2.2)*PIP);
+  var confBtns=[50,60,70,80,90,100].map(function(v){return '<button data-v="'+v+'">'+v+' %</button>';}).join('');
+  box.innerHTML='<div class="tb"><div class="tb-top"><span class="tb-pair">EUR/CHF · marché simulé</span><span class="tb-px">'+px(hist[hist.length-1])+'</span></div><canvas class="tb-cv" id="dCv"></canvas>'+
+   '<p><b>La situation.</b> Demain matin, la banque centrale de la zone euro annonce sa décision sur les taux. Les avis sont partagés. Vous prenez une position de 100 000 euros aujourd’hui.</p>'+
+   '<div class="tb-row"><span class="tb-l">1 · Ma position</span><div class="seg" id="dDir"><button data-v="1">Achat : je gagne si l’EUR/CHF monte</button><button data-v="-1">Vente : je gagne si l’EUR/CHF baisse</button></div></div>'+
+   '<div class="tb-row"><span class="tb-l">2 · J’en suis sûr·e à</span><div class="seg" id="dC1">'+confBtns+'</div><span class="tb-h">50 % veut dire « je devine ». 100 % veut dire « je suis certain·e ».</span></div>'+
+   '<div class="tb-act"><button class="btn" id="dGo" disabled>Prendre la position</button></div></div><div id="dStep2"></div>';
+  var ch=new Chart($('dCv'));ch.data=hist;ch.span=hist.length;ch.draw();
+  function ok1(){$('dGo').disabled=dir==null||c1==null;}
+  seg($('dDir'),function(v){dir=+v;ok1();});seg($('dC1'),function(v){c1=+v;ok1();});
+  $('dGo').addEventListener('click',function(){
+    segDis($('dDir'),true);segDis($('dC1'),true);$('dGo').disabled=true;$('dGo').textContent='Position prise';
+    var b=$('dStep2');
+    b.innerHTML='<div class="tb"><p style="margin-top:0"><b>Huit articles viennent de paraître.</b> Vous avez le temps d’en lire <b>quatre</b>. Cliquez sur « Lire » pour ouvrir un article. L’étiquette dit si l’article donne un argument pour une hausse ou pour une baisse de l’EUR/CHF. <span id="dLeft"></span></p>'+
+     '<div class="arts">'+ARTS.map(function(a,i){return '<div class="art" id="dA'+i+'"><div class="ah"><div><span class="tag '+(a.d>0?'up':'dn')+'">'+(a.d>0?'Argument pour une hausse':'Argument pour une baisse')+'</span><div class="at">'+a.t+'</div></div><button class="btn small ghost" data-i="'+i+'">Lire</button></div></div>';}).join('')+'</div>'+
+     '<div id="dStep3" hidden><div class="tb-row"><span class="tb-l">3 · Maintenant, j’en suis sûr·e à</span><div class="seg" id="dC2">'+confBtns+'</div></div>'+
+     '<div class="tb-row"><span class="tb-l">4 · Ma décision</span><div class="seg" id="dDec"><button data-v="garder">Je garde la position</button><button data-v="doubler">Je double la position</button><button data-v="fermer">Je ferme la position</button></div></div></div></div>';
+    function left(){$('dLeft').innerHTML='Il vous reste <b>'+(MAX-opened.length)+'</b> article'+(MAX-opened.length>1?'s':'')+' à ouvrir.';}
+    left();
+    b.querySelector('.arts').addEventListener('click',function(e){
+      var bt=e.target.closest('button[data-i]');if(!bt||opened.length>=MAX)return;var i=+bt.getAttribute('data-i');if(opened.indexOf(i)>=0)return;
+      opened.push(i);var el=$('dA'+i);el.classList.add('open');bt.remove();var d=document.createElement('div');d.className='ab';d.textContent=ARTS[i].b;el.appendChild(d);left();
+      if(opened.length>=MAX){[].forEach.call(b.querySelectorAll('button[data-i]'),function(x){x.disabled=true;});$('dLeft').innerHTML='Vous avez ouvert vos quatre articles.';$('dStep3').hidden=false;}
+    });
+    seg($('dC2'),function(v){c2=+v;});
+    seg($('dDec'),function(v){
+      if(c2==null){segSet($('dDec'),null);$('dLeft').innerHTML='<b>Donnez d’abord votre confiance (étape 3).</b>';return;}
+      var agree=opened.filter(function(i){return ARTS[i].d===dir;}).length;
+      later(400,function(){done({dir:dir,c1:c1,c2:c2,agree:agree,n:opened.length,dec:v,order:opened.map(function(i){return ARTS[i].d===dir?1:0;})});});
+    });
+  });
+}
+function bucket4(r){return r.agree>=3?'J’ai surtout ouvert des articles qui allaient dans mon sens (3 ou 4 sur 4)':(r.agree===2?'J’ai ouvert 2 articles pour et 2 articles contre ma position':'J’ai surtout ouvert des articles contre ma position (3 ou 4 sur 4)');}
+function reveal4(r){
+  var dc=r.c2-r.c1,decT={garder:'gardé',doubler:'doublé',fermer:'fermé'}[r.dec];
+  return '<div class="kpis"><div class="k"><div class="v '+(r.agree>=3?'neg':'')+'">'+r.agree+' sur '+r.n+'</div><div class="l">Articles ouverts qui allaient dans votre sens</div></div>'+
+    '<div class="k"><div class="v">'+r.c1+' %</div><div class="l">Confiance avant la lecture</div></div>'+
+    '<div class="k"><div class="v">'+r.c2+' %</div><div class="l">Confiance après la lecture</div><div class="d">'+(dc>0?'+ '+dc+' points':(dc<0?'− '+(-dc)+' points':'inchangée'))+'</div></div>'+
+    '<div class="k"><div class="v">'+decT.charAt(0).toUpperCase()+decT.slice(1)+'</div><div class="l">Votre décision</div></div></div>'+
+   '<p><b>Ce que la page avait préparé.</b> Les huit articles étaient équilibrés : quatre donnaient un argument pour une hausse de l’EUR/CHF et quatre un argument pour une baisse, de force comparable. Un lecteur qui choisit au hasard ouvre en moyenne deux articles pour et deux articles contre sa position.</p>'+
+   '<p><b>Votre résultat.</b> Vous aviez pris une position '+(r.dir>0?'à l’achat':'à la vente')+'. Sur les '+r.n+' articles que vous avez ouverts, '+r.agree+' allai'+(r.agree>1?'ent':'t')+' dans le sens de votre position et '+(r.n-r.agree)+' contre. '+
+    (r.agree>=3?'Vous avez donc surtout lu ce qui vous donnait raison. ':(r.agree===2?'Votre lecture était équilibrée. ':'Vous avez surtout lu les arguments contre vous : c’est ce que fait un trader qui cherche où il a tort. '))+
+    (dc>0&&r.agree>=3?'Votre confiance a monté de '+dc+' points, alors que les informations disponibles étaient restées équilibrées : seule votre sélection avait changé. ':'')+
+    (r.dec==='doubler'?'Vous avez ensuite doublé la position.':'')+'</p>';
+}
+
+/* ---------- the reveal, the menu, the work fields ---------- */
+var REV={r1:reveal1,r2:reveal2,r3:reveal3,r4:reveal4},AFTER={r2:after2};
+var DEF={
+ r1:'L’excès de confiance est le fait de croire que l’on prévoit mieux qu’on ne prévoit en réalité. Chez un trader, il a deux effets : des positions trop grosses, et trop de trades. Il grandit après une série de gains, parce que l’on attribue les gains à son talent et les pertes à la malchance.',
+ r2:'Le FOMO (de l’anglais <i>fear of missing out</i>) est la peur de rater un gain que d’autres sont en train de faire. Il pousse à entrer tard, quand le prix a déjà fait l’essentiel de son mouvement, sans stop ni objectif, et souvent avec une position plus grosse que d’habitude.',
+ r3:'L’aversion aux pertes est le fait qu’une perte fait plus mal qu’un gain de la même taille ne fait plaisir : environ deux fois plus, d’après les expériences de Kahneman et Tversky. Chez un trader, elle produit l’effet de disposition : il encaisse vite ses gains pour être sûr de les avoir, et il garde ses pertes en espérant qu’elles reviennent à zéro.',
+ r4:'Le biais de confirmation est la tendance à chercher et à croire les informations qui confirment ce que l’on pense déjà, et à éviter les autres. Chez un trader, il commence une fois la position prise : chaque lecture choisie renforce la confiance, sans que le marché ait donné une seule information nouvelle.'
+};
+function shortRes(id,r){
+  if(id==='r1')return 'Ma confiance moyenne était de '+Math.round(r.conf)+' % et j’ai eu raison '+r.hit+' fois sur '+r.n+' ('+Math.round(r.hitPct)+' %).';
+  if(id==='r2')return r.late?'J’ai acheté quand le prix avait déjà monté de '+pips(r.late.above)+', '+(r.late.stop?'avec un':'sans')+' stop. Résultat du tour : '+chf(r.pnl)+'.':bucket2(r)+'.';
+  if(id==='r3')return bucket3a(r)+'. '+bucket3b(r)+' : le trade a fini à '+chf(r.t2.pnl)+' pour une perte prévue de CHF '+nb(r.t2.stop0*10)+'.';
+  return 'J’ai ouvert '+r.agree+' article'+(r.agree>1?'s':'')+' sur '+r.n+' qui allai'+(r.agree>1?'ent':'t')+' dans mon sens. Ma confiance est passée de '+r.c1+' % à '+r.c2+' %.';
+}
+function setW(id,val){var el=document.querySelector('[data-work="'+id+'"]');if(!el||el.value===val)return;el.value=val;try{el.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}}
+function sync(){
+  var f=store.first;
+  if(f.r1)setW('biais_r1',bucket1(f.r1));
+  if(f.r2)setW('biais_r2',bucket2(f.r2));
+  if(f.r3){setW('biais_r3a',bucket3a(f.r3));setW('biais_r3b',bucket3b(f.r3));}
+  if(f.r4)setW('biais_r4',bucket4(f.r4));
+  var all=ROUNDS.filter(function(R){return f[R.id];}).map(function(R){return 'Tour '+R.n+' : '+shortRes(R.id,f[R.id]);}).join(' ');
+  if(all)setW('biais_chiffres',all);
+}
+function menu(){
+  stopAll();$('stage').hidden=true;$('stage').innerHTML='';$('menu').hidden=false;
+  $('rounds').innerHTML=ROUNDS.map(function(R){var d=store.first[R.id];
+    return '<div class="rcard'+(d?' done':'')+'"><div class="rn">Tour '+R.n+'</div><h3>'+R.title+'</h3><p>'+R.what+'</p>'+
+      '<div class="st">'+(d?'Fait. Ce tour mesurait : '+R.bias.charAt(0).toLowerCase()+R.bias.slice(1)+'.':'À faire')+'</div>'+
+      '<button class="btn'+(d?' ghost':'')+' small" data-go="'+R.id+'">'+(d?'Revoir mon résultat':'Commencer le tour '+R.n)+'</button></div>';}).join('');
+  var done=ROUNDS.filter(function(R){return store.first[R.id];});
+  $('bilan').hidden=!done.length;
+  $('bilanBody').innerHTML=done.map(function(R){return '<div class="brow"><div class="bn">Tour '+R.n+' · '+R.title+'</div><h4>'+R.bias+'</h4><p><b>Ce que vous avez fait :</b> '+shortRes(R.id,store.first[R.id])+'</p><p><b>La règle qui protège :</b> '+R.rule+'</p></div>';}).join('');
+  window.scrollTo(0,0);
+}
+function head(R,sub){return '<div class="quit"><h2>Tour '+R.n+' · '+R.title+(sub?' · '+sub:'')+'</h2><button class="btn ghost small" id="qBack">← Les quatre tours</button></div>';}
+function open(id,replay){
+  var R=ROUNDS.filter(function(x){return x.id===id;})[0];if(!R)return;
+  stopAll();$('menu').hidden=true;var st=$('stage');st.hidden=false;
+  if(store.first[id]&&!replay){showReveal(R,store.last[id]||store.first[id],false);return;}
+  st.innerHTML=head(R)+'<div class="card"><span class="label def">La consigne</span>'+R.brief+'<button class="btn" id="qStart">J’ai lu la consigne : commencer</button></div>';
+  $('qBack').addEventListener('click',menu);
+  $('qStart').addEventListener('click',function(){
+    st.innerHTML=head(R)+'<div id="play"></div>';$('qBack').addEventListener('click',menu);
+    R.run($('play'),function(res){
+      stopAll();var isFirst=!store.first[id];if(isFirst)store.first[id]=res;store.last[id]=res;save();sync();showReveal(R,res,true);});
+    window.scrollTo(0,0);
+  });
+  window.scrollTo(0,0);
+}
+function showReveal(R,res,fresh){
+  var st=$('stage'),i=ROUNDS.indexOf(R),nx=ROUNDS[i+1];
+  st.innerHTML=head(R,'votre résultat')+
+   '<div class="card"><span class="label trap">Ce que ce tour mesurait</span><h3>'+R.bias+'</h3><p>'+DEF[R.id]+'</p></div>'+
+   '<div class="card"><span class="label idea">Ce que vous avez fait</span>'+REV[R.id](res)+'<div class="rule"><b>La règle qui protège.</b> '+R.rule+'</div></div>'+
+   '<div class="tb-act" style="margin-bottom:24px;">'+(nx&&!store.first[nx.id]?'<button class="btn" id="qNext">Tour '+nx.n+' →</button>':'')+
+   '<button class="btn ghost" id="qMenu">Retour aux quatre tours et au bilan</button><button class="btn ghost" id="qAgain">Rejouer ce tour</button></div>'+
+   '<p class="tb-h">Seul votre premier essai est envoyé à l’enseignant. Si vous rejouez, le résultat s’affiche ici mais il ne remplace pas le premier.</p>';
+  $('qBack').addEventListener('click',menu);$('qMenu').addEventListener('click',menu);
+  $('qAgain').addEventListener('click',function(){open(R.id,true);});
+  if($('qNext'))$('qNext').addEventListener('click',function(){open(nx.id);});
+  if(AFTER[R.id])AFTER[R.id](res);
+  window.scrollTo(0,0);
+}
+$('rounds').addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b)open(b.getAttribute('data-go'));});
+menu();
+window.addEventListener('load',function(){setTimeout(sync,1500);});
+window.__biais={store:function(){return store;},open:open,menu:menu};
+})();
+</script>
+<script src="/shared/config.js"></script>
+<script>if(window.AdminGate&&AdminGate.isUnlocked())window.COURSE_LOGIN_AUTO=false;</script>
+<script src="/shared/login.js" defer></script>
+<script src="/shared/progress.js" defer></script>
+<script>window.addEventListener('DOMContentLoaded',function(){if(window.StatsTrack&&StatsTrack.attach)StatsTrack.attach();});</script>
+<script src="/shared/announce.js" defer></script>
+<script src="/shared/chat.js" defer></script>
+<script src="/shared/boardlink.js" defer></script>
+<script src="/track.js" defer></script>
+</body>
+</html>
