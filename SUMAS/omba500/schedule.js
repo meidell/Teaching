@@ -95,7 +95,7 @@
     { id:'p1', wk:5, day:6, time:'23:59', name:'Phase 1 · Strategic system analysis', words:'1,500–2,000 words', file:'LASTNAME_Phase1_Capstone2026.pdf' },
     { id:'p2p',wk:6, day:4, time:'23:59', name:'Phase 2 · Proposal', words:'≈ 600 words', file:'LASTNAME_Phase2proposal_Capstone2026.pdf' },
     { id:'p2', wk:8, day:6, time:'23:59', name:'Phase 2 · Data analysis report', words:'2,000 words ± 10% + figures', file:'LASTNAME_Phase2_Capstone2026.pdf' },
-    { id:'p3', wk:9, day:6, time:'23:59', name:'Phase 3 · Final consulting report', words:'4,000–5,000 words + figures', file:'LASTNAME_Phase3_Capstone2026.pdf' }
+    { id:'p3', wk:9, day:9, time:'23:59', name:'Phase 3 · Final consulting report', words:'4,000–5,000 words + figures', file:'LASTNAME_Phase3_Capstone2026.pdf' }
   ];
   var EXAM = { wk:10, opens:{day:0,time:'09:30'}, closes:{day:7,time:'09:30'}, minutes:120, questions:60 };
 
