@@ -631,3 +631,23 @@ DPS 10. No date on the title slide (séance 3 has none since 19 Nov was
 cancelled). No transcript was asked for. Measured headless at 1280×720 (no
 slide over the page, so the PDF cuts nothing), 1440×900, 1024×768, 1920×1080.
 Topbar of seance3.html: 🖥️ Diapositives · ⬇ PDF, hidden under 700 px.
+
+## 7 Dec 2026 — séance 8: the deck
+
+Jan Erik: "make slides for session 8" (the séance is Tue 8 Dec).
+**`_build/slides_s8.py` → `seance8-slides.html`** (37 slides, same engine as
+séance 3's deck) → `files/seance8-slides.pdf`. Edit the generator only. 8.1
+and 8.3 in full, one slide per idea (the group, why the cumulated balance
+sheet is wrong, art. 963 / 963a / 963b, the four methods, the four steps;
+the apurement and its time rule, the four usual apurements, impôts différés,
+the end-of-apurement control, the acquisition method, goodwill / PMC / PMB,
+the three goodwill treatments, ROE and badwill). The two controls and the
+three cases get their data and « À vous » slides with NO amounts; every
+answer is in the speaker notes (S), including the two variants of 8.7
+(Vuilleumier with 20 % deferred tax → goodwill 8 instead of badwill 35;
+Chevalley at 60 % → goodwill 346,8, PMC 468,8, PMB 41,6 — computed here, not
+by a check script). Two invented examples labelled « exemple de la
+diapositive »: réserve latente 100 at 20 %, and 80 % bought for 800 of fonds
+propres 900. No transcript was asked for. Measured headless at four sizes;
+nothing over the page at 1280×720. Topbar of seance8.html: 🖥️ Diapositives ·
+⬇ PDF, hidden under 700 px.
