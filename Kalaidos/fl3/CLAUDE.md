@@ -612,3 +612,22 @@ Jorat's 7,5 % in the same case.
   the séance number and also records buildJournal) → `_private/build_s3_corrige.py` (models for
   w3_ajust, w3_forme; no "soldes après" table, because the page opens only part of each balance
   sheet) → `_private/seance3-corrige.pdf` (Desktop: `FL3-seance3-corrige.pdf`).
+
+## 7 Dec 2026 — séance 3: the deck
+
+Jan Erik: "make slides for this session". **`_build/slides_s3.py` →
+`seance3-slides.html`** (36 slides, deck.py's light design + séance 7's FIT
+script) → `files/seance3-slides.pdf` via `python3 _build/slides_pdf.py
+seance3`. Edit the generator only. 3.1 and 3.3 are covered in full, one
+slide per idea (forms, succession universelle, fusion simplifiée, art. 6,
+six steps, PME waivers, effective date and creditors, valeur intrinsèque,
+rapport d'échange, agio, compte Fusion, participation déjà détenue,
+neutralité fiscale; three levers, V and E formulas, DPS, the control and the
+« 1 pour 5 » trap). The controls and the four cases get their data and an
+« À vous » slide with NO amounts (the PDF goes to students); every answer is
+in the speaker notes (S). Two invented examples, labelled « exemple de la
+diapositive »: 600 ÷ 400 = 3 pour 2, and 4 actions à 100 + 1 à 50 → V 90,
+DPS 10. No date on the title slide (séance 3 has none since 19 Nov was
+cancelled). No transcript was asked for. Measured headless at 1280×720 (no
+slide over the page, so the PDF cuts nothing), 1440×900, 1024×768, 1920×1080.
+Topbar of seance3.html: 🖥️ Diapositives · ⬇ PDF, hidden under 700 px.
