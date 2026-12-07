@@ -183,7 +183,9 @@ releases, the progress-denominator trap) still applies. What differs:
 - **Week 6 · chi-square tests and F-tests (Saylor ch. 11), built 9 Nov 2026
   for the 23 Nov session** (Jan Erik: "sumas/mba401, build week 6 for 23
   november" — the hub's DATES map now has 6: 2026-11-23; weeks 7–9 keep
-  30 Nov / 7 Dec / 11 Jan / 18 Jan and were NOT confirmed). `week6.html`
+  30 Nov / 7 Dec / 11 Jan / 18 Jan and were NOT confirmed; ⚠ 7 Dec 2026,
+  Jan Erik set them: Week 7 = 7 Dec, Week 8 = 14 Dec 2026, Week 9 = 11 Jan
+  2027; the final exam still has no date). `week6.html`
   (`w6`) + `week6-homework.html` (`w6-hw`), Week 5's engine. Eight
   sections: s1 hook (the 3 × 3 toppings table, verdict + a guess at
   Σ(O − E)²⁄E, closed in s2) · s2 §11.1 · s3 §11.2 · s4 §11.3 · s5 §11.4 +
