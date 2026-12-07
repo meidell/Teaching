@@ -10,7 +10,7 @@
      <body data-course="omba500" data-module="w3" data-week="3">
      <section class="sec" data-step="s1">         a section that counts
      <div class="fcard" data-forum="f3a">          a forum activity card
-     <div class="pcard" data-phase="p1">           a hand-in on Moodle
+     <div class="pcard" data-phase="p1">           a hand-in (on this site, handin.html)
      <div id="recall"></div>  + CAP.recall(...)    two questions on last week
      <div id="quiz"></div>    + CAP.quiz(...)      the self-check
      <textarea data-work="w3_rate">                a workbook field
@@ -141,7 +141,7 @@ window.CAP = (function () {
     });
     document.querySelectorAll('[data-phase]').forEach(function(c){
       var p=S.phase(c.getAttribute('data-phase')); if(!p)return;
-      c.insertAdjacentHTML('afterbegin','<div class="due">On Moodle · due '+esc(p.dueText)+' CET · '+esc(p.words)+'</div>');
+      c.insertAdjacentHTML('afterbegin','<div class="due">Handed in on this site · due '+esc(p.dueText)+' CET · '+esc(p.words)+'</div>');
     });
     document.querySelectorAll('[data-week-dates]').forEach(function(e){ var w=S.week(WK); if(w)e.textContent=w.dates; });
     document.querySelectorAll('[data-due]').forEach(function(e){

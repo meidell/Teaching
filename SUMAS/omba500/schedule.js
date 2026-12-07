@@ -14,7 +14,8 @@
    ⚠ The Moodle export this course was built from (printed 6 Oct 2026)
    still carried the previous run's dates (13 April – 15 June 2026).
    START = Monday 5 Oct 2026, confirmed by Jan Erik on 6 Oct 2026. Where a
-   Moodle activity setting disagrees, Moodle wins — it enforces the attempt.
+   Since 7 Dec 2026 nothing is handed in or taken on Moodle: forums, phase
+   reports and the final exam are all on this site, so these dates count.
    ===================================================================== */
 (function (root) {
   'use strict';
