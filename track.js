@@ -113,7 +113,12 @@
     function place(){
       if(window.CourseLogin&&CourseLogin.inApp&&CourseLogin.inApp())return;
       var old=document.getElementById('jem-admin'); if(old)old.remove();
-      var a=document.createElement('a'); a.id='jem-admin'; a.href='/admin/'; a.textContent='⚙ Admin';
+      var a=document.createElement('a'); a.id='jem-admin'; a.textContent='⚙ Admin';
+      /* 8 Dec 2026: from a course page the console opens on THAT school only
+         (Jan Erik: "when going from a course to admin - show the admin console
+         only for courses from that school"). The folder is the first path
+         segment; /admin/ turns it into the school and sets its picker. */
+      var seg=(location.pathname.split('/')[1]||''); a.href='/admin/'+(/^(GBS|SUMAS|UMEF|HEG|Kalaidos|ESM)$/.test(seg)?'?school='+seg:'');
       a.title='The admin console: every course, messages, presence, rosters';
       var bar=document.getElementById('jem-hat');
       if(bar){
