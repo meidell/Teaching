@@ -59,6 +59,10 @@ label.l{display:block;font-size:11px;font-weight:800;color:var(--a-grey);letter-
 .rng input{width:auto;padding:6px 8px;font-size:13.5px;}
 select.f,textarea.f{font:15px var(--a-font);border:1px solid var(--a-line);border-radius:8px;padding:9px 10px;background:#fff;color:var(--a-ink);width:100%;}
 textarea.f{min-height:90px;resize:vertical;}
+/* work to hand in (8 Dec 2026) */
+.hwbox{padding:6px 2px 12px;} .hwbox .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;} .hwbox h4{margin:14px 0 4px;font-size:13.5px;}
+.hwtext{background:var(--a-wash);border:1px solid var(--a-line);border-radius:6px;padding:8px 10px;font-size:13.5px;white-space:pre-wrap;overflow-wrap:anywhere;}
+.hwtext.miss{color:var(--a-warn);background:var(--a-warn-bg);} .hwl{display:block;margin-top:12px;font-size:13px;font-weight:700;}
 .req{border-top:1px solid var(--a-line);padding:10px 0;} .req:first-of-type{border-top:none;}
 .req .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;} .req .top .sp{flex:1;}
 .req ul{margin:4px 0 0;padding-left:18px;font-size:13px;}
@@ -191,13 +195,77 @@ async function start() {
           <h3>${esc(t.att)}</h3>${c.attendance.past ? `<p>${esc(t.attS(c.attendance.present + c.attendance.late, c.attendance.past))}${c.attendance.late ? ` (${c.attendance.late} ${t.late})` : ''}${c.attendance.excused ? ` · ${c.attendance.excused} ${t.excused}` : ''}.</p>
             ${c.attendance.missed.length ? `<p class="small miss">${esc(t.missed)} ${c.attendance.missed.map(fDay).join(', ')}</p>` : ''}` : `<p class="small muted">${esc(t.noatt)}</p>`}
           ${c.attendance.excused_ahead ? `<p class="small muted">${LANG === 'fr' ? `${c.attendance.excused_ahead} séance${c.attendance.excused_ahead === 1 ? '' : 's'} à venir déjà excusée${c.attendance.excused_ahead === 1 ? '' : 's'} (demande d’absence acceptée).` : `${c.attendance.excused_ahead} session${c.attendance.excused_ahead === 1 ? '' : 's'} to come already excused (absence request accepted).`}</p>` : ''}</div>
-        <div><h3>${esc(t.grades)}</h3>${c.assessments.length ? `<table class="t">${c.assessments.map(a => { const g = c.grades.find(x => x.assessment_id === a.id); return `<tr><td>${esc(a.title)}<div class="small muted">${esc(t.weight)} ${Number(a.weight)} %</div></td>
-            <td class="n">${g && g.points !== null ? `<b>${Number(g.points)}</b> / ${Number(a.max_points)}` : `<span class="muted small">${esc(t.pending)}</span>`}${g && g.comment ? `<div class="small muted">${esc(g.comment)}</div>` : ''}</td></tr>`; }).join('')}
+        <div><h3>${esc(t.grades)}</h3>${c.assessments.length ? `<table class="t">${c.assessments.map(a => { const g = c.grades.find(x => x.assessment_id === a.id); return `<tr><td>${esc(a.title)}<div class="small muted">${esc(t.weight)} ${Number(a.weight)} %</div>${g && g.comment ? `<div class="small muted" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px">${esc(g.comment)}</div>` : ''}</td>
+            <td class="n" style="white-space:nowrap;vertical-align:top">${g && g.points !== null ? `<b>${Number(g.points)}</b> / ${Number(a.max_points)}` : `<span class="muted small">${esc(t.pending)}</span>`}</td></tr>`; }).join('')}
             ${graded.length ? `<tr><td>${esc(t.total)}<div class="small muted">${graded.map(a => esc(a.title)).join(', ')}</div></td><td class="n tot">${c.total == null ? '—' : c.total + ' %'}</td></tr>` : ''}</table>` : `<p class="small muted">${esc(t.nograde)}</p>`}</div>
-      </div></section>`;
+      </div>${hwList(c)}</section>`;
   }).join('');
   AdminUI.icons(main);
+  main.querySelectorAll('[data-hw]').forEach(b => b.onclick = () => hwOpen(b.dataset.hw, b.dataset.ed));
   absences();
+}
+
+/* ---- work to hand in (8 Dec 2026, API SPEC §11) ----
+   An assessment that names answer boxes of the course pages, or asks for a
+   link, is handed in here: the student sees what they wrote in those boxes,
+   hands it in (the platform keeps a copy), may hand in again until it is
+   marked, and reads the points and the feedback once the teacher releases
+   them. */
+const HW = {
+  en: { h: 'Work to hand in', due: 'to hand in by', nodue: 'no deadline', not: 'not handed in', done: 'handed in', late: 'late', marked: 'marked',
+    open: 'Hand in', again: 'Hand in again', see: 'Read my feedback', close: 'Close',
+    what: 'What you hand in', whatP: 'These are your answers as they are now on the course pages. To change one, open the course, change it there, and come back to this page. When you press the button, a copy of these answers is kept for your teacher.',
+    empty: 'You have written nothing in this box yet.', link: 'Link to your work (it must start with https://)', linkReq: 'This work is handed in with a link.',
+    note: 'A note for your teacher (you may leave this empty)', send: 'Hand in now', sent: 'Handed in. You can hand in again until your teacher has marked it.',
+    sentLate: 'Handed in, after the deadline. Your teacher sees that it is late.', past: 'What you handed in before', rubric: 'How it is marked', pts: 'points',
+    fb: 'Feedback from your teacher', yours: 'Your points', locked: 'This work has been marked. It can no longer be handed in again.', instr: 'Instructions' },
+  fr: { h: 'Travaux à rendre', due: 'à rendre avant le', nodue: 'sans date limite', not: 'pas encore rendu', done: 'rendu le', late: 'en retard', marked: 'noté',
+    open: 'Rendre le travail', again: 'Rendre à nouveau', see: 'Lire mon retour', close: 'Fermer',
+    what: 'Ce que vous rendez', whatP: 'Voici vos réponses telles qu’elles sont maintenant sur les pages du cours. Pour en changer une, ouvrez le cours, modifiez-la là-bas, puis revenez sur cette page. Quand vous appuyez sur le bouton, une copie de ces réponses est gardée pour votre professeur.',
+    empty: 'Vous n’avez encore rien écrit dans cette case.', link: 'Lien vers votre travail (il doit commencer par https://)', linkReq: 'Ce travail se rend avec un lien.',
+    note: 'Un mot pour votre professeur (vous pouvez laisser vide)', send: 'Rendre maintenant', sent: 'Travail rendu. Vous pouvez le rendre à nouveau tant que votre professeur ne l’a pas noté.',
+    sentLate: 'Travail rendu, après la date limite. Votre professeur voit qu’il est en retard.', past: 'Ce que vous avez rendu avant', rubric: 'Comment le travail est noté', pts: 'points',
+    fb: 'Retour de votre professeur', yours: 'Vos points', locked: 'Ce travail a été noté. Il ne peut plus être rendu à nouveau.', instr: 'Consignes' },
+};
+function hwList(c) {
+  const h = HW[LANG], list = c.assessments.filter(a => (a.fields && a.fields.length) || a.wants_link || a.handed_in);
+  if (!list.length) return '';
+  return `<h3>${esc(h.h)}</h3><table class="t">${list.map(a => {
+    const g = c.grades.find(x => x.assessment_id === a.id && x.points !== null), s = a.handed_in;
+    return `<tr><td>${esc(a.title)}<div class="small muted">${a.due_at ? esc(h.due) + ' ' + fWhen(a.due_at) : esc(h.nodue)}</div></td>
+      <td class="small">${g ? `<span class="apill ok">${esc(h.marked)}</span>` : s ? `<span class="apill ok">${esc(h.done)} ${fWhen(s.created_at)}</span>${s.late ? ` <span class="apill bad">${esc(h.late)}</span>` : ''}` : `<span class="apill new">${esc(h.not)}</span>`}</td>
+      <td class="n"><button class="ab sm${g || s ? '' : ' primary'}" data-hw="${a.id}" data-ed="${c.id}">${esc(g ? h.see : s ? h.again : h.open)}</button></td></tr>
+      <tr class="hwrow" id="hw-${a.id}" hidden><td colspan="3"></td></tr>`; }).join('')}</table>`;
+}
+async function hwOpen(aid, ed, note) {
+  const row = $('hw-' + aid), td = row.firstElementChild, h = HW[LANG];
+  if (!row.hidden && !note) { row.hidden = true; return; }
+  row.hidden = false; td.innerHTML = '<div class="empty">…</div>';
+  let m; try { m = await call('GET', `/assessments/${aid}/mine`); } catch (e) { td.innerHTML = `<div class="msg">${esc(e.message)}</div>`; return; }
+  const a = m.assessment, g = m.grade && m.grade.points !== null ? m.grade : null;
+  td.innerHTML = `<div class="hwbox">
+    ${note ? `<div class="msg" style="color:var(--a-good)">${esc(note)}</div>` : ''}
+    ${a.instructions ? `<h4>${esc(h.instr)}</h4><p style="white-space:pre-wrap">${esc(a.instructions)}</p>` : ''}
+    ${g ? `<h4>${esc(h.yours)}${LANG === 'fr' ? ' : ' : ': '}${Number(g.points)} / ${Number(a.max_points)}</h4>
+      ${a.rubric.length && g.rubric && Object.keys(g.rubric).length ? `<table class="t">${a.rubric.map(r => `<tr><td>${esc(r.name)}${r.desc ? `<div class="small muted">${esc(r.desc)}</div>` : ''}</td><td class="n">${g.rubric[r.id] == null ? '—' : Number(g.rubric[r.id])} / ${Number(r.points)}</td></tr>`).join('')}</table>` : ''}
+      ${g.comment ? `<h4>${esc(h.fb)}</h4><div class="hwtext">${esc(g.comment)}</div>` : ''}<p class="small muted">${esc(h.locked)}</p>`
+    : `${a.rubric.length ? `<h4>${esc(h.rubric)}</h4><table class="t">${a.rubric.map(r => `<tr><td>${esc(r.name)}${r.desc ? `<div class="small muted">${esc(r.desc)}</div>` : ''}</td><td class="n">${Number(r.points)} ${esc(h.pts)}</td></tr>`).join('')}</table>` : ''}
+      ${m.now.length ? `<h4>${esc(h.what)}</h4><p class="small muted">${esc(h.whatP)}</p>${m.now.map(x => `<div class="small muted" style="margin-top:8px">${esc(x.label || x.field_id)}</div>${x.value ? `<div class="hwtext">${esc(x.value)}</div>` : `<div class="hwtext miss">${esc(h.empty)}</div>`}`).join('')}` : ''}
+      ${a.wants_link || !m.now.length ? `<label class="hwl">${esc(h.link)}<input class="f" id="hwU-${aid}" type="url" placeholder="https://" style="width:100%"></label>` : ''}
+      <label class="hwl">${esc(h.note)}<textarea class="f" id="hwN-${aid}" maxlength="5000" style="min-height:60px"></textarea></label>
+      <div class="row" style="margin-top:10px"><button class="ab primary" id="hwS-${aid}">${ic('check')}<span>${esc(h.send)}</span></button><button class="ab ghost" id="hwC-${aid}">${esc(h.close)}</button></div><div class="msg" id="hwM-${aid}"></div>`}
+    ${m.past.length ? `<h4>${esc(h.past)}</h4>${m.past.map(p => `<div class="small muted">${fWhen(p.created_at)}${p.url ? ' · ' + esc(p.url) : ''}${p.content.length ? ' · ' + p.content.length + (LANG === 'fr' ? ' réponse(s)' : ' answer(s)') : ''}</div>`).join('')}` : ''}
+  </div>`;
+  AdminUI.icons(td);
+  if (g) return;
+  $('hwC-' + aid).onclick = () => { row.hidden = true; };
+  $('hwS-' + aid).onclick = async () => {
+    const b = $('hwS-' + aid), u = $('hwU-' + aid); b.disabled = true; $('hwM-' + aid).textContent = '…';
+    try {
+      const r = await call('POST', `/editions/${ed}/submissions`, { assessment_id: aid, url: u ? u.value.trim() : '', note: $('hwN-' + aid).value });
+      await start(); hwOpen(aid, ed, r.late ? h.sentLate : h.sent);
+    } catch (e) { $('hwM-' + aid).textContent = e.message; b.disabled = false; }
+  };
 }
 
 /* ---- absence requests (16 Nov 2026, API SPEC §7d) ---- */

@@ -95,6 +95,12 @@ ol.ttsteps{margin:6px 0 12px;padding-left:22px;font-size:13.5px;} ol.ttsteps li{
 @media(max-width:700px){ .ttweek{grid-template-columns:1fr;} }
 #drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100vw);background:#fff;border-left:1px solid var(--a-line);box-shadow:-20px 0 40px -30px rgba(0,0,0,.4);z-index:60;overflow:auto;padding:18px 20px;display:none;}
 #drawer.on{display:block;}
+/* marking (8 Dec 2026) */
+.mk{display:grid;grid-template-columns:260px 1fr;gap:14px;align-items:start;}
+.mk-l{padding:6px;max-height:75vh;overflow:auto;} .mk-s{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 9px;border-radius:4px;cursor:pointer;font-size:13px;}
+.mk-s:hover{background:var(--a-wash);} .mk-s.on{background:var(--a-glow);font-weight:700;box-shadow:inset 2px 0 0 var(--a-ink);}
+.mk-r h3{margin-top:18px;}
+@media(max-width:800px){ .mk{grid-template-columns:1fr;} .mk-l{max-height:200px;} }
 .kv{display:grid;grid-template-columns:140px 1fr;gap:4px 12px;font-size:13px;}
 .work{background:var(--a-wash);border:1px solid var(--a-line);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px;white-space:pre-wrap;}
 .empty{padding:18px;text-align:center;color:var(--a-grey);}
@@ -877,7 +883,8 @@ async function tGrades() {
       ${g.assessments.map(a => `<tr><td>${teach ? `<input class="f" data-at="${a.id}" value="${esc(a.title)}" style="width:100%">` : esc(a.title)}</td>
         <td class="n">${teach ? `<input class="f pts" data-aw="${a.id}" type="number" min="0" value="${Number(a.weight)}">` : Number(a.weight)}</td>
         <td class="n">${teach ? `<input class="f pts" data-am="${a.id}" type="number" min="1" value="${Number(a.max_points)}">` : Number(a.max_points)}</td>
-        <td class="small">${a.due_at ? fDay(a.due_at) : '—'}</td><td class="n">${teach ? `<button class="ab sm ghost" data-adel="${a.id}" title="Delete">${ic('trash')}</button>` : ''}</td></tr>`).join('')}</table>
+        <td class="small">${a.due_at ? fDay(a.due_at) : '—'}</td><td class="n" style="white-space:nowrap"><button class="ab sm" data-amark="${a.id}">${ic('check')}Mark</button> ${teach ? `<button class="ab sm" data-aset="${a.id}">${ic('settings')}Set up</button> <button class="ab sm ghost" data-adel="${a.id}" title="Delete">${ic('trash')}</button>` : ''}</td></tr>`).join('')}</table>
+        <p class="small muted"><b>Set up</b> says what the students hand in and the rubric it is marked with. <b>Mark</b> opens the hand-ins one student at a time.</p>
         ${teach ? `<div class="row"><button class="ab" id="aS">${ic('check')}Save assessments</button></div>` : ''}` : '<div class="empty">No assessments yet.</div>'}
       ${teach ? `<div class="row"><label style="flex:1">New assessment<input class="f" id="nT" placeholder="e.g. Final exam"></label><label>Weight %<input class="f pts" id="nW" type="number" min="0" value="0"></label><label>Out of<input class="f pts" id="nM" type="number" min="1" value="100"></label>
         <label>Due<input class="f" id="nD" type="date"></label><button class="ab" id="nB">${ic('plus')}Add</button></div>` : `<p class="small muted">${ed.can.manager ? 'You can read the gradebook. The course’s teachers create the assessments and enter the grades.' : 'Assistants can read the gradebook but not grade.'}</p>`}
@@ -888,6 +895,8 @@ async function tGrades() {
         <td class="n"><b>${s.total == null ? '—' : s.total}</b></td></tr>`).join('')}</table>
       ${teach ? `<div class="row"><button class="ab primary" id="gS">${ic('check')}Save grades</button></div>` : ''}<div class="msg" id="gX"></div></div>` : ''}`;
   AdminUI.icons(pane());
+  pane().querySelectorAll('[data-amark]').forEach(b => b.onclick = () => tMarking(b.dataset.amark));
+  pane().querySelectorAll('[data-aset]').forEach(b => b.onclick = () => assessSetup(g.assessments.find(a => a.id === b.dataset.aset)));
   if (!teach) return;
   $('nB').onclick = () => act($('nX'), () => call('POST', `/editions/${ed.id}/assessments`, { title: $('nT').value.trim(), weight: $('nW').value, max_points: $('nM').value, due_at: $('nD').value ? toISO($('nD').value, '23:59') : null, position: g.assessments.length }), tGrades);
   if ($('aS')) $('aS').onclick = () => act($('nX'), async () => {
@@ -906,6 +915,117 @@ async function tGrades() {
     let n = 0; for (const a of Object.keys(by)) { await call('PUT', `/assessments/${a}/grades`, { grades: by[a] }); n += by[a].length; }
     return n;
   }, tGrades, n => n ? `${n} grade${n > 1 ? 's' : ''} saved.` : 'Nothing changed.');
+}
+
+/* ---- marking (8 Dec 2026, API SPEC §11) --------------------------------
+   Set up: what is handed in (workbook fields of the course pages, a link,
+   or both), the instructions the student reads, and a rubric.
+   Mark: one student at a time: what they handed in (a copy taken at the
+   moment of the hand-in), points per criterion, feedback. A grade saved as
+   a draft is invisible to the student until it is released. "Draft the
+   feedback" asks the platform for a first version that the teacher
+   corrects; nothing reaches a student without Save and release. */
+async function assessSetup(a) {
+  const dr = $('drawer'); dr.classList.add('on'); dr.innerHTML = '<div class="empty">Loading…</div>';
+  let known = [];
+  try { known = (await call('GET', `/editions/${st.ed.id}/overview`)).work || []; } catch (e) {}
+  const extra = a.fields.filter(f => !known.some(k => k.field_id === f));
+  const rub = (a.rubric || []).map(r => `${r.name} | ${Number(r.points)}${r.desc ? ' | ' + r.desc : ''}`).join('\n');
+  dr.innerHTML = `<div class="row" style="justify-content:space-between;margin:0"><h2>Set up · ${esc(a.title)}</h2><button class="ab icon ghost" id="dC">${ic('x')}</button></div>
+    <p class="small muted">Out of ${Number(a.max_points)} points · weight ${Number(a.weight)} %. Change those two in the table.</p>
+    <label>Instructions the student reads before handing in<textarea class="f" id="sI" rows="4" style="width:100%">${esc(a.instructions || '')}</textarea></label>
+    <div class="row"><label>Due date<input class="f" id="sD" type="date" value="${a.due_at ? dIn(a.due_at) : ''}"></label><label>Time (Geneva)<input class="f" id="sT" type="time" value="${a.due_at ? fTime(a.due_at) : '23:59'}"></label></div>
+    <h3>What is handed in</h3>
+    <p class="small muted">Tick the answer boxes of the course pages that make up this work. When a student hands in, the platform keeps a copy of what they wrote in those boxes at that moment.</p>
+    ${known.length ? `<div style="max-height:220px;overflow:auto;border:1px solid var(--a-line);border-radius:4px;padding:6px 10px">${known.map(k => `<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:4px 0"><input type="checkbox" data-sf="${esc(k.field_id)}" ${a.fields.includes(k.field_id) ? 'checked' : ''}><span>${esc(k.label || k.field_id)} <span class="small muted">· ${esc(k.module_id || '')} · ${esc(k.field_id)} · ${k.n} wrote in it</span></span></label>`).join('')}</div>` : '<p class="small muted">No student has written in an answer box of this course yet, so there is no list to tick. Type the box names below.</p>'}
+    <label>Other answer boxes, by name, separated by commas<input class="f" id="sX" style="width:100%" value="${esc(extra.join(', '))}" placeholder="e.g. w3_memo, w3_sources"></label>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:8px"><input type="checkbox" id="sL" ${a.wants_link ? 'checked' : ''}> The student must also give a link (https://…), for example to a file or a site</label>
+    <h3>Rubric</h3>
+    <p class="small muted">One criterion per line: the name, the points it is worth, and an optional description, separated by <b>|</b>. Example: <i>The decision is clear | 12 | stated in the first sentence</i></p>
+    <textarea class="f" id="sR" rows="6" style="width:100%" placeholder="Criterion | points | description">${esc(rub)}</textarea>
+    <p class="small" id="sSum"></p>
+    <div class="row"><button class="ab primary" id="sS">${ic('check')}Save</button></div><div class="msg" id="sM"></div>`;
+  AdminUI.icons(dr); $('dC').onclick = () => dr.classList.remove('on');
+  const parse = () => $('sR').value.split('\n').map(l => l.split('|').map(x => x.trim())).filter(x => x[0] && Number(x[1]) > 0).map(x => ({ name: x[0], points: Number(x[1]), desc: x[2] || '' }));
+  const sum = () => { const r = parse(), t = r.reduce((n, x) => n + x.points, 0); $('sSum').innerHTML = r.length ? `${r.length} criteria, ${t} points in total.${t !== Number(a.max_points) ? ` <span class="apill new">the assessment is out of ${Number(a.max_points)}</span>` : ''}` : 'No rubric: the work gets one number of points.'; };
+  $('sR').oninput = sum; sum();
+  $('sS').onclick = () => act($('sM'), () => {
+    const fields = [...dr.querySelectorAll('[data-sf]:checked')].map(i => i.dataset.sf).concat($('sX').value.split(',').map(x => x.trim()).filter(Boolean));
+    return call('PATCH', `/assessments/${a.id}`, { instructions: $('sI').value, fields, wants_link: $('sL').checked, rubric: parse(), due_at: $('sD').value ? toISO($('sD').value, $('sT').value || '23:59') : null });
+  }, async () => { dr.classList.remove('on'); await tGrades(); });
+}
+
+const MK = { a: null, uid: null, dirty: false };
+const MSTATE = { 'to mark': ['new', 'to mark'], draft: ['q', 'draft'], released: ['ok', 'released'], 'nothing handed in': ['q', 'nothing handed in'] };
+async function tMarking(aid, uid) {
+  let m;
+  try { m = await call('GET', `/assessments/${aid}/marking`); } catch (e) { pane().innerHTML = `<div class="acard tw empty">${esc(e.message)}</div>`; return; }
+  MK.a = aid; MK.dirty = false;
+  const a = m.assessment, c = m.counts, order = { 'to mark': 0, draft: 1, released: 2, 'nothing handed in': 3 };
+  const list = m.students.slice().sort((x, y) => order[x.state] - order[y.state] || (x.name || x.email).localeCompare(y.name || y.email));
+  const cur = list.find(s => s.id === uid) || list.find(s => s.state === 'to mark') || list[0];
+  MK.uid = cur ? cur.id : null;
+  const nextOf = () => { const i = list.findIndex(s => s.id === MK.uid); return list.slice(i + 1).concat(list.slice(0, i)).find(s => s.state === 'to mark' || s.state === 'draft'); };
+  const g = cur && cur.grade, sub = cur && cur.submission, can = m.can.grade;
+  pane().innerHTML = `
+    <div class="acard tw"><div class="row" style="margin:0;align-items:center"><button class="ab sm" id="mBack">${ic('left')}Gradebook</button>
+      <h2 style="margin:0 6px">${esc(a.title)}</h2><span class="small muted">out of ${Number(a.max_points)} · ${a.due_at ? 'due ' + fWhen(a.due_at) : 'no due date'}</span><span style="flex:1"></span>
+      <span class="apill new">${c.to_mark} to mark</span><span class="apill q">${c.draft} draft${c.draft === 1 ? '' : 's'}</span><span class="apill ok">${c.released} released</span><span class="apill q">${c.missing} handed in nothing</span>
+      ${can && c.draft ? `<button class="ab primary sm" id="mRel">${ic('check')}Release the ${c.draft} draft${c.draft === 1 ? '' : 's'}</button>` : ''}</div>
+      <p class="small muted" style="margin:8px 0 0">A <b>draft</b> is saved for you only. The student sees the points and the feedback once you <b>release</b> it, and can then no longer hand in again.</p><div class="msg" id="mTop"></div></div>
+    ${!cur ? '<div class="acard tw empty">No student is enrolled in this edition yet.</div>' : `<div class="mk">
+      <div class="acard tw mk-l">${list.map(s => `<a class="mk-s${s.id === cur.id ? ' on' : ''}" data-ms="${s.id}"><span>${esc(s.name || s.email)}</span><span class="apill ${MSTATE[s.state][0]}">${s.state === 'draft' || s.state === 'released' ? Number(s.grade.points) + ' · ' : ''}${MSTATE[s.state][1]}</span></a>`).join('')}</div>
+      <div class="acard tw mk-r">
+        <h2>${esc(cur.name || cur.email)} <span class="small muted">${cur.group_label ? '· ' + esc(cur.group_label) : ''}</span></h2>
+        ${sub ? `<p class="small muted">Handed in ${fWhen(sub.created_at)}${sub.late ? ' <span class="apill bad">late</span>' : ''}${sub.times > 1 ? ` · handed in ${sub.times} times, this is the last` : ''}</p>
+          ${sub.url ? `<p><a href="${esc(sub.url)}" target="_blank" rel="noopener">${ic('external')} ${esc(sub.url)}</a></p>` : ''}
+          ${sub.note ? `<p class="small"><b>Note from the student:</b> ${esc(sub.note)}</p>` : ''}
+          ${(sub.content || []).map(x => `<div class="small muted" style="margin-top:8px">${esc(x.label || x.field)}</div><div class="work">${esc(x.value)}</div>`).join('') || (sub.url ? '' : '<p class="small muted">No text was handed in.</p>')}`
+          : '<p class="muted">This student has handed in nothing for this assessment.</p>'}
+        ${can ? `<h3>Marking</h3>
+          ${a.rubric.length ? `<table class="t">${a.rubric.map(r => `<tr><td>${esc(r.name)}${r.desc ? `<div class="small muted">${esc(r.desc)}</div>` : ''}<div class="small muted" data-rn="${r.id}"></div></td>
+            <td class="n" style="white-space:nowrap"><input class="f pts" type="number" min="0" max="${Number(r.points)}" step="0.5" data-rp="${r.id}" value="${g && g.rubric && g.rubric[r.id] != null ? Number(g.rubric[r.id]) : ''}"> / ${Number(r.points)}</td></tr>`).join('')}</table>` : ''}
+          <div class="row" style="align-items:flex-end"><label>Points, out of ${Number(a.max_points)}<input class="f pts" id="mP" type="number" min="0" max="${Number(a.max_points)}" step="any" value="${g && g.points != null ? Number(g.points) : ''}"></label>
+            ${m.can.draft_feedback && sub ? `<button class="ab" id="mAI">${ic('zap')}Draft the feedback</button>` : ''}</div>
+          ${!m.can.draft_feedback && sub ? '<p class="small muted">Draft feedback is not switched on for the platform (it needs an API key on the server).</p>' : ''}
+          <div id="mAIout"></div>
+          <label>Feedback the student reads<textarea class="f" id="mF" rows="7" style="width:100%">${esc(g ? g.comment : '')}</textarea></label>
+          <div class="row"><button class="ab" id="mD">${ic('check')}Save as a draft</button><button class="ab primary" id="mR">${ic('check')}Save and release</button><button class="ab ghost" id="mN">Next to mark${ic('right')}</button>
+            <span class="small muted">${g ? (g.draft ? 'Now: a draft, saved ' : 'Now: released ') + fWhen(g.graded_at) : 'Now: not marked'}</span></div><div class="msg" id="mM"></div>`
+        : (g && g.points != null ? `<h3>Marking</h3><p><b>${Number(g.points)}</b> / ${Number(a.max_points)} · ${g.draft ? 'draft' : 'released'}</p><div class="work">${esc(g.comment || '')}</div>` : '<p class="small muted">Not marked yet. The course’s teachers mark.</p>')}
+      </div></div>`}`;
+  AdminUI.icons(pane());
+  $('mBack').onclick = () => { if (!MK.dirty || confirm('Leave without saving this student’s marking?')) tGrades(); };
+  pane().querySelectorAll('[data-ms]').forEach(x => x.onclick = () => { if (!MK.dirty || confirm('Leave without saving this student’s marking?')) tMarking(aid, x.dataset.ms); });
+  if ($('mRel')) $('mRel').onclick = () => { if (confirm(`Release ${c.draft} draft grade${c.draft === 1 ? '' : 's'}? The students will see their points and feedback.`)) act($('mTop'), () => call('POST', `/assessments/${aid}/release`), () => tMarking(aid, MK.uid), r => `${r.released} released.`); };
+  if (!cur || !can) return;
+  const rps = [...pane().querySelectorAll('[data-rp]')];
+  const total = () => { if (rps.some(i => i.value !== '')) $('mP').value = Math.min(Number(a.max_points), rps.reduce((n, i) => n + (Number(i.value) || 0), 0)); };
+  rps.forEach(i => i.oninput = () => { MK.dirty = true; total(); });
+  $('mP').oninput = $('mF').oninput = () => { MK.dirty = true; };
+  const save = (draft) => act($('mM'), () => {
+    if ($('mP').value === '') throw new Error('Type the points first.');
+    if (!draft && !sub && !confirm('This student handed in nothing. Release a grade anyway?')) throw new Error('Not saved.');
+    const rubric = {}; rps.forEach(i => { if (i.value !== '') rubric[i.dataset.rp] = Number(i.value); });
+    return call('PUT', `/assessments/${aid}/grades`, { grades: [{ user_id: cur.id, points: Number($('mP').value), comment: $('mF').value, draft, rubric }] });
+  }, () => { MK.dirty = false; const n = nextOf(); return tMarking(aid, draft || !n ? cur.id : n.id); }, () => draft ? 'Saved as a draft.' : 'Saved and released.');
+  $('mD').onclick = () => save(true);
+  $('mR').onclick = () => save(false);
+  $('mN').onclick = () => { const n = nextOf(); if (!n) { $('mM').className = 'msg ok'; $('mM').textContent = 'Nobody else is waiting.'; return; } if (!MK.dirty || confirm('Leave without saving this student’s marking?')) tMarking(aid, n.id); };
+  if ($('mAI')) $('mAI').onclick = async () => {
+    const b = $('mAI'), out = $('mAIout'); b.disabled = true; out.innerHTML = '<p class="small muted">Reading the hand-in and writing a first draft. This takes up to a minute.</p>';
+    try {
+      const d = await call('POST', `/assessments/${aid}/draft-feedback`, { user_id: cur.id });
+      out.innerHTML = `<div class="awarn" style="display:block"><b>A first draft, for you to correct.</b> The points per criterion and the feedback below were proposed by the platform from the text handed in. Nothing is saved or shown to the student until you save.
+        ${d.strengths.length ? `<div class="small" style="margin-top:6px"><b>Works:</b><ul style="margin:2px 0 0 18px">${d.strengths.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+        ${d.improve.length ? `<div class="small" style="margin-top:6px"><b>To change:</b><ul style="margin:2px 0 0 18px">${d.improve.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}</div>`;
+      d.criteria.forEach(x => { const i = pane().querySelector(`[data-rp="${x.id}"]`), n = pane().querySelector(`[data-rn="${x.id}"]`); if (i && i.value === '') i.value = x.points; if (n) n.textContent = 'Proposed ' + x.points + ': ' + x.note; });
+      total();
+      if (!$('mF').value.trim()) $('mF').value = d.feedback; else out.insertAdjacentHTML('beforeend', `<div class="small muted">Proposed feedback (your own text was kept):</div><div class="work">${esc(d.feedback)}</div>`);
+      MK.dirty = true;
+    } catch (e) { out.innerHTML = `<p class="msg err">${esc(e.message)}</p>`; }
+    b.disabled = false;
+  };
 }
 
 /* Settings: label, dates, join code, status; the modules the pages report into */
