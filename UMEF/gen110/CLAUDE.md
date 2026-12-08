@@ -938,3 +938,17 @@ and explain it to him: the aim is to teach them to use AI to understand faster a
 - Tested headless 8 Dec 2026, FR 1280 and EN 390: the whole of part 2 for one student, a wrong answer, the TV's
   validation reaching the student page, every hash against the private key, no page error, no sideways scroll. Not
   tested with a real assistant or with the real database.
+
+### Same morning, an hour later — the game is back as part 3
+
+Jan Erik: "that game — add it back in. All these 3 exercises should be on the tv to see who manages all … I need to
+accept of course for the 2nd. But the 3rd?" Answer given: nobody accepts the game; the page checks it (seven checks
+green, four requirements detected, a valid https address), and the TV shows the address as a link.
+- Sections now: `m0–m4` 7.0–7.4 (part 1), `c0–c3` 7.5–7.8 (part 2), `s0, s2, s3, s4` **7.9–7.12** (part 3, the game,
+  restored unchanged from the first build with every "7.5…7.8" renumbered), `s6` **7.13**. Fourteen sections
+  (`courseprogress.js` total 14); the nine game fields and steps are back in courses.json and `EXTRA_STEPS`.
+  The game is in teams of two, parts 2 is alone.
+- `seance7-tv.html` has thirteen boxes per student: five locks, four for the text, four for the game (`brief`,
+  `v1ok`, `req4`, `pub`), a star when a student closed the case, explained the text and published a complete game,
+  and the published address (`work/w7_url`) as a link in the student's dialog.
+- ⚠ A team builds the game on ONE laptop, so only the student signed in on that laptop gets the part-3 boxes.
