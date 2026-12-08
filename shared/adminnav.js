@@ -87,37 +87,38 @@
   function css() {
     var s = document.createElement('style');
     s.textContent =
-      '#anav{position:fixed;top:0;left:0;bottom:0;width:' + W + 'px;z-index:300;background:#FAFAFA;color:#14171A;border-right:1px solid #DADCE0;' +
+      '#anav{position:fixed;top:0;left:0;bottom:0;width:' + W + 'px;z-index:300;background:var(--a-anav,#FAFAFA);color:var(--a-ink,#14171A);border-right:1px solid var(--a-line,#DADCE0);' +
       'font:500 13px/1.35 system-ui,-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif;' +
       'display:flex;flex-direction:column;overflow:hidden;transition:width .15s,transform .18s;}' +
       '#anav *{box-sizing:border-box;}' +
       '#anav .ah{display:flex;align-items:center;gap:8px;padding:14px 12px 10px 16px;}' +
-      '#anav .ah b{flex:1;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#14171A;font-weight:700;white-space:nowrap;}' +
-      '#anav .ab{background:none;border:none;height:auto;color:#666C74;cursor:pointer;font:700 15px system-ui,sans-serif;padding:4px 6px;border-radius:4px;display:inline-flex;align-items:center;}' +
+      '#anav .ah b{flex:1;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--a-ink,#14171A);font-weight:700;white-space:nowrap;}' +
+      '#anav .ab{background:none;border:none;height:auto;color:var(--a-grey,#666C74);cursor:pointer;font:700 15px system-ui,sans-serif;padding:4px 6px;border-radius:4px;display:inline-flex;align-items:center;}' +
       '#anav .ab .ic{width:16px;height:16px;}' +
-      '#anav .ab:hover{background:#ECEDEF;color:#14171A;}' +
+      '#anav .ab:hover{background:var(--a-glow,#ECEDEF);color:var(--a-ink,#14171A);}' +
       '#anav .as{overflow-y:auto;flex:1;padding:0 8px 16px;scrollbar-width:thin;}' +
-      '#anav .ak{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8A9098;font-weight:700;' +
+      '#anav .ak{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--a-grey,#8A9098);font-weight:700;' +
       'padding:14px 8px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
-      '#anav .ak em{font-style:normal;color:#14171A;letter-spacing:.04em;}' +
-      '#anav a{display:flex;align-items:center;gap:10px;color:#3B4148;text-decoration:none;' +
+      '#anav .ak em{font-style:normal;color:var(--a-ink,#14171A);letter-spacing:.04em;}' +
+      '#anav a{display:flex;align-items:center;gap:10px;color:var(--a-ink2,#3B4148);text-decoration:none;' +
       'padding:6px 8px;border-radius:4px;white-space:nowrap;overflow:hidden;}' +
-      '#anav a:hover{background:#ECEDEF;color:#14171A;}' +
-      '#anav a.on{background:#E9EBEE;color:#14171A;box-shadow:inset 2px 0 0 #14171A;font-weight:700;}' +
-      '#anav a .i{width:20px;height:20px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:#666C74;}' +
+      '#anav a:hover{background:var(--a-glow,#ECEDEF);color:var(--a-ink,#14171A);}' +
+      '#anav a.on{background:var(--a-glow,#E9EBEE);color:var(--a-ink,#14171A);box-shadow:inset 2px 0 0 var(--a-ink,#14171A);font-weight:700;}' +
+      '#anav a .i{width:20px;height:20px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--a-grey,#666C74);}' +
       '#anav a .i .ic{width:17px;height:17px;}' +
-      '#anav a.on .i,#anav a:hover .i{color:#14171A;}' +
+      '#anav a.on .i,#anav a:hover .i{color:var(--a-ink,#14171A);}' +
       '#anav a .t{overflow:hidden;text-overflow:ellipsis;}' +
       '#anav a.off{opacity:.38;pointer-events:none;}' +
       '#anav details{margin-top:2px;}' +
-      '#anav summary{cursor:pointer;list-style:none;padding:6px 8px;border-radius:4px;color:#3B4148;font-weight:600;font-size:12.5px;white-space:nowrap;}' +
+      '#anav summary{cursor:pointer;list-style:none;padding:6px 8px;border-radius:4px;color:var(--a-ink2,#3B4148);font-weight:600;font-size:12.5px;white-space:nowrap;}' +
       '#anav summary::-webkit-details-marker{display:none;}' +
-      '#anav summary::before{content:"▸";display:inline-block;width:14px;color:#9BA1A8;transition:transform .12s;}' +
+      '#anav summary::before{content:"▸";display:inline-block;width:14px;color:var(--a-faint,#9BA1A8);transition:transform .12s;}' +
       '#anav details[open] summary::before{transform:rotate(90deg);}' +
-      '#anav summary:hover{background:#ECEDEF;}' +
+      '#anav summary:hover{background:var(--a-glow,#ECEDEF);}' +
       '#anav details a{padding:5px 8px 5px 22px;font-size:12.5px;}' +
       /* the rail */
       'body.anav-min #anav{width:' + RAIL + 'px;}' +
+      'body.anav-min #anav .athm{display:none;}' +
       'body.anav-min #anav .ah b,body.anav-min #anav a .t,body.anav-min #anav .ak,body.anav-min #anav details{display:none;}' +
       'body.anav-min #anav .ah{padding:14px 0 10px;justify-content:center;}' +
       'body.anav-min #anav a{justify-content:center;padding:9px 0;}' +
@@ -125,7 +126,7 @@
       '@media(min-width:1000px){body.anav-push{padding-left:' + W + 'px!important;}body.anav-push.anav-min{padding-left:' + RAIL + 'px!important;}}' +
       /* the overlay (narrow, and the board) */
       '#anavBtn{position:fixed;left:14px;bottom:14px;z-index:299;width:40px;height:40px;border-radius:4px;border:none;cursor:pointer;' +
-      'background:#14171A;color:#fff;font:700 18px system-ui,sans-serif;display:none;align-items:center;justify-content:center;}' +
+      'background:var(--a-ink,#14171A);color:var(--a-card,#fff);font:700 18px system-ui,sans-serif;display:none;align-items:center;justify-content:center;}' +
       '#anavBtn .ic{width:20px;height:20px;}' +
       '#anavScrim{position:fixed;inset:0;z-index:298;background:rgba(20,23,26,.4);display:none;}' +
       'body.anav-over #anav{transform:translateX(-102%);width:' + W + 'px;}' +
@@ -149,6 +150,7 @@
     var nav = document.getElementById('anav');
     var id = courseId(), c = course(id), tool = currentTool();
     var h = '<div class="ah"><b>Instructor</b>' +
+      (window.AdminUI && AdminUI.canDark ? '<button class="ab athm" id="anavThm" title="' + (AdminUI.mode() === 'dark' ? 'Switch to the light look' : 'Switch to the dark look') + '">' + ico(AdminUI.mode() === 'dark' ? 'sun' : 'moon') + '</button>' : '') +
       '<button class="ab amin" id="anavMin" title="Fold the menu">' + ico(document.body.classList.contains('anav-min') ? 'right' : 'left') + '</button>' +
       '<button class="ab" id="anavX" title="Close" style="display:none">' + ico('x') + '</button></div><div class="as">';
 
@@ -257,6 +259,13 @@
     nav.addEventListener('click', function (e) {
       var tb = e.target.closest ? e.target.closest('button') : null;
       if (tb && tb.id === 'anavX') { b.classList.remove('anav-open'); return; }
+      if (tb && tb.id === 'anavThm') {
+        var dk = AdminUI.mode() !== 'dark';
+        AdminUI.setMode(dk ? 'dark' : 'light');
+        tb.innerHTML = ico(dk ? 'sun' : 'moon');
+        tb.title = dk ? 'Switch to the light look' : 'Switch to the dark look';
+        return;
+      }
       if (tb && tb.id === 'anavMin') {
         var min = b.classList.toggle('anav-min');
         try { if (min) localStorage.setItem('jem_anav', 'min'); else localStorage.removeItem('jem_anav'); } catch (x) {}

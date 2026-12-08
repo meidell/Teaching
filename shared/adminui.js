@@ -20,6 +20,26 @@
    ===================================================================== */
 window.AdminUI = (function () {
   "use strict";
+  /* Dark mode (8 Dec 2026). This file is in the <head>, so the attribute
+     is on <html> before the first paint. The choice is per device
+     (jem_admin_theme = "dark" | "light"); light is the default. Not on
+     /lms/: those pages, the students' me.html among them, were not
+     checked in dark. The switch itself is drawn by adminnav.js. */
+  var NO_DARK = /^\/lms\//.test(location.pathname);
+  function mode() {
+    if (NO_DARK) return 'light';
+    try { return localStorage.getItem('jem_admin_theme') === 'dark' ? 'dark' : 'light'; } catch (e) { return 'light'; }
+  }
+  function applyMode() {
+    if (mode() === 'dark') document.documentElement.setAttribute('data-atheme', 'dark');
+    else document.documentElement.removeAttribute('data-atheme');
+  }
+  function setMode(m) {
+    try { localStorage.setItem('jem_admin_theme', m === 'dark' ? 'dark' : 'light'); } catch (e) {}
+    applyMode();
+  }
+  applyMode();
+  window.addEventListener('storage', function (e) { if (e.key === 'jem_admin_theme') applyMode(); });
   var I = {
     inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
     chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
@@ -59,6 +79,8 @@ window.AdminUI = (function () {
     play:'<polygon points="6 3 20 12 6 21 6 3"/>',
     phone:'<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
     left:'<path d="m15 18-6-6 6-6"/>',
+    moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
     right:'<path d="m9 18 6-6-6-6"/>',
     file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
     clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
@@ -99,5 +121,5 @@ window.AdminUI = (function () {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { icons(); });
   else icons();
-  return { icon: icon, icons: icons, theme: theme, badge: badge, names: Object.keys(I) };
+  return { icon: icon, icons: icons, theme: theme, badge: badge, mode: mode, setMode: setMode, canDark: !NO_DARK, names: Object.keys(I) };
 })();
