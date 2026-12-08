@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<base href="/SUMAS/capstone-ba/">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex">
+<title>Week 7 · Wind inside the planet's limits · slides · Capstone · SUMAS</title>
+<style>
+/* Week 7, Wednesday 9 Dec 2026, online, 18:15–20:00: can Europe build its 2040 wind fleet inside
+   the planet's limits; how to turn a planetary boundary into a number. Built 8 Dec 2026 on the
+   Week 6 deck's stage and engine (1280×720, printed one slide per page). Rust = wind presses on
+   it, blue = wind helps. Every figure is sourced on its slide; computed ones show the sum.
+   ← → / space / click to move; reveals step first (slide 4); P = print.
+   The script is _private/week7-transcript.md. */
+:root{--deep:#173A22;--deep2:#0F2A18;--acc:#4A8B3A;--acc2:#7DB46C;--gold:#D4A62A;--cream:#F6F1E6;--card:#FFFFFF;--line:#E4DAC6;
+  --ink:#1C2A1F;--body:#3C4A3E;--mute:#77857A;--cn:#C0522D;--cn2:#F3D9CC;--eu:#2F6690;--eu2:#D6E4EF;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:#0B1C10;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:var(--ink);}
+.deck{position:fixed;inset:0 0 34px 0;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.stage{width:1280px;height:720px;position:relative;transform-origin:center center;flex:none;}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;background:var(--cream);padding:50px 70px 40px 92px;overflow:hidden;}
+.slide.on{display:flex;}
+.slide::before{content:"";position:absolute;left:0;top:0;bottom:0;width:16px;background:linear-gradient(var(--acc),var(--deep));}
+.slide::after{content:"";position:absolute;right:-120px;top:-120px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(74,139,58,.10),rgba(74,139,58,0) 70%);}
+.pn{position:absolute;top:26px;right:40px;font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--mute);}
+.kick{align-self:flex-start;font-size:13px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:var(--deep);background:rgba(74,139,58,.14);border-radius:99px;padding:6px 14px;margin-bottom:16px;}
+h2{font-family:Georgia,'Times New Roman',serif;font-size:44px;line-height:1.12;color:var(--deep);letter-spacing:-.01em;margin-bottom:22px;max-width:1040px;}
+h2 em{font-style:italic;color:var(--acc);}
+.body{flex:1;display:flex;flex-direction:column;min-height:0;font-size:22px;line-height:1.45;color:var(--body);}
+.lead{font-family:Georgia,serif;font-size:27px;line-height:1.35;color:var(--ink);max-width:1020px;}
+.lead b{color:var(--deep);}
+.src{margin-top:auto;padding-top:12px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);}
+.src b{color:var(--body);}
+.row{display:flex;gap:26px;align-items:stretch;}
+.grow{flex:1;min-width:0;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;box-shadow:0 6px 18px rgba(23,58,34,.07);}
+.card h3{font-family:Georgia,serif;font-size:24px;color:var(--deep);margin-bottom:8px;line-height:1.2;}
+.card p{font-size:19px;line-height:1.45;}
+.big .card p{font-size:23px;line-height:1.45;} .big .card h3{font-size:28px;}
+.card.cn{border-top:6px solid var(--cn);} .card.eu{border-top:6px solid var(--eu);} .card.gr{border-top:6px solid var(--acc);}
+.tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;border-radius:99px;padding:4px 10px;margin-bottom:10px;}
+.tag.cn{background:var(--cn2);color:var(--cn);} .tag.eu{background:var(--eu2);color:var(--eu);} .tag.gr{background:rgba(74,139,58,.15);color:var(--deep);}
+.stat{font-family:Georgia,serif;font-size:62px;line-height:1;font-weight:700;color:var(--deep);margin-bottom:10px;}
+.stat.cn{color:var(--cn);} .stat.eu{color:var(--eu);}
+.note{background:var(--deep);color:#EAF2E6;border-radius:16px;padding:18px 24px;font-size:20px;line-height:1.45;}
+.note b{color:#fff;} .note .g{color:var(--gold);font-weight:800;}
+/* bars */
+.bars{display:flex;flex-direction:column;gap:11px;}
+.bar{display:grid;grid-template-columns:230px 1fr 90px;align-items:center;gap:14px;font-size:19px;}
+.bar .t{height:30px;background:#EFE7D6;border-radius:8px;position:relative;overflow:hidden;}
+.bar .f{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:var(--cn);}
+.bar .f.eu{background:var(--eu);} .bar .f.gr{background:#A9B3AA;}
+.bar .v{font-weight:800;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;}
+.bar .n{font-weight:700;}
+.legend{display:flex;gap:20px;font-size:14px;color:var(--mute);margin-top:10px;}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;}
+/* tables */
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:18px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 6px 18px rgba(23,58,34,.07);border:1px solid var(--line);}
+th,td{text-align:left;padding:12px 18px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.4;}
+tr:last-child td{border-bottom:0;}
+th{background:var(--deep);color:#fff;font-size:13px;letter-spacing:.14em;text-transform:uppercase;}
+td b{color:var(--deep);}
+/* reveal */
+.reveal{visibility:hidden;} .reveal.show{visibility:visible;}
+/* agenda */
+.agenda{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;}
+.agenda li{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 16px;font-size:19px;}
+.agenda b{font-variant-numeric:tabular-nums;color:var(--deep);min-width:58px;}
+.agenda li.ex{background:var(--deep);color:#fff;border-color:var(--deep);} .agenda li.ex b{color:var(--gold);}
+.agenda li.br{background:#EFE7D6;}
+/* steps / lists */
+.steps{list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:14px;}
+.steps li{counter-increment:s;display:flex;gap:18px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 20px;font-size:21px;line-height:1.4;}
+.steps li::before{content:counter(s);flex:none;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:19px;}
+.steps b{color:var(--deep);}
+/* dark slides */
+.slide.dark{background:radial-gradient(ellipse at 75% 30%,#24502F 0%,var(--deep) 45%,var(--deep2) 100%);color:#EAF2E6;}
+.slide.dark::before{background:linear-gradient(var(--gold),#8F6E12);}
+.slide.dark::after{display:none;}
+.slide.dark h2{color:#fff;font-size:64px;} .slide.dark h2 em{color:var(--gold);}
+.slide.dark .kick{background:rgba(212,166,42,.18);color:var(--gold);}
+.slide.dark .lead{color:#DCE8D7;} .slide.dark .src{color:#9FB5A3;border-color:rgba(255,255,255,.15);} .slide.dark .pn{color:#9FB5A3;}
+.turbines{position:absolute;right:40px;bottom:0;width:470px;height:470px;opacity:.9;pointer-events:none;}
+/* chain */
+.chain{display:flex;align-items:stretch;gap:0;margin:6px 0 18px;}
+.chain .k{flex:1;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 16px;font-size:18px;line-height:1.35;text-align:center;display:flex;flex-direction:column;justify-content:center;box-shadow:0 6px 18px rgba(23,58,34,.07);}
+.chain .k b{display:block;font-family:Georgia,serif;font-size:19px;color:var(--deep);margin-bottom:4px;}
+.chain .a{flex:none;width:34px;display:flex;align-items:center;justify-content:center;color:var(--acc);font-size:28px;font-weight:800;}
+.chain .k.bad{border-color:var(--cn);background:#FCF1EC;} .chain .k.bad b{color:var(--cn);}
+/* timeline */
+.tl{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:10px;}
+.tl::before{content:"";position:absolute;left:10px;right:10px;top:15px;height:4px;background:linear-gradient(90deg,var(--cn),var(--gold));border-radius:2px;}
+.tl>div{position:relative;padding-top:42px;}
+.tl>div::before{content:"";position:absolute;left:0;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;border:6px solid var(--cn);}
+.tl>div:last-child::before{border-color:var(--gold);}
+.tl .d{font-weight:800;color:var(--cn);font-size:16px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;}
+.tl>div:last-child .d{color:#9A7614;}
+.tl p{font-size:18px;line-height:1.42;}
+/* vote */
+.vote{list-style:none;counter-reset:v;display:flex;flex-direction:column;gap:13px;}
+.vote li{counter-increment:v;display:grid;grid-template-columns:42px 1fr 360px;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;font-size:21px;}
+.vote li::before{content:counter(v);width:38px;height:38px;border-radius:50%;background:var(--deep);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.vote .ans{font-weight:800;border-radius:12px;padding:8px 14px;font-size:17px;text-align:center;}
+.vote .ans.cn{background:var(--cn2);color:var(--cn);} .vote .ans.eu{background:var(--eu2);color:var(--eu);}
+/* scale */
+.scale{display:grid;grid-template-columns:1fr 80px 1fr;gap:0;align-items:stretch;}
+.scale .mid{display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:26px;font-style:italic;color:var(--mute);}
+/* hud */
+.hud{position:fixed;left:0;right:0;bottom:0;height:34px;display:flex;align-items:center;gap:22px;padding:0 20px;font-size:13px;color:rgba(255,255,255,.7);background:#0B1C10;z-index:5;}
+.hud b{color:#fff;} .hud .sp{flex:1;} .hud .late{color:#F4B183;} .hud .early{color:#A8D5A2;}
+.hud .prog{position:absolute;left:0;top:0;height:3px;background:var(--gold);transition:width .25s;}
+@media print{
+  @page{size:1280px 720px;margin:0;}
+  html,body{background:#fff;height:auto;}
+  .deck{position:static;display:block;inset:auto;overflow:visible;}
+  .stage{transform:none!important;width:1280px;height:auto;}
+  .slide{position:relative;display:flex!important;width:1280px;height:720px;page-break-after:always;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .reveal{visibility:visible!important;}
+  .hud{display:none;}
+}
+</style>
+</head>
+<body>
+<div class="deck" id="deck"><div class="stage" id="stage">
+
+<!-- 1 -->
+<section class="slide dark" data-clock="18:15">
+  <div class="kick">Capstone · AI for Good · Week 7</div>
+  <h2 style="font-size:54px;max-width:720px">Can Europe build its 2040 wind fleet <em>inside the planet's limits?</em></h2>
+  <div class="body"><p class="lead" style="max-width:640px">Tonight you learn how to turn a planetary boundary into a number: how much of something a wind farm needs, and at how many gigawatts that becomes a problem.</p>
+  <p class="src" style="border:0;max-width:640px">Dr. Jan Erik Meidell · Wednesday 9 December 2026 · online · 18:15–20:00 · keep the shared canvas open on a second screen</p></div>
+  <svg class="turbines" viewBox="0 0 470 470" aria-hidden="true">
+    <g stroke="rgba(234,242,230,.55)" stroke-width="5" stroke-linecap="round" fill="none">
+      <line x1="300" y1="170" x2="300" y2="470"/><circle cx="300" cy="170" r="9" fill="rgba(234,242,230,.55)"/>
+      <line x1="300" y1="170" x2="300" y2="30"/><line x1="300" y1="170" x2="179" y2="240"/><line x1="300" y1="170" x2="421" y2="240"/>
+    </g>
+    <g stroke="rgba(212,166,42,.6)" stroke-width="4" stroke-linecap="round" fill="none">
+      <line x1="120" y1="290" x2="120" y2="470"/><circle cx="120" cy="290" r="7" fill="rgba(212,166,42,.6)"/>
+      <line x1="120" y1="290" x2="170" y2="207"/><line x1="120" y1="290" x2="24" y2="296"/><line x1="120" y1="290" x2="166" y2="375"/>
+    </g>
+  </svg>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-clock="18:16">
+  <div class="kick">Tonight</div>
+  <h2>One hour forty-five minutes, two exercises</h2>
+  <div class="body"><ul class="agenda">
+    <li><b>18:18</b> Why: the last column of your boundary table</li>
+    <li><b>19:16</b> Break · 5 minutes</li>
+    <li><b>18:20</b> What a planetary boundary is, and how many are crossed</li>
+    <li><b>19:21</b> Sea area, birds, porpoises and bats</li>
+    <li><b>18:30</b> The method: four steps from a boundary to a number</li>
+    <li><b>19:33</b> Blades as waste, water, and the water your AI uses</li>
+    <li><b>18:38</b> Climate, and what a turbine is made of</li>
+    <li><b>19:44</b> How a limit changes your 2040 cost projection</li>
+    <li class="ex"><b>19:00</b> Exercise 1 · compute your two binding rows</li>
+    <li class="ex"><b>19:50</b> Exercise 2 · correct your most optimistic projection</li>
+  </ul></div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-clock="18:18">
+  <div class="kick">Why tonight's topic</div>
+  <h2>Your boundary table asks at how many gigawatts each limit starts to matter</h2>
+  <div class="body">
+    <p class="lead" style="font-size:24px;margin-bottom:16px">In the group hour you wrote one number and one source for each boundary. The last column is the difficult one, and it is the one your Phase 2 report needs.</p>
+    <table>
+      <tr><th>Boundary</th><th>The constraint on wind</th><th>One number</th><th>Source</th><th style="background:#C0522D">Binds at roughly what GW</th></tr>
+      <tr><td><b>Novel entities</b></td><td>Rare-earth magnets</td><td>239 kg per MW</td><td>IEA 2021</td><td style="background:#FCF1EC;font-weight:800;color:#C0522D">? tonight's method</td></tr>
+    </table>
+    <p class="note" style="margin-top:20px"><b>"A limit binds"</b> means: from this level on, building more wind becomes slower, more expensive or forbidden because of that limit. A report that only says "rare earths are a risk" gives the client nothing to plan with. A report that says "not below 50 GW a year" does.</p></div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-clock="18:20">
+  <div class="kick">A guess in the chat · a number from 0 to 9</div>
+  <h2>Scientists track nine planetary boundaries. How many has humanity crossed?</h2>
+  <div class="body"><div class="row reveal" style="align-items:flex-end;gap:30px;height:330px;border-bottom:2px solid #1C2A1F;padding:0 30px;max-width:760px">
+      <div style="flex:1;text-align:center"><b style="font-family:Georgia,serif;font-size:44px;color:#C0522D">3</b><div style="height:90px;background:#E7A889;border-radius:10px 10px 0 0;margin-top:6px"></div></div>
+      <div style="flex:1;text-align:center"><b style="font-family:Georgia,serif;font-size:44px;color:#C0522D">6</b><div style="height:180px;background:#D27650;border-radius:10px 10px 0 0;margin-top:6px"></div></div>
+      <div style="flex:1;text-align:center"><b style="font-family:Georgia,serif;font-size:44px;color:#C0522D">7</b><div style="height:210px;background:#C0522D;border-radius:10px 10px 0 0;margin-top:6px"></div></div>
+    </div>
+    <div class="reveal" style="display:flex;gap:30px;max-width:760px;padding:8px 30px 0;font-size:16px;text-align:center;line-height:1.3">
+      <div style="flex:1"><b>2009</b><br>the first assessment, your reading</div><div style="flex:1"><b>2023</b><br>the update linked on your week page</div><div style="flex:1"><b>2025 and 2026</b><br>the yearly Planetary Health Check</div>
+    </div>
+    <p class="src">Rockström et al., Nature, 2009; Richardson et al., Science Advances, 2023; Potsdam Institute, Planetary Health Check, 24 September 2025 and 21 September 2026.</p></div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-clock="18:23">
+  <div class="kick">Two words from the reading</div>
+  <h2>A boundary is set at a safe distance before a threshold</h2>
+  <div class="body"><div class="row">
+    <div class="card cn grow"><span class="tag cn">Threshold</span><h3>The point where the Earth system changes state</h3><p>Past it, a change feeds itself and cannot be reversed in a human lifetime. Example: an ice sheet that keeps melting even if emissions stop. Nobody knows exactly where each threshold is.</p></div>
+    <div class="card eu grow"><span class="tag eu">Boundary</span><h3>A limit humans choose, placed before the threshold</h3><p>Because the threshold is uncertain, scientists set the boundary at the careful end of their estimate. Crossing a boundary does not mean disaster today. It means the risk is now rising.</p></div>
+  </div>
+  <div class="card" style="margin-top:20px;padding:16px 24px">
+    <p style="font-size:15px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#77857A;margin-bottom:10px">The climate boundary · carbon dioxide in the air, parts per million (ppm)</p>
+    <div class="bars">
+      <div class="bar"><span class="n">The boundary</span><span class="t"><i class="f eu" style="width:81.9%"></i></span><span class="v">350</span></div>
+      <div class="bar"><span class="n">Measured in 2025</span><span class="t"><i class="f" style="width:100%"></i></span><span class="v">427</span></div>
+    </div>
+  </div>
+  <p class="src">Rockström et al. 2009: boundary at 350 ppm. NOAA, Mauna Loa annual mean 2025: 427.35 ppm, 22% above the boundary.</p></div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-clock="18:27">
+  <div class="kick">The nine boundaries</div>
+  <h2>Seven of the nine boundaries are now judged crossed</h2>
+  <div class="body">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+      <div class="card cn" style="padding:9px 16px"><span class="tag cn" style="margin-bottom:5px">crossed · 2009</span><h3 style="font-size:19px;margin-bottom:3px">Climate change</h3><p style="font-size:15px;line-height:1.3">Greenhouse gases in the air.</p></div>
+      <div class="card cn" style="padding:9px 16px"><span class="tag cn" style="margin-bottom:5px">crossed · 2009</span><h3 style="font-size:19px;margin-bottom:3px">Biosphere integrity</h3><p style="font-size:15px;line-height:1.3">Loss of species and of living nature.</p></div>
+      <div class="card cn" style="padding:9px 16px"><span class="tag cn" style="margin-bottom:5px">crossed · 2009</span><h3 style="font-size:19px;margin-bottom:3px">Biogeochemical flows</h3><p style="font-size:15px;line-height:1.3">Nitrogen and phosphorus, mostly from fertiliser.</p></div>
+      <div class="card cn" style="padding:9px 16px"><span class="tag cn" style="margin-bottom:5px">crossed · 2023</span><h3 style="font-size:19px;margin-bottom:3px">Land-system change</h3><p style="font-size:15px;line-height:1.3">Forest turned into farms and built land.</p></div>
+      <div class="card cn" style="padding:9px 16px"><span class="tag cn" style="margin-bottom:5px">crossed · 2023</span><h3 style="font-size:19px;margin-bottom:3px">Freshwater change</h3><p style="font-size:15px;line-height:1.3">Water in rivers and in soil.</p></div>
+      <div class="card cn" style="padding:9px 16px"><span class="tag cn" style="margin-bottom:5px">crossed · 2023</span><h3 style="font-size:19px;margin-bottom:3px">Novel entities</h3><p style="font-size:15px;line-height:1.3">Substances humans made or released: plastics, chemicals, radioactive waste.</p></div>
+      <div class="card cn" style="padding:9px 16px"><span class="tag cn" style="margin-bottom:5px">crossed · 2025</span><h3 style="font-size:19px;margin-bottom:3px">Ocean acidification</h3><p style="font-size:15px;line-height:1.3">The sea absorbs carbon dioxide and turns more acid.</p></div>
+      <div class="card eu" style="padding:9px 16px"><span class="tag eu" style="margin-bottom:5px">not crossed</span><h3 style="font-size:19px;margin-bottom:3px">Aerosol loading</h3><p style="font-size:15px;line-height:1.3">Fine particles in the air.</p></div>
+      <div class="card eu" style="padding:9px 16px"><span class="tag eu" style="margin-bottom:5px">not crossed</span><h3 style="font-size:19px;margin-bottom:3px">Stratospheric ozone</h3><p style="font-size:15px;line-height:1.3">The ozone layer, recovering since the 1987 Montreal Protocol.</p></div>
+    </div>
+    <p class="src">The year is the assessment that first judged the boundary crossed. Sources: the three on slide 4.</p></div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-clock="18:30">
+  <div class="kick">The method</div>
+  <h2>Four steps turn a boundary into a number for wind</h2>
+  <div class="body"><ol class="steps">
+    <li><span><b>How much per megawatt?</b> Find how much of the thing one megawatt (MW) of wind needs or causes: kilograms of a metal, square kilometres of sea, tonnes of waste.</span></li>
+    <li><span><b>How many megawatts a year?</b> Multiply by the wind capacity Europe plans to add each year.</span></li>
+    <li><span><b>Compared with what?</b> Divide by what the world supplies or allows in a year: world production, the area of the sea, a legal limit.</span></li>
+    <li><span><b>How does it bind?</b> A small share means the limit is not physical. Then ask what else could stop the build: a permit refused, a price that rises, one country that controls the supply.</span></li>
+  </ol>
+  <p class="src">Every "by hand" slide tonight follows these four steps. You will use them in both exercises.</p></div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-clock="18:34">
+  <div class="kick">Step 2 · megawatts a year</div>
+  <h2>Europe's offshore goals mean about 17 GW of new offshore wind every year</h2>
+  <div class="body"><div class="row" style="gap:40px">
+    <div class="grow"><p style="font-size:15px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#77857A;margin-bottom:10px">Offshore wind goals of the EU member states, in gigawatts (GW)</p><div class="bars">
+      <div class="bar"><span class="n">Goal for 2030</span><span class="t"><i class="f eu" style="width:24.4%"></i></span><span class="v">88 GW</span></div>
+      <div class="bar"><span class="n">Goal for 2040</span><span class="t"><i class="f eu" style="width:72.2%"></i></span><span class="v">260 GW</span></div>
+      <div class="bar"><span class="n">Goal for 2050</span><span class="t"><i class="f eu" style="width:100%"></i></span><span class="v">360 GW</span></div>
+    </div>
+    <p style="font-size:18px;margin-top:18px">All of Europe had <b>304 GW</b> of wind at the end of 2025, of which <b>39 GW</b> at sea. WindEurope expects the EU to reach only 40 GW at sea by 2030, less than half the goal.</p></div>
+    <div class="note" style="width:360px;display:flex;flex-direction:column;justify-content:center"><span class="g" style="font-size:52px;font-family:Georgia,serif;line-height:1.1">17 GW</span><p>a year from 2030 to 2040: (260 − 88) ÷ 10 years. That is <b>17,000 MW</b> a year. It is the working number for tonight's calculations.</p></div>
+  </div>
+  <p class="src">Goals: EU member states under the TEN-E regulation, updated 18 December 2024, not binding (mid-points of 86–89, 259–261 and 356–366 GW). WindEurope, 2025 Statistics and outlook 2026–2030, February 2026.</p></div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-clock="18:38">
+  <div class="kick">Climate change · the boundary wind helps</div>
+  <h2>Over its whole life, wind emits about 40 times less than gas per unit of electricity</h2>
+  <div class="body"><div class="row" style="gap:40px">
+    <div class="grow"><p style="font-size:15px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#77857A;margin-bottom:10px">Grams of CO₂-equivalent per kilowatt-hour, building and fuel included</p><div class="bars">
+      <div class="bar"><span class="n">Coal</span><span class="t"><i class="f gr" style="width:100%"></i></span><span class="v">820</span></div>
+      <div class="bar"><span class="n">Gas, combined cycle</span><span class="t"><i class="f gr" style="width:59.8%"></i></span><span class="v">490</span></div>
+      <div class="bar"><span class="n">Wind at sea</span><span class="t"><i class="f eu" style="width:1.5%"></i></span><span class="v">12</span></div>
+      <div class="bar"><span class="n">Wind on land</span><span class="t"><i class="f eu" style="width:1.3%"></i></span><span class="v">11</span></div>
+    </div></div>
+    <div class="card eu" style="width:380px"><span class="tag eu">Energy payback</span><div class="stat eu">13 months</div><p>A 15 MW offshore turbine produces in about 13 months the energy used to build, install and remove it. Over its life it returns 27 times that energy.</p></div>
+  </div>
+  <p class="src">IPCC, Fifth Assessment Report, Working Group III, Annex III, 2014: median life-cycle values. Vestas, life-cycle assessment of the V236-15 MW offshore turbine, April 2024 (13.4 months).</p></div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-clock="18:42">
+  <div class="kick">By hand · climate</div>
+  <h2>One gigawatt of offshore wind avoids about 2.1 million tonnes of CO₂ a year</h2>
+  <div class="body">
+    <div class="chain">
+      <div class="k"><b>1 GW at sea</b>runs at 50.5% of full power on average (Week 4's farm)</div><div class="a">→</div>
+      <div class="k"><b>4.4 TWh a year</b>1,000 MW × 8,760 hours × 0.505</div><div class="a">→</div>
+      <div class="k"><b>478 g saved per kWh</b>gas 490 minus wind 12</div><div class="a">→</div>
+      <div class="k" style="border-color:#2F6690;background:#EEF4F9"><b style="color:#2F6690">2.1 million tonnes</b>of CO₂-equivalent avoided each year, if the wind replaces gas</div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div class="card eu grow"><span class="tag eu">The 2040 goal</span><div class="stat eu" style="font-size:44px">≈ 550 Mt</div><p>a year for 260 GW at sea, on the same assumption. The EU emitted about 3,000 Mt a year in the early 2020s (check the latest figure before you cite it).</p></div>
+      <div class="card grow"><span class="tag gr">The weak point of this number</span><p style="font-size:20px">It assumes every wind kilowatt-hour replaces gas. In 2040 some will replace solar, nuclear or nothing (curtailment, Week 5). State the assumption next to the number.</p></div>
+    </div>
+    <p class="src">Computed from the IPCC values on the previous slide and the Week 4 capacity factor. 260 × 2.1 = 550.</p></div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-clock="18:46">
+  <div class="kick">Step 1 · how much per megawatt</div>
+  <h2>One megawatt of offshore wind needs about 370 tonnes of material</h2>
+  <div class="body"><div class="row">
+    <div class="card grow"><div class="stat" style="font-size:50px">243 t</div><h3>Concrete</h3><p>Foundations.</p></div>
+    <div class="card grow"><div class="stat" style="font-size:50px">120 t</div><h3>Steel</h3><p>Tower, nacelle, foundation.</p></div>
+    <div class="card grow"><div class="stat" style="font-size:50px">8 t</div><h3>Composites</h3><p>The blades: glass fibre, resin, balsa wood or foam.</p></div>
+    <div class="card cn grow"><div class="stat cn" style="font-size:50px">8 t</div><h3>Copper</h3><p>Generator and the cables between turbines.</p></div>
+    <div class="card cn grow"><div class="stat cn" style="font-size:50px">0.24 t</div><h3>Rare earths</h3><p>The permanent magnets: neodymium, praseodymium, dysprosium, terbium.</p></div>
+  </div>
+  <p class="note" style="margin-top:10px;font-size:18px;padding:14px 22px">Counting only the mined minerals (without steel and aluminium), offshore wind needs about <b>15 tonnes per MW</b>. A gas power plant needs about <b>1.2 tonnes per MW</b>: thirteen times less. Wind replaces fuel with material.</p>
+  <p class="src">A direct-drive turbine with permanent magnets, the usual type at sea. Concrete, steel, composites: JRC (Carrara et al.), 2020. Copper, rare earths, minerals totals: IEA, The Role of Critical Minerals in Clean Energy Transitions, 2021.</p></div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-clock="18:50">
+  <div class="kick">By hand · materials</div>
+  <h2 style="font-size:40px">Europe's offshore plan needs about 1% of the world's yearly rare-earth output</h2>
+  <div class="body"><table style="font-size:17px">
+    <tr><th>Material</th><th>Per MW</th><th>× 17,000 MW a year</th><th>World output in a year</th><th>Europe's share</th></tr>
+    <tr><td><b>Steel</b></td><td>120 t</td><td>2.0 million t</td><td>1,885 million t (2024)</td><td><b>0.1%</b></td></tr>
+    <tr><td><b>Copper</b></td><td>8 t</td><td>136,000 t</td><td>23 million t mined (2025)</td><td><b>0.6%</b></td></tr>
+    <tr><td><b>All rare earths</b></td><td>239 kg</td><td>4,060 t</td><td>390,000 t mined (2025)</td><td><b>about 1%</b></td></tr>
+    <tr><td><b>Neodymium and praseodymium</b>, the two main magnet metals</td><td>215 kg</td><td>3,660 t</td><td>about 111,000 t used (2025)</td><td><b>about 3%</b></td></tr>
+  </table>
+  <p class="note" style="margin-top:12px;font-size:18px;padding:14px 22px">None of these is a physical shortage. The question for your report is a different one: <b>who controls the supply, and what does producing it leave behind?</b></p>
+  <p class="src">USGS, Mineral Commodity Summaries 2026 (copper; rare earths as oxide); worldsteel 2024; S&amp;P Global estimate for neodymium-praseodymium oxide. Metal and oxide weights are treated as equal: the shares are rough. Shares computed.</p></div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-clock="18:55">
+  <div class="kick">Novel entities · what production leaves behind</div>
+  <h2 style="font-size:40px">Rare earths bind through one supplier and through waste, not through tonnes</h2>
+  <div class="body"><div class="row">
+    <div class="card cn grow"><span class="tag cn">Control</span><div class="stat cn" style="font-size:40px">69% · 94%</div><p>China mined 69% of the world's rare earths in 2025 and makes 94% of the strongest magnets. Week 6 showed what export controls do with that.</p></div>
+    <div class="card cn grow"><span class="tag cn">Waste</span><div class="stat cn" style="font-size:40px">1.67 million t</div><p>of radioactive residue produced so far by one refinery, Lynas in Malaysia. Malaysia requires it to stop producing such waste by March 2031.</p></div>
+    <div class="card grow"><span class="tag gr">A second substance</span><div class="stat" style="font-size:40px">24,300×</div><p>SF₆, the insulating gas in turbine switchgear, warms the climate 24,300 times more than CO₂ per kilogram. The EU bans it in new medium-voltage equipment from 2026.</p></div>
+  </div>
+  <p class="note" style="margin-top:12px;font-size:18px;padding:14px 22px"><b>A warning about sources.</b> Many websites say that one tonne of rare earths leaves "2,000 tonnes of toxic waste". We could not trace that figure to any study. Do not cite a number whose source you cannot open.</p>
+  <p class="src">USGS 2026; IEA 2025 (Week 6); Malaysian parliamentary replies reported by the New Straits Times and Malay Mail, 2026; IPCC Sixth Assessment Report; Regulation (EU) 2024/573 (up to 24 kV from 1 January 2026).</p></div>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-clock="19:00">
+  <div class="kick">Exercise 1 · 12 minutes · breakout rooms</div>
+  <h2>Compute the two rows your team ranked as binding</h2>
+  <div class="body"><ol class="steps">
+    <li><span>Open the canvas, Week 7, table <b>"The boundary table"</b>. Take the two boundaries your team voted as binding in the group hour.</span></li>
+    <li><span>For each of the two, apply the four steps: <b>amount per MW × 17,000 MW a year ÷ the yearly supply or limit</b>. Use your own number, or one from tonight's slides.</span></li>
+    <li><span>In the last column, write the <b>GW a year at which wind would need 10% of that supply</b>, and one word for how the limit binds: <b>physics</b>, <b>permit</b>, <b>price</b> or <b>control</b>.</span></li>
+  </ol>
+  <p style="font-size:18px;margin-top:14px"><b>An example of a finished cell:</b> "Magnet metals: 215 kg per MW. 10% of the 111,000 t used worldwide is reached at about 52 GW a year; Europe plans 17. Binds through control, not physics."</p>
+  <p class="src">The 10% line is a rule of thumb for this exercise, not a scientific limit. Back in the main room at 19:12. One person per team reads one cell.</p></div>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-clock="19:12">
+  <div class="kick">Read-out</div>
+  <h2>Which of your two limits is a limit of physics?</h2>
+  <div class="body big"><p class="lead">Most teams find that neither is. The amounts are small next to world supply. That result is worth a sentence in your report, because many published texts claim the opposite.</p>
+  <div class="row" style="margin-top:30px"><div class="card gr grow"><span class="tag gr">Physics</span><p>There is not enough of it in a year.</p></div><div class="card cn grow"><span class="tag cn">Control</span><p>Enough exists, but one country or a few firms decide who gets it.</p></div><div class="card eu grow"><span class="tag eu">Permit or price</span><p>Enough exists, but the law or the cost slows the build. The second half of tonight.</p></div></div></div>
+</section>
+
+<!-- 16 -->
+<section class="slide dark" data-clock="19:16">
+  <div class="kick">Break</div>
+  <h2>Five minutes</h2>
+  <div class="body"><p class="lead">Back at 19:21. Cameras on when you return.</p></div>
+</section>
+
+<!-- 17 -->
+<section class="slide" data-clock="19:21">
+  <div class="kick">By hand · sea area</div>
+  <h2>The 2050 offshore goal needs a sea area the size of Croatia</h2>
+  <div class="body"><div class="row" style="gap:36px">
+    <div class="grow">
+      <div class="chain" style="margin-bottom:14px">
+        <div class="k"><b>6 MW per km²</b>the average density of North Sea wind farms</div><div class="a">→</div>
+        <div class="k"><b>167 km² per GW</b>1,000 ÷ 6</div><div class="a">→</div>
+        <div class="k bad"><b>60,000 km²</b>for 360 GW</div>
+      </div>
+      <div style="height:56px;border-radius:12px;overflow:hidden;display:flex;font-size:16px;font-weight:800;color:#fff">
+        <div style="width:8%;background:#C0522D"></div>
+        <div style="flex:1;background:#2F6690;display:flex;align-items:center;padding-left:16px">The Greater North Sea · 750,000 km² · the red part is 8%</div>
+      </div>
+      <p style="font-size:18px;margin-top:14px">If all 360 GW stood in the North Sea, they would take <b>8%</b> of it. DNV forecasts 9% of the North Sea by 2050. Croatia covers about 56,600 km².</p>
+    </div>
+    <div class="note" style="width:360px"><b>8% is a real limit, because that sea is already in use.</b><p style="margin-top:8px">The same water is used by shipping lanes, fishing, navies and nature reserves. Each country allocates it in a marine spatial plan, a map that decides which use gets which area. The limit binds through that plan, and through the permits that follow it.</p></div>
+  </div>
+  <p class="src">Density: Deutsche WindGuard for the German maritime agency BSH, 2018. Area: OSPAR Region II. DNV, North Sea Forecast, April 2025. The 8% is computed.</p></div>
+</section>
+
+<!-- 18 -->
+<section class="slide" data-clock="19:25">
+  <div class="kick">Biosphere integrity · birds</div>
+  <h2>Turbines kill birds, far fewer than cats, and a simple change reduces the number</h2>
+  <div class="body"><div class="row" style="gap:40px">
+    <div class="grow"><p style="font-size:15px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#77857A;margin-bottom:10px">Birds killed per year in the United States, median estimates</p><div class="bars">
+      <div class="bar"><span class="n">Cats</span><span class="t"><i class="f gr" style="width:100%"></i></span><span class="v" style="font-size:16px">2.4 billion</span></div>
+      <div class="bar"><span class="n">Wind turbines</span><span class="t"><i class="f" style="width:0.4%"></i></span><span class="v" style="font-size:16px">234,000</span></div>
+    </div>
+    <p style="font-size:18px;margin-top:16px">We found no comparable estimate for Europe. Say so if you use these. The total hides the real problem: a few species that breed slowly, such as eagles and vultures, lose many adults at a few badly placed farms.</p></div>
+    <div class="card eu" style="width:400px"><span class="tag eu">Smøla, Norway</span><div class="stat eu">−72%</div><p>bird deaths after one of the three blades was painted black. But the test had only four painted turbines, so the result needs repeating before anyone relies on it.</p></div>
+  </div>
+  <p class="src">Loss, Will &amp; Marra, 2013 (Biological Conservation; Nature Communications). May et al., Ecology and Evolution, 2020.</p></div>
+</section>
+
+<!-- 19 -->
+<section class="slide" data-clock="19:29">
+  <div class="kick">Biosphere integrity · the cost of protecting animals</div>
+  <h2>Protecting porpoises and bats costs money and a little electricity</h2>
+  <div class="body"><div class="row">
+    <div class="card eu grow"><span class="tag eu">At sea · harbour porpoises</span><h3>Hammering a foundation into the seabed is loud</h3><p>Porpoises leave the area; reactions were measured about 17 km away. Germany limits the noise to <b>160 decibels at 750 m</b>. Builders meet it with a bubble curtain: a ring of air bubbles around the pile that absorbs the sound. It adds cost and ship time to every foundation.</p></div>
+    <div class="card eu grow"><span class="tag eu">On land · bats</span><h3>Bats fly on nights with little wind</h3><p>If turbines stay still until the wind reaches 5 metres per second, <b>62% fewer</b> bats die. The farm loses at most about <b>1%</b> of its yearly electricity.</p></div>
+  </div>
+  <p class="note" style="margin-top:20px">This is how the biosphere boundary reaches your numbers: as a cost per megawatt, as lost output, and as a permit that takes longer. It does not appear as a maximum number of gigawatts.</p>
+  <p class="src">German noise limit: Federal Environment Ministry concept, 2013; range from the Gescha 2 study (2014–2016 farms). Whitby et al., 2024; Arnett et al., 2011. All four read in summaries, not in the original papers.</p></div>
+</section>
+
+<!-- 20 -->
+<section class="slide" data-clock="19:33">
+  <div class="kick">Blades · land at the start, waste at the end</div>
+  <h2>The blades installed in the 2030s become about 230,000 tonnes of waste a year</h2>
+  <div class="body"><div class="row">
+    <div class="card cn grow"><span class="tag cn">Start of life · land-system change</span><h3>Balsa wood from Ecuador</h3><p>Blade cores use balsa. Ecuador grows over <b>90%</b> of the world's balsa. In the 2019–2020 wind boom, illegal loggers entered protected forest and indigenous land, including the Yasuní reserve. Makers are now moving to plastic foam.</p></div>
+    <div class="card cn grow"><span class="tag cn">End of life · waste</span>
+      <div class="bars" style="margin:6px 0 10px">
+        <div class="bar" style="grid-template-columns:150px 1fr 90px;font-size:17px"><span class="n">2025</span><span class="t"><i class="f" style="width:8.8%"></i></span><span class="v">20,000 t</span></div>
+        <div class="bar" style="grid-template-columns:150px 1fr 90px;font-size:17px"><span class="n">2030</span><span class="t"><i class="f" style="width:24.2%"></i></span><span class="v">55,000 t</span></div>
+        <div class="bar" style="grid-template-columns:150px 1fr 90px;font-size:17px"><span class="n">from the 2030s' build</span><span class="t"><i class="f" style="width:100%"></i></span><span class="v">227,000 t</span></div>
+      </div>
+      <p style="font-size:17px">Blades reaching end of life in Europe, per year. Last bar, by hand: 17,000 MW ÷ 15 MW = 1,133 turbines × 3 blades × about 67 t. They come down 25 to 30 years after they go up.</p></div>
+  </div>
+  <p class="note" style="margin-top:18px">About 90% of a turbine can be recycled today; the blades are the part that is hard to recycle. Four EU countries ban blades from landfill. The first recyclable blades have been turning at sea since 2022 (Kaskasi, Germany).</p>
+  <p class="src">Environmental Investigation Agency, 2024; WindEurope, November 2025 and June 2021; blade mass from the IEA 15 MW reference turbine; RWE.</p></div>
+</section>
+
+<!-- 21 -->
+<section class="slide" data-clock="19:37">
+  <div class="kick">Freshwater · the second boundary wind helps</div>
+  <h2>A wind farm uses almost no water to run; a thermal power plant uses thousands of litres</h2>
+  <div class="body"><div class="row" style="gap:40px">
+    <div class="grow"><p style="font-size:15px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#77857A;margin-bottom:10px">Litres of water consumed per megawatt-hour of electricity, plants with cooling towers</p><div class="bars">
+      <div class="bar"><span class="n">Coal</span><span class="t"><i class="f gr" style="width:100%"></i></span><span class="v">2,600</span></div>
+      <div class="bar"><span class="n">Nuclear</span><span class="t"><i class="f gr" style="width:97.8%"></i></span><span class="v">2,540</span></div>
+      <div class="bar"><span class="n">Gas, combined cycle</span><span class="t"><i class="f gr" style="width:29.8%"></i></span><span class="v">780</span></div>
+      <div class="bar"><span class="n">Wind</span><span class="t"><i class="f eu" style="width:0.3%"></i></span><span class="v">0</span></div>
+    </div></div>
+    <div class="card eu" style="width:380px"><span class="tag eu">By hand</span><div class="stat eu" style="font-size:46px">3.4 million m³</div><p>of water a year not consumed when 1 GW at sea replaces gas: 4.4 million MWh × 780 litres. That is the yearly household water of roughly 70,000 Europeans at 130 litres a day.</p></div>
+  </div>
+  <p class="src">Macknick et al., Environmental Research Letters, 2012: median consumption during operation, United States plants. Water used to make the steel and the magnets is not included. The household figure is an approximation.</p></div>
+</section>
+
+<!-- 22 -->
+<section class="slide" data-clock="19:40">
+  <div class="kick">Freshwater · your own method</div>
+  <h2>The AI you use for this report also uses water</h2>
+  <div class="body"><div class="row">
+    <div class="card grow"><div class="stat" style="font-size:46px">500 ml</div><p>of water for roughly 10 to 50 medium-length answers from a large language model. The range depends on where and when the data centre runs.</p></div>
+    <div class="card grow"><div class="stat" style="font-size:46px">5.4 million l</div><p>to train GPT-3 in United States data centres. Of these, 700,000 litres evaporated on site for cooling; the rest was used by the power plants that supplied the electricity.</p></div>
+    <div class="card cn grow"><div class="stat cn" style="font-size:46px">4.2–6.6 bn m³</div><p>projected water withdrawal of AI worldwide in 2027. That is four to six times what Denmark withdraws in a year, according to the authors.</p></div>
+  </div>
+  <p class="note" style="margin-top:22px">Most of that water is used off site, by power plants. So the electricity mix decides it: a data centre supplied by wind needs far less water than one supplied by gas or coal. Use the calculator on the Week 7 page for your own project.</p>
+  <p class="src">Li, Yang, Islam &amp; Ren, "Making AI Less 'Thirsty'", Communications of the ACM, 2025: your second reading.</p></div>
+</section>
+
+<!-- 23 -->
+<section class="slide" data-clock="19:44">
+  <div class="kick">Summary</div>
+  <h2>Wind helps two boundaries and presses on four; none of the four is a limit of physics</h2>
+  <div class="body"><table style="font-size:17px">
+    <tr><th style="width:230px">Boundary</th><th>Tonight's number</th><th style="width:300px">How it binds</th></tr>
+    <tr><td><b>Climate</b></td><td>12 g per kWh against 490 for gas; 2.1 Mt avoided per GW a year</td><td><span class="tag eu" style="margin:0">wind helps</span></td></tr>
+    <tr><td><b>Freshwater</b></td><td>0 litres per MWh against 780 for gas</td><td><span class="tag eu" style="margin:0">wind helps</span></td></tr>
+    <tr><td><b>Novel entities</b></td><td>Rare earths: about 1% of world output; 94% of magnets from China; radioactive residue</td><td><span class="tag cn" style="margin:0">control · waste rules</span></td></tr>
+    <tr><td><b>Land and sea</b></td><td>60,000 km², 8% of the North Sea; balsa from Ecuador</td><td><span class="tag cn" style="margin:0">permits · spatial plans</span></td></tr>
+    <tr><td><b>Biosphere integrity</b></td><td>Noise limit 160 dB; 1% of output to protect bats</td><td><span class="tag cn" style="margin:0">permits · cost</span></td></tr>
+    <tr><td><b>Waste</b> (novel entities)</td><td>55,000 t of blades a year by 2030, about 227,000 t later</td><td><span class="tag cn" style="margin:0">landfill bans · cost</span></td></tr>
+  </table>
+  <p class="lead" style="font-size:22px;margin-top:16px">Every limit that presses on wind reaches the project as a longer permit or a higher cost. That is why it belongs in your cost projection.</p></div>
+</section>
+
+<!-- 24 -->
+<section class="slide" data-clock="19:47">
+  <div class="kick">By hand · your 2040 projection</div>
+  <h2>A cost that does not fall with experience puts a floor under your learning curve</h2>
+  <div class="body">
+    <p style="font-size:19px;margin-bottom:12px">Wright's Law says the whole cost falls by a fixed percentage each time total capacity doubles. But raw materials, sea area and protection measures do not get cheaper because more turbines were built. Split the cost in two parts:</p>
+    <div class="row">
+      <div class="card grow"><span class="tag gr">Week 3 · everything learns</span><div class="stat" style="font-size:44px">$79 → $41.8</div><p>per MWh in 2040, at a 20% learning rate and 600 GW. The whole cost is multiplied by 0.53.</p></div>
+      <div class="card cn grow"><span class="tag cn">With a floor</span><div class="stat cn" style="font-size:44px">$79 → $48.9</div><p>if $15 of the $79 does not learn: $15 + ($64 × 0.53). That is <b>17% higher</b> than the first projection.</p></div>
+    </div>
+    <p class="note" style="margin-top:18px">The $15 is an assumption for this example. In your report, replace it with your own estimate of the part that cannot learn, and say where the estimate comes from.</p>
+    <p class="src">Week 3's fit: $79 per MWh today, 600 GW in 2040, US dollars as the source (IRENA) reports them. 41.8 ÷ 79 = 0.529; 15 + 64 × 0.529 = 48.9.</p></div>
+</section>
+
+<!-- 25 -->
+<section class="slide" data-clock="19:50">
+  <div class="kick">Exercise 2 · 6 minutes · breakout rooms</div>
+  <h2>Correct your most optimistic 2040 projection</h2>
+  <div class="body"><ol class="steps">
+    <li><span>Take your team's <b>aggressive</b> 2040 cost (the one with the highest learning rate) and today's cost.</span></li>
+    <li><span>Agree what part of today's cost <b>cannot learn</b> because of your two binding boundaries. Write the amount and one reason.</span></li>
+    <li><span>Compute: <b>floor + (today's cost − floor) × (aggressive 2040 cost ÷ today's cost)</b>. Write the result in the canvas box <b>"The two binding boundaries"</b>, with the sentence: "Our 20% projection survives only if …".</span></li>
+  </ol>
+  <p class="src">Back at 19:56. Each team reads its corrected number and its "only if".</p></div>
+</section>
+
+<!-- 26 -->
+<section class="slide" data-clock="19:56">
+  <div class="kick">This week · where tonight's work goes</div>
+  <h2>Three things to do before the winter break</h2>
+  <div class="body"><table>
+    <tr><th>From tonight</th><th style="width:470px">Goes into</th></tr>
+    <tr><td>Your two computed rows, each with "physics, permit, price or control"</td><td><b>Forum post "Where the curve breaks"</b>, due Sunday</td></tr>
+    <tr><td>Your fitted curve and three projections, with the corrected aggressive one</td><td><b>Forum post "Fit your curve"</b>, due Saturday</td></tr>
+    <tr><td>The floor and its reason; the water used by your own AI work</td><td><b>Phase 2 report</b>, due Sunday 10 January 2027. Start writing now.</td></tr>
+  </table>
+  <p class="note" style="margin-top:20px">There is no class on 16, 23 and 30 December. The next session is Wednesday 6 January 2027.</p></div>
+</section>
+
+<!-- 27 -->
+<section class="slide dark" data-clock="19:58">
+  <div class="kick">Close</div>
+  <h2 style="font-size:50px;max-width:760px">Wind helps the climate and the water boundaries, and <em>it presses on four others</em></h2>
+  <div class="body"><p class="lead" style="max-width:700px">A good consulting report gives a number for each, and says how each one reaches the cost of a wind farm.</p>
+  <p class="src" style="border:0;max-width:700px">Questions on the material: the forum of the week. Anything personal: the message panel, bottom right of every page.</p></div>
+  <svg class="turbines" viewBox="0 0 470 470" aria-hidden="true">
+    <g stroke="rgba(234,242,230,.45)" stroke-width="5" stroke-linecap="round" fill="none">
+      <line x1="300" y1="170" x2="300" y2="470"/><circle cx="300" cy="170" r="9" fill="rgba(234,242,230,.45)"/>
+      <line x1="300" y1="170" x2="360" y2="44"/><line x1="300" y1="170" x2="161" y2="172"/><line x1="300" y1="170" x2="380" y2="285"/>
+    </g>
+  </svg>
+</section>
+
+</div></div>
+<div class="hud"><i class="prog" id="prog"></i><b id="num"></b><span>planned <b id="plan"></b></span><span>now <b id="now"></b></span><span id="delta"></span><span class="sp"></span><span>Capstone · Week 7 · Wind inside the planet's limits · ← → move · P print</span></div>
+<script>
+(function(){
+  var stage=document.getElementById('stage'),S=[].slice.call(document.querySelectorAll('.slide')),i=0,
+      hud={num:document.getElementById('num'),plan:document.getElementById('plan'),now:document.getElementById('now'),delta:document.getElementById('delta'),prog:document.getElementById('prog')};
+  S.forEach(function(s,j){var p=document.createElement('div');p.className='pn';p.textContent=(j+1)+' / '+S.length;s.appendChild(p);});
+  function fit(){var w=innerWidth,h=innerHeight-34,k=Math.min(w/1280,h/720);stage.style.transform='scale('+k+')';}
+  addEventListener('resize',fit);fit();
+  try{ i=Math.min(S.length-1,parseInt(location.hash.slice(1),10)||0); }catch(e){}
+  function pad(n){return (n<10?'0':'')+n;}
+  function show(){ S.forEach(function(s,j){s.classList.toggle('on',j===i);}); location.hash=i; hud.num.textContent=(i+1)+' / '+S.length; hud.plan.textContent=S[i].getAttribute('data-clock'); hud.prog.style.width=((i+1)/S.length*100)+'%'; tick(); }
+  function tick(){ var d=new Date(); hud.now.textContent=pad(d.getHours())+':'+pad(d.getMinutes()); var p=S[i].getAttribute('data-clock').split(':'), pm=+p[0]*60+ +p[1], nm=d.getHours()*60+d.getMinutes(), df=nm-pm; hud.delta.textContent=df>3?'· '+df+' min behind plan':(df<-3?'· '+(-df)+' min ahead':''); hud.delta.className=df>3?'late':(df<-3?'early':''); }
+  setInterval(tick,15000);
+  function next(){ var hid=S[i].querySelector('.reveal:not(.show)'); if(hid){hid.classList.add('show');return;} if(i<S.length-1){i++;show();} }
+  function prev(){ if(i>0){i--;show();} }
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();next();}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev();}
+    else if(e.key==='p'||e.key==='P'){window.print();}
+    else if(e.key==='Home'){i=0;show();} else if(e.key==='End'){i=S.length-1;show();}
+  });
+  document.getElementById('deck').addEventListener('click',function(e){ if(e.target.closest('a'))return; if(e.clientX<window.innerWidth*0.2)prev(); else next(); });
+  show();
+})();
+</script>
+</body>
+</html>
