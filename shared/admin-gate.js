@@ -92,21 +92,21 @@ window.AdminGate = (function () {
     if(document.getElementById('ag-css'))return;
     var s=document.createElement('style'); s.id='ag-css';
     s.textContent=
-    '#ag-gate{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#0F4C60 0%,#232A31 100%);}'+
+    /* 8 Dec 2026: the strict look of admin.css — neutral, one hairline, no gradient */
+    '#ag-gate{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:#F5F5F6;}'+
     '#ag-gate.ag-hidden{display:none;}'+
-    '#ag-box{background:#fff;border:1px solid #E4E8EF;border-radius:18px;padding:34px 30px 28px;max-width:380px;width:100%;text-align:center;box-shadow:0 1px 2px rgba(16,24,40,.05),0 24px 60px -30px rgba(16,24,40,.45);font-family:"Helvetica Neue",Helvetica,Arial,system-ui,-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif;color:#0F172A;}'+
-    '#ag-box img{height:42px;width:auto;margin:0 auto 16px;display:block;}'+
-    '#ag-brand{font-size:10.5px;letter-spacing:.14em;color:'+T.main+';font-weight:800;margin-bottom:14px;text-transform:uppercase;}'+
-    '#ag-lock{width:46px;height:46px;border-radius:14px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;background:'+T.main+'14;color:'+T.main+';font-size:20px;}'+
-    '#ag-lock svg{width:22px;height:22px;}'+
-    '#ag-box h1{font-family:Georgia,"Times New Roman",serif;font-size:23px;font-weight:700;letter-spacing:-.2px;margin:0 0 6px;color:#0F4C60;}'+
-    '#ag-box p{color:#64748B;font-size:13px;line-height:1.5;margin:0 0 18px;}'+
-    '#ag-pw{width:100%;text-align:center;letter-spacing:8px;font:20px "Helvetica Neue",Helvetica,Arial,system-ui,Arial,sans-serif;color:#0F172A;'+
-    'background:#F8FAFC;border:1px solid #E4E8EF;border-radius:10px;padding:12px;margin-bottom:10px;}'+
-    '#ag-pw:focus{outline:none;border-color:'+T.main+';box-shadow:0 0 0 3px '+T.main+'22;}'+
-    '#ag-go{width:100%;background:'+T.main+';color:#fff;border:none;border-radius:10px;padding:12px;font:700 14px "Helvetica Neue",Helvetica,Arial,system-ui,Arial,sans-serif;cursor:pointer;}'+
-    '#ag-go:hover{background:'+T.deep+';}'+
-    '#ag-err{color:#B91C1C;font-size:13px;margin-top:10px;min-height:18px;}';
+    '#ag-box{background:#fff;border:1px solid #DADCE0;border-radius:4px;padding:30px 28px 26px;max-width:360px;width:100%;text-align:left;font-family:"Helvetica Neue",Helvetica,Arial,system-ui,-apple-system,"Segoe UI",sans-serif;color:#14171A;}'+
+    '#ag-box img{height:34px;width:auto;margin:0 0 16px;display:block;}'+
+    '#ag-brand{font-size:10.5px;letter-spacing:.08em;color:#666C74;font-weight:600;margin-bottom:6px;text-transform:uppercase;}'+
+    '#ag-lock{display:none;}'+
+    '#ag-box h1{font-family:inherit;font-size:19px;font-weight:700;letter-spacing:0;margin:0 0 6px;color:#14171A;}'+
+    '#ag-box p{color:#666C74;font-size:13px;line-height:1.5;margin:0 0 18px;}'+
+    '#ag-pw{width:100%;letter-spacing:4px;font:16px "Helvetica Neue",Helvetica,Arial,system-ui,-apple-system,"Segoe UI",sans-serif;color:#14171A;'+
+    'background:#fff;border:1px solid #B9BDC3;border-radius:4px;padding:10px 12px;margin-bottom:10px;}'+
+    '#ag-pw:focus{outline:none;border-color:#14171A;}'+
+    '#ag-go{width:100%;background:#1F3A5F;color:#fff;border:none;border-radius:4px;padding:11px;font:600 14px "Helvetica Neue",Helvetica,Arial,system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;}'+
+    '#ag-go:hover{background:#2C4F80;}'+
+    '#ag-err{color:#A32323;font-size:13px;margin-top:10px;min-height:18px;}';
     document.head.appendChild(s);
   }
 

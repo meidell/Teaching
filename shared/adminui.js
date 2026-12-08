@@ -80,17 +80,10 @@ window.AdminUI = (function () {
       el.innerHTML = icon(n); el.setAttribute('data-ic-done', n);
     });
   }
-  /* a courses.json theme → the one accent the shared chrome uses */
-  function theme(t) {
-    if (!t) return;
-    var r = document.documentElement.style;
-    var a = t.accent || t.main || '#176B87';
-    r.setProperty('--a-accent', a);
-    r.setProperty('--a-accent-bright', t.accentBright || a);
-    r.setProperty('--a-glow', t.glow || '#9FD3E6');
-    r.setProperty('--a-accent-pale', rgba(a, .1));
-    r.setProperty('--a-accent-line', rgba(a, .3));
-  }
+  /* 8 Dec 2026: the instructor pages have ONE accent, the same in every
+     course (Jan Erik: "less colours … stricter"). The pages still call
+     this; it deliberately changes nothing. */
+  function theme(t) { }
   function rgba(hex, al) {
     var m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
     if (!m) return 'rgba(21,42,94,' + al + ')';
