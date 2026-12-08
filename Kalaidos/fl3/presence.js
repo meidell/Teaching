@@ -212,8 +212,8 @@ window.StatsPresence = (function () {
     {mod:'w6', n:6, name:'Séance 6 · Liquidation', pages:['w6']},
     {mod:'w7', n:7, name:'Séance 7 · Évaluation d’entreprise', pages:['w7']},
     {mod:'w8', n:8, name:'Séance 8 · Comptes consolidés : fondements, BC 1 → BC 2', pages:['w8']},
-    {mod:'w9', n:9, name:'Séance 9 · Consolidation subséquente et éliminations', pages:['w9']},
-    {mod:'w10', n:10, name:'Séance 10 · Mise en équivalence · Préparation à l’examen', pages:['w10']}
+    {mod:'w9', n:9, name:'Séance 9 · Examen blanc', pages:['w9']},
+    {mod:'w10', n:10, name:'Séance 10 · Éliminations et mise en équivalence', pages:['w10']}
   ];
   function allWeeks(){ return SESSIONS.slice(); }
 

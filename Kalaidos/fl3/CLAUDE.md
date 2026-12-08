@@ -34,8 +34,8 @@ the EEA/exam coverage split).
 | 6 | Tue 24.11.2026 | 17:30–21:00 | Zoom | Liquidation | `w6` |
 | 7 | Tue 01.12.2026 | 17:30–21:00 | Zoom | Évaluation d'entreprise | `w7` |
 | 8 | Tue 08.12.2026 | 17:30–21:00 | Zoom | Comptes consolidés : fondements · BC 1 → BC 2 | `w8` |
-| 9 | Thu 10.12.2026 | 17:30–21:00 | Zoom | Consolidation subséquente et éliminations | `w9` |
-| 10 | Tue 15.12.2026 | 17:30–21:00 | Zoom | Mise en équivalence · préparation à l'examen | `w10` |
+| 9 | Thu 10.12.2026 | 17:30–21:00 | Zoom | **Examen blanc** (120 points, 120 minutes) — since 8 Dec 2026 | `w9` |
+| 10 | Tue 15.12.2026 | 17:30–21:00 | Zoom | Consolidation subséquente et éliminations + mise en équivalence (the old séances 9 and 10 in one) | `w10` |
 
 The plan de cours sent to the school (Sept 2026) had S2 Thu 12.11, S3 Tue
 17.11, S7 Thu 26.11, S8 Thu 10.12 and S9–S10 on Sat 12.12 (hybride); Jan Erik
@@ -64,6 +64,51 @@ The EEA is on OpenOLAT, not on this site. **Never put EEA or exam content,
 cases or figures on a page**: the EEA's companies are Sandra Berset, Alpina/
 Bornand, Alderis, A-SA/B-SA, Schaffter Pives, M/T — do not reuse their names
 or numbers; the course case is Alpibois.
+
+## Séance 9 = the trial exam, séance 10 = two themes (8 Dec 2026)
+
+Jan Erik, 8 Dec 2026, with the five FLC 2027 exam PDFs attached: "build séance 9
+like a trial exam (and push the consolidation to week 1 (combination of the two
+sessions)) … do not of course create the same exam questions, but similar in
+structure and content. Then let them do this as a test and I will start them …
+show the score they got at the end of the exam." "Week 1" was READ as séance 10
+(Tue 15 Dec): the old séance 9 content was moved there, in front of the mise en
+équivalence. Not confirmed by him at the time of writing.
+
+- **`seance9.html` is the exam**, on bloc.js for the chrome only (5 sections:
+  rules · three parts · score) with its own inline engine (`EXAM` data +
+  render / mark / record). Structure = the January exam's (50 / 50 / 20, 16
+  questions, 120 points, 120 minutes): journal entries with account lists
+  (0.5 per account + 1 for the amount), numeric entries with a tolerance,
+  multiple choice, matching, vrai/faux with −0.5, five rédigées (20 points)
+  that the student marks against a barème after handing in. It covers séances
+  1–8 only (no eliminations, no equity method). Every company and number is
+  new and was grepped against the real FL III exam, the EEA and the FLC exam
+  (three first choices collided and were renamed). Answers recomputed in
+  `_private/check_s9_examen.py`. ⚠ The key is in the page (it marks itself):
+  never copy a question of the real exam into it.
+- **Start**: the instructor presses *Lancer l'examen pour la classe*
+  (`_release/w9/exam`, the same release as the quizzes); each student's
+  "Commencer l'examen" then unlocks and starts THEIR OWN 120-minute countdown
+  (`localStorage fl3_w9_exam_v1` = {start, end, ans, self, selfDone}), so a
+  late or at-home student gets the full time. Hand-in by button or at 0:00
+  (also when the page was closed); answers lock; the score out of 120, points
+  per question and the correction under every field appear.
+- **Record**: `fl3/<sid>/mod/w9/exam` = {n, st, en, auto, self, total, sd, p,
+  q, essays, ts} + `StatsTrack.setScore(total, 120)`. The instructor box on
+  the page (sections 9.1 and 9.5, instructor device only) reads the sid list
+  with the ID token and each student's record: who started, who handed in,
+  points per part, and the questions sorted from least to best answered.
+- **`seance10.html`** was generated once from the two old pages (sections
+  10.1–10.4 = old 9.1–9.4, 10.5–10.6 = old 10.1–10.2, 10.7 the exam, 10.8
+  Jeopardy, 10.9 a quiz of six old-9 + five old-10 questions); no figure
+  changed; key `fl3_w10_progress_v2`; `w9_bi` became `w10_bi`. Dropped: the
+  21-point practice exam, the EEA questions section, "pour la suite" of 9.
+  The four-norms deck links moved to its top bar. Edit the HTML directly.
+- ⚠ **EEA §§ 7.2–7.3 need the consolidation subséquente, now taught the day
+  AFTER the remise (14 Dec).** Séance 8, séance 9 and the hub tell students to
+  read section 10.1 and do its case 1 first. Jan Erik to decide (move the
+  remise, or accept).
 
 ## Teaching design — one theme per séance, 3 h 30, two parties
 
