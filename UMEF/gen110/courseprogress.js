@@ -37,7 +37,7 @@ window.CourseProgress=(function(){
     {mod:'w5', short:'S5', name:T('Séance 5 · Un agent qui cherche chaque jour','Session 5 · An agent that searches every day'),      total:7, live:true, href:T('seance5.html','seance5-en.html')},
     {mod:'w6', short:'S6', name:T('Séance 6 · Construire : un jeu, une appli, une page','Session 6 · Building: a game, an app, a page'),  total:7, live:true, href:T('seance6.html','seance6-en.html')},
     {mod:'w7', short:'S7', name:T('Séance 7 · L’enquête dans les données, un texte difficile, un jeu','Session 7 · The data investigation, a difficult text, a game'), total:16, live:true, href:T('seance7.html','seance7-en.html')},
-    {mod:'w8', short:'S8', name:T('Séance 8 · Postuler — CV, message, envoi','Session 8 · Applying — CV, message, sending'),                                       total:8, live:false},
+    {mod:'w8', short:'S8', name:T('Séance 8 · Comment une machine apprend : arbre, réseau, Claude','Session 8 · How a machine learns: tree, network, Claude'), total:10, live:true, href:T('seance8.html','seance8-en.html')},
     {mod:'w9', short:'S9', name:T('Séance 9 · Contrats et données','Session 9 · Contracts and data'), total:8, live:false},
     {mod:'w10',short:'S10',name:T('Séance 10 · Présentations et préparation de l’examen','Session 10 · Presentations and exam preparation'),      total:4, live:false},
     /* the project page: listed and ticked, never in the percentage (opt) — 5 fields + 5 PDFs */
