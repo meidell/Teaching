@@ -667,3 +667,7 @@ when it is built, name it `seance9-slides.html` and keep this one beside it.
   the page's own script with stub builders, so every answer is the page's; writes an HTML in the
   scratchpad, printed by headless Chrome) → `_private/seance8-solutions.pdf` (9 pages; copy on the
   Desktop as `FL3-seance8-solutions.pdf`). The two variants of 8.7 are typed into the builder.
+- **Transcript for the séance 8 deck (8 Dec 2026)**: `_private/build_s8_transcript.py` (one `S(n, title, say, key, cue)`
+  per slide; writes `tr8.html` in the current folder, printed by headless Chrome) → `_private/seance8-transcript.pdf`
+  (11 pages, about 4 000 words; copy on the Desktop as `FL3-seance8-transcript.pdf`). Not on the site, unlike séances 6
+  and 7: Jan Erik asked for the Desktop only. It is typed by hand from the deck's notes, so a deck edit must be repeated here.
