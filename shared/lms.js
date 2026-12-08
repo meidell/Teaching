@@ -254,6 +254,12 @@
   }
 
   var M = { email: '' };
+  /* A code is read in the mail app. On a phone, and in the Insights app,
+     coming back often reloads the page: the address that asked for a code
+     is kept for ten minutes, so the page reopens on the code box instead of
+     asking for the address, and a second code, again (8 Dec 2026). */
+  var PKEY = 'jem_lms_pending';
+  function pending() { var p = jget(PKEY, null); return p && p.email && Date.now() - (p.ts || 0) < 600000 ? p : null; }
   function openModal(step, note) {
     css();
     var m = document.getElementById('lms-modal');
@@ -265,11 +271,11 @@
     if (step === 'email') {
       b.innerHTML = '<h3>' + esc(t.h) + '</h3><p>' + esc(t.lead) + '</p>' + noteH +
         '<label>' + esc(t.emailL) + '</label><input id="lms-e" type="email" autocomplete="email" placeholder="' + esc(t.emailP) + '" value="' + esc(M.email) + '">' +
-        '<label>' + esc(t.nameL) + '</label><input id="lms-n" autocomplete="name" placeholder="' + esc(t.nameP) + '">' +
+        '<label>' + esc(t.nameL) + '</label><input id="lms-n" autocomplete="name" placeholder="' + esc(t.nameP) + '" value="' + esc(M.name || ((jget(K + '_auth', null) || {}).name) || '') + '">' +
         '<div class="err" id="lms-x"></div><button class="go" id="lms-b">' + esc(t.send) + '</button><button class="ln" id="lms-l">' + esc(t.later) + '</button>';
       on('lms-b', function () {
         var e = val('lms-e'); M.email = e; M.name = val('lms-n');
-        busy(true); call('POST', '/auth/start', { email: e }).then(function () { openModal('code'); }, err).then(function () { busy(false); });
+        busy(true); call('POST', '/auth/start', { email: e }).then(function () { lsSet(PKEY, JSON.stringify({ email: e, name: M.name, ts: Date.now() })); openModal('code'); }, err).then(function () { busy(false); });
       });
     } else if (step === 'code') {
       b.innerHTML = '<h3>' + esc(t.h) + '</h3><p>' + esc(t.sent.replace('{e}', M.email)) + '</p>' +
@@ -278,11 +284,11 @@
       on('lms-b', function () {
         busy(true);
         call('POST', '/auth/verify', { email: M.email, code: val('lms-c'), name: M.name || '' }).then(function (r) {
-          lsSet(SKEY, JSON.stringify({ t: r.token, user: r.user }));
+          lsSet(SKEY, JSON.stringify({ t: r.token, user: r.user })); lsDel(PKEY);
           return enter().then(function (ok) { if (ok) close(); });
         }).catch(err).then(function () { busy(false); });
       });
-      document.getElementById('lms-l').onclick = function () { openModal('email'); };
+      document.getElementById('lms-l').onclick = function () { lsDel(PKEY); openModal('email'); };
     } else if (step === 'join') {
       b.innerHTML = '<h3>' + esc(t.joinH) + '</h3><p>' + esc(t.joinP) + '</p>' + noteH +
         '<label>' + esc(t.joinL) + '</label><input id="lms-j" class="code" maxlength="12" autocapitalize="characters">' +
@@ -378,6 +384,25 @@
     groupLabel: function (g) { return g; }
   };
 
+  /* The hand-off from the Insights app (and from login.js's handoffUrl):
+     ?jemauth=<JSON {sid,name,pass}>. The app still registers a student the
+     old way (a name and a password, written to the Firebase roster). On a
+     course that records on the platform, that identity is kept on the
+     device as the OLD sign-in; after the email code, enter() links it
+     (/claim checks the password against the live roster) and the student
+     is enrolled without typing the course code. Removed from the address
+     bar first. The hidden instructor student `_jem` is never taken. */
+  function readHandoff() {
+    var m = /[?&]jemauth=([^&#]+)/.exec(location.search || ''); if (!m) return;
+    try { var u = new URL(location.href); u.searchParams.delete('jemauth'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {}
+    var a = null; try { a = JSON.parse(decodeURIComponent(m[1])); } catch (e) { return; }
+    if (!a || typeof a.sid !== 'string' || !a.pass || a.sid.charAt(0) === '_' || !/^[a-z0-9][a-z0-9-]{0,80}$/.test(a.sid)) return;
+    var cur = jget(K + '_auth', null);
+    if (cur && cur.lms) return;                       /* this device is already on the platform */
+    lsSet(K + '_auth', JSON.stringify({ sid: a.sid, name: String(a.name || '').slice(0, 80), pass: String(a.pass), ts: Date.now() }));
+  }
+  readHandoff();
+
   var booted = false;
   function boot() {
     css(); wireWorkbook();
@@ -388,7 +413,9 @@
     if (sess()) {
       enter().then(function (ok) { if (!ok) setPill(); }, function () { setPill('off'); if (S.ed) { backfill(); } });
     } else if (!isInstructor()) {
-      setTimeout(function () { if (!sess()) openModal('email'); }, 1500);
+      var pd = pending();
+      if (pd) { M.email = pd.email; M.name = pd.name || ''; }
+      setTimeout(function () { if (!sess()) openModal(pd ? 'code' : 'email'); }, pd ? 300 : 1500);
     }
   }
 
