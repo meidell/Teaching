@@ -15,6 +15,9 @@
    the worker under <ns>/<sid>/tutor — the panel says so — and /shared/tutor.html shows them to the
    instructor. The worker's address is _site/push.url (the same sender as push and the online rooms). */
 (function () {
+  /* a student of a course on the platform has no roster password: the
+     sender checks their platform session instead (8 Dec 2026) */
+  function lmsTok() { try { var s = JSON.parse(localStorage.getItem('jem_lms') || 'null'); return (s && s.t) || ''; } catch (e) { return ''; } }
   if (window.__jemTutor) return; window.__jemTutor = 1;
   var B = document.body, ID = B && B.getAttribute('data-course'); if (!ID) return;
   var DB = 'https://teaching-70f1c-default-rtdb.europe-west1.firebasedatabase.app';
@@ -67,7 +70,7 @@
       var h = { 'Content-Type': 'application/json' };
       body.ns = c.ns; body.page = PATH;
       var who = instructor ? fbToken().then(function (t) { h.Authorization = 'Bearer ' + t; })
-        : Promise.resolve().then(function () { var a = null; try { a = JSON.parse(ls(KP + '_auth') || 'null'); } catch (e) {} if (!a || !a.sid || !a.pass) { var e2 = new Error(T.signin); e2.signin = 1; throw e2; } body.sid = a.sid; body.pass = a.pass; });
+        : Promise.resolve().then(function () { var a = null; try { a = JSON.parse(ls(KP + '_auth') || 'null'); } catch (e) {} var lt = a && a.lms ? lmsTok() : ''; if (lt) { body.lms = lt; return; } if (!a || !a.sid || !a.pass) { var e2 = new Error(T.signin); e2.signin = 1; throw e2; } body.sid = a.sid; body.pass = a.pass; });
       return who.then(sender).then(function (u) { return fetch(u + route, { method: 'POST', headers: h, body: JSON.stringify(body) }); })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || ('error ' + r.status)); return j; }); });
     }

@@ -17,6 +17,9 @@
    - `"provider": "link"` (or no provider) with `url` keeps the plain link of the first version.
    Loaded by /track.js on any page with <body data-course>. No page was edited. */
 (function () {
+  /* a student of a course on the platform has no roster password: the
+     sender checks their platform session instead (8 Dec 2026) */
+  function lmsTok() { try { var s = JSON.parse(localStorage.getItem('jem_lms') || 'null'); return (s && s.t) || ''; } catch (e) { return ''; } }
   if (window.__jemMeet) return; window.__jemMeet = 1;
   var b = document.body, id = b && b.getAttribute('data-course'); if (!id) return;
   var load = (window.CourseConfig && CourseConfig.load) ? CourseConfig.load() : fetch('/courses.json', { cache: 'no-cache' }).then(function (r) { return r.json(); });
@@ -59,7 +62,7 @@
     function pass(slug) {
       var body = { ns: c.ns, room: ROOM(slug) }, h = { 'Content-Type': 'application/json' };
       var who = instructor ? fbToken().then(function (t) { h.Authorization = 'Bearer ' + t; })
-        : Promise.resolve().then(function () { var a = JSON.parse(ls(KP + '_auth') || 'null'); if (!a || !a.sid || !a.pass) throw new Error(T.signin); body.sid = a.sid; body.pass = a.pass; });
+        : Promise.resolve().then(function () { var a = JSON.parse(ls(KP + '_auth') || 'null'); var lt = a && a.lms ? lmsTok() : ''; if (lt) { body.lms = lt; return; } if (!a || !a.sid || !a.pass) throw new Error(T.signin); body.sid = a.sid; body.pass = a.pass; });
       return who.then(senderUrl).then(function (u) { return fetch(u, { method: 'POST', headers: h, body: JSON.stringify(body) }); })
         .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || ('error ' + r.status)); return j; }); });
     }
@@ -260,7 +263,7 @@
     function recList(base) {
       var body = { ns: c.ns }, h = { 'Content-Type': 'application/json' };
       var who = instructor ? fbToken().then(function (t) { h.Authorization = 'Bearer ' + t; })
-        : Promise.resolve().then(function () { var a = JSON.parse(ls(KP + '_auth') || 'null'); if (!a || !a.sid || !a.pass) throw new Error(T.signin); body.sid = a.sid; body.pass = a.pass; });
+        : Promise.resolve().then(function () { var a = JSON.parse(ls(KP + '_auth') || 'null'); var lt = a && a.lms ? lmsTok() : ''; if (lt) { body.lms = lt; return; } if (!a || !a.sid || !a.pass) throw new Error(T.signin); body.sid = a.sid; body.pass = a.pass; });
       return who.then(function () { return fetch(base + '/rec/list', { method: 'POST', headers: h, body: JSON.stringify(body) }); })
         .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || ('error ' + r.status)); return j.recordings || []; }); });
     }

@@ -199,7 +199,7 @@
   }
   function found(r) {
     var s = sess();
-    S.ed = { id: r.edition.id, label: r.edition.label, uid: s.user.id };
+    S.ed = { id: r.edition.id, label: r.edition.label, uid: s.user.id, sid: r.edition.sid || undefined };
     S.role = r.edition.as_role === 'student' ? 'student' : 'staff';
     lsSet(edKey(), JSON.stringify(S.ed));
     return call('GET', '/me').then(function (me) {
