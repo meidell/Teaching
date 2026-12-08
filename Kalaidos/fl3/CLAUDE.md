@@ -651,3 +651,14 @@ diapositive »: réserve latente 100 at 20 %, and 80 % bought for 800 of fonds
 propres 900. No transcript was asked for. Measured headless at four sizes;
 nothing over the page at 1280×720. Topbar of seance8.html: 🖥️ Diapositives ·
 ⬇ PDF, hidden under 700 px.
+
+## 8 Dec 2026 — séance 9: an extra deck on the four recognised frameworks
+
+Jan Erik pasted a comparison of Swiss GAAP FER/RPC, IFRS, US GAAP and IPSAS and
+asked for "a few slides" for séance 9. `_build/slides_s9_normes.py` →
+`seance9-normes-slides.html` (7 slides, French) → `files/seance9-normes-slides.pdf`,
+linked from the séance 9 top bar. The facts are his text, shortened; they are
+not on the séance page, so the slides have no "same text on the site" band.
+⚠ Not checked against a source by me: the revised RPC 16 (adopted 2 Dec 2025,
+in force 1 Jan 2027) and IPSAS 47/48. A full séance 9 deck does not exist yet;
+when it is built, name it `seance9-slides.html` and keep this one beside it.
