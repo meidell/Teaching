@@ -19,6 +19,12 @@
 <script src="exercises.js"></script>
 <script src="presence.js"></script>
 <style>
+#xClosed{display:none;}
+html.xclosed #xClosed{display:flex;min-height:80vh;align-items:center;justify-content:center;padding:24px;}
+html.xclosed .topbar,html.xclosed .wrap{display:none !important;}
+.xclosedbox{max-width:560px;background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:18px;padding:28px;font-size:16px;line-height:1.55;}
+.xclosedbox h1{font-size:26px;margin:14px 0 10px;color:var(--navy,#0B5862);}
+.xclosedbox p{margin:10px 0;}
 .xbar{position:sticky;top:0;z-index:50;display:none;align-items:center;gap:10px;flex-wrap:wrap;background:var(--navy-surface,#0B5862);color:#fff;border-radius:12px;padding:9px 14px;margin:0 0 14px;font-size:13.5px;}
 .xbar.on{display:flex;}
 .xbar .xt{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.5px;}
@@ -62,6 +68,35 @@ table.fx td.l,table.fx th.l{text-align:left;}
 </style>
 </head>
 <body data-course="fl3">
+<script>
+/* The page is OPEN only on Thu 10 Dec 2026, 17:43–21:00 Geneva time (Jan Erik,
+   8 Dec 2026: "close session 9 and throw out any students on that page. open
+   it first on thursday at 17:43-21:00"). Outside the window the exam is hidden
+   and a notice is shown; a student who has the page open is put out within
+   20 seconds, and the page opens by itself at 17:43. The time is the SERVER's
+   (the Date header of this site), so changing a device clock does not open it.
+   The instructor's device always sees the page. A soft gate: the questions are
+   still in this file's source. */
+var XOPEN=Date.UTC(2026,11,10,16,43,0), XCLOSE=Date.UTC(2026,11,10,20,0,0), XSKEW=0;
+function xNow(){return Date.now()+XSKEW;}
+function xIsInst(){try{return !!(window.AdminGate&&AdminGate.isUnlocked());}catch(e){return false;}}
+function xGate(){
+  var n=xNow(),open=xIsInst()||(n>=XOPEN&&n<XCLOSE);
+  document.documentElement.classList.toggle('xclosed',!open);
+  var m=document.getElementById('xClosedMsg');
+  if(m)m.innerHTML=n>=XCLOSE
+    ?'<b>L’examen blanc est terminé.</b> Cette page a fermé le jeudi 10 décembre 2026 à 21h00.'
+    :'<b>L’examen blanc est fermé pour le moment.</b> Cette page ouvre le jeudi 10 décembre 2026 à 17h43 et ferme à 21h00. Elle s’ouvre toute seule à 17h43, sans recharger.';
+  return open;
+}
+xGate();
+(function(){
+  function sync(){try{fetch(location.pathname+'?t='+Date.now(),{method:'HEAD',cache:'no-store'}).then(function(r){var d=r.headers.get('Date');if(d){var s=Date.parse(d);if(!isNaN(s))XSKEW=s-Date.now();}xGate();}).catch(function(){});}catch(e){}}
+  sync();setInterval(sync,300000);setInterval(xGate,20000);
+})();
+</script>
+<div id="xClosed"><div class="xclosedbox"><img src="kalaidos-logo.png" alt="" style="height:30px"><h1>Séance 9 · Examen blanc</h1><p id="xClosedMsg"></p><p>Préparez vos documents comme pour l’examen : notes, manuels, Code des obligations, loi sur la fusion, calculatrice.</p><p><a href="index.html">← Page du cours</a></p></div></div>
+<script>xGate();</script>
 
 <div class="topbar">
   <div class="topbar-inner">
@@ -147,6 +182,7 @@ table.fx td.l,table.fx th.l{text-align:left;}
       <tr><td class="l">Les écritures</td><td class="l">Vous choisissez le compte débité et le compte crédité dans deux listes, puis vous écrivez le montant. Chaque écriture vaut 2 points : 0,5 point par compte juste et 1 point pour le montant.</td></tr>
       <tr><td class="l">Vrai ou faux</td><td class="l">Chaque réponse juste donne 0,5 point, chaque réponse fausse retire 0,5 point, une ligne laissée sans réponse donne 0. Le total de la question ne descend pas en dessous de 0.</td></tr>
       <tr><td class="l">Les réponses rédigées</td><td class="l">Cinq questions demandent un texte (20 points sur 120). La page ne peut pas lire un texte : après la remise, elle affiche la réponse attendue et le barème, et vous cochez les éléments que votre texte contient. À l’examen du 25 janvier, c’est l’enseignant qui corrige ces réponses, et elles pèsent davantage (au moins 30 % des points).</td></tr>
+      <tr><td class="l">Ouverture de la page</td><td class="l">Cette page est ouverte le jeudi 10 décembre 2026 de 17h43 à 21h00. À 21h00 elle ferme : lisez votre score et la correction avant.</td></tr>
       <tr><td class="l">La fin</td><td class="l">Vous cliquez sur « Rendre l’examen », ou le temps est écoulé et la page rend l’examen pour vous. Vos réponses sont alors verrouillées. La page affiche votre score sur 120, vos points par question et la correction.</td></tr>
     </table></div>
   </div>
@@ -655,12 +691,13 @@ function paintStart(){
     return;
   }
   var a=window.StatsAns?StatsAns.auth():null;
-  box.innerHTML='<ol style="margin:0 0 10px 20px;line-height:1.6;font-size:14.5px;"><li>Vérifiez que votre nom est affiché en haut de la page. '+(a?'Vous êtes connecté·e : <b>'+esc(a.name||a.sid)+'</b>.':(XINST?'Vue enseignant : rien n’est enregistré dans le cours.':'<b>Vous n’êtes pas connecté·e</b> : connectez-vous avec votre nom et votre mot de passe du cours (la fenêtre s’ouvre au chargement de la page), sinon votre score ne sera pas enregistré.'))+'</li><li>Cliquez sur le bouton : le compte à rebours de '+XDUR+' minutes démarre aussitôt et ne s’arrête pas, même si vous fermez la page.</li><li>Répondez aux trois parties dans l’ordre que vous voulez, puis cliquez sur « Rendre l’examen ».</li></ol><div class="btn-row"><button class="btn" id="xGo">Commencer l’examen : '+XDUR+' minutes</button></div>';
+  box.innerHTML='<ol style="margin:0 0 10px 20px;line-height:1.6;font-size:14.5px;"><li>Vérifiez que votre nom est affiché en haut de la page. '+(a?'Vous êtes connecté·e : <b>'+esc(a.name||a.sid)+'</b>.':(XINST?'Vue enseignant : rien n’est enregistré dans le cours.':'<b>Vous n’êtes pas connecté·e</b> : connectez-vous avec votre nom et votre mot de passe du cours (la fenêtre s’ouvre au chargement de la page), sinon votre score ne sera pas enregistré.'))+'</li><li>Cliquez sur le bouton : le compte à rebours de '+XDUR+' minutes démarre aussitôt et ne s’arrête pas, même si vous fermez la page. La page ferme à 21h00 : si vous commencez après 19h00, votre temps s’arrête à 21h00.</li><li>Répondez aux trois parties dans l’ordre que vous voulez, puis cliquez sur « Rendre l’examen ».</li></ol><div class="btn-row"><button class="btn" id="xGo">Commencer l’examen : '+XDUR+' minutes</button></div>';
   document.getElementById('xGo').addEventListener('click',function(){
     X.start=Date.now();xsave();markStep('xStart');paintAll();pushRecord();show('s2');
   });
 }
-function left(){return Math.max(0,Math.round((X.start+XDUR*60000-Date.now())/1000));}
+function xEndAt(){return XINST?X.start+XDUR*60000:Math.min(X.start+XDUR*60000,XCLOSE-XSKEW);}   /* the page closes at 21h00 */
+function left(){return Math.max(0,Math.round((xEndAt()-Date.now())/1000));}
 function hms(s){var h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return h+':'+(m<10?'0':'')+m+':'+(r<10?'0':'')+r;}
 function paintBar(){
   var bar=document.getElementById('xbar');if(!bar)return;
@@ -678,7 +715,7 @@ function submit(auto){
     var miss=FIELDS.length-answered();
     if(!confirm('Rendre l’examen maintenant ?'+(miss?' '+miss+' champs sur '+FIELDS.length+' sont encore vides.':'')+' Après la remise, vos réponses ne peuvent plus être changées.'))return;
   }
-  X.end=auto?Math.min(Date.now(),X.start+XDUR*60000):Date.now();xsave();
+  X.end=auto?Math.min(Date.now(),xEndAt()):Date.now();xsave();
   markStep('xDone');paintAll();doPush();show('s5');
   if(auto)setTimeout(function(){alert('Le temps est écoulé : la page a rendu votre examen. Votre score est affiché.');},50);
 }
@@ -780,7 +817,7 @@ function lockInputs(){var on=xrunning();document.querySelectorAll('[data-x]').fo
 if(window.StatsEx){StatsEx.watch(MODX);StatsEx.onChange(function(){paintStart();});}
 if(XINST){pollRemote();setInterval(pollRemote,15000);}
 /* the time ran out while the page was closed */
-if(X.start&&!X.end&&Date.now()>=X.start+XDUR*60000){X.end=X.start+XDUR*60000;xsave();markStep('xDone');setTimeout(doPush,1500);}
+if(X.start&&!X.end&&Date.now()>=xEndAt()){X.end=xEndAt();xsave();markStep('xDone');setTimeout(doPush,1500);}
 setTop();window.addEventListener('resize',setTop);
 paintAll();lockInputs();
 var _paintAll=paintAll;paintAll=function(){_paintAll();lockInputs();setTop();};

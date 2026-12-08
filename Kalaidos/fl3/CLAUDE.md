@@ -99,6 +99,7 @@ show the score they got at the end of the exam." "Week 1" was READ as séance 10
   the page (sections 9.1 and 9.5, instructor device only) reads the sid list
   with the ID token and each student's record: who started, who handed in,
   points per part, and the questions sorted from least to best answered.
+- **Open only Thu 10 Dec 2026, 17:43–21:00 Geneva** (Jan Erik, 8 Dec: "close session 9 and throw out any students on that page. open it first on thursday at 17:43-21:00"). An inline script at the top of `<body>` (`XOPEN`/`XCLOSE`, server time from the site's Date header) hides the page behind a notice outside the window, re-checks every 20 s (opens by itself, puts out a student at 21:00) and never applies to the instructor's device; a student's countdown is cut at 21:00. Soft gate: the questions are in the source. To reopen for revision, change `XCLOSE`.
 - **`seance10.html`** was generated once from the two old pages (sections
   10.1–10.4 = old 9.1–9.4, 10.5–10.6 = old 10.1–10.2, 10.7 the exam, 10.8
   Jeopardy, 10.9 a quiz of six old-9 + five old-10 questions); no figure
