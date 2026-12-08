@@ -904,3 +904,37 @@ finish in a few minutes, with the game as a second part running into séance 8.
 - `nav.js` fix: `show()` wrote `#id` against the page's `<base>`, so a reload
   landed on the hub. It now keeps the page's own path (all séances).
 - The hub's séance 8 entry still says CV; the game's vote now also falls there.
+
+## 8 Dec 2026 (morning of the séance) — séance 7 part 2 replaced, and a race screen
+
+Jan Erik asked for a TV showing the time and each student's progress on the page, as a competition, and for a
+second part that is very difficult to understand, where students must use an assistant to understand, then come
+and explain it to him: the aim is to teach them to use AI to understand faster and better.
+
+- **Part 2 is no longer the game.** Sections `s0, s2, s3, s4` (game, sandbox, Netlify), their JS and the sandbox
+  markup left `_build/seance7.tpl.html`. The page now has `c0` 7.5 (your text, read alone, a 1–5 score), `c1` 7.6
+  (six questions to copy into the assistant, in order; the first carries the text), `c2` 7.7 (a case with numbers,
+  three answers checked by the page, an explanation of at least 60 words, an own example, the score again), `c3` 7.8
+  (explain to the teacher in one minute without a screen), `s6` 7.9. Students work ALONE in part 2. Ten sections.
+- **Six master's-level texts A–F** (positive predictive value, gradient descent, cosine similarity, temperature and
+  softmax, Simpson's paradox, RSA), FR + EN, in `var TX`. A student's text = `myHash(sid + '|t') % 6`.
+- ⚠ **No result of the three calculations in a tracked file** — not in the page, not in the TV page, not here. The
+  page compares a hash of the typed value. The clear answers and the figures to have in mind for the oral are only in
+  `_private/texte/ANSWERS.md`; `_private/texte/texts.py` generates the texts, the hashes and the TV notes
+  (`tx.js`, `answers.md`, `tv.json` where it is run; paste `tx.js` over `var TX` in the template and `tv.json` over
+  `var TXT` in seance7-tv.html). A commit was refused on 8 Dec 2026 because the TV notes held the results.
+- Steps (Activity tab): `c_before`, `c_prompts` (six copied), `c_check`, `c_after`, `oral`, `out0–2`. Fields:
+  `w7_avant`, `w7_methode`, `w7_explique`, `w7_exemple` (courses.json; the five game fields left it). REQ type
+  `w60:<field>` = at least 60 words. A wrong answer blocks that question for 20 s.
+- **`seance7-tv.html`, the race** (instructor account, like jury-tv.html): a clock that ticks each second, a
+  stopwatch from "Départ" (kept on the device, `gen110_w7_tv_t0`), three counts, and one row per student ranked by
+  steps done, then by who was first: five boxes for the locks, four for the text, each with its time, a pop when a
+  new one arrives. Names are shown on purpose. It reads `<sid>/mod/w7/steps` every 5 s. A click on a student shows
+  their text, what a good explanation contains and one question to ask (English, no figures), and **Valider
+  l'explication**, which writes `<sid>/mod/w7/steps/oral`; the student's page reads that value every 15 s and turns
+  green. "Retirer la validation" deletes it (the student's device keeps its local mark).
+- Still pointing at the old plan: the hub's séance 8 entry (CV) and `jury-tv.html` (w6). The game is no longer
+  continued or voted in séance 8.
+- Tested headless 8 Dec 2026, FR 1280 and EN 390: the whole of part 2 for one student, a wrong answer, the TV's
+  validation reaching the student page, every hash against the private key, no page error, no sideways scroll. Not
+  tested with a real assistant or with the real database.

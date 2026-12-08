@@ -49,10 +49,10 @@
       secs: [['s0', '6.0', T('Le défi, les règles, l’équipe', 'The challenge, the rules, the team')], ['s1', '6.1', T('Le bac à sable', 'The sandbox')], ['s2', '6.2', T('Sprint 1 — ça marche', 'Sprint 1 — it works')],
              ['s3', '6.3', T('Sprint 2 — c’est bon', 'Sprint 2 — it is good')], ['s4', '6.4', T('Publier', 'Publish')], ['sj', '6.5', T('Le jury', 'The jury')],
              ['s6', '6.6', T('Ce que vous gardez', 'What you keep')]] },
-    { n: 7, mod: 'w7', href: 'seance7.html', t: T('L’enquête dans les données, puis un jeu', 'The data investigation, then a game'),
+    { n: 7, mod: 'w7', href: 'seance7.html', t: T('L’enquête dans les données, puis un texte difficile', 'The data investigation, then a difficult text'),
       secs: [['m0', '7.0', T('L’affaire, les règles, votre dossier', 'The case, the rules, your case file')], ['m1', '7.1', T('Pièce 1 — quel titre', 'Piece 1 — which track')], ['m2', '7.2', T('Pièce 2 — combien de comptes', 'Piece 2 — how many accounts')],
-             ['m3', '7.3', T('Pièce 3 — à quelle heure', 'Piece 3 — at what time')], ['m4', '7.4', T('Pièce 4 — depuis quel endroit', 'Piece 4 — from which place')], ['s0', '7.5', T('Le jeu : le défi, les quatre exigences', 'The game: the challenge, the four requirements')],
-             ['s2', '7.6', T('Construire le jeu', 'Build the game')], ['s3', '7.7', T('Les quatre exigences', 'The four requirements')], ['s4', '7.8', T('Publier et faire tester', 'Publish and get it tested')], ['s6', '7.9', T('Avant de partir', 'Before leaving')]] },
+             ['m3', '7.3', T('Pièce 3 — à quelle heure', 'Piece 3 — at what time')], ['m4', '7.4', T('Pièce 4 — depuis quel endroit', 'Piece 4 — from which place')], ['c0', '7.5', T('Votre texte, sans assistant', 'Your text, without an assistant')],
+             ['c1', '7.6', T('Six questions à l’assistant', 'Six questions to the assistant')], ['c2', '7.7', T('Trois calculs, votre explication', 'Three calculations, your explanation')], ['c3', '7.8', T('Expliquer au prof', 'Explain to the teacher')], ['s6', '7.9', T('Avant de partir', 'Before leaving')]] },
     { n: 8, mod: 'w8', t: T('Postuler — CV, message, envoi', 'Applying — CV, message, sending'), locked: true },
     { n: 9, mod: 'w9', t: T('Contrats et données', 'Contracts and data'), locked: true },
     { n: 10, mod: 'w10', t: T('Présentations et préparation de l’examen', 'Presentations and exam preparation'), locked: true }
@@ -175,7 +175,7 @@
   function close() { panel.classList.remove('open'); scrim.classList.remove('open'); document.body.classList.remove('nav-open'); if (btn) btn.focus(); }
   function toggle() { if (panel.classList.contains('open')) close(); else open(); }
 
-  function hashId() { var m = (location.hash || '').match(/^#(s\d+|m\d+|sj|home)$/); return m ? m[1] : ''; }
+  function hashId() { var m = (location.hash || '').match(/^#(s\d+|m\d+|c\d+|sj|home)$/); return m ? m[1] : ''; }
   function wrapShow() {
     if (typeof window.show !== 'function' || window.show.__nav) return;
     var orig = window.show;

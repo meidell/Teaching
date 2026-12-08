@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La course · GEN 110 · séance 7</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⏱</text></svg>">
+<script src="/shared/adminui.js"></script>
+<style>
+/* =====================================================================
+   GEN 110 · séance 7 · THE RACE ON THE ROOM'S SCREEN (8 Dec 2026).
+   Jan Erik: "add a tv where I can see the time (tick tick) and the
+   progress of each individual on the page (a good competition)".
+
+   Instructor's device only (the reads need the signed-in account, as
+   jury-tv.html). Every 5 s: gen110.json?shallow=true for the sids, then
+   each student's mod/w7/steps.json (what seance7.html writes once per
+   step: the five locks of the investigation, then the four steps of the
+   difficult text). Names are read once. Students are ranked by steps
+   done, then by who got there first; names ARE shown, it is a race.
+   A click on a student opens their text (the same hash as the page:
+   myHash(sid+'|t') % 6), what a good explanation contains, one question
+   to ask, and "Valider l'explication", which writes
+   <sid>/mod/w7/steps/oral with the ID token; the student's page reads
+   that value and turns green. The clock ticks every second; the
+   stopwatch starts on "Départ" and is kept on this device.
+   The answers of the three calculations are NOT here (they are in
+   _private/texte/ANSWERS.md).
+   ===================================================================== */
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--bg:#0E1A33;--card:#17264A;--line:rgba(255,255,255,.14);--ink:#fff;--soft:rgba(255,255,255,.78);--dim:rgba(255,255,255,.45);--acc:#F39229;--ok:#5CC98A;--blue:#6FB7E9;}
+html,body{min-height:100%;}
+body{font-family:"Avenir Next","Avenir","Nunito Sans","Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid var(--line);}
+.bar .crs{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:var(--dim);}
+.bar h1{font-size:17px;font-weight:800;}
+.sp{flex:1;}
+.ctl{display:inline-flex;align-items:center;gap:6px;font:700 13px inherit;color:var(--soft);background:transparent;border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer;text-decoration:none;}
+.ctl:hover,.ctl.on{color:#fff;border-color:var(--acc);}
+body.tv .bar .hide{display:none;}
+.clocks{display:flex;gap:18px;align-items:stretch;justify-content:center;flex-wrap:wrap;padding:18px 18px 6px;}
+.clk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 26px;text-align:center;min-width:260px;}
+.clk small{display:block;font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:var(--dim);}
+.clk b{display:block;font-size:clamp(44px,7vw,92px);font-weight:800;line-height:1.05;letter-spacing:1px;}
+.clk b i{font-style:normal;color:var(--acc);}
+.clk.run b{color:var(--ok);}
+.tiles{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:8px 18px;color:var(--soft);font-size:15px;font-weight:700;}
+.tiles span b{color:#fff;font-size:20px;margin-right:4px;}
+.wrap{max-width:1500px;margin:0 auto;padding:8px 18px 60px;}
+table{width:100%;border-collapse:separate;border-spacing:0 6px;}
+th{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);font-weight:800;text-align:center;padding:4px 4px;}
+th.l{text-align:left;}
+th.grp{color:var(--soft);border-bottom:2px solid var(--line);}
+td{background:var(--card);padding:8px 6px;text-align:center;font-size:15px;}
+tr.row{cursor:pointer;} tr.row:hover td{background:#1D3160;}
+td:first-child{border-radius:12px 0 0 12px;} td:last-child{border-radius:0 12px 12px 0;}
+td.rk{width:54px;font-size:22px;font-weight:800;color:var(--dim);}
+tr.top1 td.rk{color:#FFD45C;} tr.top2 td.rk{color:#D5DCE8;} tr.top3 td.rk{color:#E0A070;}
+td.nm{text-align:left;font-size:clamp(16px,1.7vw,24px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px;}
+td.nm small{display:block;font-size:12px;font-weight:700;color:var(--dim);}
+.bx{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:clamp(46px,5vw,74px);height:46px;border-radius:10px;border:2px solid var(--line);color:var(--dim);font-size:12px;font-weight:800;}
+.bx.on{background:var(--ok);border-color:var(--ok);color:#0B2A1A;}
+.bx.p2.on{background:var(--blue);border-color:var(--blue);color:#06233A;}
+.bx.oral.on{background:#FFD45C;border-color:#FFD45C;color:#3A2A00;}
+.bx.new{animation:pop 1.2s ease-out;}
+@keyframes pop{0%{transform:scale(1.6);box-shadow:0 0 0 0 rgba(255,255,255,.9);}100%{transform:none;box-shadow:0 0 0 22px rgba(255,255,255,0);}}
+@media(prefers-reduced-motion:reduce){.bx.new{animation:none;}}
+td.tot{font-size:22px;font-weight:800;width:90px;} td.tot small{font-size:13px;color:var(--dim);}
+tr.idle td{opacity:.45;}
+.note,.empty{max-width:560px;margin:60px auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;text-align:center;color:var(--soft);}
+.note h2{color:#fff;margin-bottom:8px;}
+#dlg{position:fixed;inset:0;background:rgba(5,10,25,.7);display:none;align-items:center;justify-content:center;padding:20px;z-index:50;}
+#dlg.on{display:flex;}
+.dbox{background:#fff;color:#14213D;border-radius:16px;max-width:640px;width:100%;padding:24px 26px;max-height:90vh;overflow:auto;}
+.dbox h2{font-size:24px;margin-bottom:2px;} .dbox .k{font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#176B87;margin:14px 0 4px;}
+.dbox p{line-height:1.55;font-size:15.5px;}
+.dbox .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;}
+.dbox button{font:800 15px inherit;border-radius:10px;padding:11px 18px;cursor:pointer;border:2px solid #C9D6DC;background:#fff;color:#14213D;}
+.dbox button.go{background:#1E7A47;border-color:#1E7A47;color:#fff;}
+.dbox .msg{margin-top:10px;font-weight:700;color:#B3261E;min-height:20px;}
+</style>
+</head>
+<body>
+<div class="bar" id="bar">
+  <span class="crs">GEN 110 · séance 7</span><h1>La course</h1><span class="sp"></span>
+  <span id="cnt" class="hide" style="font-size:13px;color:var(--dim);"></span>
+  <button class="ctl hide" id="bStart" title="Lance le chronomètre ; les temps des étapes sont comptés depuis ce moment">Départ</button>
+  <button class="ctl hide" id="bZero" title="Remet le chronomètre à zéro">Remettre à zéro</button>
+  <a class="ctl hide" href="seance7.html">La page de la séance</a>
+  <button class="ctl" id="bTv" title="Plein écran ; les boutons se cachent. Échap pour revenir">Plein écran</button>
+</div>
+<div id="main" style="display:none">
+  <div class="clocks">
+    <div class="clk"><small>Heure</small><b id="clock">--:--<i>:--</i></b></div>
+    <div class="clk" id="swBox"><small>Depuis le départ</small><b id="sw">00:00<i>:00</i></b></div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div class="wrap"><table id="tab"></table></div>
+</div>
+<div id="gate"></div>
+<div id="dlg"><div class="dbox" id="dbox"></div></div>
+
+<script src="/shared/config.js"></script>
+<script src="/shared/admin-gate.js"></script>
+<script src="/shared/fb-auth.js"></script>
+<script>
+(function(){
+var DB=CourseConfig.DB, NS='gen110', MOD='w7';
+var TXT=[{"k": "A", "t": "The positive predictive value of a test", "listen": "A test that is rarely wrong still gives mostly false alarms when the thing it looks for is rare: the few mistakes on the very many honest cases outnumber the true cases found. The student should say where the false alarms come from, and name the base rate.", "ask": "If fraud were ten times more frequent, would the share of true alerts go up or down, and why?"}, {"k": "B", "t": "Gradient descent", "listen": "The model is wrong by an amount (the loss). The slope says in which direction to change the parameter to be less wrong. The model takes a small step, measures again, and repeats until the slope is flat.", "ask": "What happens if the step (the learning rate) is far too large? And far too small?"}, {"k": "C", "t": "Cosine similarity between two embeddings", "listen": "Each text becomes a list of numbers. Two texts with a close meaning point in the same direction. The cosine measures the direction, not the length: near 1 means the same subject, 0 means unrelated.", "ask": "Which of the two documents does the search show first, and why? Why compare directions and not lengths?"}, {"k": "D", "t": "The temperature of a language model", "listen": "The model gives every possible next word a score, turns the scores into chances, and draws one word. Temperature flattens or sharpens the chances: low means always the top word, high means more surprise. The order of the words never changes.", "ask": "Which temperature would you set for the summary of a contract, and which for ten slogan ideas?"}, {"k": "E", "t": "Simpson’s paradox", "listen": "A total can say the opposite of every group inside it, when the groups have different sizes. One advert wins in each group; the other wins the total only because most of its visitors were in the group that buys more.", "ask": "Why does the losing advert look better in total? What must you compare to decide?"}, {"k": "F", "t": "RSA encryption", "listen": "Two keys: a public one that locks, a private one that unlocks. Multiplying two primes is easy; finding them back from the product takes too long when the numbers are large. So everybody may know the public key.", "ask": "Why can everybody know n and e without danger? What would an attacker need to find the private key?"}];
+var P1=[['m1','Cadenas 1'],['m2','Cadenas 2'],['m3','Cadenas 3'],['m4','Cadenas 4'],['mfin','Affaire close']];
+var P2=[['c_before','Lu seul'],['c_prompts','6 questions'],['c_check','3 calculs'],['oral','Expliqué']];
+var ALL=P1.concat(P2);
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function myHash(s){var h=7;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))>>>0;}return h;}
+function textOf(sid){return TXT[myHash(sid+'|t')%6];}
+function p2(n){return (n<10?'0':'')+n;}
+var NAMES={}, ROWS=[], SEEN={}, FIRST=true, TIMER=null, T0=+(localStorage.getItem('gen110_w7_tv_t0')||0);
+
+async function tok(){var t='';try{t=await FBAuth.token();}catch(e){}return t?'?auth='+encodeURIComponent(t):'';}
+async function load(){
+  var a=await tok();
+  var r=await fetch(DB+'/'+NS+'.json'+(a?a+'&':'?')+'shallow=true');
+  if(!r.ok){needAuth();return false;}
+  var keys=Object.keys((await r.json())||{}).filter(function(k){return k.charAt(0)!=='_';});
+  var rows=await Promise.all(keys.map(async function(sid){
+    var st=await fetch(DB+'/'+NS+'/'+encodeURIComponent(sid)+'/mod/'+MOD+'/steps.json'+a).then(function(x){return x.ok?x.json():null;}).catch(function(){return null;});
+    if(NAMES[sid]===undefined){NAMES[sid]=await fetch(DB+'/'+NS+'/'+encodeURIComponent(sid)+'/name.json'+a).then(function(x){return x.ok?x.json():null;}).catch(function(){return null;})||sid;}
+    return {sid:sid,name:NAMES[sid],st:st||{}};
+  }));
+  rows.forEach(function(r){
+    r.n=0;r.last=0;ALL.forEach(function(s){var v=r.st[s[0]];if(v){r.n++;if(v.ts>r.last)r.last=v.ts;}});
+  });
+  rows.sort(function(x,y){return (y.n-x.n)||((x.last||9e15)-(y.last||9e15))||String(x.name).localeCompare(String(y.name));});
+  ROWS=rows;render();FIRST=false;return true;
+}
+function when(ts){
+  if(T0&&ts>=T0){var s=Math.floor((ts-T0)/1000);return Math.floor(s/60)+'′'+p2(s%60);}
+  var d=new Date(ts);return p2(d.getHours())+':'+p2(d.getMinutes());
+}
+function box(r,s,cls){
+  var v=r.st[s[0]],k=r.sid+'|'+s[0],isNew=v&&!SEEN[k]&&!FIRST;if(v)SEEN[k]=1;
+  return '<td><span class="bx '+cls+(v?' on':'')+(isNew?' new':'')+'">'+(v?'✓<span>'+when(v.ts)+'</span>':'')+'</span></td>';
+}
+function render(){
+  $('gate').innerHTML='';$('main').style.display='';
+  var act=ROWS.filter(function(r){return r.n>0;});
+  var closed=ROWS.filter(function(r){return r.st.mfin;}).length,oral=ROWS.filter(function(r){return r.st.oral;}).length;
+  $('tiles').innerHTML='<span><b>'+act.length+'</b>étudiants ont commencé</span><span><b>'+closed+'</b>ont clos l’enquête</span><span><b>'+oral+'</b>ont expliqué leur texte</span>';
+  $('cnt').textContent=ROWS.length+' inscrits · relu toutes les 5 s';
+  var h='<tr><th></th><th class="l"></th><th class="grp" colspan="5">Partie 1 · l’enquête</th><th class="grp" colspan="4">Partie 2 · le texte difficile</th><th></th></tr>'+
+    '<tr><th>Rang</th><th class="l">Étudiant</th>'+ALL.map(function(s){return '<th>'+s[1]+'</th>';}).join('')+'<th>Étapes</th></tr>';
+  var rank=0;
+  ROWS.forEach(function(r){
+    if(r.n)rank++;
+    h+='<tr class="row'+(r.n?'':' idle')+(r.n&&rank<=3?' top'+rank:'')+'" data-sid="'+esc(r.sid)+'"><td class="rk">'+(r.n?rank:'·')+'</td><td class="nm">'+esc(r.name)+'<small>texte '+textOf(r.sid).k+'</small></td>'+
+      P1.map(function(s){return box(r,s,'');}).join('')+P2.map(function(s){return box(r,s,s[0]==='oral'?'p2 oral':'p2');}).join('')+
+      '<td class="tot">'+r.n+'<small> / '+ALL.length+'</small></td></tr>';
+  });
+  $('tab').innerHTML=h;
+  $('tab').querySelectorAll('tr.row').forEach(function(tr){tr.addEventListener('click',function(){openDlg(tr.getAttribute('data-sid'));});});
+}
+function openDlg(sid){
+  var r=ROWS.filter(function(x){return x.sid===sid;})[0];if(!r)return;
+  var t=textOf(sid),done=!!r.st.oral;
+  $('dbox').innerHTML='<h2>'+esc(r.name)+'</h2><p>Texte '+t.k+' · '+esc(t.t)+'</p>'+
+    '<div class="k">Ce qu’une bonne explication contient</div><p>'+esc(t.listen)+'</p>'+
+    '<div class="k">Une question à poser</div><p>'+esc(t.ask)+'</p>'+
+    '<div class="acts">'+(done?'<button id="dNo">Retirer la validation</button>':'<button class="go" id="dOk">Valider l’explication</button>')+'<button id="dX">Fermer</button></div><div class="msg" id="dMsg"></div>';
+  $('dlg').classList.add('on');
+  $('dX').onclick=closeDlg;
+  if($('dOk'))$('dOk').onclick=function(){setOral(sid,true);};
+  if($('dNo'))$('dNo').onclick=function(){setOral(sid,false);};
+}
+function closeDlg(){$('dlg').classList.remove('on');}
+async function setOral(sid,on){
+  var a=await tok(),u=DB+'/'+NS+'/'+encodeURIComponent(sid)+'/mod/'+MOD+'/steps/oral.json'+a;
+  var r=await fetch(u,on?{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:'7.8 · explained the text to the teacher (validated on the room screen)',ts:Date.now()})}:{method:'DELETE'}).catch(function(){return null;});
+  if(!r||!r.ok){$('dMsg').textContent='La base a refusé l’écriture ('+(r?r.status:'réseau')+'). Rien n’a changé.';return;}
+  closeDlg();load().catch(function(){});
+}
+$('dlg').addEventListener('click',function(e){if(e.target===$('dlg'))closeDlg();});
+
+function tick(){
+  var d=new Date();$('clock').innerHTML=p2(d.getHours())+':'+p2(d.getMinutes())+'<i>:'+p2(d.getSeconds())+'</i>';
+  var s=T0?Math.max(0,Math.floor((Date.now()-T0)/1000)):0,hh=Math.floor(s/3600);
+  $('sw').innerHTML=(hh?hh+':':'')+p2(Math.floor(s%3600/60))+'<i>:'+p2(s%60)+'</i>';
+  $('swBox').classList.toggle('run',!!T0);$('bStart').style.display=T0?'none':'';
+}
+$('bStart').addEventListener('click',function(){T0=Date.now();localStorage.setItem('gen110_w7_tv_t0',T0);tick();render();});
+$('bZero').addEventListener('click',function(){if(!confirm('Remettre le chronomètre à zéro ?'))return;T0=0;localStorage.removeItem('gen110_w7_tv_t0');tick();render();});
+$('bTv').addEventListener('click',function(){document.body.classList.toggle('tv');if(document.body.classList.contains('tv')&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){});});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if($('dlg').classList.contains('on'))closeDlg();else document.body.classList.remove('tv');}});
+function start(){if(TIMER)clearInterval(TIMER);TIMER=setInterval(function(){if(!document.hidden)load().catch(function(){});},5000);}
+function needAuth(){
+  if(TIMER)clearInterval(TIMER);$('main').style.display='none';
+  $('gate').innerHTML='<div class="note"><h2>Connectez-vous pour lire la progression</h2><p style="margin-bottom:14px">La progression est dans le dossier de chaque étudiant, que seul le compte enseignant peut lire.</p><div id="auth"></div></div>';
+  FBAuth.form($('auth'),function(){load().then(function(ok){if(ok)start();});},NS);
+}
+setInterval(tick,250);tick();
+$('gate').innerHTML='<div class="empty">Lecture de la progression…</div>';
+FBAuth.restore(function(u){load().then(function(ok){if(ok)start();}).catch(function(){needAuth();});});
+})();
+</script>
+<script src="/shared/adminnav.js" defer></script>
+</body>
+</html>
