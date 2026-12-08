@@ -862,3 +862,45 @@ https://www.jobup.ch/en/ — this is just a landing page and will not return job
   verified: whether every Netlify site allows framing (Netlify sets no
   X-Frame-Options by default; a student's own `<meta>` could refuse it —
   hence the new-tab link), and the real `_release` write from the room.
+
+## 8 Dec 2026 — séance 7: the data mystery, then the game (module `w7`)
+
+Jan Erik, the morning of the class: the group of 25 is hard to hold, séance 6
+(they build, he walks around) worked, so séance 7 is self-run too. He asked
+for a data-analysis mystery that needs an AI assistant but that the AI cannot
+finish in a few minutes, with the game as a second part running into séance 8.
+
+- **Part 1 (sections `m0`–`m4`, 7.0–7.4): the investigation.** An invented
+  label (Rive Records, 24 tracks on the invented platform Ondeo, paid per
+  stream of 30 s or more) has fabricated streams. Four CSV files, five locks.
+  Each answer is the code of the next lock: the track and the first day; the
+  number of accounts and their creation day; the Geneva start time and the
+  seconds per stream; the monument under the mean position of the program's
+  accounts (a map is needed); a five-letter word made of the letters the
+  locks gave.
+- **What slows an assistant down:** the next file does not exist in the page
+  until the previous code is right (files 2–4 and the ending are AES-GCM
+  blobs, key = PBKDF2 of the previous answer, in `mystere/dossier-X.js`);
+  every file has a trap where the obvious answer is wrong (duplicate rows,
+  decimal commas, a real hit, look-alike accounts, UTC against Geneva time, a
+  mean over all rows); a wrong code blocks the lock 30 s, 60 s … 120 s; lock 4
+  needs a map; four dossiers A–D with different data and codes (chosen from a
+  hash of the sid; a select lets a partner take the same one). Hints open
+  after two wrong codes or eight minutes.
+- **Generator and answers:** `_private/mystere/gen.js` (`node gen.js` rewrites
+  the four dossiers and `_private/mystere/ANSWERS.md`). ⚠ No code, answer or
+  trap result of any dossier goes in a tracked file, this one included.
+- **Part 2 (`s0`, `s2`, `s3`, `s4`, `s6` = 7.5–7.9): the game**, on séance 6's
+  sandbox (its section ids kept so the sandbox code is unchanged; 6.1 and the
+  jury are removed). Four requirements detected in the code (`R4`, step
+  `req4`): a score, levels, viewport + `@media`, a "Fait par / Made by" line.
+  The sandbox starts from the séance 6 code when that device has one. 7.8 =
+  publish + another team tests (`w7_swap`); the address card has `data-board`
+  (`w7_url`) for the room's screen. The vote is planned for séance 8
+  (15 Dec): `jury-tv.html` still reads `w6` and must be pointed at `w7`.
+- No hour-by-hour plan on this page (WRITING.md rule 7). Steps `m1…m4`,
+  `mfin`, `req4` go to the dashboard's Activity tab: that is where to see
+  which student has opened which lock.
+- `nav.js` fix: `show()` wrote `#id` against the page's `<base>`, so a reload
+  landed on the hub. It now keeps the page's own path (all séances).
+- The hub's séance 8 entry still says CV; the game's vote now also falls there.
