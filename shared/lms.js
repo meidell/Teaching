@@ -97,7 +97,9 @@
   function writeAuth(user) {
     /* keep the sid this device already had, so walls and teams still know the student */
     var old = jget(K + '_auth', null);
-    var sid = (old && old.sid) || san(user.name || user.email.split('@')[0]);
+    /* 8 Dec 2026: the platform gives each enrolment its id (unique in the
+       edition, the old Firebase id for a student who linked their history) */
+    var sid = (S.ed && S.ed.sid) || (old && old.sid) || san(user.name || user.email.split('@')[0]);
     lsSet(K + '_auth', JSON.stringify({ sid: sid, name: user.name || (old && old.name) || '', lms: 1, grp: S.grp || undefined, ts: Date.now() }));
   }
   function auth() { var a = jget(K + '_auth', null); return a && a.lms && sess() ? a : null; }

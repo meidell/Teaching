@@ -53,6 +53,7 @@
     return Promise.all([nsOf(),token()]).then(function(a){
       return fetch(DB+'/'+a[0]+'.json?auth='+encodeURIComponent(a[1]));
     }).then(function(r){ if(!r.ok)throw new Error('http-'+r.status); return r.json(); })
+      .then(function(j){ return (window.CourseConfig&&CourseConfig.lmsMerge)?CourseConfig.lmsMerge(COURSE,j):j; })
       .then(function(j){ DATA=j||{}; READ_AT=Date.now(); return DATA; });
   }
 

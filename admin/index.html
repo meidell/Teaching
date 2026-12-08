@@ -293,7 +293,9 @@ async function readCourse(c){
   try{ await get(c.ns+'/_rules_probe',null,true); s.rules='ok'; }
   catch(e){ s.rules=/permission|401/i.test(String(e.message))?'missing':'error'; }
   var jobs=[
-    get(c.ns+'/_roster','shallow=true').then(function(j){s.students=j?Object.keys(j).filter(function(k){return k.charAt(0)!=='_';}).length:0;}),
+    get(c.ns+'/_roster','shallow=true').then(function(j){s.students=j?Object.keys(j).filter(function(k){return k.charAt(0)!=='_';}).length:0;
+      /* a course on the platform: its students are counted by the progress read (lmsMerge) */
+      var ln=s.lmsN;if(ln==null){try{ln=+sessionStorage.getItem('jem_lmsn_'+c.id)||0;}catch(e){ln=0;}}s.students=Math.max(s.students,ln||0);}),
     get(c.ns+'/_chat').then(function(j){s.waiting=waiting(c.ns,j);})
   ];
   if((c.features||[]).indexOf('presence')>=0)
@@ -343,7 +345,7 @@ async function readProgress(c,force){
   if(!(c.modules||[]).length){PROG[c.id]={none:true};return;}
   var cached=force?null:progCache(c.ns);
   if(cached){PROG[c.id]=cached;return;}
-  try{ var root=await get(c.ns); PROG[c.id]=progCache(c.ns,progressOf(c,root)); }
+  try{ var root=await get(c.ns); if(window.CourseConfig&&CourseConfig.lmsMerge){root=await CourseConfig.lmsMerge(c.id,root); if(root&&root._roster){var st=ST[c.id]=ST[c.id]||{};st.lmsN=Object.keys(root._roster).filter(function(k){return k.charAt(0)!=='_';}).length;st.students=Math.max(st.students||0,st.lmsN);try{sessionStorage.setItem('jem_lmsn_'+c.id,st.lmsN);}catch(e){}}} PROG[c.id]=progCache(c.ns,progressOf(c,root)); }
   catch(e){ PROG[c.id]={err:String(e.message||e)}; }
 }
 

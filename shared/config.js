@@ -263,9 +263,65 @@ window.CourseConfig = (function () {
     var s = document.createElement("script"); s.src = "/shared/lms.js"; document.head.appendChild(s);
   }
 
+  /* 8 Dec 2026 · the instructor pages and a course on the platform.
+     admin2, the console, insights, messages, "one student across courses"
+     and "who did this page" all read `<ns>.json` from Firebase. For a course
+     with lms:true the students' progress and answers are NOT there: they
+     are on the platform. lmsMerge(id, root) takes what the page read from
+     Firebase (presence, messages, announcements stay there) and lays the
+     platform's cohort over it, in the same shape (GET /courses/<id>/namespace,
+     keyed by the student id the platform gives each enrolment), so the page
+     needs no other change. A course that is not on the platform is returned
+     untouched. Without a platform session, or when the API refuses, the
+     Firebase data is returned alone and a bar at the top of the page says
+     what is missing: it never fails the page's own read. */
+  function lmsNotice(txt) {
+    var b = document.getElementById("lms-inote");
+    if (!txt) { if (b) b.remove(); return; }
+    if (!b) {
+      b = document.createElement("div"); b.id = "lms-inote";
+      b.style.cssText = "position:sticky;top:0;z-index:500;background:var(--a-warn-bg,#F7F2E6);color:var(--a-ink,#14171A);border-bottom:1px solid var(--a-warn,#8A5A00);font:600 13px/1.5 system-ui,sans-serif;padding:9px 16px;text-align:center";
+      (document.body || document.documentElement).insertBefore(b, document.body ? document.body.firstChild : null);
+    }
+    b.innerHTML = txt;
+  }
+  function lmsMerge(id, root) {
+    var c = COURSES[id];
+    if (!c || !lmsOn(id, c)) return Promise.resolve(root);
+    var s = null; try { s = JSON.parse(localStorage.getItem("jem_lms") || "null"); } catch (e) {}
+    var label = c.label || id;
+    if (!s || !s.t) {
+      lmsNotice(label + " records on the platform. <a href=\"/lms/\" style=\"color:inherit\">Sign in to the platform</a> on this device, then reload: until then this page shows no student of that course.");
+      return Promise.resolve(root);
+    }
+    return fetch(lmsApi() + "/courses/" + encodeURIComponent(id) + "/namespace", { headers: { authorization: "Bearer " + s.t } })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.error) || ("HTTP " + r.status)); return j; }); })
+      .then(function (api) {
+        var out = {}, k;
+        root = root || {};
+        for (k in root) out[k] = root[k];
+        for (k in api) {
+          if (k === "_roster" || k === "_quizmeta") { out[k] = Object.assign({}, root[k] || {}, api[k]); continue; }
+          var fb = root[k] && typeof root[k] === "object" ? root[k] : {}, n = Object.assign({}, fb, api[k]);
+          /* what a page still writes to Firebase under the student (steps, grids, chats, teams) is kept */
+          n.mod = Object.assign({}, fb.mod || {});
+          Object.keys(api[k].mod || {}).forEach(function (m) { n.mod[m] = Object.assign({}, (fb.mod || {})[m] || {}, api[k].mod[m]); });
+          n.work = Object.assign({}, fb.work || {}, api[k].work || {});
+          out[k] = n;
+        }
+        lmsNotice("");
+        return out;
+      })
+      .catch(function (e) {
+        lmsNotice(label + " records on the platform, and the platform did not answer (" + String(e.message || e).replace(/[<>&]/g, "") + "). This page shows no student of that course. <a href=\"/lms/\" style=\"color:inherit\">Open the platform</a>");
+        return root;
+      });
+  }
+
   return {
     DB: DB,
     lmsApi: lmsApi,
+    lmsMerge: lmsMerge,
     lmsBoot: lmsBoot,
     lmsLinkOn: lmsLinkOn,
     themes: THEMES,
