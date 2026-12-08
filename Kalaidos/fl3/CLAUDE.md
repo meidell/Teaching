@@ -662,3 +662,8 @@ not on the séance page, so the slides have no "same text on the site" band.
 ⚠ Not checked against a source by me: the revised RPC 16 (adopted 2 Dec 2025,
 in force 1 Jan 2027) and IPSAS 47/48. A full séance 9 deck does not exist yet;
 when it is built, name it `seance9-slides.html` and keep this one beside it.
+
+- **Teacher key for séance 8 (8 Dec 2026)**: `_private/build_s8_solutions.cjs` (node; evaluates
+  the page's own script with stub builders, so every answer is the page's; writes an HTML in the
+  scratchpad, printed by headless Chrome) → `_private/seance8-solutions.pdf` (9 pages; copy on the
+  Desktop as `FL3-seance8-solutions.pdf`). The two variants of 8.7 are typed into the builder.
