@@ -120,7 +120,9 @@ var TXT=[{"k": "A", "t": "The positive predictive value of a test", "listen": "A
 var P1=[['m1','Cadenas 1'],['m2','Cadenas 2'],['m3','Cadenas 3'],['m4','Cadenas 4'],['mfin','Affaire close']];
 var P2=[['c_before','Lu seul'],['c_prompts','6 questions'],['c_check','3 calculs'],['oral','Expliqué']];
 var P3=[['brief','Défi choisi'],['v1ok','7 contrôles'],['req4','4 exigences'],['pub','Publié']];
-var ALL=P1.concat(P2).concat(P3);
+var P4=[['t_root','Arbre entraîné'],['oral2','Code expliqué']];
+var ALL=P1.concat(P2).concat(P3).concat(P4);
+var TREE={listen:'With the notebook open: the student says what each of the four variables made by train_test_split holds, what test_size and random_state do, and that fit is where the tree chooses its questions. On the drawing of the tree they read one box (question, Gini, number of accounts, class) and follow one account to a final box. They say why the tree with no depth limit scores higher on the training data and lower on the test data.',ask:'Why is the tree judged on accounts it has never seen? Or: what does a Gini of 0 in a box mean?'};
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function myHash(s){var h=7;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))>>>0;}return h;}
@@ -159,15 +161,15 @@ function render(){
   var act=ROWS.filter(function(r){return r.n>0;});
   var closed=ROWS.filter(function(r){return r.st.mfin;}).length,oral=ROWS.filter(function(r){return r.st.oral;}).length;
   var pub=ROWS.filter(function(r){return r.st.pub&&r.st.req4;}).length,all3=ROWS.filter(function(r){return r.st.mfin&&r.st.oral&&r.st.pub&&r.st.req4;}).length;
-  $('tiles').innerHTML='<span><b>'+act.length+'</b>étudiants ont commencé</span><span><b>'+closed+'</b>ont clos l’enquête</span><span><b>'+oral+'</b>ont expliqué leur texte</span><span><b>'+pub+'</b>ont publié un jeu complet</span><span><b>'+all3+'</b>ont réussi les trois</span>';
+  $('tiles').innerHTML='<span><b>'+act.length+'</b>étudiants ont commencé</span><span><b>'+closed+'</b>ont clos l’enquête</span><span><b>'+oral+'</b>ont expliqué leur texte</span><span><b>'+pub+'</b>ont publié un jeu complet</span><span><b>'+all3+'</b>ont réussi les trois</span><span><b>'+ROWS.filter(function(r){return r.st.oral2;}).length+'</b>ont expliqué leur arbre</span>';
   $('cnt').textContent=ROWS.length+' inscrits · relu toutes les 5 s';
-  var h='<tr><th></th><th class="l"></th><th class="grp" colspan="5">Partie 1 · l’enquête</th><th class="grp" colspan="4">Partie 2 · le texte difficile</th><th class="grp" colspan="4">Partie 3 · le jeu</th><th></th></tr>'+
+  var h='<tr><th></th><th class="l"></th><th class="grp" colspan="5">Partie 1 · l’enquête</th><th class="grp" colspan="4">Partie 2 · le texte difficile</th><th class="grp" colspan="4">Partie 3 · le jeu</th><th class="grp" colspan="2">Partie 4 · l’arbre</th><th></th></tr>'+
     '<tr><th>Rang</th><th class="l">Étudiant</th>'+ALL.map(function(s){return '<th>'+s[1]+'</th>';}).join('')+'<th>Étapes</th></tr>';
   var rank=0;
   ROWS.forEach(function(r){
     if(r.n)rank++;
     h+='<tr class="row'+(r.n?'':' idle')+((r.st.mfin&&r.st.oral&&r.st.pub&&r.st.req4)?' all3':'')+(r.n&&rank<=3?' top'+rank:'')+'" data-sid="'+esc(r.sid)+'"><td class="rk">'+(r.n?rank:'·')+'</td><td class="nm">'+esc(r.name)+'<small>texte '+textOf(r.sid).k+'</small></td>'+
-      P1.map(function(s){return box(r,s,'');}).join('')+P2.map(function(s){return box(r,s,s[0]==='oral'?'p2 oral':'p2');}).join('')+P3.map(function(s){return box(r,s,'p3');}).join('')+
+      P1.map(function(s){return box(r,s,'');}).join('')+P2.map(function(s){return box(r,s,s[0]==='oral'?'p2 oral':'p2');}).join('')+P3.map(function(s){return box(r,s,'p3');}).join('')+P4.map(function(s){return box(r,s,s[0]==='oral2'?'p2 oral':'p2');}).join('')+
       '<td class="tot">'+r.n+'<small> / '+ALL.length+'</small></td></tr>';
   });
   $('tab').innerHTML=h;
@@ -180,16 +182,21 @@ function openDlg(sid){
     '<div class="k">Ce qu’une bonne explication contient</div><p>'+esc(t.listen)+'</p>'+
     '<div class="k">Une question à poser</div><p>'+esc(t.ask)+'</p>'+
     (r.url?'<div class="k">Le jeu publié</div><p><a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.url)+'</a></p>':'')+
-    '<div class="acts">'+(done?'<button id="dNo">Retirer la validation</button>':'<button class="go" id="dOk">Valider l’explication</button>')+'<button id="dX">Fermer</button></div><div class="msg" id="dMsg"></div>';
+    '<div class="acts">'+(done?'<button id="dNo">Retirer la validation du texte</button>':'<button class="go" id="dOk">Valider l’explication du texte</button>')+'</div>'+
+    '<div class="k" style="margin-top:18px;">Partie 4 · l’arbre de décision : ce qu’une bonne explication contient</div><p>'+esc(TREE.listen)+'</p>'+
+    '<div class="k">Une question à poser</div><p>'+esc(TREE.ask)+'</p>'+
+    '<div class="acts">'+(r.st.oral2?'<button id="dNo2">Retirer la validation de l’arbre</button>':'<button class="go" id="dOk2">Valider l’explication du code et de l’arbre</button>')+'<button id="dX">Fermer</button></div><div class="msg" id="dMsg"></div>';
   $('dlg').classList.add('on');
   $('dX').onclick=closeDlg;
   if($('dOk'))$('dOk').onclick=function(){setOral(sid,true);};
   if($('dNo'))$('dNo').onclick=function(){setOral(sid,false);};
+  if($('dOk2'))$('dOk2').onclick=function(){setOral(sid,true,'oral2');};
+  if($('dNo2'))$('dNo2').onclick=function(){setOral(sid,false,'oral2');};
 }
 function closeDlg(){$('dlg').classList.remove('on');}
-async function setOral(sid,on){
-  var a=await tok(),u=DB+'/'+NS+'/'+encodeURIComponent(sid)+'/mod/'+MOD+'/steps/oral.json'+a;
-  var r=await fetch(u,on?{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:'7.8 · explained the text to the teacher (validated on the room screen)',ts:Date.now()})}:{method:'DELETE'}).catch(function(){return null;});
+async function setOral(sid,on,key){
+  key=key||'oral';var a=await tok(),u=DB+'/'+NS+'/'+encodeURIComponent(sid)+'/mod/'+MOD+'/steps/'+key+'.json'+a;
+  var r=await fetch(u,on?{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:key==='oral2'?'7.15 · explained the code and the model to the teacher (validated on the room screen)':'7.8 · explained the text to the teacher (validated on the room screen)',ts:Date.now()})}:{method:'DELETE'}).catch(function(){return null;});
   if(!r||!r.ok){$('dMsg').textContent='La base a refusé l’écriture ('+(r?r.status:'réseau')+'). Rien n’a changé.';return;}
   closeDlg();load().catch(function(){});
 }

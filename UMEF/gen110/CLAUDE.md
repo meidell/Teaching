@@ -952,3 +952,23 @@ green, four requirements detected, a valid https address), and the TV shows the 
   `v1ok`, `req4`, `pub`), a star when a student closed the case, explained the text and published a complete game,
   and the published address (`work/w7_url`) as a link in the student's dialog.
 - ⚠ A team builds the game on ONE laptop, so only the student signed in on that laptop gets the part-3 boxes.
+
+### 8 Dec 2026, during the class — part 4: a decision tree in a Jupyter notebook
+
+Jan Erik, with one student finished after 25 minutes: a fourth module where the student trains a decision tree in a
+Jupyter notebook on a given dataset, draws a few charts, then explains the code line by line and the model to him.
+- Sections `d0` **7.14** (five words defined, Google Colab set-up with VS Code folded, the data, cell 1 given, a
+  request to copy for cells 2–8, the page's check, two notebook fields) and `d1` **7.15** (the oral, WITH the laptop),
+  `part:4`, placed AFTER `s6` so nothing was renumbered. Sixteen sections (`courseprogress.js` total 16, `nav.js`).
+- Data: `data/comptes.csv` (FR headers, vrai/faux) and `data/accounts.csv` (EN), 800 invented Ondeo accounts, six
+  variables, 7 % of labels flipped; written by `_build/arbre_data.py` (fixed seed). Read in Colab by its site address.
+- Fixed settings `test_size=0.25, random_state=7, max_depth=3`. The page checks ONE thing: the variable of the tree's
+  first question, as a hash (`TR_H`, step `t_root`, a wrong answer blocks 20 s, state `gen110_w7_tree`). ⚠ The answer
+  and the expected accuracies are only in `_private/arbre/ANSWERS.md`; `_private/arbre/solution.py` is the eight cells.
+- Steps `t_root`, `oral2`; fields `w7_arbre_nb`, `w7_arbre_explique` (60 words) in courses.json.
+- `seance7-tv.html`: two more boxes (Partie 4 · l'arbre), a sixth tile, and in the student's dialog a second button
+  "Valider l'explication du code et de l'arbre" writing `steps/oral2` (`setOral(sid,on,key)`). The star still means
+  the first three parts.
+- Tested headless (FR 1280, EN 390, stubbed database): wrong then right variable, the 60-word count, no page error, no
+  sideways scroll. The solution was run with scikit-learn 1.9.1. Not tested: Colab itself, and the TV's new button
+  against the real database.
