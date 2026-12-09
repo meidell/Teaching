@@ -355,3 +355,18 @@ presence needing an account) applies. What differs:
   is asserted or printed by `_private/check_w7.py`; run sheet
   `_private/week7-runsheet.md`. The page was generated once from
   week6.html by a throwaway script; edit `week7.html` directly from now on.
+- ⚠ **Week 7's deck was rewritten on 9 Dec 2026 so that every number shows
+  where it comes from** (Jan Erik: "you really need to better explain where
+  the numbers come from from slide 3-13. redo"). Part 1 went from 13 to 20
+  slides, the deck from 25 to **32**: each section's slide is followed by a
+  slide of computations (the loan payment through the annuity factor, the
+  break-even EBIT solved line by line, r_E and both WACCs worked per debt
+  share, the tax shield year by year, the coverage table, the carbon
+  break-even in steps, the plan and its three tests). Slide 14 now separates
+  the CO₂ levy (paid today, 9.6 of the saving of 32) from the internal
+  carbon price (paid to nobody), and slide 16 says the −40.0 is cash and the
+  +10.5 an assumption. A slip in the page's carbon walker was corrected:
+  1.0844¹⁰ = 2.248511 → 0.444739 (it printed 2.248432 and 0.444755; the
+  factor 6.5789 was right). **The rule for later weeks: a number on a slide
+  carries its computation on that slide or the one beside it.** The run
+  sheet `_private/week7-runsheet.md` still has the old slide numbers.
