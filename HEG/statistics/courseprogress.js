@@ -40,11 +40,11 @@ window.CourseProgress=(function(){
     {mod:'w9-hw', short:'HW9',name:'Week 9 · Homework — thirteen exercises from the book', total:14,live:true,href:'week9-homework.html'},
     {mod:'w10',   short:'W10',name:'Week 10 · Chi-square tests and F-tests',         total:8,live:true, href:'week10.html'},
     {mod:'w10-hw',short:'HW10',name:'Week 10 · Homework — thirteen exercises from the book', total:14,live:true,href:'week10-homework.html'},
-    {mod:'w11',   short:'W11',name:'Week 11 · PCA and non-parametric tests',         total:6,live:false},
-    {mod:'w12',   short:'W12',name:'Week 12 · Statistics in Python',                  total:6,live:false},
-    {mod:'w13',   short:'W13',name:'Week 13 · Exercises and repetition I',           total:4,live:false},
-    {mod:'w14',   short:'W14',name:'Week 14 · Exercises and repetition II',          total:4,live:false},
-    {mod:'w15',   short:'W15',name:'Week 15 · The blank test',                       total:2,live:false},
+    {mod:'w11',   short:'W11',name:'Week 11 · Exam preparation', total:0,live:true,pres:true,href:'week11.html'},
+    {mod:'w12',   short:'W12',name:'Week 12 · Exam preparation', total:0,live:true,pres:true,href:'week12.html'},
+    {mod:'w13',   short:'W13',name:'Week 13 · Exam preparation', total:0,live:true,pres:true,href:'week13.html'},
+    {mod:'w14',   short:'W14',name:'Week 14 · Exam preparation', total:0,live:true,pres:true,href:'week14.html'},
+    {mod:'w15',   short:'W15',name:'Week 15 · Exam preparation', total:0,live:true,pres:true,href:'week15.html'},
     {mod:'w16',   short:'W16',name:'Week 16 · Final exam',                           total:1,live:false},
     /* tools: listed and ticked, never part of the percentage */
     {mod:'w9',    short:'B9', name:'Week 9 · The textbook\'s chapter 10, example by example (optional)', total:10,live:true,opt:true,href:'week9-book.html'},
@@ -58,7 +58,9 @@ window.CourseProgress=(function(){
   /* build the chapter data straight from a student's Firebase mod object —
      used by the instructor dashboard to draw each student's course bar */
   function dataFromMods(modObj){var data={};CHAPTERS.forEach(function(c){var n=0,node=modObj&&modObj[c.mod];if(node&&node.done){for(var k in node.done){if(node.done[k])n++;}}data[c.mod]={done:Math.min(c.total,n)};});return data;}
-  function counted(){return CHAPTERS.filter(function(c){return !c.opt;});}
+  /* pres:true = a session with a presence button and no content (exam preparation):
+     listed and linked, never part of the percentage or the bar */
+  function counted(){return CHAPTERS.filter(function(c){return !c.opt&&!c.pres;});}
   function pctOf(data){var u=counted().filter(function(c){return c.live;}),s=0;if(!u.length)return 0;u.forEach(function(c){s+=c.total?Math.min(1,data[c.mod].done/c.total):0;});return Math.round(s/u.length*100);}
   function caption(data){
     var live=counted().filter(function(c){return c.live;});
@@ -74,7 +76,8 @@ window.CourseProgress=(function(){
     el.innerHTML='';
     CHAPTERS.forEach(function(c){
       var d=data[c.mod].done,st,cls;
-      if(!c.live){st='Upcoming';cls='up';}
+      if(c.pres){st='Presence';cls='up';}
+      else if(!c.live){st='Upcoming';cls='up';}
       else if(d>=c.total){st='Done ✓';cls='done';}
       else if(d>0){st=d+'/'+c.total;cls='prog';}
       else if(c.opt){st='Optional';cls='up';}
