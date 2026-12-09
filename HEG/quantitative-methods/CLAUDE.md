@@ -210,6 +210,41 @@ listed; shared login, no class password.
   constant), `.lim` (stacked integral limits), `COLS()` puts a figure in
   the SECOND column whatever the argument order, walker/formula lines
   wrap on phones. Assembled from week8.html's engine blocks; no generator.
+  **Week 13 (9 Dec 2026): Describing data using numerical measures**
+  (`week13.html`, module `w13`), from `QM I W13 annotated.pdf` (42
+  printed slides; yellow boxes `.ann`, blue "try first" `.ann.hint`, red
+  corrections `.ann.fix`). ⚠ Jan Erik asked for "week 12" and attached
+  the Session #13 deck: it was built as Week 13, the site's slot for
+  numerical measures. **Week 12 (graphs, charts, tables) is still a
+  scaffold**; its un-annotated deck is
+  `~/Downloads/quantitativemethods_I_I_W12.pdf`. **No homework sheet was
+  found for Session 13, so there is no `week13-homework.html`** and the
+  page links none. Nine question-then-answer builds (printed slides 4, 6,
+  9, 10, 13, 17, 21, 32, 37) → 51 Part 1 slides, 60 with Part 2 and a
+  two-slide tail. Three printed slips, corrected in red on the slide and
+  under `.corr` on the page: slide 13's mean 1,000,000 → **600,000**
+  (the deck's own Excel output says so); slide 36's 99 % → **99.7 %**;
+  slide 37 writes (x − x̄) ⁄ σ (strictly s). Slide 33's screenshot shows
+  150000 twice where the data are 100000 (note only). The two Excel
+  screenshots are tables of what they show; the histograms of slide 30
+  and the scatter clouds of slides 38 and 41 are redrawn (bar heights
+  read by eye, clouds from fixed seeds). Sections: 13.1 mean, median,
+  mode (Jane's nine receipts 4, 5, 5, 6, 6, 6, 7, 8 + a ninth on a
+  slider: mean 6.22 → 18.56 at CHF 120, median 6; the median walker on
+  the deck's 13 and 14 values), 13.2 percentiles (twelve waiting times 1,
+  2, 2, 3, 3, 4, 4, 5, 6, 7, 9, 14: Q1 2.5, Q2 4, Q3 6.5, limits −3.5
+  and 12.5, box plot), 13.3 variation (cups 180, 200, 210, 220, 240: s²
+  500, s 22.36, CV 10.65 %; the spread slider), 13.4 Excel, the empirical
+  rule and z (μ 15.1, s 3.1), 13.5 correlation (twenty fixed pairs whose
+  r is the slider's), 13.6 six exercises, 13.7 quiz (site's own,
+  positions 2,0,3,1,4,0,2,1,3,0,1,4). Steps `outlier · median · pct ·
+  variance · spread · zscore · corr`; five classify groups, 29 rows;
+  denominator 7 + 6 + 29 + 12 = 54 (57 with the three reading ticks).
+  Percentiles use the deck's hand rule (i = p ⁄ 100 × n; round up, or
+  average positions i and i + 1), not Excel's interpolation. Assembled
+  from week11.html's engine blocks; no generator. Headless check: every
+  widget and section to done, 6 exercises, quiz 12/12, 60 slides fit
+  (scale ≥ 0.77), no overflow at 390 px, PDF 60 pages.
   Week 11 (25 Nov 2026): taught from the ANNOTATED deck
   (`QuantitativeMethods_I_W11_annotated.pdf`, 25 printed slides; the
   instructor's boxes kept as `.ann`). No question-then-answer builds this

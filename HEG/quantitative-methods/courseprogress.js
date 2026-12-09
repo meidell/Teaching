@@ -51,7 +51,7 @@ window.CourseProgress=(function(){
     {mod:'w11',   short:'W11',name:'Fall W11 · Data, collection and sampling',           total:7, live:true, href:'week11.html'},
     {mod:'w11-hw',short:'HW11',name:'Fall W11 · Homework — the seven printed problems',   total:7, live:true,href:'week11-homework.html'},
     {mod:'w12',   short:'W12',name:'Fall W12 · Describing data with graphs and tables',  total:8, live:false},
-    {mod:'w13',   short:'W13',name:'Fall W13 · Describing data with numerical measures', total:8, live:false},
+    {mod:'w13',   short:'W13',name:'Fall W13 · Describing data with numerical measures', total:7, live:true, href:'week13.html'},
     {mod:'w14',   short:'W14',name:'Fall W14 · Bivariate data, independence, inequality',total:8, live:false},
     {mod:'w15',   short:'W15',name:'Fall W15 · Review — no new material',                total:4, live:false},
     {mod:'w16',   short:'W16',name:'Fall W16–17 · Fall semester exam',                   total:1, live:false},
