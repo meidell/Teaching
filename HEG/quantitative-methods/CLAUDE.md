@@ -210,6 +210,18 @@ listed; shared login, no class password.
   constant), `.lim` (stacked integral limits), `COLS()` puts a figure in
   the SECOND column whatever the argument order, walker/formula lines
   wrap on phones. Assembled from week8.html's engine blocks; no generator.
+  **Week 12 (9 Dec 2026) is an EMPTY page with a presence box** (Jan
+  Erik: "just build week 12 empty - so that I can do presence for week
+  12 … we will fill it later with text"). `week12.html` is the old
+  scaffold plus `#presSlot`, `presence.js`, `login.js`/`progress.js` and
+  `QMPresence.mount({mod:'w12'})`; its SPEC entry was removed from
+  `_build/scaffold.py`, so edit the file directly. The hub card is
+  `live:true` so students can reach it; `courseprogress.js` keeps
+  `live:false` (nothing to complete, so it must not count in the year
+  bar). When it is written: the deck is
+  `~/Downloads/quantitativemethods_I_I_W12.pdf` (36 slides, 39 pages,
+  not annotated; slide 23 prints the class width as 208.1490, it is
+  1 457 ⁄ 7 = 208.14).
   **Week 13 (9 Dec 2026): Describing data using numerical measures**
   (`week13.html`, module `w13`), from `QM I W13 annotated.pdf` (42
   printed slides; yellow boxes `.ann`, blue "try first" `.ann.hint`, red
