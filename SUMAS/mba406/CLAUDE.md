@@ -299,3 +299,59 @@ presence needing an account) applies. What differs:
   are keyed by question INDEX: append new questions at the end. Hub: a third
   `.primer` under the Jeopardy one, with the screen link shown only on a
   device holding `jem_fb_session`.
+- **Week 7 — financing decisions (`week7.html`, `week7-homework.html`,
+  built 9 Dec 2026 for the 10 Dec session)** on the Week 6 engine (blocks
+  byte-copied, `w6`→`w7`); textbook ch. 14 and 16. **The hook:** the bank
+  offers 460 at 6% over five years (payment 109.20, first-year interest
+  27.6, tax saved 5.52); a private investor offers 460 for new shares at
+  Week 5's equity value 3,412.77 → **11.88%** (15.54% at 2,500). Léa: "debt
+  is half the price". **Canonical numbers** (`finance()`, `reAt()`,
+  `waccAt()`, `lowCarbon()` in the page are the one definition): EBIT with
+  Lausanne 360 + 70 = **430**; the family's share of net income at 430: loan
+  273.92, investor 260.84; at 250: 129.92 and 133.95; equal at EBIT
+  **292.4**; coverage 4.91 (6.0 in 2025); the bank's covenant of 3.0 is a
+  course assumption. Modigliani–Miller with the bank's rate held at 6%:
+  r_A 8.8% → r_E 10% at 30% debt (Week 4), 10.67% at 40%, 11.6% at 50%, 13%
+  at 60%; after-tax WACC 8.8 − 1.2 × debt share = 8.44 · 8.32 · 8.2 · 8.08.
+  Firm value 4,172.77 (3,412.77 + 760): at 50% debt a year with 30% less
+  profit gives a coverage of 2.40. **The low-carbon project is new this
+  week**: a wood-waste boiler and a solar roof at Nyon, 240 over 10 years
+  (depreciation 24), saving 32 a year, 80 t CO₂ avoided (30,000 l of oil ×
+  2.65 kg), at the company WACC 8.44% (factor 6.5789): NPV **−40.0** on
+  today's prices, **+10.53** with an internal carbon price of CHF 120 per
+  tonne (Léa's assumption, on top of the federal levy), zero at **CHF 95**.
+  Real facts used, checked 9 Dec 2026: the Swiss CO₂ levy on heating fuels
+  is CHF 120 per tonne since 2022 (FOEN) and motor fuel carries none; the
+  Confederation's first green bond, 12 Oct 2022, CHF 766 million, 1.50%,
+  due 26 Oct 2038 (FFA); ICMA GBP four components, LMA SLLP five. Course
+  assumptions, said as such: green loan 240 over 10 years at 5.5%; the
+  Lausanne loan as a sustainability-linked loan at 6% ± 0.10 (target: 40 t
+  in 2028 from about 100 t). **The plan:** 700 needed = 460 + 240; 160 from
+  Week 6's shorter cycle; green loan 240 (31.84 a year) + five-year loan 300
+  (71.22) = 103.06 against 166.4 of project cash flow; debt 1,300 = 26.8% of
+  value, coverage 438 ⁄ 91.2 = 4.80, 3.36 with 30% less profit; no new
+  shares (an investor for the 540 would take 13.2%). Week 8 can reopen the
+  equity question. Widgets: the choice of mix, the sources walk, the
+  leverage walk + financing table with the two income lines, the
+  cost-of-equity walk + debt-ratio table with the r_E/WACC curves, the
+  carbon walk + carbon table, the plan walk; two classifies (debt/equity,
+  more/less debt); five turns. Denominator `EXTRA_STEPS (14) + EXERCISES
+  (9) + .cl-row (12) + .q (10) + [data-work] (4) = 49` (plus the five
+  reading ticks progressfx.js counts); deck **25 slides** (13 in Part 1;
+  zoom 0.76–0.96 on eight). The two prose tables use `.fs.txt` (a rule in
+  the page's own `<style>`): `.fs` cells are `nowrap` in fin.css, so a
+  table of sentences needs it. Headless probe 9 Dec 2026: every section to
+  done, 9/9 exercises, quiz 10/10, deck fits, 390 px no overflow on the
+  lesson (the homework pages' top bar overflows at 390 px in every week,
+  not fixed). Homework: **Nyon Cycles** — loan 210 at 5% (48.50; year-2
+  interest 8.60), investor 6.62% (9.50% at 2,000), EBIT with Morges 294,
+  owner's income 202.8 vs 197.23 (87.6 vs 89.65 at 150), equal at 188.7,
+  coverage 7.26 (4.36 at −40%), r_A 7.4% → 9.0% and WACC 7.0% at 40% debt;
+  cargo bikes + solar roof 60 over 8 years, saving 9, 12 t, at 7.15%: NPV
+  −8.35, −1.51 at CHF 120, zero at 146.5 (deliberately still negative at
+  120); green loan 9.10 vs 9.28. Fields `w7_sources · w7_leverage ·
+  w7_carbon · w7_plan` in `courses.json → project.sections` ("Week 7 · How
+  should the projects be financed?"); modules `w7`, `w7-hw`. Every number
+  is asserted or printed by `_private/check_w7.py`; run sheet
+  `_private/week7-runsheet.md`. The page was generated once from
+  week6.html by a throwaway script; edit `week7.html` directly from now on.

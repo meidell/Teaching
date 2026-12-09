@@ -40,7 +40,8 @@ window.CourseProgress=(function(){
     {mod:'w5-hw',short:'H5', name:'Week 5 · Homework — valuing Nyon Cycles',            total:18,live:true, href:'week5-homework.html'},
     {mod:'w6',   short:'W6', name:'Week 6 · Working capital and cash',                  total:9, live:true, href:'week6.html'},
     {mod:'w6-hw',short:'H6', name:'Week 6 · Homework — Nyon Cycles\' cash cycle',          total:18,live:true, href:'week6-homework.html'},
-    {mod:'w7',   short:'W7', name:'Week 7 · Financing decisions',                       total:9, live:false},
+    {mod:'w7',   short:'W7', name:'Week 7 · Financing decisions',                       total:9, live:true, href:'week7.html'},
+    {mod:'w7-hw',short:'H7', name:'Week 7 · Homework — Nyon Cycles\' financing',            total:18,live:true, href:'week7-homework.html'},
     {mod:'w8',   short:'W8', name:'Week 8 · Financial modelling in a spreadsheet',      total:9, live:false},
     {mod:'w9',   short:'W9', name:'Week 9 · Case-based review',                         total:4, live:false},
     {mod:'w10',  short:'W10',name:'Week 10 · Final exam',                               total:1, live:false}
