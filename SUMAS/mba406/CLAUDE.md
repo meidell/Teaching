@@ -369,4 +369,4 @@ presence needing an account) applies. What differs:
   1.0844¹⁰ = 2.248511 → 0.444739 (it printed 2.248432 and 0.444755; the
   factor 6.5789 was right). **The rule for later weeks: a number on a slide
   carries its computation on that slide or the one beside it.** The run
-  sheet `_private/week7-runsheet.md` still has the old slide numbers.
+  sheet `_private/week7-runsheet.md` follows the new slide numbers.
