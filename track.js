@@ -123,7 +123,7 @@
          dashboard, not the console of the whole school. */
       var cid=(document.body&&document.body.getAttribute('data-course'))||'';
       if(cid){a.href='/shared/admin2.html?course='+encodeURIComponent(cid);a.title='Dashboard of this course';}
-      a.title='The admin console: every course, messages, presence, rosters';
+      if(!cid)a.title='The admin console: every course, messages, presence, rosters';
       var bar=document.getElementById('jem-hat');
       if(bar){
         a.style.cssText='border-right:1px solid rgba(255,255,255,.18);border-radius:30px 0 0 30px;padding:7px 11px;font:inherit;color:#fff;text-decoration:none;display:flex;align-items:center;';
