@@ -401,7 +401,7 @@ Jan Erik ran action 4 in his codespace: `pip install evidently==0.7.23` under th
 fails at import (`pydantic.v1 … ConfigError: unable to infer type for attribute "relative"`), and under
 Python 3.12 with pandas 3 it fails too (`cannot import name 'infer_dtype_from_object'`). Action 4 now makes a
 separate environment: `python -m pip install uv` · `uv venv --python 3.12 ~/venv-derive` ·
-`source ~/venv-derive/bin/activate` · `uv pip install "evidently==0.7.23" "pandas<3"`. Reproduced on this
+`uv pip install --python ~/venv-derive "evidently==0.7.23" "pandas<3"` · `source ~/venv-derive/bin/activate` (in THIS order: once the new environment is active, `uv`, which lives in the first environment, is no longer on the PATH — Jan Erik hit "uv: command not found"). Reproduced on this
 machine (Python 3.12.12, pandas 2.3.3, numpy 2.5.5): weeks 2, 3 and 4 print the tables the page shows
 (0.108 · 0.645 · all under 0.01). The earlier note "checked on Python 3.12" was on pandas 2. Not run in a
 real codespace by me.
