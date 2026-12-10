@@ -443,7 +443,7 @@ namespace changed, global `BiWall`; `courseprogress.js` a port).
   professional dashboard for them, where churn is only 1 of many … see the warnings early on, have a threshold
   where a named person reacts with a specific action … the answers must be written into the page. just leave
   out the development part"). `week7.html` is now "Read ÒRBITA's operating dashboard": NO GitHub, Render,
-  load page or coding. The page holds a ready-made dashboard (`CARDS` in the page script, months May–Oct,
+  load page or coding. The dashboard is the FIRST thing on the page, above the banner (Jan Erik could not find it inside Step 2), ready-made (`CARDS` in the page script, months May–Oct,
   buttons Jul–Oct): 13 cards, each with kind (leading / lagging / counter-metric), Watch and Act thresholds,
   one named owner, one action with a deadline, a definition, a source system and a history table; a card is
   red when the company OR one city/channel crosses its threshold. Churn = Session 5's `D.city`. October: Act =
