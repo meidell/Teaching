@@ -464,3 +464,7 @@ namespace changed, global `BiWall`; `courseprogress.js` a port).
   `courseprogress.js` (short codes S1…S10) and `presence.js`, and the `bi` module labels in courses.json say
   "Session N" only. Module ids (`w2`…`w11`, `wp`) and file names (`week2.html`…) are UNCHANGED: renaming
   them would orphan saved progress. `wk` stays in `TERM` but is printed only for the two gap rows.
+- **Session 6 is INDIVIDUAL work (10 Dec 2026, during class; Jan Erik: "I guess they can do this
+  individually").** week7.html no longer loads `teams.js`: no team board, no shared fields, no team hand-in.
+  Each student writes the seven boxes (`w7b_*`, saved to their own node) and presses "Hand in my briefing"
+  (`w7b_doc`, marks s6 for that student only). The tracker has seven items.
