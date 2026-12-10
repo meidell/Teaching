@@ -459,3 +459,8 @@ namespace changed, global `BiWall`; `courseprogress.js` a port).
   stay only in `_private/week7-enigma.md`). `starter/`, `data/src/` and `week7-slides.html` remain in the
   repo but no page links them; the deck describes the OLD session. Tested headless 10 Dec 2026 (states per
   month, 18 questions, 7/7, hand-in, reload, 1280 and 390 px, no errors, no sideways scroll).
+- **No week numbers shown anywhere (10 Dec 2026, Jan Erik: "remove the weeks and number the cards session 1
+  to ...").** The hub cards, the top bar, kicker and footer of every session page, the decks, the names in
+  `courseprogress.js` (short codes S1…S10) and `presence.js`, and the `bi` module labels in courses.json say
+  "Session N" only. Module ids (`w2`…`w11`, `wp`) and file names (`week2.html`…) are UNCHANGED: renaming
+  them would orphan saved progress. `wk` stays in `TERM` but is printed only for the two gap rows.

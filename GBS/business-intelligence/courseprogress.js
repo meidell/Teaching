@@ -37,16 +37,16 @@ window.CourseProgress=(function(){
   var DB="https://teaching-70f1c-default-rtdb.europe-west1.firebasedatabase.app";
   var NS="bi", K="bi";
   var CHAPTERS=[
-    {mod:'w2',  short:'W2', name:'Week 02 · The decision, not the dashboard',    total:7, live:true, href:'week2.html'},
-    {mod:'w3',  short:'W3', name:'Week 03 · KPIs that survive contact',          total:7, live:true, href:'week3.html'},
-    {mod:'w4',  short:'W4', name:'Week 04 · Designing the data warehouse',        total:7, live:true, href:'week4.html'},
-    {mod:'w5',  short:'W5', name:'Week 05 · Loading the data into the warehouse (ETL)', total:7, live:true, href:'week5.html'},
-    {mod:'w6',  short:'W6', name:'Week 06 · Describing churn honestly: by city, start month and plan', total:7, live:true, href:'week6.html'},
-    {mod:'w7',  short:'W7', name:"Week 07 · Read the operating dashboard: thresholds, owners and actions", total:7, live:true, href:'week7.html'},
-    {mod:'w8',  short:'W8', name:'Week 08 · Is the difference real, and does the chart show it honestly?', total:6, live:false},
-    {mod:'w10', short:'W10',name:'Week 10 · Frame the prediction',               total:6, live:false},
-    {mod:'w11', short:'W11',name:'Week 11 · Train it, then decide not to ship',  total:6, live:false},
-    {mod:'wp',  short:'PW', name:'Presentation week · Adoption, ROI, the pitch', total:4, live:false}
+    {mod:'w2',  short:'S1', name:'Session 1 · The decision, not the dashboard',    total:7, live:true, href:'week2.html'},
+    {mod:'w3',  short:'S2', name:'Session 2 · KPIs that survive contact',          total:7, live:true, href:'week3.html'},
+    {mod:'w4',  short:'S3', name:'Session 3 · Designing the data warehouse',        total:7, live:true, href:'week4.html'},
+    {mod:'w5',  short:'S4', name:'Session 4 · Loading the data into the warehouse (ETL)', total:7, live:true, href:'week5.html'},
+    {mod:'w6',  short:'S5', name:'Session 5 · Describing churn honestly: by city, start month and plan', total:7, live:true, href:'week6.html'},
+    {mod:'w7',  short:'S6', name:"Session 6 · Read the operating dashboard: thresholds, owners and actions", total:7, live:true, href:'week7.html'},
+    {mod:'w8',  short:'S7', name:'Session 7 · Is the difference real, and does the chart show it honestly?', total:6, live:false},
+    {mod:'w10', short:'S8',name:'Session 8 · Frame the prediction',               total:6, live:false},
+    {mod:'w11', short:'S9',name:'Session 9 · Train it, then decide not to ship',  total:6, live:false},
+    {mod:'wp',  short:'S10', name:'Session 10 · Adoption, ROI, the pitch', total:4, live:false}
   ];
   function localDone(mod){try{var o=JSON.parse(localStorage.getItem(K+'_done_'+mod)||'{}');var n=0;for(var k in o){if(o[k])n++;}return n;}catch(e){return 0;}}
   function auth(){var a=null;try{a=JSON.parse(localStorage.getItem(K+'_auth')||'null');}catch(e){}return (a&&a.sid)?a:null;}

@@ -179,16 +179,16 @@ window.StatsPresence = (function () {
   /* The register's sessions: one per SUMAS teaching week, one page each
      (MBA406 has no A/B parts). The final exam (Week 10) is not a session. */
   var SESSIONS=[
-    {mod:'w2', n:2, name:'Week 02 · The decision, not the dashboard', pages:['w2']},
-    {mod:'w3', n:3, name:'Week 03 · KPIs that survive contact', pages:['w3']},
-    {mod:'w4', n:4, name:'Week 04 · Designing the data warehouse', pages:['w4']},
-    {mod:'w5', n:5, name:'Week 05 · Loading the data into the warehouse (ETL)', pages:['w5']},
-    {mod:'w6', n:6, name:'Week 06 · Describe it honestly', pages:['w6']},
-    {mod:'w7', n:7, name:"Week 07 · Read the operating dashboard", pages:['w7']},
-    {mod:'w8', n:8, name:'Week 08 · Is the difference real, and does the chart show it honestly?', pages:['w8']},
-    {mod:'w9', n:9, name:'Week 09 · Build the thing', pages:['w9']},
-    {mod:'w10', n:10, name:'Week 10 · Frame the prediction', pages:['w10']},
-    {mod:'w11', n:11, name:'Week 11 · Train it, then decide not to ship', pages:['w11']}
+    {mod:'w2', n:1, name:'Session 1 · The decision, not the dashboard', pages:['w2']},
+    {mod:'w3', n:2, name:'Session 2 · KPIs that survive contact', pages:['w3']},
+    {mod:'w4', n:3, name:'Session 3 · Designing the data warehouse', pages:['w4']},
+    {mod:'w5', n:4, name:'Session 4 · Loading the data into the warehouse (ETL)', pages:['w5']},
+    {mod:'w6', n:5, name:'Session 5 · Describing churn honestly', pages:['w6']},
+    {mod:'w7', n:6, name:"Session 6 · Read the operating dashboard", pages:['w7']},
+    {mod:'w8', n:7, name:'Session 7 · Is the difference real, and does the chart show it honestly?', pages:['w8']},
+    {mod:'w9', n:0, name:'Not used', pages:['w9']},
+    {mod:'w10', n:8, name:'Session 8 · Frame the prediction', pages:['w10']},
+    {mod:'w11', n:9, name:'Session 9 · Train it, then decide not to ship', pages:['w11']}
   ];
   function allWeeks(){ return SESSIONS.slice(); }
 
