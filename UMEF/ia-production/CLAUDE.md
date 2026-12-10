@@ -394,3 +394,14 @@ own check "30 % → 45 %": accepted, it is a tool. The hub has a new section "Le
 (`#outils`) with two cards, this tool and the regression tool; journée 4 section 4.2 links to it. Tested
 headless at 1280 and 390 px (four answers accepted, no page error, no sideways scroll on the tool; the
 hub's phone overflow comes from its top bar and was there before).
+
+## Journée 4 section 4.5: Evidently needs Python 3.12 and pandas 2 (10 Dec 2026, the evening before)
+
+Jan Erik ran action 4 in his codespace: `pip install evidently==0.7.23` under the codespace's Python 3.14
+fails at import (`pydantic.v1 … ConfigError: unable to infer type for attribute "relative"`), and under
+Python 3.12 with pandas 3 it fails too (`cannot import name 'infer_dtype_from_object'`). Action 4 now makes a
+separate environment: `python -m pip install uv` · `uv venv --python 3.12 ~/venv-derive` ·
+`source ~/venv-derive/bin/activate` · `uv pip install "evidently==0.7.23" "pandas<3"`. Reproduced on this
+machine (Python 3.12.12, pandas 2.3.3, numpy 2.5.5): weeks 2, 3 and 4 print the tables the page shows
+(0.108 · 0.645 · all under 0.01). The earlier note "checked on Python 3.12" was on pandas 2. Not run in a
+real codespace by me.
