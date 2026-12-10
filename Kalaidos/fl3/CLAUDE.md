@@ -717,3 +717,10 @@ when it is built, name it `seance9-slides.html` and keep this one beside it.
   per slide; writes `tr8.html` in the current folder, printed by headless Chrome) → `_private/seance8-transcript.pdf`
   (11 pages, about 4 000 words; copy on the Desktop as `FL3-seance8-transcript.pdf`). Not on the site, unlike séances 6
   and 7: Jan Erik asked for the Desktop only. It is typed by hand from the deck's notes, so a deck edit must be repeated here.
+
+## 10 Dec 2026 — séance 9: opening time and the one-slide instruction
+
+Jan Erik: "I will start them at 17:30 and do the 'point' … at 20:30 for the last 30 minutes". The exam
+page now opens at **17h30** (was 17h43; `XOPEN` and the three sentences that named the time), still closes
+at 21h00. `seance9-consigne.html` = ONE slide for the screen share (French): six numbered actions, a QR code
+and the address of seance9.html (segno, colour #0b4f58, inline SVG). Not linked from any page.
