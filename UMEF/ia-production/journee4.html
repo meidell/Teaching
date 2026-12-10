@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<base href="/UMEF/ia-production/">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Journée 4 · Surveiller et piloter un modèle en production · MIA 506</title>
+<meta name="description" content="Comparez cinq semaines d’opérations de Jàppo Pay au mois d’entraînement, mesurez la dérive, comptez ce que le modèle bloque et manque, fixez des alertes et décidez quand réentraîner.">
+<meta name="theme-color" content="#176B87">
+<meta name="robots" content="noindex, follow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+<link rel="stylesheet" href="/shared/themes/umef-full.css">
+<script src="/shared/theme.js"></script>
+<script src="lang.js"></script>
+<link rel="stylesheet" href="mlops.css">
+<style>
+.card pre{background:var(--accent-pale);color:var(--ink);border-radius:9px;padding:12px 14px;overflow:auto;margin:12px 0;line-height:1.5;}
+.j4-links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}
+@media(max-width:640px){
+  .topbar-inner,.part-head{flex-wrap:wrap;gap:6px;}
+  .topbar-inner>.tb-spacer{display:none;}
+  .part-head .pt{white-space:normal;}
+}
+.j4-map{border-collapse:collapse;width:100%;font-size:.95em;margin:8px 0}.j4-map th,.j4-map td{border:1px solid var(--line,#d9dee6);padding:7px 10px;text-align:left;vertical-align:top}.j4-map th{background:var(--surface,#f3f5f8)}
+.j4-map td.n,.j4-map th.n{text-align:right;white-space:nowrap}
+.j4-box{border:1px solid var(--line,#d9dee6);border-left:4px solid var(--accent,#1f6f8b);border-radius:8px;padding:10px 14px;margin:10px 0;background:var(--surface,#f7f9fb)}.j4-box pre{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.j4-count{font-size:12.5px;color:var(--grey);margin-top:6px}.j4-count.ok{color:var(--ok,#1a7f4b);font-weight:700}
+.j4-steps>li{margin:7px 0}
+</style>
+<script src="/shared/admin-gate.js"></script>
+<script src="answers.js"></script>
+<script src="/shared/fb-auth.js"></script>
+<script src="exercises.js"></script>
+<script src="presence.js"></script>
+</head>
+<body data-course="mia506">
+<div class="topbar">
+  <div class="topbar-inner">
+    <img class="brand" src="swiss_umef_logo.jpg" alt="Swiss UMEF">
+    <span class="course">IA EN PRODUCTION · JOURNÉE 4</span>
+    <span class="who" id="topWho"></span>
+    <span class="tb-spacer"></span>
+    <a class="home" href="journee3.html">Journée 3</a>
+    <a class="home" href="index.html">← Cours</a>
+  </div>
+  <div class="topbar-bars">
+    <div class="tbar"><span class="tbl">Cette journée</span><div class="tk"><div class="tf" id="progFill"></div></div><span class="tp" id="progPct">0%</span></div>
+    <div class="tbar"><span class="tbl">Cours</span><div class="cbar" id="courseBar"></div><span class="tp" id="coursePct">0%</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<section class="screen active" id="home">
+  <div class="hero">
+    <div class="eyebrow">Journée 4 · vendredi 11 décembre 2026 · MIA 506</div>
+    <h1>Surveillez le modèle de Jàppo Pay pendant cinq semaines et décidez quand le réentraîner</h1>
+    <p class="sub">Le modèle de fraude de Jàppo Pay a été entraîné sur les opérations d’octobre 2026. Il est en service depuis le 1er novembre. La responsable des risques vous pose une question : « Le modèle fait-il encore son travail ? » Aujourd’hui, vous répondez avec des chiffres, semaine par semaine, puis vous faites le même plan de surveillance pour votre projet.</p>
+    <div class="liveinfo"><span class="li"><b>09h00–16h45</b></span><span class="li">Vous travaillez dans cette page. Une seule section, la 4.5, utilise le codespace de votre dépôt GitHub.</span></div>
+  </div>
+  <div id="presSlot"></div>
+  <div class="objectives">
+    <h4>À la fin de la journée, vous saurez</h4>
+    <ul>
+      <li>Comparer les opérations d’une semaine à celles du mois d’entraînement, à la main puis avec un indice, et dire ce qui a changé.</li>
+      <li>Distinguer trois situations : les données changent sans dégât, les données changent et le modèle bloque des clients honnêtes, la fraude change et aucune mesure des données ne le montre.</li>
+      <li>Fixer un objectif de niveau de service, choisir des seuils d’alerte, et décider quand et sur quelles données réentraîner un modèle.</li>
+    </ul>
+  </div>
+  <div class="materials">
+    <h4>Avant de commencer, cochez</h4>
+    <div class="mi" data-read="r1"><span class="box">✓</span><span>Connectez-vous au site du cours avec le bouton « Se connecter au carnet » ci-dessous. Vos réponses sont alors enregistrées et vous les retrouvez sur un autre appareil.</span></div>
+    <div class="mi" data-read="r2"><span class="box">✓</span><span>Utilisez un ordinateur, pas un téléphone : vous écrivez du Python dans la page. La première exécution charge Python dans le navigateur et prend environ une minute.</span></div>
+    <div class="mi" data-read="r3"><span class="box">✓</span><span>Gardez sous la main votre compte GitHub de la journée 2 : la section 4.5 ouvre un codespace, c’est-à-dire un ordinateur dans le navigateur, rattaché à votre dépôt.</span></div>
+  </div>
+  <div class="card">
+    <h4>Repérez où vous travaillez dans chaque section</h4>
+    <div style="overflow-x:auto"><table class="j4-map">
+      <tr><th>Sections</th><th>Où vous travaillez</th><th>Ce que vous y faites</th></tr>
+      <tr><td>4.1 à 4.4</td><td>Dans cette page, dans les fenêtres de code</td><td>Vous comparez cinq semaines d’opérations à octobre et vous comptez ce que le modèle bloque et ce qu’il manque.</td></tr>
+      <tr><td>4.5</td><td>Dans le codespace de votre dépôt GitHub</td><td>Vous produisez le même rapport avec Evidently, une bibliothèque que les équipes utilisent pour cela.</td></tr>
+      <tr><td>4.6 et 4.7</td><td>Dans cette page</td><td>Vous fixez des objectifs et des alertes, puis vous comparez quatre façons de réentraîner le modèle.</td></tr>
+      <tr><td>4.8</td><td>Dans cette page, pour votre projet</td><td>Vous écrivez les dix indicateurs de votre tableau de bord et votre règle de réentraînement.</td></tr>
+    </table></div>
+    <p>À partir de 13h30, l’enseignant appelle chaque étudiant pour un point d’étape individuel d’environ un quart d’heure sur son projet. Pendant ce temps, les autres avancent dans les sections 4.6 à 4.8. La section 4.8 vous dit quoi préparer.</p>
+  </div>
+  <div class="card">
+    <h4>Lisez comment marchent les fenêtres de code</h4>
+    <ul>
+      <li>Vous écrivez dans la fenêtre, puis vous cliquez sur <b>▶ Exécuter</b>. Le résultat s’affiche sous la fenêtre.</li>
+      <li>Quand une ligne contient <code>...</code> suivi de « à écrire », remplacez les trois points par votre code. Le reste de la fenêtre est déjà écrit : lisez-le, ne le changez pas.</li>
+      <li>La page vérifie votre résultat et vous dit ce qui manque. Tant que les trois points sont là, Python affiche une erreur : c’est normal.</li>
+      <li>Les fenêtres partagent leurs variables. Exécutez-les dans l’ordre. Si vous rechargez la page, la page relance d’elle-même les fenêtres précédentes.</li>
+    </ul>
+  </div>
+  <div class="j4-links">
+    <button class="btn ghost" id="j4-connect" type="button">Se connecter au carnet</button>
+    <a class="btn ghost" href="files/jappo_novembre.csv" download>Télécharger les opérations du 1er novembre au 5 décembre (CSV)</a>
+  </div>
+  <div class="section-list" id="sectionList"></div>
+  <div class="foot">
+    <a class="backlink" href="index.html">← Retour au cours</a>
+    <div style="margin-top:10px;"><a href="#" id="resetLink" style="color:var(--grey);">réinitialiser ma progression de la journée 4 sur cet appareil</a></div>
+  </div>
+</section>
+
+<script type="text/python" id="j4setup">
+import os
+from pyodide.http import open_url
+for _nom in ("jappo_transactions.csv", "jappo_novembre.csv"):
+    if not os.path.exists(_nom):
+        with open(_nom, "w") as _f:
+            _f.write(open_url("files/" + _nom).read())
+</script>
+
+<!-- ============================ 4.1 ============================ -->
+<section class="screen" id="s1">
+  <button class="crumb" data-home>← Menu de la journée</button>
+  <div class="sec-head"><div class="kicker">Section 4.1</div><h2>Comparez à la main cinq semaines d’opérations au mois d’octobre</h2></div>
+
+  <div class="card">
+    <span class="label why">Pourquoi cette section</span>
+    <p>Un modèle apprend sur des données d’une période. Celui de Jàppo Pay a appris sur octobre 2026. Il continue de répondre en novembre, mais il ne sait rien de ce qui a changé depuis. Si les clients, les opérations ou les fraudeurs changent, ses réponses peuvent devenir fausses sans qu’aucune erreur technique n’apparaisse : le serveur répond toujours 200, toujours aussi vite.</p>
+    <p>La première chose à faire est donc simple : regarder si les opérations de chaque semaine ressemblent à celles d’octobre. Vous le faites d’abord avec trois chiffres par semaine.</p>
+    <p><b>Les données.</b> Le fichier <code>jappo_transactions.csv</code> contient les 24 000 opérations d’octobre que vous connaissez. Le fichier <code>jappo_novembre.csv</code> contient 28 000 opérations fictives du 1er novembre au 5 décembre 2026, soit 5 600 par semaine, avec les mêmes dix colonnes.</p>
+  </div>
+
+  <div class="card">
+    <span class="label play">Étape 1 · le code est donné</span>
+    <h3>Chargez les deux fichiers et numérotez les semaines</h3>
+    <p>Cliquez sur <b>▶ Exécuter</b> sans rien changer. Le code ajoute une colonne <code>semaine</code> : 1 pour le 1er au 7 novembre, 2 pour le 8 au 14, 3 pour le 15 au 21, 4 pour le 22 au 28, 5 pour le 29 novembre au 5 décembre.</p>
+    <p>Vous devez voir : <code>24000 opérations en octobre, 28000 opérations depuis le 1er novembre</code>, puis un tableau de cinq lignes avec 5 600 opérations par semaine.</p>
+    <div class="codelab" id="e1" data-lang="python" data-ns="j4" data-step="étape 1" data-setup="j4setup">import pandas as pd
+import numpy as np
+
+octobre = pd.read_csv("jappo_transactions.csv", parse_dates=["date_heure"])
+novembre = pd.read_csv("jappo_novembre.csv", parse_dates=["date_heure"])
+
+# Le numéro de la semaine : 1 pour le 1er au 7 novembre, 2 pour le 8 au 14 novembre,
+# 3 pour le 15 au 21, 4 pour le 22 au 28, 5 pour le 29 novembre au 5 décembre.
+novembre["semaine"] = (novembre["date_heure"] - pd.Timestamp("2026-11-01")).dt.days // 7 + 1
+
+print(len(octobre), "opérations en octobre,", len(novembre), "opérations depuis le 1er novembre")
+print(novembre.groupby("semaine")["date_heure"].agg(["min", "max", "count"]).to_string())</div>
+  </div>
+
+  <div class="card">
+    <span class="label play">Étape 2 · à vous</span>
+    <h3>Calculez trois chiffres pour octobre et pour chaque semaine</h3>
+    <p>La fonction <code>decrire()</code> reçoit un groupe d’opérations et rend quatre chiffres : le nombre d’opérations, le montant médian, la part des paiements marchands et la part des opérations faites depuis un nouvel appareil. Le <b>montant médian</b> est le montant qui coupe les opérations en deux moitiés : une moitié est en dessous, l’autre au-dessus.</p>
+    <p>Deux lignes sont à écrire :</p>
+    <ol class="j4-steps">
+      <li><b>La part des nouveaux appareils, en pourcentage.</b> La colonne <code>nouvel_appareil</code> vaut 1 ou 0. Sa moyenne est la part de 1. Prenez modèle sur la ligne juste au-dessus, qui calcule la part des paiements marchands.</li>
+      <li><b>Les opérations de la semaine <code>s</code>.</b> Pour garder seulement les lignes d’une semaine, on écrit <code>novembre[novembre["semaine"] == s]</code>.</li>
+    </ol>
+    <div class="codelab" id="e2" data-lang="python" data-ns="j4" data-step="étape 2" data-check='{"py":"chk2"}'
+      data-hint="Première ligne à écrire : <code>100 * d[&quot;nouvel_appareil&quot;].mean()</code>. Deuxième : <code>decrire(novembre[novembre[&quot;semaine&quot;] == s])</code>."
+      data-ok="Le tableau a six lignes : octobre et les cinq semaines. Lisez-le colonne par colonne avant de continuer.">def decrire(d):
+    """Trois chiffres qui décrivent un groupe d'opérations."""
+    return {
+        "operations": len(d),
+        "montant_median_fcfa": d["montant_fcfa"].median(),
+        "part_marchand_pct": 100 * (d["type_operation"] == "paiement_marchand").mean(),
+        "part_nouvel_appareil_pct": ...,     # à écrire : la part des opérations faites depuis un nouvel appareil, en %
+    }
+
+lignes = {"octobre": decrire(octobre)}
+for s in [1, 2, 3, 4, 5]:
+    lignes["semaine " + str(s)] = decrire(...)      # à écrire : les opérations de la semaine s
+resume = pd.DataFrame(lignes).T.round(1)
+print(resume.to_string())</div>
+  </div>
+
+  <div class="card">
+    <span class="label idea">Lisez votre tableau</span>
+    <p>Répondez aux trois questions avec votre tableau. Chaque réponse est un nombre.</p>
+    <div id="numS1"></div>
+  </div>
+
+  <div class="wb"><label for="w4_constat">Pour chacune des cinq semaines, écrivez en une phrase ce qui a changé par rapport à octobre, avec le chiffre d’octobre et le chiffre de la semaine. Si rien n’a changé dans vos trois chiffres, écrivez-le.</label><textarea id="w4_constat" data-work="w4_constat" data-worklabel="4.1 · Ce qui a changé chaque semaine par rapport à octobre, avec les chiffres" rows="6"></textarea></div>
+  <div class="sec-status" data-sec="s1" data-need="Réussissez l’étape 2, répondez aux trois questions et écrivez votre constat."></div>
+  <div class="nav-foot"><button class="btn ghost" data-home>← Menu</button><button class="btn" data-next="s2">Passez à la section 4.2 →</button></div>
+</section>
+
+<!-- ============================ 4.2 ============================ -->
+<section class="screen" id="s2">
+  <button class="crumb" data-home>← Menu de la journée</button>
+  <div class="sec-head"><div class="kicker">Section 4.2</div><h2>Mesurez l’écart avec un seul nombre par colonne : l’indice de stabilité</h2></div>
+
+  <div class="card">
+    <span class="label why">Pourquoi cette section</span>
+    <p>Vous venez de comparer trois chiffres à l’œil. En production, personne ne relit un tableau chaque matin pour chaque colonne. Il faut un nombre par colonne, calculé par un programme, que l’on compare à un seuil. Quand les opérations reçues ne ressemblent plus à celles de l’entraînement, on parle de <b>dérive des données</b>.</p>
+    <p>L’<b>indice de stabilité de la population</b>, abrégé <b>PSI</b> (Population Stability Index), est l’une des mesures les plus simples. Il compare, valeur par valeur, la part des opérations pendant la période de référence (octobre) et la part pendant la période courante (une semaine).</p>
+  </div>
+
+  <div class="card">
+    <span class="label idea">Le calcul, sur un exemple</span>
+    <p>Prenez la colonne <code>nouvel_appareil</code>. Elle a deux valeurs : 1 (nouvel appareil) et 0 (appareil connu). En octobre, 3,0 % des opérations valent 1. En semaine 3, 28,3 %.</p>
+    <p>Pour chaque valeur, on calcule : (part courante − part de référence) × ln(part courante ÷ part de référence). Le symbole ln est le logarithme naturel, la touche <code>ln</code> d’une calculatrice. Puis on additionne.</p>
+    <div style="overflow-x:auto"><table class="j4-map">
+      <tr><th>Valeur</th><th class="n">Octobre</th><th class="n">Semaine 3</th><th class="n">Différence</th><th class="n">ln du rapport</th><th class="n">Produit</th></tr>
+      <tr><td>1 · nouvel appareil</td><td class="n">0,030</td><td class="n">0,283</td><td class="n">0,253</td><td class="n">ln(0,283 ÷ 0,030) = 2,244</td><td class="n">0,568</td></tr>
+      <tr><td>0 · appareil connu</td><td class="n">0,970</td><td class="n">0,717</td><td class="n">−0,253</td><td class="n">ln(0,717 ÷ 0,970) = −0,302</td><td class="n">0,076</td></tr>
+      <tr><td colspan="5"><b>PSI = somme des produits</b></td><td class="n"><b>0,644</b></td></tr>
+    </table></div>
+    <p>Chaque produit est positif ou nul : quand la part monte, la différence et le logarithme sont positifs ; quand elle baisse, les deux sont négatifs. Le PSI vaut 0 quand les deux périodes ont exactement les mêmes parts, et il grandit avec l’écart.</p>
+    <p><b>Comment le lire.</b> L’usage, venu des banques qui surveillent leurs modèles de crédit, est le suivant : en dessous de 0,1, les deux périodes se ressemblent ; entre 0,1 et 0,25, la colonne est à surveiller ; au-dessus de 0,25, la colonne a nettement changé. Ces seuils sont une habitude de métier. Ils ne viennent d’aucune loi ni d’aucune démonstration, et une équipe peut en choisir d’autres.</p>
+    <div id="numS2"></div>
+  </div>
+
+  <div class="card">
+    <span class="label play">Étape 3 · à vous</span>
+    <h3>Écrivez la formule dans la fonction <code>psi_categories()</code></h3>
+    <p>La fonction est écrite, sauf la formule. <code>p_ref</code> contient les parts en octobre, <code>p_cur</code> les parts de la période courante, dans le même ordre. Ce sont des tableaux numpy : <code>p_cur - p_ref</code> fait la différence valeur par valeur, <code>np.log(...)</code> calcule le logarithme naturel, et <code>.sum()</code> additionne.</p>
+    <p>Vous devez retrouver <code>0.645</code> pour le nouvel appareil en semaine 3 (le tableau ci-dessus donne 0,644 parce que ses parts sont arrondies), et <code>0.0</code> quand octobre est comparé à lui-même.</p>
+    <div class="codelab" id="e3" data-lang="python" data-ns="j4" data-step="étape 3" data-check='{"py":"chk3"}'
+      data-hint="La ligne à écrire : <code>return float(((p_cur - p_ref) * np.log(p_cur / p_ref)).sum())</code>. Attention aux parenthèses : la somme porte sur le produit entier."
+      data-ok="Votre fonction donne le même PSI que le calcul de la page. Elle sert dans l’étape suivante.">def parts(colonne, valeurs):
+    """La part de chaque valeur dans une colonne, dans l'ordre de la liste valeurs."""
+    return np.array([(colonne == v).mean() for v in valeurs])
+
+def psi_categories(reference, courant):
+    valeurs = sorted(set(reference) | set(courant))
+    p_ref = parts(reference, valeurs).clip(min=0.0001)     # une part de 0 est remplacée par 0,0001 : ln(0) n'existe pas
+    p_cur = parts(courant, valeurs).clip(min=0.0001)
+    return float(...)     # à écrire : la somme, sur toutes les valeurs, de (p_cur - p_ref) * np.log(p_cur / p_ref)
+
+s2 = novembre[novembre["semaine"] == 2]
+s3 = novembre[novembre["semaine"] == 3]
+print("PSI du type d'opération, semaine 2 :", round(psi_categories(octobre["type_operation"], s2["type_operation"]), 3))
+print("PSI du nouvel appareil, semaine 3  :", round(psi_categories(octobre["nouvel_appareil"], s3["nouvel_appareil"]), 3))
+print("PSI d'octobre comparé à lui-même   :", round(psi_categories(octobre["type_operation"], octobre["type_operation"]), 3))</div>
+  </div>
+
+  <div class="card">
+    <span class="label play">Étape 4 · le code est donné</span>
+    <h3>Calculez le PSI de sept colonnes pour chacune des cinq semaines</h3>
+    <p>Une colonne de nombres, comme le montant, a des milliers de valeurs différentes. On la découpe donc en dix tranches. Les bornes sont choisies sur octobre pour que chaque tranche contienne un dixième des opérations d’octobre. Puis on compare la part des opérations de la semaine dans chaque tranche, avec la même formule. La fonction <code>psi_nombres()</code> fait ce découpage.</p>
+    <p>Cliquez sur <b>▶ Exécuter</b>. Vous obtenez un tableau de cinq lignes (les semaines) et sept colonnes, puis la liste des colonnes qui atteignent 0,1.</p>
+    <div class="codelab" id="e4" data-lang="python" data-ns="j4" data-step="étape 4">def psi_nombres(reference, courant, tranches=10):
+    """Pour une colonne de nombres : on coupe les valeurs d'octobre en 10 tranches qui contiennent
+    chacune un dixième des opérations, puis on compare la part des opérations dans chaque tranche."""
+    bornes = np.unique(np.quantile(reference, np.linspace(0, 1, tranches + 1)))
+    bornes[0], bornes[-1] = -np.inf, np.inf
+    p_ref = (np.histogram(reference, bornes)[0] / len(reference)).clip(min=0.0001)
+    p_cur = (np.histogram(courant, bornes)[0] / len(courant)).clip(min=0.0001)
+    return float(((p_cur - p_ref) * np.log(p_cur / p_ref)).sum())
+
+CATEGORIES = ["type_operation", "nouveau_beneficiaire", "nouvel_appareil"]
+NOMBRES = ["montant_fcfa", "solde_avant_fcfa", "anciennete_compte_jours", "nb_operations_24h"]
+
+lignes = {}
+for s in [1, 2, 3, 4, 5]:
+    sem = novembre[novembre["semaine"] == s]
+    ligne = {c: psi_categories(octobre[c], sem[c]) for c in CATEGORIES}
+    ligne.update({c: psi_nombres(octobre[c], sem[c]) for c in NOMBRES})
+    lignes["semaine " + str(s)] = ligne
+table_psi = pd.DataFrame(lignes).T.round(3)
+print(table_psi.to_string())
+print()
+print("Colonnes dont le PSI atteint 0,1 :")
+for sem, ligne in table_psi.iterrows():
+    print(" ", sem, ":", [c for c in table_psi.columns if ligne[c] &gt;= 0.1] or "aucune")</div>
+  </div>
+
+  <div class="wb"><label for="w4_psi">Écrivez quelles semaines ont une colonne dont le PSI atteint 0,1, laquelle, et sa valeur. Écrivez ensuite ce que le PSI dit des semaines 4 et 5.</label><textarea id="w4_psi" data-work="w4_psi" data-worklabel="4.2 · Les colonnes dont le PSI atteint 0,1, et ce que le PSI dit des semaines 4 et 5" rows="4"></textarea></div>
+  <div class="sec-status" data-sec="s2" data-need="Faites le calcul à la main, réussissez l’étape 3 et écrivez votre lecture du tableau."></div>
+  <div class="nav-foot"><button class="btn ghost" data-prev="s1">← Section précédente</button><button class="btn" data-next="s3">Passez à la section 4.3 →</button></div>
+</section>
+
+<!-- ============================ 4.3 ============================ -->
+<section class="screen" id="s3">
+  <button class="crumb" data-home>← Menu de la journée</button>
+  <div class="sec-head"><div class="kicker">Section 4.3</div><h2>Comptez ce que le modèle a bloqué chaque semaine</h2></div>
+
+  <div class="card">
+    <span class="label why">Pourquoi cette section</span>
+    <p>Le PSI dit que des données ont changé. Il ne dit pas si ce changement gêne le modèle. Deux colonnes ont bougé, en semaine 2 et en semaine 3 : vous allez voir que l’une n’a aucun effet et que l’autre fait bloquer des centaines de clients honnêtes.</p>
+    <p>Pour le voir, il suffit de compter les opérations que le modèle bloque. Ce nombre a un grand avantage : il est connu <b>le jour même</b>. Il n’y a pas besoin de savoir quelles opérations étaient vraiment des fraudes.</p>
+  </div>
+
+  <div class="card">
+    <span class="label play">Étape 5 · le code est donné</span>
+    <h3>Entraînez le modèle en service, celui d’octobre</h3>
+    <p>C’est la solution de référence de la journée 1 : la fonction <code>preparer()</code> avec ses neuf variables, et une forêt de 100 arbres de décision. Pour simplifier, elle est entraînée ici sur tout le mois d’octobre. Le modèle <b>bloque</b> une opération quand la probabilité de fraude qu’il calcule atteint le seuil de 0,4.</p>
+    <p>Cliquez sur <b>▶ Exécuter</b>. L’entraînement prend quelques secondes. Vous devez voir : <code>Modèle entraîné sur les 24000 opérations d'octobre. Seuil de blocage : 0.4</code>.</p>
+    <div class="codelab" id="e5" data-lang="python" data-ns="j4" data-step="étape 5">from sklearn.ensemble import RandomForestClassifier
+
+def preparer(d):
+    d = d.copy()
+    d["date_heure"] = pd.to_datetime(d["date_heure"])
+    X = pd.DataFrame(index=d.index)
+    X["montant_fcfa"] = d["montant_fcfa"]
+    X["nouvel_appareil"] = d["nouvel_appareil"]
+    X["nouveau_beneficiaire"] = d["nouveau_beneficiaire"]
+    X["nb_operations_24h"] = d["nb_operations_24h"]
+    X["anciennete_compte_jours"] = d["anciennete_compte_jours"]
+    X["nuit"] = (d["date_heure"].dt.hour &lt; 6).astype(int)
+    X["part_du_solde"] = (d["montant_fcfa"] / d["solde_avant_fcfa"].clip(lower=1)).clip(upper=5)
+    X["est_envoi"] = (d["type_operation"] == "envoi").astype(int)
+    X["est_retrait"] = (d["type_operation"] == "retrait").astype(int)
+    return X
+
+SEUIL = 0.4      # le modèle bloque une opération quand sa probabilité de fraude atteint 0,4
+
+modele = RandomForestClassifier(n_estimators=100, min_samples_leaf=5, class_weight="balanced", random_state=0)
+modele.fit(preparer(octobre), octobre["fraude"])
+print("Modèle entraîné sur les", len(octobre), "opérations d'octobre. Seuil de blocage :", SEUIL)</div>
+  </div>
+
+  <div class="card">
+    <span class="label play">Étape 6 · à vous</span>
+    <h3>Comptez les opérations bloquées, semaine par semaine</h3>
+    <p>La première ligne calcule la probabilité de fraude de chacune des 28 000 opérations. Une ligne est à écrire : la colonne <code>bloquee</code> doit valoir <code>True</code> quand la probabilité atteint le seuil, et <code>False</code> sinon. En Python, « atteint » s’écrit <code>&gt;=</code>.</p>
+    <p>Le tableau <code>suivi</code> donne ensuite, pour chaque semaine, le nombre d’opérations, le nombre d’opérations bloquées et leur part en pourcentage.</p>
+    <div class="codelab" id="e6" data-lang="python" data-ns="j4" data-step="étape 6" data-check='{"py":"chk6"}'
+      data-hint="La ligne à écrire : <code>novembre[&quot;bloquee&quot;] = novembre[&quot;proba&quot;] &gt;= SEUIL</code>."
+      data-ok="Une semaine sort nettement du lot. Vos nombres peuvent différer de quelques unités de ceux de votre voisin : la forêt n’arrondit pas exactement de la même façon sur toutes les machines."># La probabilité de fraude que le modèle donne à chaque opération depuis le 1er novembre
+novembre["proba"] = modele.predict_proba(preparer(novembre))[:, 1]
+novembre["bloquee"] = ...          # à écrire : True quand la probabilité atteint SEUIL, False sinon
+
+suivi = novembre.groupby("semaine").agg(operations=("bloquee", "size"), bloquees=("bloquee", "sum"))
+suivi["part_bloquee_pct"] = (100 * suivi["bloquees"] / suivi["operations"]).round(2)
+print(suivi.to_string())</div>
+  </div>
+
+  <div class="card">
+    <span class="label idea">Ce que vous venez de voir porte un nom</span>
+    <p>Sur l’ordinateur de référence, le modèle bloque environ 100 opérations par semaine, soit moins de 2 %. En semaine 3, il en bloque environ 600, soit près de 11 %.</p>
+    <ul>
+      <li><b>Semaine 2 : une dérive des données sans effet.</b> La part des paiements marchands est passée de 30 % à 45 %, et le PSI du type d’opération a atteint 0,108. Le modèle bloque plutôt moins d’opérations. Jàppo Pay a signé avec une chaîne de magasins : c’est une bonne nouvelle commerciale, et le modèle la supporte.</li>
+      <li><b>Semaine 3 : une dérive des données qui fait des dégâts.</b> Le 15 novembre, une mise à jour de l’application a obligé une partie des clients à se reconnecter. Leur téléphone a été compté comme un nouvel appareil. Or « nouvel appareil » est le signe de fraude le plus fort que le modèle a appris en octobre. Il bloque donc des clients honnêtes.</li>
+    </ul>
+    <p>Retenez la différence : une alerte de dérive dit « regardez », elle ne dit pas « le modèle se trompe ». Il faut une deuxième mesure, ici la part des opérations bloquées, pour savoir si le changement a un effet.</p>
+  </div>
+
+  <div class="wb"><label for="w4_bloque">Écrivez combien d’opérations votre modèle bloque en semaine 1 et en semaine 3, la cause que vous donnez à l’écart, et ce que Jàppo Pay doit faire le jour même pour les clients concernés.</label><textarea id="w4_bloque" data-work="w4_bloque" data-worklabel="4.3 · Opérations bloquées en semaine 1 et 3, la cause, et quoi faire le jour même" rows="4"></textarea></div>
+  <div class="sec-status" data-sec="s3" data-need="Réussissez l’étape 6 et écrivez votre réponse."></div>
+  <div class="nav-foot"><button class="btn ghost" data-prev="s2">← Section précédente</button><button class="btn" data-next="s4">Passez à la section 4.4 →</button></div>
+</section>
+
+<!-- ============================ 4.4 ============================ -->
+<section class="screen" id="s4">
+  <button class="crumb" data-home>← Menu de la journée</button>
+  <div class="sec-head"><div class="kicker">Section 4.4</div><h2>Quand la vérité arrive, comptez les fraudes que le modèle a manquées</h2></div>
+
+  <div class="card">
+    <span class="label why">Pourquoi cette section</span>
+    <p>Jusqu’ici, vous n’avez pas utilisé la colonne <code>fraude</code>. C’est voulu : en production, cette colonne n’existe pas le jour de l’opération. On apprend qu’une opération était une fraude quand le client s’en plaint, souvent plusieurs jours après. Cette réponse vraie, connue après coup, s’appelle l’<b>étiquette</b>. Le temps entre l’opération et son étiquette s’appelle le <b>délai des étiquettes</b>. Dans cet atelier, nous supposons que ce délai est de 7 jours.</p>
+    <p>Conséquence : la qualité réelle du modèle pendant la semaine 4 n’est mesurable qu’à la fin de la semaine 5. Vous faites maintenant cette mesure, avec les étiquettes des cinq semaines.</p>
+  </div>
+
+  <div class="card">
+    <span class="label play">Étape 7 · à vous</span>
+    <h3>Comptez, par semaine, les fraudes bloquées, les fraudes manquées et les clients honnêtes bloqués</h3>
+    <p>Dans la fonction <code>bilan()</code>, <code>fraudes</code> vaut <code>True</code> pour les opérations qui étaient vraiment des fraudes, et <code>d["bloquee"]</code> vaut <code>True</code> pour celles que le modèle a bloquées. Trois signes suffisent : <code>&amp;</code> veut dire « et », <code>~</code> veut dire « pas ». La ligne déjà écrite compte les fraudes bloquées : <code>d["bloquee"] &amp; fraudes</code>, « bloquée et fraude ».</p>
+    <p>Deux lignes sont à écrire, sur ce modèle :</p>
+    <ol class="j4-steps">
+      <li><b>Les fraudes manquées</b> : pas bloquée, et fraude.</li>
+      <li><b>Les clients honnêtes bloqués</b> : bloquée, et pas fraude.</li>
+    </ol>
+    <p>Le tableau ajoute le <b>rappel</b> : la part des fraudes que le modèle a bloquées, en pourcentage. Un rappel de 20 % veut dire que le modèle arrête une fraude sur cinq.</p>
+    <div class="codelab" id="e7" data-lang="python" data-ns="j4" data-step="étape 7" data-check='{"py":"chk7"}'
+      data-hint="Fraudes manquées : <code>int((~d[&quot;bloquee&quot;] &amp; fraudes).sum())</code>. Honnêtes bloqués : <code>int((d[&quot;bloquee&quot;] &amp; ~fraudes).sum())</code>."
+      data-ok="Comparez la colonne rappel_pct des semaines 1 et 2 à celle des semaines 4 et 5.">def bilan(d):
+    fraudes = d["fraude"] == 1
+    return pd.Series({
+        "fraudes": int(fraudes.sum()),
+        "fraudes_bloquees": int((d["bloquee"] &amp; fraudes).sum()),
+        "fraudes_manquees": ...,        # à écrire : les fraudes que le modèle n'a pas bloquées
+        "honnetes_bloques": ...,        # à écrire : les opérations honnêtes que le modèle a bloquées
+    })
+
+verite = pd.DataFrame({s: bilan(novembre[novembre["semaine"] == s]) for s in [1, 2, 3, 4, 5]}).T
+verite.index.name = "semaine"
+verite["rappel_pct"] = (100 * verite["fraudes_bloquees"] / verite["fraudes"]).round(1)
+print(verite.to_string())</div>
+  </div>
+
+  <div class="card">
+    <span class="label play">Étape 8 · le code est donné</span>
+    <h3>Regardez à quoi ressemblent les fraudes manquées de la semaine 4</h3>
+    <p>En semaines 4 et 5, le nombre de fraudes a plus que doublé et le rappel s’est effondré. Pourtant, le PSI de ces deux semaines est proche de 0 sur toutes les colonnes, et le modèle bloque le même nombre d’opérations qu’en semaine 1. Ce code compare les fraudes manquées de la semaine 1 et de la semaine 4, puis décrit les paiements marchands frauduleux de la semaine 4.</p>
+    <div class="codelab" id="e8" data-lang="python" data-ns="j4" data-step="étape 8">def manquees(d):
+    """Les fraudes que le modèle a laissé passer."""
+    return d[(d["fraude"] == 1) &amp; (~d["bloquee"])]
+
+s1 = novembre[novembre["semaine"] == 1]
+s4 = novembre[novembre["semaine"] == 4]
+
+print("Fraudes manquées, par type d'opération")
+print(pd.DataFrame({"semaine 1": manquees(s1)["type_operation"].value_counts(),
+                    "semaine 4": manquees(s4)["type_operation"].value_counts()}).fillna(0).astype(int).to_string())
+
+marchand = manquees(s4)[manquees(s4)["type_operation"] == "paiement_marchand"]
+print()
+print("Les", len(marchand), "paiements marchands frauduleux manqués en semaine 4 :")
+print("  montant compris entre 4 000 et 6 000 FCFA :", int(marchand["montant_fcfa"].between(4000, 6000).sum()), "sur", len(marchand))
+print("  opérations du client en 24 heures         :", marchand["nb_operations_24h"].min(), "à", marchand["nb_operations_24h"].max())
+print("  faits depuis un nouvel appareil           :", int(marchand["nouvel_appareil"].sum()))
+print("  heure de la journée                       :", marchand["date_heure"].dt.hour.min(), "h à", marchand["date_heure"].dt.hour.max(), "h")</div>
+  </div>
+
+  <div class="card">
+    <span class="label idea">Ce que vous venez de voir porte un nom</span>
+    <p>En octobre, un paiement marchand de 5 000 FCFA, fait de jour depuis un appareil connu, n’était presque jamais une fraude. À partir du 22 novembre, des fraudeurs collent de faux codes QR chez des commerçants : le client croit payer le magasin et paie le fraudeur. Les opérations <b>ressemblent</b> exactement à celles d’octobre. Ce qui a changé, c’est le lien entre une opération et la réponse « fraude ou non ».</p>
+    <ul>
+      <li><b>Dérive des données</b> : les opérations reçues changent (semaines 2 et 3). On la mesure tout de suite, sans étiquette, avec le PSI.</li>
+      <li><b>Dérive de concept</b> : les opérations se ressemblent, mais ce qu’elles signifient a changé (semaines 4 et 5). Aucune mesure des entrées ne la montre. Seules les étiquettes la montrent, donc avec le délai des étiquettes.</li>
+    </ul>
+    <p>La semaine 3 est entre les deux : la part des nouveaux appareils a changé (dérive des données), et un nouvel appareil ne signale plus autant une fraude qu’en octobre (le sens du signe a changé).</p>
+  </div>
+
+  <div class="card">
+    <span class="label idea">La boucle de rétroaction : le modèle choisit lui-même les étiquettes qu’il recevra</span>
+    <p>Une opération bloquée n’a jamais lieu. Le client ne peut donc pas se plaindre d’une fraude, et personne ne saura si elle en était une. Les étiquettes n’arrivent que pour les opérations que le modèle a <b>laissé passer</b>. Si l’on réentraîne le modèle seulement sur ces opérations-là, il apprend sur des données que sa propre décision a triées. On appelle cela une <b>boucle de rétroaction</b>.</p>
+    <p>Faites le calcul avec les chiffres de la semaine 1 sur l’ordinateur de référence : 5 600 opérations, dont 64 fraudes ; le modèle bloque 102 opérations, dont 14 fraudes.</p>
+    <div id="numS4"></div>
+    <p>Les équipes limitent ce biais de deux façons : elles laissent passer au hasard une petite part des opérations que le modèle voulait bloquer, pour en connaître la vérité ; ou elles font vérifier les opérations bloquées par une personne, qui leur donne une étiquette.</p>
+  </div>
+
+  <div class="wb"><label for="w4_concept">Écrivez le rappel de votre modèle en semaine 1 et en semaine 4. Décrivez la nouvelle fraude avec les chiffres de l’étape 8 (type d’opération, montant, appareil, heure). Dites quelle date est la première où Jàppo Pay peut mesurer cette chute, avec un délai des étiquettes de 7 jours.</label><textarea id="w4_concept" data-work="w4_concept" data-worklabel="4.4 · Le rappel en semaine 1 et 4, la nouvelle fraude, la première date où la chute est mesurable" rows="5"></textarea></div>
+  <div class="sec-status" data-sec="s4" data-need="Réussissez l’étape 7, faites les deux calculs et écrivez votre réponse."></div>
+  <div class="nav-foot"><button class="btn ghost" data-prev="s3">← Section précédente</button><button class="btn" data-next="s5">Passez à la section 4.5 →</button></div>
+</section>
+
+<!-- ============================ 4.5 ============================ -->
+<section class="screen" id="s5">
+  <button class="crumb" data-home>← Menu de la journée</button>
+  <div class="sec-head"><div class="kicker">Section 4.5</div><h2>Produisez le même rapport de dérive avec Evidently, dans votre codespace</h2></div>
+
+  <div class="card">
+    <span class="label why">Pourquoi cette section</span>
+    <p>Vous avez écrit le PSI vous-même pour comprendre ce qu’il mesure. Dans une équipe, on ne réécrit pas ces calculs : on utilise une bibliothèque qui les fait pour toutes les colonnes et qui produit un rapport lisible par quelqu’un qui ne programme pas. <b>Evidently</b> est une bibliothèque Python libre et gratuite faite pour cela. Vous lui donnez les données de référence et les données courantes ; elle rend un rapport sous la forme d’une page web.</p>
+    <p>Cette section se fait dans un <b>codespace</b> : un ordinateur dans le navigateur, fourni par GitHub, avec un terminal. Un <b>terminal</b> est une fenêtre où vous tapez des commandes, une par ligne, en validant avec la touche Entrée.</p>
+  </div>
+
+  <div class="card">
+    <span class="label play">Étape 9 · dans le codespace</span>
+    <h3>Suivez les six actions dans l’ordre</h3>
+    <ol class="j4-steps">
+      <li><b>Ouvrez le codespace.</b> Allez sur <code>github.com</code>, ouvrez votre dépôt de la journée 2, cliquez sur le bouton vert <b>Code</b>, puis sur l’onglet <b>Codespaces</b>. Si un codespace existe déjà dans la liste, cliquez sur son nom. Sinon, cliquez sur <b>Create codespace on main</b> et attendez environ une minute. Si vous n’avez pas de dépôt, créez-en un sur <code>github.com/new</code> en cochant <b>Add a README file</b>, puis faites la même chose.</li>
+      <li><b>Ouvrez un terminal.</b> Dans le menu en haut à gauche (les trois traits), choisissez <b>Terminal</b>, puis <b>New Terminal</b>. Un panneau s’ouvre en bas, avec une ligne qui se termine par <code>$</code>.</li>
+      <li><b>Créez un dossier de travail et téléchargez trois fichiers.</b> Copiez ce bloc en entier, collez-le dans le terminal et validez avec Entrée. La première ligne dit à Git d’ignorer le dossier : les deux fichiers de données et le rapport sont lourds et ne doivent pas partir dans votre dépôt.
+<pre><code>echo "derive/" &gt;&gt; .gitignore
+mkdir -p derive &amp;&amp; cd derive
+curl -LO https://janerikmeidell.com/UMEF/ia-production/files/derive/rapport_derive.py
+curl -LO https://janerikmeidell.com/UMEF/ia-production/files/jappo_transactions.csv
+curl -LO https://janerikmeidell.com/UMEF/ia-production/files/jappo_novembre.csv
+ls</code></pre>
+      La dernière commande, <code>ls</code>, affiche le contenu du dossier. Vous devez voir trois noms : <code>jappo_novembre.csv</code>, <code>jappo_transactions.csv</code> et <code>rapport_derive.py</code>.</li>
+      <li><b>Installez Evidently.</b> L’installation prend une à deux minutes et affiche beaucoup de lignes. Elle est finie quand la ligne qui se termine par <code>$</code> revient.
+<pre><code>python -m pip install evidently==0.7.23</code></pre></li>
+      <li><b>Produisez le rapport de la semaine 3.</b>
+<pre><code>python rapport_derive.py 3</code></pre>
+      Le terminal doit afficher ceci :
+<pre><code>Semaine 3 : 5600 opérations comparées aux 24000 opérations d'octobre.
+Colonne                      PSI     Lecture (seuil 0,1)
+montant_fcfa                 0.002     stable
+solde_avant_fcfa             0.009     stable
+anciennete_compte_jours      0.004     stable
+nb_operations_24h            0.006     stable
+type_operation               0.000     stable
+nouveau_beneficiaire         0.000     stable
+nouvel_appareil              0.645     DÉRIVE
+Rapport écrit dans rapport_semaine_3.html.</code></pre></li>
+      <li><b>Ouvrez le rapport.</b> Dans la colonne de gauche du codespace (l’explorateur de fichiers), ouvrez le dossier <code>derive</code>. Faites un clic droit sur <code>rapport_semaine_3.html</code>, choisissez <b>Download</b>, puis ouvrez le fichier téléchargé par un double-clic : il s’ouvre dans votre navigateur. En haut, le rapport donne le nombre de colonnes en dérive. En dessous, il y a une ligne par colonne : cliquez sur une ligne pour voir les deux distributions, octobre et la semaine 3, l’une sur l’autre.</li>
+    </ol>
+    <p>Refaites les actions 5 et 6 pour la semaine 2, puis pour la semaine 4, en changeant le chiffre à la fin de la commande : <code>python rapport_derive.py 2</code>, puis <code>python rapport_derive.py 4</code>.</p>
+    <p><b>Comparez avec votre tableau de l’étape 4.</b> Pour les trois colonnes à quelques valeurs (<code>type_operation</code>, <code>nouveau_beneficiaire</code>, <code>nouvel_appareil</code>), Evidently donne le même PSI que vous. Pour les colonnes de nombres, ses valeurs diffèrent un peu des vôtres, parce qu’Evidently ne découpe pas les tranches de la même façon. La conclusion est la même.</p>
+    <details>
+      <summary>Si quelque chose ne marche pas</summary>
+      <div style="overflow-x:auto"><table class="j4-map">
+        <tr><th>Ce que vous voyez</th><th>Ce que vous faites</th></tr>
+        <tr><td><code>No such file or directory</code> quand vous lancez le rapport</td><td>Vous n’êtes pas dans le dossier <code>derive</code>. Tapez <code>cd derive</code>, puis <code>ls</code> pour vérifier que les trois fichiers sont là.</td></tr>
+        <tr><td><code>ModuleNotFoundError: No module named 'evidently'</code></td><td>L’installation n’a pas été faite dans ce terminal. Relancez la commande de l’action 4, puis celle de l’action 5.</td></tr>
+        <tr><td><code>Donnez le numéro de la semaine, de 1 à 5</code></td><td>Il manque le chiffre à la fin de la commande. Tapez <code>python rapport_derive.py 3</code>.</td></tr>
+        <tr><td>L’installation se termine par des lignes rouges et le mot <code>error</code></td><td>Ne restez pas bloqué : ouvrez <a href="files/derive/rapport_semaine_3.html" target="_blank" rel="noopener">le rapport de la semaine 3 déjà produit</a> et continuez. Écrivez dans votre carnet que vous avez lu ce rapport-là.</td></tr>
+      </table></div>
+    </details>
+  </div>
+
+  <div class="wb"><label for="w4_evidently">Pour les semaines 2, 3 et 4, écrivez quelles colonnes Evidently marque « DÉRIVE » et avec quel PSI. Dites ensuite ce que le rapport de la semaine 4 aurait fait croire à quelqu’un qui ne regarde que lui.</label><textarea id="w4_evidently" data-work="w4_evidently" data-worklabel="4.5 · Les colonnes en dérive selon Evidently, semaines 2, 3 et 4, et ce que le rapport de la semaine 4 fait croire" rows="4"></textarea></div>
+  <div class="sec-status" data-sec="s5" data-need="Écrivez ce que disent les trois rapports."></div>
+  <div class="nav-foot"><button class="btn ghost" data-prev="s4">← Section précédente</button><button class="btn" data-next="s6">Passez à la section 4.6 →</button></div>
+</section>
+
+<!-- ============================ 4.6 ============================ -->
+<section class="screen" id="s6">
+  <button class="crumb" data-home>← Menu de la journée</button>
+  <div class="sec-head"><div class="kicker">Section 4.6</div><h2>Fixez un objectif de niveau de service et les alertes de Jàppo Pay</h2></div>
+
+  <div class="card">
+    <span class="label why">Pourquoi cette section</span>
+    <p>Vous avez maintenant plusieurs mesures : le taux d’erreurs et le temps de réponse de la journée 3, le PSI, la part des opérations bloquées, le rappel. Une mesure ne sert à rien si personne ne sait à partir de quelle valeur il faut agir, ni qui doit agir. Cette section transforme les mesures en engagements et en alertes.</p>
+  </div>
+
+  <div class="card">
+    <span class="label idea">Trois mots, dans l’ordre</span>
+    <ul>
+      <li>Un <b>indicateur de niveau de service</b> est une mesure de ce que l’utilisateur reçoit. Exemple : la part des appels auxquels le service répond sans erreur du serveur. En anglais : SLI, service level indicator.</li>
+      <li>Un <b>objectif de niveau de service</b> est la valeur que l’équipe s’engage à tenir pour cet indicateur, sur une période donnée. Exemple : 99,9 % des appels sans erreur du serveur, sur 30 jours. En anglais : SLO, service level objective.</li>
+      <li>Le <b>budget d’erreur</b> est ce que l’objectif autorise à rater. Avec 99,9 %, le budget est de 0,1 % des appels. Tant qu’il reste du budget, l’équipe peut déployer des changements. Quand il est dépensé, elle arrête les changements et répare.</li>
+    </ul>
+    <p>Un objectif de 100 % n’existe pas : il interdirait toute mise à jour et coûterait sans limite. Le bon objectif est celui que l’utilisateur remarque s’il n’est pas tenu.</p>
+    <p>Faites les trois calculs. Jàppo Pay reçoit 54 millions d’appels par mois (le chiffre de la journée 2) et 50 appels par seconde à l’heure de pointe.</p>
+    <div id="numS6"></div>
+  </div>
+
+  <div class="card">
+    <span class="label idea">Le plan d’alertes de Jàppo Pay, à compléter</span>
+    <p>Une <b>alerte</b> est un message envoyé à une personne quand une mesure dépasse un seuil pendant une certaine durée, appelée <b>fenêtre</b>. Une bonne alerte dit quoi faire. Une alerte qui sonne souvent pour rien finit par être ignorée : c’est ce que la semaine 2 aurait produit avec un seuil de PSI à 0,1.</p>
+    <div style="overflow-x:auto"><table class="j4-map">
+      <tr><th>Mesure</th><th>Connue quand</th><th>Seuil d’alerte</th><th>Fenêtre</th><th>Qui est prévenu</th><th>Première action</th></tr>
+      <tr><td>Part des réponses en erreur du serveur (codes 500 à 599)</td><td>Tout de suite</td><td>10 % (journée 3)</td><td>Les 40 derniers appels</td><td>L’ingénieur d’astreinte</td><td>Lire le journal du service, revenir à la révision précédente</td></tr>
+      <tr><td>Temps de réponse p95 : la durée que 95 % des appels ne dépassent pas</td><td>Tout de suite</td><td>250 ms (journée 3)</td><td>Les 40 derniers appels</td><td>L’ingénieur d’astreinte</td><td>Regarder la charge et la mémoire du serveur</td></tr>
+      <tr><td>PSI de chaque colonne d’entrée</td><td>Chaque jour</td><td>0,25</td><td>Les 7 derniers jours, comparés à octobre</td><td>L’équipe données</td><td>Chercher la cause dans l’entreprise : une offre, une mise à jour, une panne d’un fournisseur de données</td></tr>
+      <tr><td>Part des opérations bloquées</td><td>Tout de suite</td><td><b>à vous</b></td><td><b>à vous</b></td><td><b>à vous</b></td><td><b>à vous</b></td></tr>
+      <tr><td>Rappel : part des fraudes bloquées</td><td>7 jours après, quand les étiquettes arrivent</td><td><b>à vous</b></td><td><b>à vous</b></td><td><b>à vous</b></td><td><b>à vous</b></td></tr>
+    </table></div>
+    <p>Pour choisir vos seuils, relisez vos tableaux des étapes 6 et 7. Un seuil doit être au-dessus des valeurs d’une semaine normale (semaines 1 et 2) et en dessous de celles d’une semaine à problème. Pour la fenêtre, pensez au nombre d’opérations : avec 800 opérations par jour et 1,3 % de fraudes, une journée contient une dizaine de fraudes seulement, et le rappel d’une seule journée change beaucoup par hasard.</p>
+  </div>
+
+  <div class="wb"><label for="w4_alertes">Complétez les deux lignes « à vous ». Pour la part des opérations bloquées, puis pour le rappel, écrivez le seuil, la fenêtre, la personne prévenue et la première action. Justifiez chaque seuil avec deux chiffres de vos tableaux.</label><textarea id="w4_alertes" data-work="w4_alertes" data-worklabel="4.6 · Les deux alertes : part des opérations bloquées et rappel (seuil, fenêtre, personne prévenue, première action)" rows="6"></textarea></div>
+  <div class="sec-status" data-sec="s6" data-need="Faites les trois calculs et complétez les deux alertes."></div>
+  <div class="nav-foot"><button class="btn ghost" data-prev="s5">← Section précédente</button><button class="btn" data-next="s7">Passez à la section 4.7 →</button></div>
+</section>
+
+<!-- ============================ 4.7 ============================ -->
+<section class="screen" id="s7">
+  <button class="crumb" data-home>← Menu de la journée</button>
+  <div class="sec-head"><div class="kicker">Section 4.7</div><h2>Comparez quatre façons de réentraîner le modèle et écrivez la règle de Jàppo Pay</h2></div>
+
+  <div class="card">
+    <span class="label why">Pourquoi cette section</span>
+    <p>Le modèle d’octobre manque la nouvelle fraude. La réponse habituelle est de le <b>réentraîner</b> : refaire l’entraînement avec des données plus récentes, enregistrer un nouvel artefact avec un nouveau numéro de version, puis le promouvoir dans le registre, comme à la journée 2. Il reste trois décisions : <b>quand</b> réentraîner, <b>sur quelles données</b>, et <b>comment vérifier</b> que le nouveau modèle est meilleur avant de le mettre en service.</p>
+    <p>Vous allez comparer quatre modèles sur la même semaine : la semaine 5, du 29 novembre au 5 décembre, qu’aucun des quatre n’a vue pendant son entraînement. Comparer des modèles sur les mêmes données jamais vues est la seule comparaison honnête.</p>
+    <div style="overflow-x:auto"><table class="j4-map">
+      <tr><th>Modèle</th><th>Données d’entraînement</th><th>À quoi il correspond</th></tr>
+      <tr><td>A</td><td>Octobre seul</td><td>Le modèle en service : on ne réentraîne pas.</td></tr>
+      <tr><td>B</td><td>Octobre + semaines 1 à 3</td><td>Un réentraînement à date fixe, le 29 novembre. Avec un délai des étiquettes de 7 jours, les étiquettes de la semaine 4 ne sont pas encore arrivées ce jour-là.</td></tr>
+      <tr><td>C</td><td>Octobre + semaines 1 à 4</td><td>Un réentraînement une semaine plus tard, sur tout l’historique, étiquettes de la semaine 4 comprises.</td></tr>
+      <tr><td>D</td><td>La semaine 4 seule</td><td>Un réentraînement sur une fenêtre récente : seulement les données qui ressemblent à la situation actuelle.</td></tr>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <span class="label play">Étape 10 · à vous</span>
+    <h3>Entraînez les quatre modèles et lisez le tableau</h3>
+    <p>La fonction <code>essayer(nom, donnees)</code> est écrite : elle entraîne une forêt neuve sur les données reçues, puis compte sur la semaine 5 les fraudes bloquées et les clients honnêtes bloqués, au même seuil de 0,4. Les lignes A et B sont écrites. <code>pd.concat([...])</code> met plusieurs tableaux bout à bout.</p>
+    <p>Deux lignes sont à écrire : les données du modèle C et celles du modèle D. L’exécution entraîne quatre forêts et prend une vingtaine de secondes.</p>
+    <div class="codelab" id="e9" data-lang="python" data-ns="j4" data-step="étape 10" data-check='{"py":"chk9"}'
+      data-hint="Modèle C : <code>pd.concat([octobre, novembre[novembre[&quot;semaine&quot;] &lt;= 4]])</code>. Modèle D : <code>novembre[novembre[&quot;semaine&quot;] == 4]</code>."
+      data-ok="Les quatre modèles sont jugés sur la même semaine. Lisez les deux dernières colonnes ensemble : un modèle qui bloque plus de fraudes peut aussi bloquer plus de clients honnêtes.">s5 = novembre[novembre["semaine"] == 5]
+resultats = {}
+
+def essayer(nom, donnees):
+    """Entraîne un modèle neuf sur donnees, puis le juge sur la semaine 5, qu'aucun des modèles n'a vue."""
+    m = RandomForestClassifier(n_estimators=100, min_samples_leaf=5, class_weight="balanced", random_state=0)
+    m.fit(preparer(donnees), donnees["fraude"])
+    bloque = m.predict_proba(preparer(s5))[:, 1] &gt;= SEUIL
+    fraudes = s5["fraude"] == 1
+    resultats[nom] = {"operations_entrainement": len(donnees),
+                      "fraudes_semaine_5": int(fraudes.sum()),
+                      "fraudes_bloquees": int((bloque &amp; fraudes).sum()),
+                      "honnetes_bloques": int((bloque &amp; ~fraudes).sum())}
+
+essayer("A · octobre seul", octobre)
+essayer("B · octobre + semaines 1 à 3", pd.concat([octobre, novembre[novembre["semaine"] &lt;= 3]]))
+essayer("C · octobre + semaines 1 à 4", ...)      # à écrire, sur le modèle de la ligne B
+essayer("D · semaine 4 seule", ...)               # à écrire : seulement les opérations de la semaine 4
+print(pd.DataFrame(resultats).T.to_string())</div>
+  </div>
+
+  <div class="card">
+    <span class="label idea">Lisez le tableau avant de décider</span>
+    <p>Sur l’ordinateur de référence, la semaine 5 contient 167 fraudes. Vos nombres peuvent différer de quelques unités.</p>
+    <div style="overflow-x:auto"><table class="j4-map">
+      <tr><th>Modèle</th><th class="n">Opérations d’entraînement</th><th class="n">Fraudes bloquées sur 167</th><th class="n">Clients honnêtes bloqués</th></tr>
+      <tr><td>A · octobre seul</td><td class="n">24 000</td><td class="n">9</td><td class="n">80</td></tr>
+      <tr><td>B · octobre + semaines 1 à 3</td><td class="n">40 800</td><td class="n">9</td><td class="n">52</td></tr>
+      <tr><td>C · octobre + semaines 1 à 4</td><td class="n">46 400</td><td class="n">21</td><td class="n">58</td></tr>
+      <tr><td>D · semaine 4 seule</td><td class="n">5 600</td><td class="n">94</td><td class="n">236</td></tr>
+    </table></div>
+    <ul>
+      <li><b>B ne fait pas mieux que A.</b> Réentraîner à date fixe ne sert à rien si les étiquettes de la nouvelle fraude ne sont pas encore arrivées. Le délai des étiquettes fixe la vitesse à laquelle une équipe peut réagir.</li>
+      <li><b>C fait un peu mieux.</b> La nouvelle fraude n’existe que dans une semaine sur les neuf environ que contient l’historique. Elle est noyée dans les données anciennes.</li>
+      <li><b>D bloque dix fois plus de fraudes que A, et trois fois plus de clients honnêtes.</b> Il a appris la nouvelle fraude, mais sur 5 600 opérations seulement, et il a oublié une partie de ce qu’octobre enseignait. Ce n’est pas « le meilleur modèle » : c’est un autre compromis, que Jàppo Pay doit choisir en comparant ce que coûte une fraude manquée et ce que coûte un client honnête bloqué.</li>
+    </ul>
+    <p><b>Les mots du métier.</b> Un réentraînement <b>périodique</b> a lieu à date fixe, par exemple chaque mois. Un réentraînement <b>déclenché</b> a lieu quand une alerte se déclenche, par exemple quand le rappel passe sous un seuil. Une <b>fenêtre glissante</b> garde seulement les données les plus récentes. Le modèle en service s’appelle le <b>champion</b>, le candidat le <b>challenger</b> : on ne promeut le challenger que s’il fait mieux que le champion sur les mêmes données jamais vues. On peut aussi faire tourner le challenger « dans l’ombre » : il reçoit les mêmes opérations que le champion et ses réponses sont enregistrées sans être appliquées.</p>
+  </div>
+
+  <div class="wb"><label for="w4_politique">Écrivez la règle de réentraînement de Jàppo Pay en quatre phrases. Une : ce qui déclenche un réentraînement (une date, une alerte, ou les deux). Deux : sur quelles données, et pourquoi. Trois : le test que le nouveau modèle doit réussir avant sa promotion, avec les chiffres de votre tableau. Quatre : qui décide de la promotion.</label><textarea id="w4_politique" data-work="w4_politique" data-worklabel="4.7 · La règle de réentraînement de Jàppo Pay : déclencheur, données, test avant promotion, qui décide" rows="6"></textarea></div>
+  <div class="sec-status" data-sec="s7" data-need="Réussissez l’étape 10 et écrivez la règle de réentraînement."></div>
+  <div class="nav-foot"><button class="btn ghost" data-prev="s6">← Section précédente</button><button class="btn" data-next="s8">Passez à la section 4.8 →</button></div>
+</section>
+
+<!-- ============================ 4.8 ============================ -->
+<section class="screen" id="s8">
+  <button class="crumb" data-home>← Menu de la journée</button>
+  <div class="sec-head"><div class="kicker">Section 4.8</div><h2>Écrivez le tableau de bord et la règle de réentraînement de votre projet</h2></div>
+
+  <div class="card">
+    <span class="label why">Pourquoi cette section</span>
+    <p>Votre rapport de projet, à rendre le 15 janvier 2027, doit contenir le plan de surveillance de votre système : ce que vous mesurez, à partir de quelle valeur vous agissez, et qui est prévenu. Vous l’écrivez maintenant, pendant que la méthode de Jàppo Pay est fraîche. Cette maquette de tableau de bord compte dans la note de participation.</p>
+    <p>Un tableau de bord de pilotage contient deux sortes d’indicateurs. Un <b>indicateur technique</b> dit si le système fonctionne : il intéresse l’équipe qui l’exploite. Un <b>indicateur métier</b> dit si le système sert à quelque chose : il intéresse la personne qui paie pour lui.</p>
+  </div>
+
+  <div class="card">
+    <span class="label idea">Un exemple complet : le tableau de bord de Jàppo Pay</span>
+    <div style="overflow-x:auto"><table class="j4-map">
+      <tr><th>Indicateur</th><th>Comment il est mesuré</th><th>Seuil d’alerte</th><th>Qui est prévenu</th></tr>
+      <tr><th colspan="4">Cinq indicateurs techniques</th></tr>
+      <tr><td>Disponibilité</td><td>Part des appels sans erreur du serveur, sur 30 jours</td><td>Sous 99,9 %</td><td>Ingénieur d’astreinte</td></tr>
+      <tr><td>Temps de réponse p95</td><td>Durée que 95 % des appels ne dépassent pas, sur une heure</td><td>Au-dessus de 250 ms</td><td>Ingénieur d’astreinte</td></tr>
+      <tr><td>Entrées refusées</td><td>Part des appels refusés par le contrat (code 422), par jour</td><td>Au-dessus de 1 %</td><td>Équipe de l’application mobile</td></tr>
+      <tr><td>Dérive des entrées</td><td>PSI de chaque colonne, 7 derniers jours contre octobre</td><td>Au-dessus de 0,25</td><td>Équipe données</td></tr>
+      <tr><td>Coût du service</td><td>Dollars facturés par l’hébergeur, par mois</td><td>Au-dessus de 30 $</td><td>Responsable technique</td></tr>
+      <tr><th colspan="4">Cinq indicateurs métier</th></tr>
+      <tr><td>Part des opérations bloquées</td><td>Opérations bloquées ÷ opérations, par jour</td><td>Au-dessus de 4 %</td><td>Responsable des risques</td></tr>
+      <tr><td>Rappel</td><td>Fraudes bloquées ÷ fraudes, par semaine, 7 jours après</td><td>Sous 15 %</td><td>Responsable des risques</td></tr>
+      <tr><td>Clients honnêtes bloqués</td><td>Opérations bloquées puis confirmées honnêtes par le service client, par semaine</td><td>Au-dessus de 150</td><td>Responsable du service client</td></tr>
+      <tr><td>Montant de fraude non arrêté</td><td>Somme en FCFA des fraudes manquées, par semaine</td><td>Au-dessus de 1 000 000 FCFA</td><td>Directeur financier</td></tr>
+      <tr><td>Réclamations pour blocage</td><td>Appels au service client pour une opération bloquée, par jour</td><td>Au-dessus de 40</td><td>Responsable du service client</td></tr>
+    </table></div>
+    <p class="srcnote">Les seuils de cet exemple sont choisis pour l’atelier à partir de vos tableaux d’aujourd’hui. Ce ne sont pas des normes.</p>
+  </div>
+
+  <div class="card">
+    <span class="label play">À vous, pour votre projet</span>
+    <p>Écrivez <b>un indicateur par ligne</b>, avec quatre éléments séparés par des points-virgules : le nom ; comment il est mesuré et sur quelle période ; le seuil d’alerte ; la personne prévenue. Exemple d’une ligne : <code>Temps de réponse p95 ; durée que 95 % des appels ne dépassent pas, sur une heure ; au-dessus de 800 ms ; moi-même par courriel</code>.</p>
+    <p>Si votre projet n’a pas encore de données réelles, choisissez quand même un seuil et dites sur quoi vous le fondez. Un seuil que vous corrigerez vaut mieux qu’une case vide.</p>
+  </div>
+  <div class="wb"><label for="w4_projet_tech">Écrivez les cinq indicateurs techniques de votre projet, un par ligne : nom ; mesure et période ; seuil d’alerte ; personne prévenue.</label><textarea id="w4_projet_tech" data-work="w4_projet_tech" data-worklabel="4.8 · Projet : cinq indicateurs techniques (nom ; mesure ; seuil ; personne prévenue)" rows="7"></textarea><div class="j4-count" data-count="w4_projet_tech"></div></div>
+  <div class="wb"><label for="w4_projet_metier">Écrivez les cinq indicateurs métier de votre projet, un par ligne, dans le même format. Demandez-vous : qui utilise les réponses de mon système, et que perd cette personne quand il se trompe ?</label><textarea id="w4_projet_metier" data-work="w4_projet_metier" data-worklabel="4.8 · Projet : cinq indicateurs métier (nom ; mesure ; seuil ; personne prévenue)" rows="7"></textarea><div class="j4-count" data-count="w4_projet_metier"></div></div>
+  <div class="wb"><label for="w4_projet_politique">Écrivez la règle de réentraînement de votre projet en quatre phrases : ce qui déclenche un réentraînement ; sur quelles données ; le test avant promotion ; dans combien de temps la vraie réponse est connue pour une prédiction de votre système (votre délai des étiquettes).</label><textarea id="w4_projet_politique" data-work="w4_projet_politique" data-worklabel="4.8 · Projet : la règle de réentraînement et le délai des étiquettes" rows="6"></textarea></div>
+
+  <div class="card">
+    <span class="label idea">Préparez votre point d’étape avec l’enseignant</span>
+    <p>L’enseignant vous appelle pour un entretien individuel d’environ un quart d’heure. Ouvrez à l’avance, dans trois onglets :</p>
+    <ol class="j4-steps">
+      <li>L’adresse de votre service en ligne, ou à défaut votre dépôt GitHub. Si rien n’est en ligne, soyez prêt à dire à quelle étape vous êtes arrêté.</li>
+      <li>Cette section, avec vos dix indicateurs.</li>
+      <li>Une phrase écrite : la chose qui vous bloque le plus aujourd’hui dans votre projet.</li>
+    </ol>
+  </div>
+  <div class="sec-status" data-sec="s8" data-need="Écrivez cinq indicateurs techniques, cinq indicateurs métier et la règle de réentraînement de votre projet."></div>
+  <div class="nav-foot"><button class="btn ghost" data-prev="s7">← Section précédente</button><button class="btn" data-next="s9">Passez à la section 4.9 →</button></div>
+</section>
+
+<!-- ============================ 4.9 ============================ -->
+<section class="screen" id="s9">
+  <button class="crumb" data-home>← Menu de la journée</button>
+  <div class="sec-head"><div class="kicker">Section 4.9</div><h2>Vérifiez ce que vous pouvez expliquer sans les outils</h2></div>
+  <div class="card">
+    <p>Répondez aux dix questions. Le quiz s’ouvre quand l’enseignant le lance, et il explique chaque réponse. Il sert à vous entraîner : il n’est pas noté.</p>
+    <div class="qlock" id="quizLock"></div>
+    <div class="scorechip" id="scoreChip"></div>
+    <div id="quizBox"></div>
+    <div class="result" id="quizResult"><div class="big" id="quizScore">—</div><p id="quizMsg"></p></div>
+  </div>
+  <div class="sec-status" data-sec="s9" data-need="Terminez le quiz d’auto-évaluation."></div>
+  <div class="nav-foot"><button class="btn ghost" data-prev="s8">← Section précédente</button><button class="btn" data-home>Revenez au menu de la journée</button></div>
+</section>
+</div>
+
+<script type="text/python" id="chk2">
+def _c():
+    g = globals()
+    if "resume" not in g or not isinstance(g["resume"], pd.DataFrame):
+        return "Le tableau <code>resume</code> n’existe pas encore. Remplacez les deux <code>...</code>, puis exécutez."
+    r = g["resume"]
+    if len(r) != 6 or "part_nouvel_appareil_pct" not in r.columns:
+        return "Le tableau doit avoir six lignes (octobre et cinq semaines) et la colonne <code>part_nouvel_appareil_pct</code>."
+    try:
+        n1 = int(r.loc["semaine 1", "operations"])
+        v = float(r.loc["semaine 3", "part_nouvel_appareil_pct"])
+    except Exception:
+        return "Une case du tableau n’est pas un nombre. Vérifiez que les deux <code>...</code> sont remplacés."
+    if n1 != 5600:
+        return "La semaine 1 doit compter 5 600 opérations, et votre tableau en compte " + str(n1) + ". Donnez à <code>decrire()</code> seulement les opérations de la semaine <code>s</code>."
+    vrai = 100 * novembre[novembre["semaine"] == 3]["nouvel_appareil"].mean()
+    if abs(v * 100 - vrai) < 6:
+        return "Vous avez calculé une part entre 0 et 1. Multipliez-la par 100 pour avoir un pourcentage."
+    if abs(v - vrai) > 0.06:
+        return "La part des nouveaux appareils en semaine 3 n’est pas la bonne. Utilisez la moyenne de la colonne <code>nouvel_appareil</code>, multipliée par 100."
+    return True
+_c()
+</script>
+<script type="text/python" id="chk3">
+def _c():
+    g = globals()
+    if "psi_categories" not in g or not callable(g["psi_categories"]):
+        return "La fonction <code>psi_categories</code> doit exister dans cette fenêtre."
+    def ref(a, b):
+        vals = sorted(set(a) | set(b))
+        p = np.array([(a == v).mean() for v in vals]).clip(min=0.0001)
+        q = np.array([(b == v).mean() for v in vals]).clip(min=0.0001)
+        return float(((q - p) * np.log(q / p)).sum())
+    sem2 = novembre[novembre["semaine"] == 2]
+    sem3 = novembre[novembre["semaine"] == 3]
+    try:
+        a = float(psi_categories(octobre["type_operation"], sem2["type_operation"]))
+        b = float(psi_categories(octobre["nouvel_appareil"], sem3["nouvel_appareil"]))
+        z = float(psi_categories(octobre["type_operation"], octobre["type_operation"]))
+    except Exception as e:
+        return "Votre fonction s’arrête sur une erreur (" + type(e).__name__ + "). Vérifiez que les trois points sont remplacés par la formule."
+    ra, rb = ref(octobre["type_operation"], sem2["type_operation"]), ref(octobre["nouvel_appareil"], sem3["nouvel_appareil"])
+    if abs(a + ra) < 1e-6 and ra > 1e-6:
+        return "Votre résultat a le bon chiffre avec le signe contraire. La différence est <code>p_cur - p_ref</code>, et le rapport <code>p_cur / p_ref</code>."
+    if abs(a - ra) > 1e-6 or abs(b - rb) > 1e-6:
+        return "Le PSI n’est pas le bon : vous trouvez " + str(round(b, 3)) + " pour le nouvel appareil en semaine 3, la page attend " + str(round(rb, 3)) + ". La somme doit porter sur le produit entier."
+    if abs(z) > 1e-9:
+        return "Octobre comparé à lui-même doit donner 0."
+    return True
+_c()
+</script>
+<script type="text/python" id="chk6">
+def _c():
+    g = globals()
+    if "bloquee" not in novembre.columns:
+        return "La colonne <code>bloquee</code> n’existe pas encore."
+    col = novembre["bloquee"]
+    if col.dtype != bool:
+        return "La colonne <code>bloquee</code> doit contenir <code>True</code> ou <code>False</code>. Écrivez une comparaison entre <code>novembre[\"proba\"]</code> et <code>SEUIL</code>."
+    attendu = novembre["proba"] >= SEUIL
+    if int(col.sum()) == int((novembre["proba"] < SEUIL).sum()):
+        return "Vous avez marqué les opérations que le modèle laisse passer. Une opération est bloquée quand la probabilité est supérieure ou égale au seuil."
+    if not (col == attendu).all():
+        return "Votre colonne ne correspond pas à « probabilité supérieure ou égale à <code>SEUIL</code> ». Comparez avec <code>&gt;=</code> et utilisez la variable <code>SEUIL</code>."
+    if "suivi" not in g or len(suivi) != 5:
+        return "Le tableau <code>suivi</code> doit avoir cinq lignes. Ne changez pas les lignes déjà écrites."
+    return True
+_c()
+</script>
+<script type="text/python" id="chk7">
+def _c():
+    g = globals()
+    if "verite" not in g or not isinstance(g["verite"], pd.DataFrame):
+        return "Le tableau <code>verite</code> n’existe pas encore. Remplacez les deux <code>...</code>."
+    for s in [1, 2, 3, 4, 5]:
+        d = novembre[novembre["semaine"] == s]
+        f = d["fraude"] == 1
+        try:
+            m = int(verite.loc[s, "fraudes_manquees"]); h = int(verite.loc[s, "honnetes_bloques"])
+        except Exception:
+            return "Une case du tableau n’est pas un nombre. Vérifiez que les deux <code>...</code> sont remplacés par un calcul qui finit par <code>.sum()</code>."
+        if m != int((~d["bloquee"] & f).sum()):
+            if m == int((d["bloquee"] & f).sum()):
+                return "Votre colonne <code>fraudes_manquees</code> compte les fraudes bloquées. Une fraude manquée est une fraude que le modèle n’a <b>pas</b> bloquée : <code>~d[\"bloquee\"] &amp; fraudes</code>."
+            return "Les fraudes manquées de la semaine " + str(s) + " ne sont pas les bonnes. Fraudes bloquées + fraudes manquées doit donner le nombre de fraudes."
+        if h != int((d["bloquee"] & ~f).sum()):
+            return "Les clients honnêtes bloqués de la semaine " + str(s) + " ne sont pas les bons : « bloquée, et pas fraude » s’écrit <code>d[\"bloquee\"] &amp; ~fraudes</code>."
+    return True
+_c()
+</script>
+<script type="text/python" id="chk9">
+def _c():
+    g = globals()
+    if "resultats" not in g or len(resultats) != 4:
+        return "Le tableau doit avoir quatre lignes, A, B, C et D. Remplacez les deux <code>...</code>."
+    tailles = {}
+    for nom, r in resultats.items():
+        tailles[nom.strip()[:1]] = r["operations_entrainement"]
+    if tailles.get("C") != 46400:
+        return "Le modèle C doit être entraîné sur octobre et les semaines 1 à 4, soit 46 400 opérations. Le vôtre en reçoit " + str(tailles.get("C")) + ". Prenez modèle sur la ligne B et changez 3 en 4."
+    if tailles.get("D") != 5600:
+        return "Le modèle D doit être entraîné sur la semaine 4 seule, soit 5 600 opérations. Le vôtre en reçoit " + str(tailles.get("D")) + "."
+    if tailles.get("A") != 24000 or tailles.get("B") != 40800:
+        return "Ne changez pas les lignes A et B."
+    return True
+_c()
+</script>
+
+
+<script src="journee4-config.js"></script>
+<script src="journee.js"></script>
+<script src="/shared/codelab.js"></script>
+<script src="journee4-atelier.js"></script>
+<script src="/shared/config.js"></script>
+<script>if(window.AdminGate&&AdminGate.isUnlocked())window.COURSE_LOGIN_AUTO=false;</script>
+<script src="/shared/login.js" defer></script>
+<script src="/shared/progress.js" defer></script>
+<script src="courseprogress.js"></script>
+<script>CourseProgress.render({bar:document.getElementById('courseBar'),pct:document.getElementById('coursePct'),compact:true});</script>
+<script src="/shared/announce.js" defer></script>
+<script src="/shared/chat.js" defer></script>
+<script src="/shared/boardlink.js" defer></script>
+<script src="/track.js" defer></script>
+</body>
+</html>

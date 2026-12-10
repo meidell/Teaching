@@ -324,3 +324,41 @@ students"): where the kit files go and what "le terminal du dépôt" is; whether
 - The kit README's terminal paragraph was rewritten and `files/service-v3.zip` rebuilt (20 files).
 - No id, `data-work` key or section id changed. Sections 3.5 to 3.8 were only touched to name the terminal.
 
+
+## Journée 4 built (10 Dec 2026, for Fri 11 Dec) — surveiller et piloter
+
+Jan Erik: "build day 4 of this class. make the explanations explicit and layman to follow". `journee4.html`
+(module `w4`, nine sections, `courseprogress.js` total 9, live) + `journee4-config.js` + `journee4-atelier.js`.
+The page is ASSEMBLED by a scratch script from a template and nine code files; the tracked page is the source
+now (edit it directly; code inside `.codelab` divs is HTML-escaped).
+
+- **Data: `files/jappo_novembre.csv`** from `_build/dataset_nov.py` (seed 5064, October's generator): 28 000
+  operations, 1 Nov–5 Dec 2026, 5 600 a week, one change per week. S1 nothing · S2 merchant payments 29.8 → 45.4 %
+  (PSI 0.108, the model blocks less) · S3 an app update makes 27 % of honest clients a "new device" (3.0 → 28.3 %,
+  PSI 0.645, 609 blocked instead of ~100, 577 honest) · S4 and S5 fake merchant QR codes: half of the merchant
+  payments of 4 000–6 000 FCFA by day, known phone, ≤ 2 operations in 24 h are frauds (frauds 64 → 173/167 a week,
+  every PSI under 0.01, recall 21.9 → 10.4 → 5.4 %). ⚠ Regenerate the file and every number on the page, in the
+  quiz and in `_private/j4-solutions.md` moves.
+- **Sections**: 4.1 three figures per week by hand (e1 given, e2 checked, three numeric checks) · 4.2 PSI worked
+  on two categories, a hand calculation (0.097 → "0,10": `num()` cannot read three decimals after a comma), e3 the
+  formula, e4 seven columns × five weeks · 4.3 e5 the reference forest trained on ALL of October at 0.4, e6 blocked
+  per week (known the same day) · 4.4 labels and their delay (7 days, an assumption stated on the page), e7 missed
+  frauds and recall, e8 what the missed frauds look like, concept drift, the feedback loop (two numeric checks) ·
+  4.5 **Evidently in the codespace** (`files/derive/rapport_derive.py`, `evidently==0.7.23`, API `Report([DataDriftPreset(method="psi")])`,
+  `.run(current_data=, reference_data=)`, `.save_html`, `.dict()["metrics"]`; six actions, the expected terminal
+  output printed on the page, a ready-made `files/derive/rapport_semaine_3.html` (4 MB) as the fallback) · 4.6 SLI,
+  SLO, error budget (216 min · 54 000 calls · 16.7 %), the alert table with two lines for the student · 4.7 e9 four
+  models judged on week 5 (A October 9 of 167 frauds / 80 honest blocked · B + weeks 1–3: 9 / 52 · C + weeks 1–4:
+  21 / 58 · D week 4 alone: 94 / 236), periodic / triggered / sliding window / champion–challenger / shadow · 4.8 the
+  PROJECT: five technical and five business indicators, one per line (a line counter; the section needs 5 + 5 lines
+  and the retraining rule), the individual checkpoint · 4.9 quiz, ten questions (positions 1 0 2 1 2 0 1 2 0 1).
+- Checked code blocks e2, e3, e6, e7, e9 count as steps `lab_*`; shared namespace `j4`; setup `j4setup` writes both
+  CSVs into Pyodide. Fields: w4_constat, w4_psi, w4_bloque, w4_concept, w4_evidently, w4_alertes, w4_politique,
+  w4_projet_tech, w4_projet_metier, w4_projet_politique (courses.json project §4).
+- **Tested 10 Dec 2026 headless** against the real Pyodide: all nine blocks with the solutions (same numbers as a
+  local run with pandas 3.0.2 / scikit-learn 1.8.0), four wrong answers get their own message, the numeric checks,
+  s1–s8 marked, reload (e6 alone re-runs e1–e5 in 7 s; e9 takes 7 s), 390 px with no sideways scroll, no page error.
+  Evidently run locally on Python 3.12 for weeks 2, 3, 4. ⚠ NOT tried: the six actions inside a real codespace
+  (the Download entry of the file explorer, the install time), and Evidently on Python 3.14.
+- The hub says a 15-minute individual checkpoint: 11 students × 15 min = 165 min, so the page starts it at 13h30
+  while the others do 4.6–4.8. No slides and no solution PDF yet; the answers are in `_private/j4-solutions.md`.
