@@ -145,6 +145,33 @@ Five things worth knowing before editing any of them:
   a one-column grid gets a histogram instead of a tally. Nothing is a key —
   the scores are the students' judgements. Any course can use it by
   writing the same shape; a partial column is left out of the means.
+- **"How they work" (10 Dec 2026): a category per student, on a course with
+  `workstyle:true` in courses.json (first and only: `bi`).** Jan Erik: "is
+  progress the same as quality? How could we measure the good students from
+  the bad and give them an automated note/category". `wsCompute()` in
+  admin2.html reads four measures per student, each against THIS cohort's
+  median (never a constant): course % · active seconds per section done
+  (needs 3 sections) · written answers (how many of the fields at least two
+  students wrote in, and the length of each answer against the class's
+  median for the SAME field; a web address has no length) · quiz answers
+  right (the LAST pick, `quizAnswer` overwrites the first try; needs 4
+  answers; `bi` has no quiz). Categories, tested in this order: Not started
+  · Stopped (nothing for 14 days while the class median is under 14) · Fast
+  clicker (under 40% of the class's time per section AND short, missing or
+  wrong answers) · Struggling (normal time, quiz well under the class;
+  needs a quiz) · Behind (the `behindList` rule) · Thorough (at or above
+  the median on every measure it has) · On track. Shown as a sortable
+  roster column with the reason on hover, filter chips with counts
+  (`QUICK='ws:<cat>'`), a "How they work" block at the top of the student
+  drawer (label, sentence, each measure beside the class median), two
+  lines on Today (fast clickers, struggling) and a CSV column. It counts
+  and compares; it never reads whether an answer is right, and a team
+  working on one laptop looks idle (the drawer says both). **Nothing is
+  written to the database and no student page shows it** — a note on the
+  student's own bar was discussed and deliberately left for after Jan Erik
+  has compared the labels with what he knows of the class. Tested 10 Dec
+  2026 headless on an invented cohort of eleven (every category but
+  Struggling, 1280 and 390 px, another course unchanged), not on real data.
 - **The Activity tab (21 Oct 2026) counts what students actually did on a
   page.** Jan Erik: "I need to see if students actually do this session,
   e.g. if they fill in the grid." A page writes each widget step once to

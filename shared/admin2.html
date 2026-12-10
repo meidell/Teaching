@@ -327,6 +327,19 @@ table.roster th.r,table.roster td.r{text-align:right;}
 .pill.p{background:var(--warn-bg);color:var(--warn);border-color:rgba(180,83,9,.25);}
 .pill.d{background:var(--good-bg);color:var(--good);border-color:rgba(21,128,61,.25);}
 .pill.none{background:transparent;border-color:transparent;color:var(--faint);}
+.wsp{display:inline-block;border-radius:4px;padding:2px 8px;font-size:11px;font-weight:800;white-space:nowrap;border:1px solid var(--line);}
+.wsp.good{background:var(--good-bg);color:var(--good);border-color:transparent;}
+.wsp.ok{background:var(--wash);color:var(--ink);}
+.wsp.warn{background:var(--warn-bg);color:var(--warn);border-color:transparent;}
+.wsp.bad{background:var(--bad-bg);color:var(--bad);border-color:transparent;}
+.wsp.mute{background:transparent;color:var(--faint);}
+.wsbox{font-size:13px;line-height:1.7;margin-bottom:8px;}
+.wsbox .wsp{margin-right:6px;}
+table.wst{width:100%;border-collapse:collapse;font-size:12.5px;}
+table.wst th{font-size:9.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--grey);text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);}
+table.wst td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top;}
+table.wst .c{text-align:center;} table.wst .dim{color:var(--faint);font-size:11.5px;}
+.wsnote{font-size:11.5px;color:var(--grey);margin-top:8px;line-height:1.45;}
 .kp{font-weight:800;}
 .kp.lo{color:var(--bad);} .kp.mid{color:var(--warn);} .kp.hi{color:var(--good);}
 .dim{color:var(--faint);}
@@ -505,6 +518,7 @@ table.roster th.r,table.roster td.r{text-align:right;}
     <button class="chipbtn" data-quick="behind">Falling behind</button>
     <button class="chipbtn" data-quick="none">Never started</button>
     <span class="grpchips" id="grpChips"></span>
+    <span class="grpchips" id="wsChips"></span>
     <span class="sp" style="flex:1"></span>
     <span class="muted" id="rosterCount"></span>
   </div>
@@ -707,6 +721,115 @@ function quietList(){
 }
 function neverList(){ return ROWS.filter(function(s){return totalDone(s.node)===0;}); }
 
+/* ---------------------------------------------------------------- */
+/* HOW THEY WORK (10 Dec 2026) — a category per student, for a course */
+/* with `workstyle:true` in courses.json (first: bi).                */
+/* Jan Erik: "is progress the same as quality? … give them an        */
+/* automated note/category". Four measures, each read against THIS   */
+/* cohort's median (never a fixed threshold): coverage (course %),   */
+/* pace (active seconds per section done), written answers (how many */
+/* fields, and how long against the class's answer to the same       */
+/* field), quiz answers right (the LAST pick: a retry overwrites the */
+/* first try). It counts and compares; it never reads whether an     */
+/* answer is right. Instructor only: nothing is written anywhere.    */
+/* ---------------------------------------------------------------- */
+var WS=null;
+var WS_CATS=[
+  {id:'thorough',  label:'Thorough',    cls:'good'},
+  {id:'ontrack',   label:'On track',    cls:'ok'},
+  {id:'fast',      label:'Fast clicker',cls:'warn'},
+  {id:'struggling',label:'Struggling',  cls:'warn'},
+  {id:'behind',    label:'Behind',      cls:'bad'},
+  {id:'stopped',   label:'Stopped',     cls:'bad'},
+  {id:'none',      label:'Not started', cls:'mute'}
+];
+function wsOn(){return !!(COURSE&&COURSE.workstyle);}
+function wsCat(id){for(var i=0;i<WS_CATS.length;i++)if(WS_CATS[i].id===id)return WS_CATS[i];return WS_CATS[1];}
+function wsOrd(id){for(var i=0;i<WS_CATS.length;i++)if(WS_CATS[i].id===id)return i;return 9;}
+/* a web address is an answer, but it has no length to compare */
+function wsWords(v){v=String(v==null?'':v).trim();if(!v||/^https?:\/\/\S+$/i.test(v))return 0;return v.split(/\s+/).length;}
+function wsMed(a){a=a.filter(function(x){return x!=null&&isFinite(x);});return a.length?median(a):null;}
+function wsCompute(){
+  if(!wsOn()||!ROWS.length)return null;
+  var need=ROWS.length>=6?2:1, F={}, ref={}, nRef=0, k;
+  /* the fields the class has really written in: at least two students */
+  ROWS.forEach(function(s){var w=workOf(s.node);for(var id in w){if(id.charAt(0)==='_'||!hasVal(w,id))continue;(F[id]=F[id]||[]).push(wsWords(w[id].v));}});
+  for(k in F){if(F[k].length>=need){ref[k]=median(F[k]);nRef++;}}
+  var st={};
+  ROWS.forEach(function(s){
+    var node=s.node,w=workOf(node),done=totalDone(node),secs=totalSecs(node),filled=0,ratios=[],words=[],qa=0,qc=0;
+    for(var id in ref){if(!hasVal(w,id))continue;filled++;
+      if(ref[id]>=5){var n=wsWords(w[id].v);ratios.push(Math.min(3,n/ref[id]));words.push(n);}}
+    MODULES.forEach(function(m){var q=node.mod&&node.mod[m.id]&&node.mod[m.id].quiz;for(var i in (q||{})){if(!q[i])continue;qa++;if(q[i].c)qc++;}});
+    st[s.sid]={cov:coursePct(node),done:done,secs:secs,pace:(done>=3&&secs>0)?secs/done:null,
+      filled:filled,fill:nRef?filled/nRef:null,depth:ratios.length>=2?median(ratios):null,
+      words:words.length?median(words):null,quiz:qa>=4?qc/qa:null,qa:qa,idle:s.ts?days(s.ts):null};
+  });
+  var act=ROWS.filter(function(s){var m=st[s.sid];return m.done>0||m.filled>0;}).map(function(s){return st[s.sid];});
+  function col(f){return wsMed(act.map(function(m){return m[f];}));}
+  var med={cov:col('cov'),pace:col('pace'),fill:col('fill'),words:col('words'),quiz:col('quiz'),idle:col('idle'),nRef:nRef,n:act.length};
+  var out={med:med,by:{},count:{}};
+  ROWS.forEach(function(s){
+    var m=st[s.sid],cat,why;
+    var pr=(m.pace!=null&&med.pace)?m.pace/med.pace:null;
+    var fr=(m.fill!=null&&med.fill)?m.fill/med.fill:null;
+    var weak=[];
+    if(m.depth!=null&&m.depth<0.6)weak.push('the written answers are about '+Math.round(m.depth*100)+'% as long as the class’s');
+    if(fr!=null&&fr<0.6)weak.push('only '+m.filled+' of '+nRef+' written answers are filled');
+    if(m.quiz!=null&&m.quiz<0.5)weak.push('only '+Math.round(m.quiz*100)+'% of the quiz answers are right');
+    var noEvidence=(!nRef&&m.quiz==null);
+    if(m.done===0&&m.filled===0){cat='none';why='Nothing is recorded for this student.';}
+    else if(m.idle!=null&&m.idle>14&&med.idle!=null&&med.idle<=14){cat='stopped';
+      why='Nothing for '+Math.round(m.idle)+' days. The class median is '+Math.round(med.idle)+' day'+(Math.round(med.idle)===1?'':'s')+'.';}
+    else if(pr!=null&&((pr<0.4&&weak.length)||(pr<0.3&&noEvidence))){cat='fast';
+      why='Spends '+fmtDur(m.pace)+' per section; the class spends '+fmtDur(med.pace)+'.'+(weak.length?' And '+weak.join(', and ')+'.':'');}
+    else if(m.quiz!=null&&med.quiz!=null&&m.quiz<Math.max(0.4,med.quiz-0.2)&&(pr==null||pr>=0.6)){cat='struggling';
+      why='Puts in the time ('+fmtDur(m.pace)+' per section) but has '+Math.round(m.quiz*100)+'% of the quiz answers right; the class has '+Math.round(med.quiz*100)+'%.';}
+    else if(ROWS.length>=4&&med.cov!=null&&m.cov<Math.max(8,med.cov-25)){cat='behind';
+      why='Has done '+m.cov+'% of the course; the class median is '+Math.round(med.cov)+'%.';}
+    else if(med.cov!=null&&m.cov>=med.cov&&pr!=null&&pr>=0.8&&(m.depth!=null||m.quiz!=null)&&
+            (m.depth==null||m.depth>=1)&&(fr==null||fr>=1)&&(m.quiz==null||med.quiz==null||m.quiz>=med.quiz)){cat='thorough';
+      why='At or above the class median on progress, time per section'+(m.depth!=null?', and length of the written answers':'')+(m.quiz!=null?', and quiz answers right':'')+'.';}
+    else{cat='ontrack';why='Close to the class median on the measures below.'+(weak.length?' To watch: '+weak.join(', and ')+'.':'');}
+    out.by[s.sid]={cat:cat,why:why,m:m,pr:pr,fr:fr};
+    out.count[cat]=(out.count[cat]||0)+1;
+  });
+  return out;
+}
+function wsOf(sid){return (WS&&WS.by[sid])||null;}
+function wsPill(sid){var x=wsOf(sid);if(!x)return '';var c=wsCat(x.cat);
+  return '<span class="wsp '+c.cls+'" title="'+esc(x.why)+'">'+esc(c.label)+'</span>';}
+function wsList(cat){return ROWS.filter(function(s){var x=wsOf(s.sid);return x&&x.cat===cat;});}
+function renderWsChips(){
+  var el=$('wsChips');if(!el)return;
+  if(!WS){el.innerHTML='';return;}
+  el.innerHTML='<span class="gsep"></span>'+WS_CATS.filter(function(c){return WS.count[c.id];}).map(function(c){
+    return '<button class="chipbtn'+(QUICK==='ws:'+c.id?' on':'')+'" data-quick="ws:'+c.id+'">'+esc(c.label)+' <span class="gn">'+WS.count[c.id]+'</span></button>';
+  }).join('');
+  Array.prototype.forEach.call(el.querySelectorAll('[data-quick]'),function(b){
+    b.addEventListener('click',function(){setQuick(b.getAttribute('data-quick'));});
+  });
+}
+/* the drawer: the label, the sentence behind it, and each measure beside the class median */
+function wsDrawer(sid){
+  var x=wsOf(sid);if(!x)return '';
+  var m=x.m,md=WS.med,c=wsCat(x.cat);
+  function row(k,a,b,note){return '<tr><td>'+k+'</td><td class="c"><b>'+a+'</b></td><td class="c">'+b+'</td><td class="dim">'+(note||'')+'</td></tr>';}
+  function pc(v){return v==null?'—':Math.round(v*100)+'%';}
+  var h='<div class="dsec">How they work</div>'+
+    '<div class="wsbox"><span class="wsp '+c.cls+'">'+esc(c.label)+'</span> <span>'+esc(x.why)+'</span></div>'+
+    '<table class="wst"><tr><th>Measure</th><th class="c">This student</th><th class="c">Class median</th><th></th></tr>'+
+    row('Course done',m.cov+'%',md.cov==null?'—':Math.round(md.cov)+'%','')+
+    row('Time per section done',m.pace==null?'—':fmtDur(m.pace),md.pace==null?'—':fmtDur(md.pace),m.pace==null?'needs 3 sections done':'')+
+    (md.nRef?row('Written answers filled',m.filled+' of '+md.nRef,md.fill==null?'—':Math.round(md.fill*md.nRef)+' of '+md.nRef,'fields at least two students wrote in'):'')+
+    (md.nRef?row('Words per written answer',m.words==null?'—':Math.round(m.words),md.words==null?'—':Math.round(md.words),m.depth==null?'':'about '+Math.round(m.depth*100)+'% of the class’s length, field by field'):'')+
+    (md.quiz!=null||m.qa?row('Quiz answers right',m.quiz==null?(m.qa?m.qa+' answered':'—'):pc(m.quiz),pc(md.quiz),'the last pick, not the first try'):'')+
+    row('Last seen',m.idle==null?'—':Math.round(m.idle)+' d ago',md.idle==null?'—':Math.round(md.idle)+' d ago','')+
+    '</table>'+
+    '<div class="wsnote">The label compares this student with the class at this point of the course. It counts time and words; it does not judge whether an answer is right. Students who work on one laptop as a team look idle here.</div>';
+  return h;
+}
+
 function worstQuestion(){
   var meta=ROOT&&ROOT._quizmeta;if(!meta)return null;
   var worst=null;
@@ -797,6 +920,17 @@ function renderActs(){
     why:'Measured against this cohort at this point in the course, not a fixed threshold.',
     go:'behind'});
 
+  if(WS){
+    var fastL=wsList('fast'),strL=wsList('struggling');
+    if(fastL.length) A.push({sev:'mid',n:fastL.length,
+      t:'<b>'+fastL.length+' student'+(fastL.length>1?'s go':' goes')+' through the sections much faster than the class, with little written.</b>',
+      why:fastL.slice(0,5).map(function(s){return esc(s.name);}).join(', ')+(fastL.length>5?'…':'')+'. Open one to see the time per section and the answers.',
+      go:'ws:fast'});
+    if(strL.length) A.push({sev:'mid',n:strL.length,
+      t:'<b>'+strL.length+' student'+(strL.length>1?'s put':' puts')+' in the time and still get'+(strL.length>1?'':'s')+' the quiz wrong.</b>',
+      why:strL.slice(0,5).map(function(s){return esc(s.name);}).join(', ')+(strL.length>5?'…':''),
+      go:'ws:struggling'});
+  }
   A.sort(function(a,b){ return (a.sev==='sev'?0:1)-(b.sev==='sev'?0:1) || b.n-a.n; });
 
   $('acts').innerHTML = A.length
@@ -1021,6 +1155,7 @@ function visibleRows(){
   if(QUICK==='quiet')  set=quietList();
   else if(QUICK==='behind')set=behindList();
   else if(QUICK==='none')  set=neverList();
+  else if(QUICK.indexOf('ws:')===0)set=wsList(QUICK.slice(3));
   /* after the quick lists, not before: each of them rebuilds the set from
      ROWS, so filtering first would be thrown away */
   if(hasGroups()&&GRPSEL)set=set.filter(function(s){return s.grp===GRPSEL;});
@@ -1033,6 +1168,7 @@ function visibleRows(){
     else if(SORT==='recent')v=y.ts-x.ts;
     else if(SORT==='time')v=totalSecs(y.node)-totalSecs(x.node);
     else if(SORT==='course')v=coursePct(y.node)-coursePct(x.node);
+    else if(SORT==='ws')v=wsOrd((wsOf(x.sid)||{}).cat)-wsOrd((wsOf(y.sid)||{}).cat)||keeping(y)-keeping(x);
     else v=keeping(y)-keeping(x);
     return v*SORTDIR;
   });
@@ -1044,6 +1180,7 @@ function hasProj(){return !!(PROJECT&&projTotal());}
 function buildHead(){
   var h='<th class="nm" data-sort="name">Student</th>'+
         (hasGroups()?'<th class="c" data-sort="group" title="Which of the two sessions they attend">Group</th>':'')+
+        (WS?'<th class="c" data-sort="ws" title="A label from progress, time per section, written answers and quiz answers, each against the class median. Hover a label for the reason.">How they work</th>':'')+
         (hasProj()?'<th class="c" data-sort="keeping" title="Written, against the sections the course has reached">Keeping up</th>':'')+
         '<th class="c" data-sort="course">'+(hasProj()?'Course':'Progress')+'</th>'+
         '<th class="c" title="Mean of self-check scores">Self-check</th>'+
@@ -1079,7 +1216,7 @@ function renderGrpChips(){
   });
 }
 function renderRoster(){
-  renderGrpChips();
+  renderGrpChips();renderWsChips();
   buildHead();
   var rows=visibleRows();
   $('empty').style.display=rows.length?'none':'block';
@@ -1101,6 +1238,7 @@ function renderRoster(){
     return '<tr data-sid="'+esc(s.sid)+'">'+
       '<td class="nm">'+esc(s.name)+(totalDone(s.node)===0?'<span class="tagq">not started</span>':'')+'</td>'+
       (hasGroups()?'<td class="c">'+grpChip(s.grp)+'</td>':'')+
+      (WS?'<td class="c">'+wsPill(s.sid)+'</td>':'')+
       (hasProj()?'<td class="c"><span class="kp '+kc+'">'+k+'%</span></td>':'')+
       '<td class="c">'+(hasProj()?coursePct(s.node)+'%':'<span class="kp '+kc+'">'+k+'%</span>')+'</td>'+
       '<td class="c">'+(av==null?'<span class="dim">—</span>':Math.round(av*100)+'%')+'</td>'+
@@ -1167,6 +1305,7 @@ function openDrawer(sid){
     '<div><div class="k">Self-check</div><div class="v">'+(av==null?'—':Math.round(av*100)+'%')+'</div></div>'+
     '<div><div class="k">Sections</div><div class="v">'+totalDone(s.node)+
       '<span style="font-size:13px;color:var(--faint)">/'+expectTotal()+'</span></div></div></div>';
+  h+=wsDrawer(sid);
 
   /* presence — 20% of the grade, so the record belongs on the student and not
      only in the register. Missed sessions are named: "why is my mark 60%" is
@@ -2110,6 +2249,7 @@ function renderAll(){
     GRIDS_N=0;ACT_N=0;renderSolutions();renderTabs();
     return;
   }
+  WS=wsCompute();
   renderKpis();renderActs();renderPulse();renderDist();renderFunnel();
   renderSections();renderQuiz();renderReader();renderRoster();
   renderPresence();renderSubs();renderGrids();renderActivity();renderSolutions();renderTabs();
@@ -2134,15 +2274,15 @@ function renderAll(){
 /* ---------------------------------------------------------------- */
 function csv(v){v=(v==null?'':String(v));return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
 function exportCSV(){
-  var head=['name','student_id'].concat(hasGroups()?['group']:[]).concat(['keeping_up_pct','course_pct','selfcheck_pct','total_sections','total_time_min','last_seen']);
+  var head=['name','student_id'].concat(hasGroups()?['group']:[]).concat(WS?['how_they_work']:[]).concat(['keeping_up_pct','course_pct','selfcheck_pct','total_sections','total_time_min','last_seen']);
   MODULES.forEach(function(m){head.push(m.id+'_done');head.push(m.id+'_total');head.push(m.id+'_score');});
   if(PROJECT)projSections().forEach(function(s){head.push('sec'+s.id+'_filled');head.push('sec'+s.id+'_total');});
   var lines=[head.join(',')];
   visibleRows().forEach(function(s){
     var av=avgScore(s.node);
     var r=[s.name,s.sid].concat(hasGroups()?[grpLabel(s.grp)]:[]).concat(
-          [keeping(s),coursePct(s.node),av==null?'':Math.round(av*100),
-           totalDone(s.node),Math.round(totalSecs(s.node)/60),s.ts?new Date(s.ts).toISOString():'']);
+          (WS?[wsCat((wsOf(s.sid)||{}).cat).label]:[]).concat([keeping(s),coursePct(s.node),av==null?'':Math.round(av*100),
+           totalDone(s.node),Math.round(totalSecs(s.node)/60),s.ts?new Date(s.ts).toISOString():'']));
     MODULES.forEach(function(m){var c=s.mod[m.id];r.push(c?doneCount(c):0);r.push(c?(c.total||0):0);r.push(c&&c.score?c.score:'');});
     if(PROJECT)projCounts(s.node).forEach(function(c){r.push(c.filled);r.push(c.total);});
     lines.push(r.map(csv).join(','));
@@ -2201,6 +2341,7 @@ function selectCourse(id){
   NS=COURSE.ns||'';MODULES=COURSE.modules||[];
   PROJECT=(COURSE.project&&COURSE.project.sections&&COURSE.project.sections.length)?COURSE.project:null;
   PJ_FIELD='';QUICK='all';FILTER='';$('filter').value='';
+  WS=null;
   GRPSEL='';PRESGRP='';PRESSEL=null;PRESMSG='';   /* a group belongs to one course */
   try{localStorage.setItem('jem_admin_last',id);}catch(e){}
   applyTheme(REG.themes&&REG.themes[COURSE.theme]);
