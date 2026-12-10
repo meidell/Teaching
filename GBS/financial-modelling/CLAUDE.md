@@ -342,7 +342,7 @@ archetype: `finmod.css` = `bi.css` + additions at the END; `courseprogress.js`
   the team records what he said (`w8_d<n>_said`, Right / Wrong). ⚠ **The page holds NO answer: no numeric check,
   no key, no hash. The solutions are only in `_private/week8-solutions.md`.** Never add a check to this page.
   Market data are Session 5's (Bund 2.85 %, Spain ERP 5.78 %, βu 0.54, trucking 9.1×); the company's figures are
-  invented and computed in Python (not in Excel). No slides. Tested headless 10 Dec 2026: lock, reload,
+  invented and computed in Python (not in Excel). Slides (added 10 Dec 2026, evening): `files/session7-slides.pdf`, four pages with NO answer (the case and QR, how to work, the three decisions, lock and explain aloud), linked "▶ Slides" in the top bar; the teacher cheat sheet with the answers is a PDF on Jan Erik's Desktop only. Tested headless 10 Dec 2026: lock, reload,
   unlock, 1280 and 390 px, no page errors, no sideways scroll.
 - **The hub names sessions, not weeks (10 Dec 2026, Jan Erik: "just name the session - not the weeks").** Cards
   print "Session n"; `courseprogress.js` and `presence.js` names are "Session n · title". Module ids stay w2…w11.
