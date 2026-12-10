@@ -70,3 +70,15 @@ picker offers w1…wN: **never open w1 on bi/finmod** (their ids start at
 w2) **nor w9 on creator** (Specialization Module). The open hubs
 (blockchain, foresight, fintech) have no namespace and no sign-in, so they
 cannot carry a register.
+
+## GBS · the course bar in the top bar follows a ticked step (10 Dec 2026)
+
+Students said "the progress bar no longer updates" (escwa named). The session bar (`#spFill`) and
+the writes to the database were tested on the live site and work. What did not move was the COURSE
+bar in the top bar of a session page (`#cbar`, one segment per session): `CourseProgress.render()`
+drew it once at load and never again, so a step ticked afterwards showed only after a reload. The
+four GBS `courseprogress.js` copies (bi, escwa, finmod, creator) now re-read the device's
+`<key>_done_<mod>` every 1.5 s after a render and repaint when a count has grown. The sixteen
+copies in the other schools have the same draw-once code and were NOT changed.
+⚠ The live test of that day left a made-up student in the database: `escwa/zz-probe-student`
+and `escwa/_roster/zz-probe-student` ("Zz Probe Student"). Delete both in the Firebase console.

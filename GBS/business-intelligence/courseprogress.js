@@ -116,6 +116,8 @@ window.CourseProgress=(function(){
   function render(opts){
     var data={};CHAPTERS.forEach(function(c){data[c.mod]={done:Math.min(c.total,localDone(c.mod))};});
     paint(data,opts);
+    /* a step ticked after the page loaded: the bar follows without a reload (10 Dec 2026) */
+    if(!opts._watch){opts._watch=setInterval(function(){var ch=false;CHAPTERS.forEach(function(c){var n=Math.min(c.total,localDone(c.mod));if(data[c.mod]&&n>data[c.mod].done){data[c.mod].done=n;ch=true;}});if(ch)paint(data,opts);},1500);}
     var a=auth();
     if(a){
       fetch(DB+'/'+NS+'/'+a.sid+'/mod.json').then(function(r){return r.json();}).then(function(m){
