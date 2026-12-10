@@ -724,3 +724,14 @@ Jan Erik: "I will start them at 17:30 and do the 'point' … at 20:30 for the la
 page now opens at **17h30** (was 17h43; `XOPEN` and the three sentences that named the time), still closes
 at 21h00. `seance9-consigne.html` = ONE slide for the screen share (French): six numbered actions, a QR code
 and the address of seance9.html (segno, colour #0b4f58, inline SVG). Not linked from any page.
+
+## 10 Dec 2026 — séance 9: the detailed solution of the trial exam, released at 20h30
+
+Jan Erik: "give a complete and detailed solution … as a link at the bottom of the card on the landing page as
+pdf - but to be released at 20:30 tonight". `_private/build_s9_corrige.py` reads the page's own `EXAM` data
+(dumped to exam.json by evaluating the script from `var XDUR` to the end of `EXAM`) and writes, per question:
+the énoncé, a "démarche" paragraph (written in the script, `D`), every answer with its calculation, the right
+option, the model text and the barème → headless Chrome → `files/seance9-corrige-k7q3.pdf` (14 pages; a copy on
+the Desktop as `FL3-seance9-corrige.pdf`). The hub's séance 9 card gets a download button from
+`Date.UTC(2026,11,10,19,30)` (the device's clock, re-checked every 20 s). A soft gate, like the exam page: the
+file name is in the hub's source, and the exam page already holds its own key. Re-run after editing `EXAM`.
