@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<base href="/UMEF/ia-production/">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Comprendre le PSI, l’indice de stabilité de la population · MIA 506 · Swiss UMEF</title>
+<meta name="description" content="MIA 506 : un outil pour comprendre l’indice de stabilité de la population (PSI), le nombre qui dit si les données reçues cette semaine ressemblent encore à celles sur lesquelles le modèle a appris. Quatre widgets : deux parts, le même écart à deux endroits, une colonne à quatre valeurs, une colonne de nombres en dix tranches.">
+<meta name="theme-color" content="#176B87">
+<meta name="robots" content="noindex, follow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📏</text></svg>">
+<link rel="stylesheet" href="/shared/themes/umef-full.css">
+<script src="/shared/theme.js"></script>
+<script src="lang.js"></script>
+<link rel="stylesheet" href="mlops.css">
+<style>
+/* this page only */
+.note{background:var(--surface);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14.5px;}
+.note .nt{display:block;font-weight:800;color:var(--navy);margin-bottom:3px;}
+.ps-step{display:flex;align-items:center;gap:10px;margin:34px 0 12px;}
+.ps-step .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.ps-step h2{font-size:22px;line-height:1.25;color:var(--navy);margin:0;}
+.ps-ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 22px;margin:12px 0;}
+.ps-ctrls input[type=range]{width:100%;}
+.ps-btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;}
+.ps-btns button{font:inherit;font-size:13.5px;font-weight:700;padding:6px 12px;border-radius:99px;border:1.5px solid var(--accent);background:var(--white);color:var(--accent-deep,var(--accent));cursor:pointer;}
+.ps-btns button:hover{background:var(--accent);color:#fff;}
+.ps-bars{margin:12px 0;}
+.ps-bar{display:grid;grid-template-columns:118px 1fr;gap:10px;align-items:center;font-size:13.5px;margin:7px 0;}
+.ps-bar .tr{display:flex;height:26px;border-radius:5px;overflow:hidden;gap:2px;background:var(--white);}
+.ps-bar .tr i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;min-width:0;}
+.ps-bar .tr i.a{background:#C2571A;} .ps-bar .tr i.b{background:var(--accent);}
+.ps-leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft);margin:4px 2px 8px;}
+.ps-leg span{display:inline-flex;align-items:center;gap:6px;}
+.ps-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;}
+.ps-leg i.a{background:#C2571A;} .ps-leg i.b{background:var(--accent);} .ps-leg i.o{background:var(--white);border:2px solid var(--ink-soft);}
+.ps-tblw{overflow-x:auto;margin:12px 0;}
+table.ps{border-collapse:collapse;width:100%;min-width:560px;font-size:14px;background:var(--white);}
+table.ps th,table.ps td{border:1px solid var(--line);padding:7px 9px;text-align:right;font-variant-numeric:tabular-nums;}
+table.ps th{background:var(--surface);color:var(--navy);font-size:12.5px;}
+table.ps td:first-child,table.ps th:first-child{text-align:left;}
+table.ps tr.tot td{font-weight:800;color:var(--navy);}
+table.ps td.big{font-size:17px;color:var(--accent);}
+.ps-gauge{margin:14px 0 6px;}
+.ps-gauge .sc{position:relative;height:22px;border-radius:6px;overflow:hidden;display:flex;gap:2px;}
+.ps-gauge .sc i{display:block;height:100%;}
+.ps-gauge .sc i.g1{background:#8FC3B0;} .ps-gauge .sc i.g2{background:#E8B84F;} .ps-gauge .sc i.g3{background:#D9764A;}
+.ps-gauge .mk{position:relative;height:14px;}
+.ps-gauge .mk b{position:absolute;top:0;transform:translateX(-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:11px solid var(--ink);}
+.ps-gauge .tx{display:flex;font-size:12px;color:var(--ink-soft);margin-top:2px;}
+.ps-read{font-size:16px;margin:8px 0 0;} .ps-read b{color:var(--navy);}
+.ps-chart{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:8px;margin:12px 0;}
+.ps-chart svg{display:block;width:100%;height:auto;}
+.ps-chart text{font:12px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:var(--ink-soft);}
+.ps-chart .ax{stroke:var(--grey);stroke-width:1;} .ps-chart .grid{stroke:var(--line);stroke-width:1;}
+.ps-chart .curve{fill:none;stroke:var(--accent);stroke-width:2.5;} .ps-chart .me{fill:#C2571A;stroke:#fff;stroke-width:2;}
+.ps-chart .bw{fill:var(--accent);} .ps-chart .ref{stroke:var(--ink);stroke-width:1.6;stroke-dasharray:5 4;}
+.ps-q{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0;}
+.ps-q .t{font-size:15px;color:var(--ink);margin-bottom:8px;}
+.ps-q .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.ps-q input{width:110px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;font:inherit;font-size:15px;background:var(--white);color:var(--ink);}
+.ps-q button{font:inherit;font-weight:700;padding:8px 14px;border-radius:8px;border:0;background:var(--accent);color:#fff;cursor:pointer;}
+.ps-q .fb{font-size:14px;margin-top:8px;display:none;} .ps-q .fb.ok{display:block;color:#1B7A4B;font-weight:700;} .ps-q .fb.no{display:block;color:#B3401A;}
+.ps-q.done{border-color:#1B7A4B;}
+@media(max-width:520px){.ps-bar{grid-template-columns:86px 1fr;}}
+</style>
+</head>
+<body data-course="mia506">
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <img class="brand" src="swiss_umef_logo.jpg" alt="Swiss UMEF">
+    <span class="course">IA EN PRODUCTION · OUTIL</span>
+    <span class="tb-spacer"></span>
+    <a class="home" href="journee4.html">← Journée 4</a>
+    <a class="home" href="index.html">← Cours</a>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="hero">
+    <div class="eyebrow">MIA 506 · outil de la journée 4</div>
+    <h1>Comprendre le <em>PSI</em>, l’indice de stabilité de la population</h1>
+    <p class="sub">Le PSI (Population Stability Index) est un nombre qui compare deux périodes pour une colonne de données. Il vaut 0 quand les opérations se répartissent de la même façon pendant les deux périodes, et il grandit quand la répartition change. Cette page montre comment il se calcule, avec quatre widgets à manipuler.</p>
+  </div>
+
+  <div class="card">
+    <span class="label why">Pourquoi cette page</span>
+    <p>Un modèle apprend sur les données d’une période, par exemple le mois d’octobre. Il répond ensuite à des opérations nouvelles. Si ces opérations ne ressemblent plus à celles d’octobre, ses réponses peuvent devenir fausses sans qu’aucune erreur technique n’apparaisse. Une équipe a donc besoin d’un nombre par colonne, calculé chaque semaine par un programme, qui dit : « cette colonne ressemble encore à octobre » ou « cette colonne a changé ». Le PSI est l’un de ces nombres.</p>
+    <p><b>Ce que vous faites sur cette page :</b> vous suivez les cinq étapes dans l’ordre. Dans les quatre premières, vous bougez les curseurs, vous lisez le calcul qui change, puis vous répondez à la question de contrôle. La page dit tout de suite si votre réponse est juste. Les exemples reprennent Jàppo Pay, l’opérateur de paiement mobile fictif du cours.</p>
+    <p><b>Deux mots à connaître.</b> La <b>période de référence</b> est celle sur laquelle le modèle a appris : ici, octobre. La <b>période courante</b> est celle que l’on contrôle : ici, une semaine de novembre. La <b>part</b> d’une valeur est le nombre d’opérations qui ont cette valeur, divisé par le nombre total d’opérations de la période. Une part de 0,03 veut dire 3 opérations sur 100.</p>
+  </div>
+
+  <!-- ============ 1 ============ -->
+  <div class="ps-step"><span class="n">1</span><h2>Le PSI compare deux répartitions, valeur par valeur, puis additionne</h2></div>
+  <div class="card">
+    <span class="label case">L’exemple · l’opération vient-elle d’un nouveau téléphone ?</span>
+    <p>La colonne <code>nouvel_appareil</code> a deux valeurs : 1 quand l’opération vient d’un téléphone que le client n’a jamais utilisé, 0 quand elle vient d’un téléphone connu. En octobre, 3 opérations sur 100 viennent d’un nouveau téléphone.</p>
+    <div class="lab">
+      <div class="lab-title">Choisissez la part des nouveaux téléphones pendant chaque période</div>
+      <div class="ps-ctrls">
+        <div class="ctrl"><label><span>La part en octobre (la référence)</span> <span class="val" id="r1v"></span></label><input type="range" id="r1" min="1" max="60" step="0.5" value="3"></div>
+        <div class="ctrl"><label><span>La part pendant la semaine contrôlée</span> <span class="val" id="c1v"></span></label><input type="range" id="c1" min="1" max="90" step="0.5" value="3"></div>
+      </div>
+      <div class="ps-btns"><button type="button" data-p1="3,3">Une semaine identique à octobre</button><button type="button" data-p1="3,6">La part double : 3 % puis 6 %</button><button type="button" data-p1="3,28.3">La semaine 3 du cours : 3 % puis 28,3 %</button></div>
+    </div>
+    <div class="ps-bars" id="bars1"></div>
+    <div class="ps-leg"><span><i class="a"></i>nouveau téléphone (valeur 1)</span><span><i class="b"></i>téléphone connu (valeur 0)</span></div>
+    <p><b>Le calcul, ligne par ligne.</b> Pour chaque valeur de la colonne, on fait trois opérations. On soustrait la part de référence de la part courante : c’est la <b>différence</b>. On divise la part courante par la part de référence, puis on prend le logarithme naturel du résultat (la touche <code>ln</code> d’une calculatrice) : c’est le <b>ln du rapport</b>. On multiplie les deux : c’est le <b>produit</b>. Le PSI est la somme des produits.</p>
+    <div class="ps-tblw"><table class="ps" id="tb1"></table></div>
+    <div class="ps-gauge" id="g1"></div>
+    <p class="ps-read" id="rd1"></p>
+    <div class="note"><span class="nt">Comment lire le nombre</span>L’usage vient des banques, qui surveillent ainsi leurs modèles de crédit. En dessous de 0,1, les deux périodes se ressemblent. Entre 0,1 et 0,25, la colonne est à surveiller. Au-dessus de 0,25, la colonne a nettement changé. Ces seuils sont une habitude de métier : ils ne viennent d’aucune loi ni d’aucune démonstration, et une équipe peut en choisir d’autres. Le PSI n’a pas d’unité : ce n’est ni un pourcentage ni un nombre d’opérations.</div>
+    <div class="ps-q" data-a="0.081" data-tol="0.004"><div class="t"><b>Question 1.</b> Réglez la part d’octobre sur 10 % et la part de la semaine sur 20 %. Écrivez le PSI que la page calcule, avec trois décimales.</div><div class="row"><input type="text" inputmode="decimal" aria-label="Votre réponse à la question 1"><button type="button">Vérifier</button></div><div class="fb" data-ok="Juste. 0,1 × ln(0,2 ÷ 0,1) = 0,069 et −0,1 × ln(0,8 ÷ 0,9) = 0,012. La somme vaut 0,081 : la colonne a bougé, mais elle reste sous le seuil de 0,1." data-no="Ce n’est pas ce nombre. Placez le premier curseur sur 10 % et le second sur 20 %, puis lisez la dernière ligne du tableau."></div></div>
+  </div>
+
+  <!-- ============ 2 ============ -->
+  <div class="ps-step"><span class="n">2</span><h2>Pourquoi on additionne, et pourquoi le résultat n’est jamais négatif</h2></div>
+  <div class="card">
+    <span class="label why">Ce qu’il faut voir dans le tableau de l’étape 1</span>
+    <p>Chaque ligne du tableau mesure le changement d’une seule valeur de la colonne. On veut <b>un seul nombre pour toute la colonne</b>, parce qu’un programme compare un nombre à un seuil. On additionne donc les lignes.</p>
+    <p>Si l’on additionnait les différences seules, on trouverait toujours zéro : les parts d’une période font 100 % au total, donc ce qu’une valeur gagne, les autres le perdent. Le logarithme règle ce problème. Quand une part monte, la différence est positive et le logarithme aussi. Quand une part baisse, les deux sont négatifs. Dans les deux cas, leur produit est positif. Les hausses et les baisses s’ajoutent au lieu de s’annuler.</p>
+    <p><b>Le même écart ne pèse pas partout pareil.</b> Le logarithme regarde le changement en proportion. Passer de 3 % à 28 % multiplie la part par neuf. Passer de 50 % à 75 % la multiplie par une fois et demie. Dans les deux cas la part monte de 25 points, mais le PSI est très différent. Vérifiez-le avec le curseur.</p>
+    <div class="lab">
+      <div class="lab-title">La part monte toujours de 25 points : choisissez d’où elle part</div>
+      <div class="ps-ctrls"><div class="ctrl"><label><span>La part en octobre</span> <span class="val" id="s2v"></span></label><input type="range" id="s2" min="1" max="70" step="1" value="3"></div></div>
+    </div>
+    <div class="ps-chart"><svg id="ch2" viewBox="0 0 680 280" role="img" aria-label="Le PSI d’une hausse de 25 points selon la part de départ"></svg></div>
+    <p class="ps-read" id="rd2"></p>
+    <div class="ps-q" data-a="0.275" data-tol="0.004"><div class="t"><b>Question 2.</b> La part passe de 50 % à 75 %. Écrivez le PSI, avec trois décimales.</div><div class="row"><input type="text" inputmode="decimal" aria-label="Votre réponse à la question 2"><button type="button">Vérifier</button></div><div class="fb" data-ok="Juste. Le PSI vaut 0,275, contre 0,633 quand la même hausse de 25 points part de 3 %. Le PSI réagit fortement quand une valeur rare devient fréquente." data-no="Ce n’est pas ce nombre. Placez le curseur sur 50 % et lisez la phrase sous le graphique."></div></div>
+  </div>
+
+  <!-- ============ 3 ============ -->
+  <div class="ps-step"><span class="n">3</span><h2>Une colonne à quatre valeurs se calcule de la même façon, avec quatre lignes</h2></div>
+  <div class="card">
+    <span class="label case">L’exemple · le type d’opération</span>
+    <p>La colonne <code>type_operation</code> a quatre valeurs : envoi d’argent, paiement chez un marchand, retrait et dépôt. Les parts d’octobre sont celles du fichier du cours. Le curseur change la part des paiements marchands pendant la semaine ; les trois autres types gardent entre eux les proportions d’octobre.</p>
+    <div class="lab">
+      <div class="lab-title">Choisissez la part des paiements marchands pendant la semaine</div>
+      <div class="ps-ctrls"><div class="ctrl"><label><span>Paiements marchands (29,8 % en octobre)</span> <span class="val" id="m3v"></span></label><input type="range" id="m3" min="5" max="80" step="0.5" value="29.8"></div></div>
+      <div class="ps-btns"><button type="button" id="b3oct">Comme en octobre</button><button type="button" id="b3s2">La semaine 2 du cours, avec ses quatre parts réelles</button></div>
+    </div>
+    <div class="ps-bars" id="bars3"></div>
+    <div class="ps-leg"><span><i class="o"></i>en haut : octobre</span><span><i class="a"></i>en bas : la semaine</span></div>
+    <div class="ps-tblw"><table class="ps" id="tb3"></table></div>
+    <div class="ps-gauge" id="g3"></div>
+    <p class="ps-read" id="rd3"></p>
+    <div class="ps-q" data-a="0" data-tol="0"><div class="t"><b>Question 3.</b> Cliquez sur « La semaine 2 du cours ». Trois parts baissent et une part monte. Combien de produits de la dernière colonne sont négatifs ?</div><div class="row"><input type="text" inputmode="numeric" aria-label="Votre réponse à la question 3"><button type="button">Vérifier</button></div><div class="fb" data-ok="Juste : aucun. Une part qui baisse a une différence négative et un logarithme négatif ; leur produit est positif. C’est pour cela que le PSI ne peut pas descendre sous 0." data-no="Regardez la dernière colonne du tableau, ligne par ligne, et comptez les nombres précédés du signe moins."></div></div>
+  </div>
+
+  <!-- ============ 4 ============ -->
+  <div class="ps-step"><span class="n">4</span><h2>Une colonne de nombres est d’abord découpée en dix tranches</h2></div>
+  <div class="card">
+    <span class="label case">L’exemple · le montant de l’opération (chiffres inventés pour cette page)</span>
+    <p>Le montant a des milliers de valeurs différentes : on ne peut pas calculer une part pour chacune. On découpe donc les montants en <b>dix tranches</b>. Les bornes sont choisies sur octobre, pour que chaque tranche contienne exactement un dixième des opérations d’octobre. La tranche 1 contient les 10 % d’opérations les plus petites, la tranche 10 les 10 % les plus grandes.</p>
+    <p>On regarde ensuite quelle part des opérations de la semaine tombe dans chaque tranche. Si la semaine ressemble à octobre, chaque tranche reçoit de nouveau environ 10 %. Puis on applique la même formule, avec dix lignes.</p>
+    <div class="lab">
+      <div class="lab-title">Multipliez tous les montants de la semaine par un même nombre</div>
+      <div class="ps-ctrls"><div class="ctrl"><label><span>Les montants de la semaine valent ceux d’octobre multipliés par</span> <span class="val" id="k4v"></span></label><input type="range" id="k4" min="0.5" max="2" step="0.05" value="1"></div></div>
+    </div>
+    <div class="ps-chart"><svg id="ch4" viewBox="0 0 680 280" role="img" aria-label="La part des opérations de la semaine dans chacune des dix tranches d’octobre"></svg>
+      <div class="ps-leg"><span><i class="b"></i>la part des opérations de la semaine dans la tranche</span><span><i class="o" style="height:0;border:0;border-top:2px dashed var(--ink);width:22px;border-radius:0"></i>octobre : 10 % dans chaque tranche</span></div></div>
+    <div class="ps-gauge" id="g4"></div>
+    <p class="ps-read" id="rd4"></p>
+    <div class="note"><span class="nt">Deux précisions</span>Une tranche peut être vide pendant la semaine. Le logarithme de 0 n’existe pas : le programme remplace alors la part 0 par 0,0001. Par ailleurs, deux programmes qui ne découpent pas les tranches de la même façon donnent des PSI un peu différents pour la même colonne. C’est le cas de votre code et de la bibliothèque Evidently dans la journée 4 ; la conclusion reste la même.</div>
+    <div class="ps-q" data-a="0" data-tol="0.0005"><div class="t"><b>Question 4.</b> Placez le curseur sur 1,00 : les montants de la semaine sont ceux d’octobre. Écrivez le PSI.</div><div class="row"><input type="text" inputmode="decimal" aria-label="Votre réponse à la question 4"><button type="button">Vérifier</button></div><div class="fb" data-ok="Juste : 0. Chaque tranche reçoit 10 %, toutes les différences valent 0, donc tous les produits aussi." data-no="Placez le curseur sur 1,00 et lisez la phrase sous le graphique."></div></div>
+  </div>
+
+  <!-- ============ 5 ============ -->
+  <div class="ps-step"><span class="n">5</span><h2>Ce que le PSI dit, et ce qu’il ne dit pas</h2></div>
+  <div class="card">
+    <span class="label why">À retenir avant de régler une alerte</span>
+    <p><b>Ce qu’il dit.</b> Le PSI dit qu’une colonne ne se répartit plus comme pendant la période de référence. Il se calcule le jour même, sans savoir quelles opérations étaient des fraudes. C’est son avantage.</p>
+    <p><b>Il ne dit pas dans quel sens la colonne a bougé.</b> Une part qui monte et une part qui baisse donnent toutes deux un nombre positif. Il faut ouvrir le tableau, ou le rapport, pour voir quelle valeur a changé.</p>
+    <p><b>Il ne dit pas si le modèle se trompe.</b> Une colonne peut changer sans gêner le modèle, et une autre peut changer en lui faisant bloquer des clients honnêtes. Il faut une deuxième mesure, par exemple la part des opérations bloquées. La section 4.3 de la journée 4 vous fait faire cette comparaison.</p>
+    <p><b>Il ne voit pas un changement de sens.</b> Si les opérations se répartissent comme avant, mais que ce qu’elles signifient a changé (une opération d’apparence normale est devenue une fraude), toutes les parts restent les mêmes et le PSI reste proche de 0. Seules les réponses vraies, connues plus tard, montrent ce changement. C’est le sujet de la section 4.4.</p>
+    <p><b>Il dépend du nombre d’opérations.</b> Avec peu d’opérations, les parts bougent par hasard d’une semaine à l’autre et le PSI aussi. On le calcule sur une période qui contient assez d’opérations, et on ne déclenche pas une alerte sur un seul dépassement.</p>
+    <div style="margin-top:14px"><a class="btn" style="text-decoration:none;display:inline-block" href="journee4.html">Retourner à la journée 4 →</a></div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+function $(i){return document.getElementById(i);}
+function fr(x,d){return x.toFixed(d).replace('.',',').replace('-','−');}
+function pc(x,d){return fr(x*100,d===undefined?1:d)+' %';}
+var MIN=0.0001;
+function psi(ref,cur){var rows=[],s=0;for(var i=0;i<ref.length;i++){var r=Math.max(ref[i],MIN),c=Math.max(cur[i],MIN),d=c-r,l=Math.log(c/r),p=d*l;s+=p;rows.push({r:r,c:c,d:d,l:l,p:p});}return {rows:rows,v:s};}
+function lecture(v){return v<0.1?'les deux périodes se ressemblent':(v<0.25?'la colonne est à surveiller':'la colonne a nettement changé');}
+function gauge(id,v){var M=1,x=Math.min(v,M)/M*100;
+  $(id).innerHTML='<div class="mk"><b style="left:'+x+'%;transform:translateX(-50%) rotate(180deg)"></b></div><div class="sc"><i class="g1" style="width:10%"></i><i class="g2" style="width:15%"></i><i class="g3" style="flex:1"></i></div>'+
+   '<div class="tx"><span style="width:10%">0</span><span style="width:15%">0,1</span><span style="flex:1">0,25</span><span>1 ou plus</span></div>';}
+function table(id,names,R,h1,h2){var h='<tr><th>Valeur</th><th>'+h1+'</th><th>'+h2+'</th><th>Différence</th><th>ln du rapport</th><th>Produit</th></tr>';
+  R.rows.forEach(function(r,i){h+='<tr><td>'+names[i]+'</td><td>'+fr(r.r,3)+'</td><td>'+fr(r.c,3)+'</td><td>'+fr(r.d,3)+'</td><td>ln('+fr(r.c,3)+' ÷ '+fr(r.r,3)+') = '+fr(r.l,3)+'</td><td>'+fr(r.p,3)+'</td></tr>';});
+  h+='<tr class="tot"><td colspan="5">PSI = la somme des produits</td><td class="big">'+fr(R.v,3)+'</td></tr>';$(id).innerHTML=h;}
+function seg(cls,share,txt){return '<i class="'+cls+'" style="width:'+(share*100)+'%" title="'+txt+' : '+pc(share)+'">'+(share>0.09?pc(share):'')+'</i>';}
+
+/* ---------- 1 ---------- */
+function paint1(){var r=+$('r1').value/100,c=+$('c1').value/100;$('r1v').textContent=pc(r);$('c1v').textContent=pc(c);
+  $('bars1').innerHTML='<div class="ps-bar"><span>Octobre</span><div class="tr">'+seg('a',r,'nouveau téléphone')+seg('b',1-r,'téléphone connu')+'</div></div><div class="ps-bar"><span>La semaine</span><div class="tr">'+seg('a',c,'nouveau téléphone')+seg('b',1-c,'téléphone connu')+'</div></div>';
+  var R=psi([r,1-r],[c,1-c]);table('tb1',['1 · nouveau téléphone','0 · téléphone connu'],R,'Octobre','Semaine');gauge('g1',R.v);
+  $('rd1').innerHTML='Le PSI vaut <b>'+fr(R.v,3)+'</b> : '+lecture(R.v)+'.'+(Math.abs(c-r)<1e-9?' Les parts sont identiques : toutes les différences valent 0.':'');}
+$('r1').addEventListener('input',paint1);$('c1').addEventListener('input',paint1);
+document.querySelectorAll('[data-p1]').forEach(function(b){b.addEventListener('click',function(){var p=b.dataset.p1.split(',');$('r1').value=p[0];$('c1').value=p[1];paint1();});});
+
+/* ---------- 2 ---------- */
+function p25(s){return psi([s,1-s],[s+0.25,1-s-0.25]).v;}
+function paint2(){var s=+$('s2').value/100;$('s2v').textContent=pc(s,0);
+  var W=680,H=280,L=52,R=16,T=14,B=40,x=function(v){return L+(v-0.01)/(0.70-0.01)*(W-L-R);},YM=1.6,y=function(v){return T+(1-Math.min(v,YM)/YM)*(H-T-B);};
+  var h='';[0,0.4,0.8,1.2,1.6].forEach(function(v){h+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+fr(v,1)+'</text>';});
+  [0.01,0.1,0.2,0.3,0.4,0.5,0.6,0.7].forEach(function(v){h+='<text x="'+x(v)+'" y="'+(H-B+16)+'" text-anchor="middle">'+pc(v,0)+'</text>';});
+  h+='<line class="ax" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(0)+'" y2="'+y(0)+'"/><text x="'+((L+W-R)/2)+'" y="'+(H-6)+'" text-anchor="middle">La part en octobre, avant la hausse de 25 points</text><text x="14" y="'+(T+4)+'">PSI</text>';
+  var d='';for(var v=0.01;v<=0.7001;v+=0.005){d+=(d?'L':'M')+x(v).toFixed(1)+' '+y(p25(v)).toFixed(1);}
+  h+='<path class="curve" d="'+d+'"/><circle class="me" cx="'+x(s)+'" cy="'+y(p25(s))+'" r="7"><title>De '+pc(s,0)+' à '+pc(s+0.25,0)+' : PSI '+fr(p25(s),3)+'</title></circle>';
+  $('ch2').innerHTML=h;
+  $('rd2').innerHTML='La part passe de <b>'+pc(s,0)+'</b> à <b>'+pc(s+0.25,0)+'</b> : elle est multipliée par '+fr((s+0.25)/s,1)+'. Le PSI vaut <b>'+fr(p25(s),3)+'</b> : '+lecture(p25(s))+'.';}
+$('s2').addEventListener('input',paint2);
+
+/* ---------- 3 ---------- */
+var N3=['Envoi d’argent','Paiement marchand','Retrait','Dépôt'],O3=[0.4595,0.2981,0.1407,0.1017],S2=[0.3414,0.4543,0.1118,0.0925],cur3=O3.slice(),lab3='';
+function fromSlider(){var m=+$('m3').value/100,k=(1-m)/(1-O3[1]);cur3=[O3[0]*k,m,O3[2]*k,O3[3]*k];lab3='';paint3();}
+function bar4(v,cls){var c=['#C2571A','#C2571A','#C2571A','#C2571A'];return v.map(function(s,i){return '<i class="'+cls+'" style="width:'+(s*100)+'%;'+(cls==='o4'?'background:var(--ink-soft);':'')+'opacity:'+(1-i*0.18)+'" title="'+N3[i]+' : '+pc(s)+'">'+(s>0.1?N3[i].split(' ')[0]+' '+pc(s):'')+'</i>';}).join('');}
+function paint3(){$('m3v').textContent=pc(cur3[1]);
+  $('bars3').innerHTML='<div class="ps-bar"><span>Octobre</span><div class="tr">'+bar4(O3,'o4')+'</div></div><div class="ps-bar"><span>La semaine</span><div class="tr">'+bar4(cur3,'a')+'</div></div>';
+  var R=psi(O3,cur3);table('tb3',N3,R,'Octobre','Semaine');gauge('g3',R.v);
+  $('rd3').innerHTML=(lab3?lab3+' ':'')+'Le PSI vaut <b>'+fr(R.v,3)+'</b> : '+lecture(R.v)+'.';}
+$('m3').addEventListener('input',fromSlider);
+$('b3oct').addEventListener('click',function(){$('m3').value=29.8;cur3=O3.slice();lab3='';paint3();});
+$('b3s2').addEventListener('click',function(){$('m3').value=45.4;cur3=S2.slice();lab3='Semaine 2 du cours : les paiements marchands passent de 29,8 % à 45,4 %.';paint3();});
+
+/* ---------- 4 ---------- */
+function Phi(z){var t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p;}
+var Z=[-1.2816,-0.8416,-0.5244,-0.2533,0,0.2533,0.5244,0.8416,1.2816],SIG=0.9;
+function shares(k){var sh=Math.log(k)/SIG,prev=0,out=[];for(var i=0;i<10;i++){var up=i<9?Phi(Z[i]-sh):1;out.push(up-prev);prev=up;}return out;}
+function paint4(){var k=+$('k4').value;$('k4v').textContent=fr(k,2);
+  var cur=Math.abs(k-1)<1e-9?[.1,.1,.1,.1,.1,.1,.1,.1,.1,.1]:shares(k),ref=[.1,.1,.1,.1,.1,.1,.1,.1,.1,.1],R=psi(ref,cur);
+  var W=680,H=280,L=52,Rr=16,T=14,B=40,YM=0.5,y=function(v){return T+(1-Math.min(v,YM)/YM)*(H-T-B);},bw=(W-L-Rr)/10;
+  var h='';[0,0.1,0.2,0.3,0.4,0.5].forEach(function(v){h+='<line class="grid" x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+pc(v,0)+'</text>';});
+  cur.forEach(function(s,i){var x=L+i*bw+5,yy=y(s);h+='<rect class="bw" x="'+x+'" y="'+yy+'" width="'+(bw-10)+'" height="'+Math.max(0,y(0)-yy)+'" rx="3"><title>Tranche '+(i+1)+' : '+pc(s)+' des opérations de la semaine, 10 % de celles d’octobre</title></rect><text x="'+(x+(bw-10)/2)+'" y="'+(H-B+16)+'" text-anchor="middle">'+(i+1)+'</text>';});
+  h+='<line class="ref" x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y(0.1)+'" y2="'+y(0.1)+'"/><line class="ax" x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y(0)+'" y2="'+y(0)+'"/><text x="'+((L+W-Rr)/2)+'" y="'+(H-6)+'" text-anchor="middle">Les dix tranches d’octobre, des plus petits montants (1) aux plus grands (10)</text>';
+  $('ch4').innerHTML=h;gauge('g4',R.v);
+  var big=cur.indexOf(Math.max.apply(null,cur));
+  $('rd4').innerHTML=(Math.abs(k-1)<1e-9?'Les montants sont ceux d’octobre : chaque tranche reçoit 10 %. ':'Les montants sont multipliés par '+fr(k,2)+' : la tranche '+(big+1)+' reçoit '+pc(cur[big])+' des opérations de la semaine, au lieu de 10 %. ')+'Le PSI vaut <b>'+fr(R.v,3)+'</b> : '+lecture(R.v)+'.';}
+$('k4').addEventListener('input',paint4);
+
+/* ---------- the control questions ---------- */
+function num(s){s=String(s||'').trim().replace(/[\s'’%]/g,'').replace(',','.').replace('−','-');return parseFloat(s);}
+document.querySelectorAll('.ps-q').forEach(function(q){
+  var inp=q.querySelector('input'),bt=q.querySelector('button'),fb=q.querySelector('.fb'),a=parseFloat(q.dataset.a),tol=parseFloat(q.dataset.tol);
+  function check(){var v=num(inp.value);if(isNaN(v)){fb.className='fb no';fb.textContent='Entrez un nombre.';return;}
+    var ok=Math.abs(v-a)<=tol+1e-9;fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'✓ ':'')+fb.getAttribute(ok?'data-ok':'data-no');q.classList.toggle('done',ok);}
+  bt.addEventListener('click',check);inp.addEventListener('keydown',function(e){if(e.key==='Enter')check();});
+});
+paint1();paint2();paint3();paint4();
+})();
+</script>
+<script src="/shared/config.js"></script>
+<script src="/shared/chat.js" defer></script>
+<script src="/track.js" defer></script>
+</body>
+</html>

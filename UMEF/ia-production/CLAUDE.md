@@ -376,3 +376,21 @@ now (edit it directly; code inside `.codelab` divs is HTML-escaped).
   (the Download entry of the file explorer, the install time), and Evidently on Python 3.14.
 - The hub says a 15-minute individual checkpoint: 11 students × 15 min = 165 min, so the page starts it at 13h30
   while the others do 4.6–4.8. No slides and no solution PDF yet; the answers are in `_private/j4-solutions.md`.
+
+## Tool: `psi.html` (10 Dec 2026, the evening before day 4)
+
+Jan Erik, while walking through section 4.2 ("why did you add them up?", "total change of what?"): "build an
+extra tool card on the landing page of the course to understand PSI". Same skeleton as
+`regression-logistique.html` (one scrolling page, no engine, no progress, own inline JS/SVG, styles `ps-*`).
+Five steps: (1) two shares of `nouvel_appareil`, the table of journée 4 recalculated live (difference, ln of
+the ratio, product, sum), a scale with 0.1 and 0.25, presets (identical, 3 → 6 %, week 3 = 3 → 28.3 %);
+(2) why the rows are added and why no product is negative, a curve of the PSI of a 25-point rise by
+starting share; (3) `type_operation` with October's real shares (45.95 / 29.81 / 14.07 / 10.17 %), a slider
+for merchant payments and week 2's four real shares (PSI 0.108); (4) a numeric column in ten slices, on an
+INVENTED lognormal amount (labelled so) multiplied by a factor; (5) what the PSI does not say (direction,
+whether the model is wrong, a change of meaning, small samples), with no result of sections 4.3–4.4 on the
+page. Four control questions (0.081 · 0.275 · 0 · 0). ⚠ The sliders can also give the answer of journée 4's
+own check "30 % → 45 %": accepted, it is a tool. The hub has a new section "Les outils pour comprendre"
+(`#outils`) with two cards, this tool and the regression tool; journée 4 section 4.2 links to it. Tested
+headless at 1280 and 390 px (four answers accepted, no page error, no sideways scroll on the tool; the
+hub's phone overflow comes from its top bar and was there before).
