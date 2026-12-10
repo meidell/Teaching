@@ -325,6 +325,20 @@ students"): where the kit files go and what "le terminal du dépôt" is; whether
 - No id, `data-work` key or section id changed. Sections 3.5 to 3.8 were only touched to name the terminal.
 
 
+### Journée 3, section 3.7 réécrite (10 Dec 2026, evening)
+
+Jan Erik: "let's continue where we left off earlier with section 3.7". Same treatment as 3.1 to 3.4: why the
+section exists; incident, reprise, dérive, alerte and seuil defined; a table of the three alerts and their
+thresholds; a box "prepare three terminals" (1 = Streamlit from 3.6, 2 = surveillance, 3 = simulations; a new
+terminal needs `DATABASE_URL` again with the `read -rsp` lines); Part A incident then reprise, Part B dérive,
+each step with the command and the output to expect; what a drift does not say about the model; the report in
+four sentences; a table "if a command does not give the expected result". The outputs on the page come from a
+REAL run on 10 Dec 2026 against a throwaway local PostgreSQL 14: incident = 30.0 % errors, p95 457 ms, two
+alerts true; reprise = 0.0 %, 44 ms, all false; dérive = median 40 000 against 20 000 (+100 %), 24 blocked,
+only `derive_montant_pct` true. ⚠ Not tried: the same steps in a codespace against Supabase, and the Streamlit
+page itself (its labels were read from `dashboard.py`). No id or `data-work` key changed. Sections 3.5, 3.6
+and 3.8 are as before.
+
 ## Journée 4 built (10 Dec 2026, for Fri 11 Dec) — surveiller et piloter
 
 Jan Erik: "build day 4 of this class. make the explanations explicit and layman to follow". `journee4.html`

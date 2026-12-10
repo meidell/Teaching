@@ -22,6 +22,7 @@
   .topbar-inner>.tb-spacer{display:none;}
   .part-head .pt{white-space:normal;}
 }
+@media(max-width:560px){.j3-map{font-size:.8em}.j3-map th,.j3-map td{padding:5px 6px!important}.j3-map code{word-break:break-all}}
 .j3-map{border-collapse:collapse;width:100%;font-size:.95em;margin:8px 0}.j3-map th,.j3-map td{border:1px solid var(--line,#d9dee6);padding:7px 10px;text-align:left;vertical-align:top}.j3-map th{background:var(--surface,#f3f5f8)}
 .j3-box{border:1px solid var(--line,#d9dee6);border-left:4px solid var(--accent,#1f6f8b);border-radius:8px;padding:10px 14px;margin:10px 0;background:var(--surface,#f7f9fb)}.j3-box pre{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
@@ -270,14 +271,99 @@ python -m streamlit run dashboard.py</code></pre>
 
 <div class="card">
   <details><summary>Rappelez-vous où chercher quand le service répond lentement</summary><p>Lisez d’abord le p95 et le taux d’erreurs. Comparez ensuite les montants et les décisions aux résultats habituels.</p></details>
-  <p>Un <b>incident</b> est un problème qui empêche le service de fonctionner comme prévu. Une <b>dérive des données</b> est un changement dans les entrées reçues. Une dérive peut survenir pendant que le service continue de répondre. Pour l’atelier, l’alerte se déclenche dès 10% de réponses 5xx, un p95 de 250 ms, ou une variation d’au moins 20% du montant médian. Chaque calcul demande au moins 20 observations adaptées à la mesure.</p>
-  <div class="wb"><label for="w3_prediction">Prévoyez quel indicateur changera si les montants doublent alors que le serveur continue à répondre normalement.</label><textarea id="w3_prediction" data-work="w3_prediction" data-worklabel="Ma prévision avant de simuler la dérive" rows="3"></textarea></div>
+  <p><b>Pourquoi cette section existe.</b> Un service en production tombe en panne ou reçoit un jour des données différentes. L’équipe doit le voir dans ses mesures avant que les clients ne se plaignent. Vous provoquez ici trois situations avec des événements fictifs, et vous lisez ce que les mesures et les alertes en disent. Aucun vrai service ne tombe en panne : un programme écrit 40 lignes dans le journal de la base, comme si le service avait reçu 40 appels.</p>
+  <p>Un <b>incident</b> est un problème qui empêche le service de fonctionner comme prévu : il répond par des erreurs, ou il répond trop lentement. Une <b>reprise</b> est le retour à un fonctionnement normal, prouvé par de nouvelles mesures. Une <b>dérive des données</b> est un changement dans les opérations que le service reçoit : le service répond normalement, mais les données ne ressemblent plus à celles d’avant. Une <b>alerte</b> est un signal qui s’allume quand une mesure atteint une limite fixée à l’avance. Cette limite s’appelle un <b>seuil</b>.</p>
+  <p>Le programme <code>surveillance.py</code> calcule trois mesures sur les 40 derniers événements d’une série, et allume une alerte par mesure :</p>
+  <table class="j3-map">
+    <tr><th>Nom de l’alerte</th><th>Ce qu’elle mesure</th><th>Elle s’allume quand</th></tr>
+    <tr><td><code>erreurs_5xx</code></td><td>La part des appels auxquels le serveur a répondu par une erreur (codes 500 à 599)</td><td>cette part atteint 10 %</td></tr>
+    <tr><td><code>p95_ms</code></td><td>Le p95 de latence, en millisecondes (section 3.6)</td><td>le p95 atteint 250 ms</td></tr>
+    <tr><td><code>derive_montant_pct</code></td><td>L’écart, en pourcentage, entre le montant médian de la série et celui de la série <code>reference</code></td><td>l’écart atteint 20 %, vers le haut ou vers le bas</td></tr>
+  </table>
+  <p>Une alerte n’est calculée que si la série contient au moins 20 événements. Avec moins de 20 événements, le programme n’affiche aucune alerte.</p>
+
+  <div class="j3-box">
+    <p><b>Préparez trois terminaux dans le codespace avant de commencer.</b></p>
+    <ol>
+      <li><b>Terminal 1</b> : c’est celui de la section 3.6. Streamlit y tourne encore. Laissez-le ouvert. Si vous l’avez arrêté, relancez <code>python -m streamlit run dashboard.py</code>.</li>
+      <li><b>Terminal 2</b> : cliquez sur le bouton <b>+</b> en haut à droite du panneau des terminaux. Ce terminal fera tourner la surveillance.</li>
+      <li><b>Terminal 3</b> : cliquez encore une fois sur <b>+</b>. Ce terminal lancera les simulations.</li>
+      <li>Un nouveau terminal ne connaît pas l’adresse de la base. Dans le terminal 2 <b>et</b> dans le terminal 3, tapez les trois lignes ci-dessous et collez votre chaîne de connexion de la section 3.5 quand le terminal la demande. Rien ne s’affiche pendant que vous collez : c’est voulu.</li>
+    </ol>
+    <pre><code>read -rsp 'DATABASE_URL : ' DATABASE_URL
+export DATABASE_URL
+echo</code></pre>
+    <p>La série <code>reference</code> de la section 3.6 doit exister : elle sert de point de comparaison. Si vous ne l’avez pas chargée, tapez <code>python simulation.py reference</code> dans le terminal 3.</p>
+  </div>
+
+  <div class="wb"><label for="w3_prediction">Avant de lancer quoi que ce soit, écrivez votre prévision : si les montants des opérations doublent alors que le serveur continue à répondre normalement, laquelle des trois alertes s’allume, et lesquelles restent éteintes ?</label><textarea id="w3_prediction" data-work="w3_prediction" data-worklabel="Ma prévision avant de simuler la dérive" rows="3"></textarea></div>
+
+  <h3>Partie A · L’incident, puis la reprise</h3>
   <ol>
-    <li>Dans un terminal relié à la base, lancez <code>python surveillance.py incident --toutes-les 15</code>. Ce programme calcule les alertes automatiquement et enregistre leurs changements d’état. Dans Streamlit, choisissez <code>incident</code>.</li>
-    <li>Dans un autre terminal, exécutez <code>python simulation.py incident</code>. Attendez le passage de l’alerte. Relevez les statuts qui ont changé. Exécutez ensuite <code>python simulation.py incident --reprise</code> et vérifiez l’état après l’arrivée de 40 nouveaux événements.</li>
-    <li>Après la reprise, arrêtez la boucle d’incident avec Ctrl+C. Lancez <code>python surveillance.py derive --toutes-les 15</code>. Sélectionnez <code>derive</code> dans Streamlit, puis exécutez <code>python simulation.py derive</code> dans l’autre terminal. Attendez l’alerte et comparez la médiane avec <code>reference</code>. Dites ce que vous vérifieriez avant de juger la performance du modèle.</li>
-    <li>Écrivez un rapport court. Donnez le signal, la mesure avant et après, votre première action et le résultat qui vous permettrait de clore l’incident. Arrêtez la boucle locale avec Ctrl+C.</li>
+    <li><b>Terminal 2 : lancez la surveillance de la série <code>incident</code>.</b> Le programme recalcule les mesures toutes les 15 secondes et écrit une ligne à chaque fois.
+      <pre><code>python surveillance.py incident --toutes-les 15</code></pre>
+      La série est encore vide. La ligne contient donc <code>"appels": 0</code> et <code>"alertes": {}</code>.</li>
+    <li><b>Apprenez à lire une ligne.</b> Elle a trois parties. <code>"mesures"</code> décrit la série surveillée. <code>"reference"</code> décrit la série de comparaison. <code>"alertes"</code> donne, pour chaque alerte, <code>true</code> (allumée) ou <code>false</code> (éteinte), suivi de la valeur mesurée.</li>
+    <li><b>Dans la page Streamlit, choisissez <code>incident</code></b> dans la liste « Choisissez la série à afficher ». La page dit pour l’instant qu’il n’y a rien à afficher.</li>
+    <li><b>Terminal 3 : provoquez l’incident.</b>
+      <pre><code>python simulation.py incident</code></pre>
+      Le terminal répond : <code>40 événements fictifs enregistrés dans la série incident.</code> Sur ces 40 appels fictifs, 12 ont reçu l’erreur 503 (service indisponible) et tous ont duré entre 420 et 459 ms.</li>
+    <li><b>Attendez la ligne suivante dans le terminal 2</b> (15 secondes au plus). Vous devez y lire :
+      <pre><code>"erreurs_pct": 30.0, "p95_ms": 457.0
+"alertes": {"erreurs_5xx": [true, 30.0],
+            "p95_ms": [true, 457.0],
+            "derive_montant_pct": [false, 0.0]}</code></pre>
+      Deux alertes sont allumées. 12 erreurs sur 40 appels donnent 30 %, au-dessus du seuil de 10 %. Le p95 vaut 457 ms, au-dessus du seuil de 250 ms. L’alerte sur les montants reste éteinte, parce que les montants n’ont pas changé.</li>
+    <li><b>Lisez la même chose dans Streamlit.</b> Les quatre chiffres du haut sont : Appels 40, Erreurs serveur 30.0 %, Latence p95 457 ms, Décisions de blocage 0. Sous « Vérifiez les alertes », un bandeau jaune dit « Seuil dépassé pour erreurs_5xx, p95_ms », et le tableau montre les trois alertes avec l’heure de leur dernier changement.</li>
+    <li><b>Terminal 3 : simulez la reprise.</b> Cette commande écrit 40 nouveaux événements normaux dans la même série.
+      <pre><code>python simulation.py incident --reprise</code></pre></li>
+    <li><b>Attendez la ligne suivante dans le terminal 2.</b> La surveillance ne regarde que les 40 derniers événements. Les 40 événements de la panne sont donc sortis de la fenêtre. Vous devez lire <code>"erreurs_pct": 0.0</code>, <code>"p95_ms": 44.0</code> et les trois alertes sur <code>false</code>. Dans Streamlit, le bandeau jaune a disparu.</li>
   </ol>
+  <p>Retenez ce que la reprise prouve : un incident n’est pas clos parce que quelqu’un dit « c’est réparé ». Il est clos quand 40 nouveaux appels sont tous sous les seuils.</p>
+
+  <h3>Partie B · La dérive des données</h3>
+  <ol>
+    <li><b>Terminal 2 : arrêtez la surveillance de l’incident</b> avec les touches <b>Ctrl+C</b>, puis surveillez la série <code>derive</code>.
+      <pre><code>python surveillance.py derive --toutes-les 15</code></pre></li>
+    <li><b>Dans Streamlit, choisissez <code>derive</code>.</b></li>
+    <li><b>Terminal 3 : provoquez la dérive.</b> Cette commande écrit 40 événements dont les montants sont le double de ceux de la référence.
+      <pre><code>python simulation.py derive</code></pre></li>
+    <li><b>Attendez la ligne suivante dans le terminal 2.</b> Vous devez y lire :
+      <pre><code>"erreurs_pct": 0.0, "p95_ms": 44.0,
+"mediane_fcfa": 40000.0, "blocages": 24
+"alertes": {"erreurs_5xx": [false, 0.0],
+            "p95_ms": [false, 44.0],
+            "derive_montant_pct": [true, 100.0]}</code></pre>
+      Le serveur va bien : aucune erreur, et un p95 de 44 ms comme dans la référence. Mais le montant médian est passé de 20 000 à 40 000 FCFA, soit +100 %, au-dessus du seuil de 20 %. Seule l’alerte sur les montants est allumée.</li>
+    <li><b>Lisez le tableau « Comparez le montant médian à la série de référence » dans Streamlit</b> : Référence 20 000, derive 40 000. Lisez aussi « Décisions de blocage » : 24, contre 0 dans la référence. Dans cette simulation, le score fictif bloque toute opération de 40 000 FCFA ou plus. Des montants plus élevés font donc bloquer 24 opérations sur 40.</li>
+    <li><b>Comparez avec votre prévision</b> écrite plus haut. Corrigez-la dans votre rapport si elle était différente.</li>
+    <li><b>Arrêtez les programmes.</b> Tapez Ctrl+C dans le terminal 2. Laissez Streamlit ouvert si vous voulez relire les chiffres.</li>
+  </ol>
+  <div class="j3-box">
+    <p><b>Ce que la dérive ne dit pas.</b> L’alerte dit que les données ont changé. Elle ne dit pas que le modèle se trompe. Avant de juger le modèle, vérifiez trois choses. (1) La cause du changement : un nouveau type de client, une promotion, ou une erreur d’unité dans les montants envoyés. (2) Les 24 opérations bloquées : étaient-elles vraiment des fraudes ? Pour le savoir il faut les vraies étiquettes, qui arrivent plus tard (journée 4). (3) Le nombre d’opérations honnêtes bloquées à tort, car chacune est un client mécontent.</p>
+  </div>
+
+  <h3>Votre rapport d’incident</h3>
+  <p>Écrivez quatre phrases dans la case en bas de la section, pour l’incident de la partie A :</p>
+  <ol>
+    <li><b>Le signal</b> : quelle alerte s’est allumée, et à quelle valeur.</li>
+    <li><b>La mesure avant et après</b> : le taux d’erreurs et le p95 pendant l’incident, puis après la reprise.</li>
+    <li><b>Votre première action</b> si le service était réel. Par exemple : lire les journaux du service sur Render, ou revenir à la révision précédente.</li>
+    <li><b>Votre critère de retour à la normale</b> : le résultat chiffré qui vous permet de dire que l’incident est clos.</li>
+  </ol>
+
+  <details>
+    <summary>Lisez ceci si une commande ne donne pas le résultat attendu</summary>
+    <table class="j3-map">
+      <tr><th>Ce que vous voyez</th><th>La cause probable</th><th>Ce que vous faites</th></tr>
+      <tr><td>« Le lot n’a pas été enregistré. Vérifiez la connexion et le schéma. »</td><td>Ce terminal ne connaît pas <code>DATABASE_URL</code>.</td><td>Tapez les trois lignes <code>read</code>, <code>export</code>, <code>echo</code> dans ce terminal, puis relancez la commande.</td></tr>
+      <tr><td>« La surveillance attend que PostgreSQL réponde de nouveau. »</td><td>La même cause, dans le terminal 2. Ou bien la chaîne collée est incomplète.</td><td>Ctrl+C, redéfinissez <code>DATABASE_URL</code>, relancez la surveillance.</td></tr>
+      <tr><td><code>"alertes": {}</code> alors que la simulation a été lancée</td><td>La série surveillée n’est pas celle de la simulation, ou elle a moins de 20 événements.</td><td>Vérifiez que le même mot (<code>incident</code> ou <code>derive</code>) suit <code>surveillance.py</code> et <code>simulation.py</code>.</td></tr>
+      <tr><td>L’alerte <code>derive_montant_pct</code> n’apparaît pas du tout</td><td>La série <code>reference</code> est vide.</td><td>Tapez <code>python simulation.py reference</code> dans le terminal 3.</td></tr>
+      <tr><td>Après la reprise, les alertes restent sur <code>true</code></td><td>La ligne affichée date d’avant la reprise.</td><td>Attendez 15 secondes : une nouvelle ligne arrive.</td></tr>
+      <tr><td>La page Streamlit ne s’ouvre pas</td><td>Le codespace n’a pas ouvert l’onglet.</td><td>Ouvrez l’onglet <b>Ports</b> à côté du terminal et cliquez sur l’adresse du port 8501.</td></tr>
+    </table>
+  </details>
   <details>
     <summary>Ouvrez la simulation sur cette page si la base est indisponible</summary>
     <p>Cette maquette reprend les lots fictifs du kit. Préparez votre prédiction ci-dessus, puis choisissez les séries et comparez les alertes. Dans votre carnet, indiquez que vos mesures viennent de la maquette.</p>
