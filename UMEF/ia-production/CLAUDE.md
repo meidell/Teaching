@@ -302,3 +302,25 @@ Le lot du 4 décembre contient 4 lignes conformes et 6 refus. Les simulations
 séries distinctes des appels d’API. La maquette intégrée reprend les mêmes
 chiffres. Les diapositives portent les horaires détaillés, et les exercices
 de reprise restent individuels.
+
+### Journée 3, sections 3.1 à 3.4 réécrites (10 Dec 2026)
+
+Jan Erik followed the page himself in a codespace and got lost three times ("this is very confusing for the
+students"): where the kit files go and what "le terminal du dépôt" is; whether Day 3 is version 2 or 3; and
+`/docs` of a version 2 service showing "No parameters" (Execute sends an empty body, answer 500). Changes:
+- Home screen: a table "where each version is" (branch `main` = v2, branch `j3` = v3, the Day 2 Render service
+  stays v2, a NEW Render service on `j3` = v3 from section 3.4) and how to tell (`version_service` on `GET /`,
+  which both versions answer).
+- 3.1: the codespace is THE path (Code → Codespaces), with five commands that create `j3` and copy the kit,
+  hidden folders included (`cp -r service-v3/. .`); what the import prints. Local Python is the README's path.
+- 3.2: the expected first result is **16 passed** (17 after the zero case); where the negative-amount case is
+  (first couple of the parametrize list); the red test `test_entree_refusee[montant_fcfa-0]`, `assert 200 == 422`.
+  Run in a scratch venv 10 Dec 2026.
+- 3.3: says first that the partner's service is normally v2 at this point; one box per version (v2: `curl` from
+  the codespace with `-d @donnees/operation.json`; v3: `/docs`, Try it out, Request body).
+- 3.4: "this is where version 3 goes online"; the three git commands; Render: New + → Web Service, repo chosen
+  from the linked GitHub account (not the public address, or there is no auto-deploy), Branch `j3`, Language
+  Docker; then Auto-Deploy → After CI Checks Pass. ⚠ The Render and Actions steps were NOT tried by hand.
+- The kit README's terminal paragraph was rewritten and `files/service-v3.zip` rebuilt (20 files).
+- No id, `data-work` key or section id changed. Sections 3.5 to 3.8 were only touched to name the terminal.
+

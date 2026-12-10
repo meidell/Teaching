@@ -4,7 +4,13 @@ Travaillez avec les données fictives de MIA 506. Reprenez le dépôt GitHub de 
 
 ## Vérifiez les données et les réponses
 
-Dans le terminal du dépôt, vérifiez Python avec `python --version`. Pour ouvrir un environnement Python 3.12 sur macOS ou Linux, lancez `python3.12 -m venv .venv` puis `source .venv/bin/activate`. Sous Windows avec PowerShell, lancez `py -3.12 -m venv .venv` puis `.\.venv\Scripts\Activate.ps1`. Vous pouvez aussi utiliser le terminal de votre environnement GitHub. Exécutez ensuite ces commandes.
+Vous avez besoin d’un terminal, c’est-à-dire d’une fenêtre où vous tapez des commandes, ouvert dans le dossier du dépôt. Vous pouvez l’obtenir de deux façons.
+
+**Dans le navigateur, sans rien installer.** Sur la page GitHub du dépôt, cliquez sur le bouton vert **Code**, puis sur **Codespaces**, puis sur **Create codespace**. Le panneau du bas de l’éditeur qui s’ouvre est le terminal. La page de la journée 3, section 3.1, donne les cinq commandes qui créent la branche `j3` et y copient ce kit.
+
+**Sur votre ordinateur.** Ouvrez un terminal dans le dossier du dépôt. Créez un environnement Python 3.12 : sur macOS ou Linux, lancez `python3.12 -m venv .venv` puis `source .venv/bin/activate` ; sous Windows avec PowerShell, lancez `py -3.12 -m venv .venv` puis `.\.venv\Scripts\Activate.ps1`. Vérifiez ensuite la version avec `python --version`.
+
+Dans les deux cas, exécutez ensuite ces commandes. La dernière doit afficher `16 passed`.
 
 ```sh
 python -m pip install -r requirements-test.txt
