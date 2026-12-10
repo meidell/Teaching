@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Page 1 · Load ÒRBITA's five source files into the warehouse</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="in"><b>ÒRBITA · October 2026</b>
+  <nav><a class="on" href="load.html">1 · Load the data</a><a href="index.html">2 · The dashboard</a></nav></div></header>
+<div class="sticky" id="sticky"></div>
+<main>
+  <h1>Page 1 · Load ÒRBITA's five source files into the warehouse</h1>
+  <p class="sub">This page reads the five files that ÒRBITA's systems export for October 2026. It cleans them by the rules you choose, and it builds the tables of the warehouse. The dashboard on page 2 reads those tables. The files stay on your computer: this page sends nothing to a server.</p>
+
+  <div class="stepbox">
+    <h2>A · Choose the five source files</h2>
+    <p>Select the five files together: <b>billing_status_changes.csv</b>, <b>telematics_rides.csv</b>, <b>support_tickets.csv</b>, <b>marketing_spend.csv</b> and <b>finance_monthly.csv</b>. The page recognises each file by the names of its columns.</p>
+    <div class="drop" id="drop">
+      <p><b>Drag the five files onto this box</b>, or press the button and select the five files.</p>
+      <input type="file" id="pick" multiple accept=".csv,text/csv" hidden>
+      <button class="btn" id="pickBtn" type="button">Choose the five files</button>
+    </div>
+    <div class="files" id="files"></div>
+    <p id="heldNote" class="o-note"></p>
+  </div>
+
+  <div id="rest" hidden>
+    <div class="stepbox">
+      <h2>B · Read what the load finds</h2>
+      <p>The load has run once with the rules below. A <b>check</b> is a test that every row of a table must pass. A red line is a check that fails: the number says how many rows fail it.</p>
+      <ul class="checks" id="checks"></ul>
+      <div class="kpis" id="kpis"></div>
+      <p class="o-note" id="control"></p>
+    </div>
+
+    <div class="stepbox">
+      <h2>C · Choose a rule for each of the eight problems</h2>
+      <p>Each box is one problem in the source data. Choose what the load does about it. The checks above and the numbers in the dark bar change at once. Three problems are found by no check (the failed unlocks, the paused accounts and the cancellations undone): for those, read the definition of the KPI and decide.</p>
+      <p class="o-note"><b>The KPI, as defined in Session 3:</b> monthly churn = cancellations in the month ÷ accounts paying on the 1st of the month. Paying on the 1st = active + paused. A cancellation undone within 30 days is not counted.</p>
+      <div id="rules"></div>
+    </div>
+
+    <div class="stepbox">
+      <h2>D · Look at the tables of the warehouse</h2>
+      <p>The load turns five files, each shaped the way its system works, into eight tables shaped for questions. Open a table to see what one row stands for, where it comes from, and its first rows.</p>
+      <div id="tables"></div>
+    </div>
+
+    <div class="stepbox">
+      <h2>E · Download the tables and put them in the warehouse folder</h2>
+      <ol>
+        <li>Press <b>Download the eight tables</b>. Your browser may ask whether this page may download several files: allow it. Eight files ending in <b>.csv</b> arrive in your Downloads folder.</li>
+        <li>On GitHub, open your repository, then the folder <b>warehouse</b>.</li>
+        <li>Press <b>Add file</b>, then <b>Upload files</b>, and drag the eight files onto the page. Two of them replace files that are already there.</li>
+        <li>Write the message "Load October 2026" and press the green <b>Commit changes</b> button.</li>
+        <li>Wait one minute, then open <a href="index.html">page 2, the dashboard</a>.</li>
+      </ol>
+      <p><button class="btn" id="dlAll" type="button">Download the eight tables</button> <span id="dlNote" class="o-note"></span></p>
+      <div id="dlOne" class="o-note"></div>
+    </div>
+  </div>
+</main>
+<footer>ÒRBITA, its subscribers and every figure on this page are fictional, invented for a course. The files hold a sample of one account in five.</footer>
+
+<script src="orbita.js"></script>
+<script src="load.js"></script>
+<script>
+(function () {
+  var L = ORBITA_LOAD, O = ORBITA, esc = O.esc, fmt = O.fmt;
+  var SRC = {}, NAMES = {}, HELD = null, RESULT = null, RULES = L.defaults('raw');
+  var SYS = { billing: ['Billing', 'one row each time an account changes status'], rides: ['Telematics', 'one row per ride'], tickets: ['Support desk', 'one row per ticket'], spend: ['Marketing', 'one row per week, city and channel'], finance: ['Finance spreadsheet', 'one row per month'] };
+  try { var saved = JSON.parse(localStorage.getItem('orbita_rules') || 'null'); if (saved) for (var k in RULES) if (saved[k]) RULES[k] = saved[k]; } catch (e) {}
+  function $(id) { return document.getElementById(id); }
+
+  /* what the warehouse already holds: the two tables in the warehouse folder */
+  function loadHeld() {
+    function get(n) { return fetch('warehouse/' + n + '.csv', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(n); return r.text(); }).then(O.parseCSV); }
+    return Promise.all([get('dim_subscriber'), get('fact_churn_month')]).then(function (a) {
+      HELD = { dim_subscriber: a[0], fact_churn_month: a[1] };
+      $('heldNote').innerHTML = 'The warehouse already holds <b>' + fmt(a[0].length) + ' subscribers</b> and the churn of <b>May to September 2026</b>, from the loads of earlier months. Today\'s load adds October.';
+    }, function () {
+      $('heldNote').innerHTML = '<span class="o-empty" style="display:block">This page could not read the folder <b>warehouse</b>. Open the page from your published site (an address that starts with https://), not from a file on your computer.</span>';
+    });
+  }
+  function paintFiles() {
+    $('files').innerHTML = Object.keys(SYS).map(function (k) {
+      var s = SRC[k];
+      return '<div class="file' + (s ? ' ok' : '') + '"><b>' + (s ? '✓ ' : '') + SYS[k][0] + '</b>' + (s ? esc(NAMES[k]) + '<br>' + fmt(s.length) + ' rows · ' + SYS[k][1] + '<br><span class="o-note">Columns: ' + esc(s.columns.join(', ')) + '</span>' : 'Not chosen yet.') + '</div>';
+    }).join('');
+  }
+  function take(fileList) {
+    var files = Array.prototype.slice.call(fileList), left = files.length, unknown = [];
+    if (!left) return;
+    files.forEach(function (f) {
+      var rd = new FileReader();
+      rd.onload = function () {
+        var rows = O.parseCSV(String(rd.result)), k = L.identify(rows.columns || []);
+        if (k) { SRC[k] = rows; NAMES[k] = f.name; } else unknown.push(f.name);
+        if (--left === 0) { paintFiles(); if (unknown.length) alert('This page does not recognise ' + unknown.join(', ') + '. Choose the five files you downloaded from the course page.'); ready(); }
+      };
+      rd.readAsText(f);
+    });
+  }
+  function ready() {
+    if (Object.keys(SYS).some(function (k) { return !SRC[k]; }) || !HELD) return;
+    $('rest').hidden = false; paintRules(); rerun();
+  }
+  function rerun() {
+    RESULT = L.run(SRC, HELD, RULES);
+    try { localStorage.setItem('orbita_rules', JSON.stringify(RULES)); } catch (e) {}
+    var r = RESULT, k = r.kpi, bad = r.checks.filter(function (c) { return c.result === 'FAIL'; }).length;
+    $('checks').innerHTML = r.checks.map(function (c) { return '<li class="' + c.result + '"><b>' + (c.result === 'PASS' ? '✓ Passes' : '✗ Fails') + '</b> · ' + esc(c.name) + (c.rows ? ': <b>' + fmt(c.rows) + '</b> of ' + fmt(c.of) + ' rows fail' : '') + ' <span class="o-note">(' + esc(c.text) + ')</span></li>'; }).join('');
+    $('kpis').innerHTML = [['Monthly churn, October', k.churn.toFixed(2) + ' %', fmt(k.cancelled) + ' cancellations ÷ ' + fmt(k.paying) + ' paying accounts'], ['Rides counted', fmt(k.rides), 'rides of known accounts in the table'], ['Ad spend', fmt(k.spend), k.spend && RULES.currency === 'eur' ? 'euros' : 'euros, francs and pounds added together'], ['Checks that fail', bad + ' of ' + r.checks.length, bad ? 'choose rules in part C' : 'every check passes']]
+      .map(function (t) { return '<div class="tile"><div class="t-l">' + t[0] + '</div><div class="t-v">' + t[1] + '</div><div class="t-n">' + t[2] + '</div></div>'; }).join('');
+    $('control').innerHTML = k.finance_churn == null ? '' : '<b>Control against finance.</b> The finance spreadsheet reports a churn of <b>' + k.finance_churn.toFixed(1) + ' %</b> for October. This load gives <b>' + k.churn.toFixed(2) + ' %</b>. ' + (Math.abs(k.churn - k.finance_churn) < 0.06 ? 'The two agree.' : 'The two differ by ' + Math.abs(k.churn - k.finance_churn).toFixed(2) + ' points: a rule in part C explains the difference.');
+    var st = $('sticky'); st.style.display = 'flex';
+    st.innerHTML = '<span>Churn <b>' + k.churn.toFixed(2) + ' %</b></span><span>Paying accounts <b>' + fmt(k.paying) + '</b></span><span>Rides <b>' + fmt(k.rides) + '</b></span><span>Ad spend <b>' + fmt(k.spend) + '</b></span><span>Failing checks <b>' + bad + '</b></span>';
+    L.RULES.forEach(function (R) {
+      var box = $('rule_' + R.key); if (!box) return;
+      box.querySelector('.eff').textContent = effect(R.key);
+    });
+    paintTables();
+  }
+  var STEP = { spelling: 'Rule: city names', orphans: 'Rule: rides of unknown accounts', failed: 'Rule: failed unlocks', timezone: 'Rule: ride dates', paused: 'Rule: paused accounts', reversed: 'Rule: cancellations undone within 30 days', duplicates: 'Rule: overlapping exports', currency: 'Rule: currencies' };
+  function effect(key) { var l = RESULT.log.filter(function (x) { return x.name === STEP[key]; })[0]; return l ? 'What the load did: ' + l.text : ''; }
+  function paintRules() {
+    $('rules').innerHTML = L.RULES.map(function (R, i) {
+      return '<div class="rule" id="rule_' + R.key + '"><div class="sys">Problem ' + (i + 1) + ' · ' + R.system + '</div><h3>' + esc(R.title) + '</h3><p>' + esc(R.why) + '</p>' +
+        R.options.map(function (o) { return '<label><input type="radio" name="r_' + R.key + '" value="' + o[0] + '"' + (RULES[R.key] === o[0] ? ' checked' : '') + '> ' + esc(o[1]) + '</label>'; }).join('') + '<div class="eff"></div></div>';
+    }).join('');
+  }
+  $('rules').addEventListener('change', function (e) { var m = /^r_(.+)$/.exec(e.target.name || ''); if (!m) return; RULES[m[1]] = e.target.value; rerun(); });
+  var TBL = [
+    ['dim_city', 'One row per city.', 'Written by the load: the six cities ÒRBITA operates in. Every other table uses exactly these names.'],
+    ['dim_subscriber', 'One row per account.', 'Billing gives the plan, the month the account joined and the 1-euro promotion. The warehouse keeps the home city of the accounts it already holds. Telematics gives the home city of a new account. No name and no email is loaded.'],
+    ['fact_subscription_month', 'One row per account for October 2026.', 'Billing: the newest status on or before 1 October, whether the account is paying, and whether it cancelled in October. Telematics: the number of rides of the account. The column subscriber_key links each row to dim_subscriber.'],
+    ['fact_ride_day', 'One row per city and day.', 'Telematics: the rides are added up by city and by date. A single ride is not kept, because no chart shows a single ride.'],
+    ['fact_spend_week', 'One row per week, city and channel.', 'Marketing: the ad spend, with the thousands comma removed.'],
+    ['fact_ticket', 'One row per support ticket.', 'Support desk: category, day opened and hours to resolve. The email is left out.'],
+    ['fact_churn_month', 'One row per city and month.', 'May to September were in the warehouse already. October is added up from fact_subscription_month and dim_subscriber.'],
+    ['load_log', 'One row per rule, per step and per check of this load.', 'Written by the load, so that anyone can see later which rules produced the figures. The dashboard reads it to say whether a check failed.']
+  ];
+  function paintTables() {
+    var open = {}; document.querySelectorAll('#tables details').forEach(function (d) { if (d.open) open[d.id] = 1; });
+    $('tables').innerHTML = TBL.map(function (t) {
+      var rows = RESULT.tables[t[0]], cols = rows.length ? Object.keys(rows[0]) : [];
+      return '<details class="tbl" id="t_' + t[0] + '"' + (open['t_' + t[0]] ? ' open' : '') + '><summary>' + t[0] + ' · ' + fmt(rows.length) + ' rows</summary><div><p class="from"><b>' + t[1] + '</b> ' + t[2] + '</p><div class="o-scroll"><table><thead><tr>' + cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        rows.slice(0, 6).map(function (r) { return '<tr>' + cols.map(function (c) { return '<td>' + esc(r[c]) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></div></details>';
+    }).join('');
+    $('dlOne').innerHTML = 'One table at a time: ' + TBL.map(function (t) { return '<a href="#" data-dl="' + t[0] + '">' + t[0] + '.csv</a>'; }).join(' · ');
+  }
+  function download(name) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([O.toCSV(RESULT.tables[name])], { type: 'text/csv' })); a.download = name + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  $('dlOne').addEventListener('click', function (e) { var n = e.target.getAttribute('data-dl'); if (!n) return; e.preventDefault(); download(n); });
+  $('dlAll').addEventListener('click', function () {
+    var bad = RESULT.checks.filter(function (c) { return c.result === 'FAIL'; }).length;
+    if (bad && !confirm(bad + ' checks still fail. The dashboard will say so at the top. Download the tables anyway?')) return;
+    TBL.forEach(function (t, i) { setTimeout(function () { download(t[0]); }, i * 350); });
+    $('dlNote').textContent = 'Eight files are downloading. Now do steps 2 to 5 above.';
+  });
+  $('pickBtn').addEventListener('click', function () { $('pick').click(); });
+  $('pick').addEventListener('change', function (e) { take(e.target.files); });
+  var drop = $('drop');
+  ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function (e) { take(e.dataTransfer.files); });
+  paintFiles();
+  loadHeld().then(function () {
+    /* ?demo reads the five files from the course site, for the instructor's screen */
+    if (/[?&]demo\b/.test(location.search)) {
+      var F = { billing: 'billing_status_changes', rides: 'telematics_rides', tickets: 'support_tickets', spend: 'marketing_spend', finance: 'finance_monthly' };
+      Promise.all(Object.keys(F).map(function (k) { return fetch('../data/src/' + F[k] + '.csv').then(function (r) { return r.text(); }).then(function (t) { SRC[k] = O.parseCSV(t); NAMES[k] = F[k] + '.csv'; }); })).then(function () { paintFiles(); ready(); });
+    }
+  });
+  window.LOADPAGE = { rules: RULES, set: function (k, v) { RULES[k] = v; paintRules(); rerun(); }, result: function () { return RESULT; } };
+})();
+</script>
+</body>
+</html>

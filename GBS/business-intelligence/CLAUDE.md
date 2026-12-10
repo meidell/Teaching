@@ -367,3 +367,51 @@ namespace changed, global `BiWall`; `courseprogress.js` a port).
   work · hand-in in six actions · three blockers · the deadline slide (before Session 6, Thu 3 Dec 16:30) · close. Hub: the quiz
   link, the screen and the deck links on a `jem_fb_session` device. Tested headless: card → question → reveal,
   phone card, 8 slides fit 1280×720 and 1440×900.
+- **Session 6 (`week7.html`, `w7`, Thu 10 Dec 2026) built the same day: "Let's build it".** Jan Erik: "can we
+  actually code this instead of using Looker Studio … github/vs studio on github + render. it must be free and
+  easy", then "make it two pages. the first where they upload the 'original' five files and that converts them
+  to the ÒRBITA data as a CSV file (so that they can see the warehousing logic into improved db tables) and then
+  the dashboard. give as much support as possible in the steps". **No Looker Studio any more.** Each team
+  creates a GitHub repository from a starter and publishes it as a free Render Static Site (fallback in the
+  page: GitHub Pages; the hand-in accepts onrender.com, github.io and netlify.app).
+  - **`data/src/` = the five source extracts for October 2026**, made by `_private/gen-w7-sources.py` (fixed
+    seed) FROM `data/w6_accounts_oct.csv`: a 1-in-5 sample (every 5th account after sorting by city, cancelled,
+    promotion, plan, band, status), so a load with the good rules gives 234 / 8,920 = 2.62 % and Barcelona
+    3.66 % (Session 5: 3.65 %). `billing_status_changes.csv` (11,797 rows; 9,540 accounts = 8,920 paying + 238
+    unpaid + 382 trial; 32 cancellations undone within 30 days; promo = a first row with mrr_eur 1),
+    `telematics_rides.csv` (116,640 rows, 7 MB, UTC times, 4 % misspelled cities, 2,217 failed unlocks, 64 rides
+    of unknown accounts), `support_tickets.csv` (760, invented example.com emails), `marketing_spend.csv` (99
+    rows, 9 duplicates, CHF/GBP), `finance_monthly.csv` (6 months, whole company).
+  - **`starter/` = what the teams publish** (also `starter/orbita-dashboard-starter.zip`; ⚠ rebuild the zip
+    after any change to a starter file: the zipfile snippet is at the end of the 10 Dec session's work, seven
+    files + `warehouse/` under a top folder `orbita-dashboard/`). `load.html` + `load.js` = page 1: choose the
+    five files (recognised by their columns), six dbt-style checks, eight rules as radio buttons (spelling,
+    unknown accounts, failed unlocks, UTC dates, paused = paying, cancellations undone, duplicate spend,
+    currencies; "raw" by default), a control line against finance, eight output tables with "what one row
+    stands for and where it comes from", download all. `ORBITA_LOAD.run(src, held, rules)` is pure and runs in
+    node. The warehouse "already holds" `warehouse/dim_subscriber.csv` (9,158 accounts with home city and
+    rides_first_14_days) and `warehouse/fact_churn_month.csv` (May–Sep, Session 5's figures ÷ 5); the load
+    adds the 382 new accounts (home city = most October rides) and replaces October. `load.html?demo` reads
+    the five files from `../data/src/` (course site only, for the screen). `index.html` + `dashboard.js` =
+    page 2: `ORBITA.dashboard(function (W) {…})` with `tile`, `barChart`, `lineChart`, `rateBy`, `sumBy`,
+    `countBy`, `linesBy`, `band`, `where`, `median`, `percent` (all in `orbita.js`, no outside library; charts
+    follow the dataviz skill: one hue for bars, fixed colour per city, zero baseline, hover, table view). A
+    city menu filters `W.accounts`/`W.paying`/`W.rides`/`W.spend`. Errors in dashboard.js are shown in a red box
+    with the line and a plain-words hint. The dashboard says at its top whether October is loaded and whether
+    the load had failing checks (it reads `load_log.csv`).
+  - **The page**: seven counted steps: s1 reading + GitHub accounts + owner (`w7_owner`); s2 repository,
+    collaborators, Render (`w7_site`, `w7_repo`); s3 five downloads, the load, four checked questions (raw
+    churn 2.99, UTC, the three problems no check finds, 2.62) + `w7_load`; s4 upload the eight tables, one
+    question (8,920); s5 code the dashboard, eleven recipes with Copy buttons, an error table, `w7_charts`;
+    s6 `w7_cut`, `w7_read`, hand-in (wall `w7s`, state `w7_handin`); s7 read another team's dashboard and write
+    one unanswered question (`w7_peer`; not a rating). Tracker: 9 items. Each step with outside services has
+    an "If it does not work" table.
+  - ⚠ **Render's form was NOT tried by hand**: its docs (read 10 Dec 2026) do not say what a site without a
+    build step needs. The page says Build Command empty, else `echo ok`, Publish Directory `.`.
+  - **Schedule changed with it**: hub `TERM`, `courses.json` menu and `courseprogress.js`: w7 = this session
+    (10 Dec), w8 = "Is the difference real, and does the chart show it honestly?" (17 Dec, the two old sessions
+    merged at Jan Erik's request), the old w9 "Build the thing" is gone, MODULES 3 = w6 + w8, 4 = w7.
+    ⚠ OPEN: "Frame the prediction" (w10) and "Train it" (w11) both show 14 Jan 2027, the one date left before
+    the pitch on 28 Jan; Jan Erik has not said which stays. Tested headless 10 Dec 2026: node load (raw and
+    good rules), load page, dashboard with all eleven recipes, the red error box, the session page 7/7, the
+    hub; 1280 and 390 px, no page errors, no sideways scroll.

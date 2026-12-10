@@ -42,9 +42,8 @@ window.CourseProgress=(function(){
     {mod:'w4',  short:'W4', name:'Week 04 · Designing the data warehouse',        total:7, live:true, href:'week4.html'},
     {mod:'w5',  short:'W5', name:'Week 05 · Loading the data into the warehouse (ETL)', total:7, live:true, href:'week5.html'},
     {mod:'w6',  short:'W6', name:'Week 06 · Describing churn honestly: by city, start month and plan', total:7, live:true, href:'week6.html'},
-    {mod:'w7',  short:'W7', name:'Week 07 · Is the difference real?',            total:6, live:false},
-    {mod:'w8',  short:'W8', name:'Week 08 · The chart that misleads',            total:6, live:false},
-    {mod:'w9',  short:'W9', name:'Week 09 · Build the thing',                    total:6, live:false},
+    {mod:'w7',  short:'W7', name:"Week 07 · Let's build it: the warehouse and the dashboard", total:7, live:true, href:'week7.html'},
+    {mod:'w8',  short:'W8', name:'Week 08 · Is the difference real, and does the chart show it honestly?', total:6, live:false},
     {mod:'w10', short:'W10',name:'Week 10 · Frame the prediction',               total:6, live:false},
     {mod:'w11', short:'W11',name:'Week 11 · Train it, then decide not to ship',  total:6, live:false},
     {mod:'wp',  short:'PW', name:'Presentation week · Adoption, ROI, the pitch', total:4, live:false}
