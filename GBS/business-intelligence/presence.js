@@ -184,7 +184,7 @@ window.StatsPresence = (function () {
     {mod:'w4', n:4, name:'Week 04 · Designing the data warehouse', pages:['w4']},
     {mod:'w5', n:5, name:'Week 05 · Loading the data into the warehouse (ETL)', pages:['w5']},
     {mod:'w6', n:6, name:'Week 06 · Describe it honestly', pages:['w6']},
-    {mod:'w7', n:7, name:"Week 07 · Let's build it", pages:['w7']},
+    {mod:'w7', n:7, name:"Week 07 · Read the operating dashboard", pages:['w7']},
     {mod:'w8', n:8, name:'Week 08 · Is the difference real, and does the chart show it honestly?', pages:['w8']},
     {mod:'w9', n:9, name:'Week 09 · Build the thing', pages:['w9']},
     {mod:'w10', n:10, name:'Week 10 · Frame the prediction', pages:['w10']},

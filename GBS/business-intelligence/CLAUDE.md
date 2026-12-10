@@ -439,3 +439,23 @@ namespace changed, global `BiWall`; `courseprogress.js` a port).
     by part, the three rules and the red box, one reader and one decision, the competition (story and four
     questions only; ⚠ the answer must never be on the deck or in its notes), hand-in and Step 7. "▶ Slides"
     in week7.html's top bar. No overflow at 1280×720 or 1440×900.
+- ⚠ **Session 6 REPLACED on the afternoon of 10 Dec 2026, before class** (Jan Erik: "not good enough … build a
+  professional dashboard for them, where churn is only 1 of many … see the warnings early on, have a threshold
+  where a named person reacts with a specific action … the answers must be written into the page. just leave
+  out the development part"). `week7.html` is now "Read ÒRBITA's operating dashboard": NO GitHub, Render,
+  load page or coding. The page holds a ready-made dashboard (`CARDS` in the page script, months May–Oct,
+  buttons Jul–Oct): 13 cards, each with kind (leading / lagging / counter-metric), Watch and Act thresholds,
+  one named owner, one action with a deadline, a definition, a source system and a history table; a card is
+  red when the company OR one city/channel crosses its threshold. Churn = Session 5's `D.city`. October: Act =
+  churn (Barcelona 3.65 %), failed unlocks (Milan 6.1 %), tickets reopened (18 %), cost per new subscriber
+  (TikTok 96 EUR); Watch = paused, no-ride, vehicles at 08:00. July: only "new subscribers with fewer than 3
+  rides in their first 14 days" is at Act (three months before churn). Card 13 (rides since the start) has no
+  threshold, owner or action: Step 5 has the team delete it. Seven steps: s1 five ideas + quiz; s2 read
+  October (`w7b_now`); s3 churn back in time (`w7b_early`); s4 four other cards (`w7b_good`, `w7b_ops`);
+  s5 delete one card, write the missing one (`w7b_cut`, `w7b_new`); s6 briefing handed in ON the page
+  (`w7b_doc`, state `w7b_handin`; no Netlify address); s7 what a dashboard cannot tell (`w7b_peer`). Quizzes
+  q1–q5 (18 questions), every answer explained on the page. All other figures are invented for this page.
+  The competition box is gone from the page; Milan and TikTok show at monthly level (the day and the count
+  stay only in `_private/week7-enigma.md`). `starter/`, `data/src/` and `week7-slides.html` remain in the
+  repo but no page links them; the deck describes the OLD session. Tested headless 10 Dec 2026 (states per
+  month, 18 questions, 7/7, hand-in, reload, 1280 and 390 px, no errors, no sideways scroll).
