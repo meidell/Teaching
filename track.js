@@ -122,7 +122,7 @@
       /* 10 Dec 2026, Jan Erik: on a course page the button opens THAT course's
          dashboard, not the console of the whole school. */
       var cid=(document.body&&document.body.getAttribute('data-course'))||'';
-      if(cid){a.href='/shared/admin2.html?course='+encodeURIComponent(cid);a.title='Dashboard of this course';}
+      if(cid){a.href='/shared/admin2.html?course='+encodeURIComponent(cid);a.title='Dashboard of this course (opens in a new tab)';a.target='_blank';a.rel='noopener';}
       if(!cid)a.title='The admin console: every course, messages, presence, rosters';
       var bar=document.getElementById('jem-hat');
       if(bar){
