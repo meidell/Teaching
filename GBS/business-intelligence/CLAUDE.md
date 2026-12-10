@@ -379,7 +379,7 @@ namespace changed, global `BiWall`; `courseprogress.js` a port).
     promotion, plan, band, status), so a load with the good rules gives 234 / 8,920 = 2.62 % and Barcelona
     3.66 % (Session 5: 3.65 %). `billing_status_changes.csv` (11,797 rows; 9,540 accounts = 8,920 paying + 238
     unpaid + 382 trial; 32 cancellations undone within 30 days; promo = a first row with mrr_eur 1),
-    `telematics_rides.csv` (116,640 rows, 7 MB, UTC times, 4 % misspelled cities, 2,217 failed unlocks, 64 rides
+    `telematics_rides.csv` (116,783 rows, 7 MB, UTC times, 4 % misspelled cities, 2,360 failed unlocks, 64 rides
     of unknown accounts), `support_tickets.csv` (760, invented example.com emails), `marketing_spend.csv` (99
     rows, 9 duplicates, CHF/GBP), `finance_monthly.csv` (6 months, whole company).
   - **`starter/` = what the teams publish** (also `starter/orbita-dashboard-starter.zip`; ⚠ rebuild the zip
@@ -415,3 +415,20 @@ namespace changed, global `BiWall`; `courseprogress.js` a port).
     the pitch on 28 Jan; Jan Erik has not said which stays. Tested headless 10 Dec 2026: node load (raw and
     good rules), load page, dashboard with all eleven recipes, the red error box, the session page 7/7, the
     hub; 1280 and 390 px, no page errors, no sideways scroll.
+  - **The competition (same day, Jan Erik: "prepare for me the 5 files with a different content - they then
+    have to build the dashboard and that unlocks an enigma they have to answer - just to give a bit of
+    competition").** The generator plants one incident with its own random stream, so every other figure is
+    unchanged: failed unlocks in one city on one night, the "app" tickets of the two days after, and one ad
+    channel tripled the week after. The box `#enigma` on week7.html (between Steps 5 and 6, not a counted step)
+    asks four things: city, day, failed unlocks that day, channel. ⚠ **The answer is only in
+    `_private/week7-enigma.md`**; the page holds its SHA-256 (`EH`) and nothing else. The number is right only
+    on a correct load (city names rewritten, local dates, failed unlocks in their own column). A wrong answer
+    blocks the device for 60 seconds; a right one posts `_wall/w7e` (`src:'found'`), and the list shows the
+    teams in the order they found it. Team state `w7_enigma`. Three recipes were added for it (14 in all), and
+    `linesBy(rows, series, x, 'rows')` now counts rows. The space of answers is small, so a student who reads
+    the source could try them all: it is a class game, not an exam.
+  - **Agreed for 17 Dec 2026 (not built):** a feed of monthly source files that the load page fetches on a
+    button "Update the warehouse", months not quarters, November first. The course site sends no
+    `Access-Control-Allow-Origin` header (checked 10 Dec 2026), so a page on onrender.com cannot read its
+    files: the feed needs a Cloudflare header rule for the feed folder, or another host. The data needs a
+    month-by-month simulation, and load.js must take any month (it is written for October).

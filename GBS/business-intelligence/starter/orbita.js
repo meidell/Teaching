@@ -80,12 +80,13 @@
     /* one bar per group, bar = median of a column */
     medianBy: function (rows, by, col) { return groups(rows, by).map(function (g) { return { label: g.key, value: F.median(g.rows, col), detail: g.rows.length + ' rows' }; }); },
     /* one line per value of seriesCol, one point per value of xCol.
-       With denCol: point = sum(numCol) ÷ sum(denCol) in per cent. Without: point = sum(numCol). */
+       With denCol: point = sum(numCol) ÷ sum(denCol) in per cent. Without: point = sum(numCol).
+       Write 'rows' as numCol to count the rows instead of adding up a column. */
     linesBy: function (rows, seriesCol, xCol, numCol, denCol) {
       var sg = seriesCol ? groups(rows, seriesCol) : [{ key: 'All', rows: rows }];
       return sg.map(function (s) {
         return { name: s.key, points: groups(s.rows, xCol).sort(function (a, b) { return a.key < b.key ? -1 : 1; }).map(function (g) {
-          var a = F.sum(g.rows, numCol); return { x: g.key, y: denCol ? F.percent(a, F.sum(g.rows, denCol)) : F.round(a, 1) };
+          var a = numCol === 'rows' ? g.rows.length : F.sum(g.rows, numCol); return { x: g.key, y: denCol ? F.percent(a, F.sum(g.rows, denCol)) : F.round(a, 1) };
         }) };
       });
     },
