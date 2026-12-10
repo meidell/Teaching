@@ -432,3 +432,10 @@ namespace changed, global `BiWall`; `courseprogress.js` a port).
     `Access-Control-Allow-Origin` header (checked 10 Dec 2026), so a page on onrender.com cannot read its
     files: the feed needs a Cloudflare header rule for the feed folder, or another host. The data needs a
     month-by-month simulation, and load.js must take any month (it is written for October).
+  - **`week7-slides.html` — the instructor's deck for Session 6 (10 Dec 2026).** 15 slides on the week6 deck
+    engine, about 20 minutes: the CFO's ask, the four-stage picture (five files, page 1, the warehouse folder,
+    page 2), the eight words, Step 2 with Render's two fields, the raw load against the good rules (2.99 % and
+    2.62 %), the three problems no check finds (reveal), the eight tables, one block of dashboard.js read part
+    by part, the three rules and the red box, one reader and one decision, the competition (story and four
+    questions only; ⚠ the answer must never be on the deck or in its notes), hand-in and Step 7. "▶ Slides"
+    in week7.html's top bar. No overflow at 1280×720 or 1440×900.
