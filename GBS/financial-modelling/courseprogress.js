@@ -37,16 +37,16 @@ window.CourseProgress=(function(){
   var DB="https://teaching-70f1c-default-rtdb.europe-west1.firebasedatabase.app";
   var NS="finmod", K="finmod";
   var CHAPTERS=[
-    {mod:'w2',  short:'W2', name:'Week 02 · The model nobody can audit',      total:7, live:true, href:'week2.html'},
-    {mod:'w3',  short:'W3', name:'Week 03 · Can the board sign off the plan?',  total:7, live:true, href:'week3.html'},
-    {mod:'w4',  short:'W4', name:'Week 04 · The three statements, linked',    total:7, live:true, href:'week4.html'},
-    {mod:'w5',  short:'W5', name:'Week 05 · Forecast, plug, circularity',     total:7, live:true, href:'week5.html'},
-    {mod:'w6',  short:'W6', name:'Week 06 · Free cash flow, honestly',        total:6, live:true, href:'week6.html'},
-    {mod:'w7',  short:'W7', name:'Week 07 · Test Meridia’s valuation',       total:7, live:true, href:'week7.html'},
-    {mod:'w8',  short:'W8', name:'Week 08 · Sources, uses, and who pays',     total:6, live:false},
-    {mod:'w9',  short:'W9', name:'Week 09 · Accretion or dilution',           total:6, live:false},
-    {mod:'w10', short:'W10',name:'Week 10 · The LBO, on paper',               total:6, live:false},
-    {mod:'w11', short:'W11',name:'Week 11 · Debt schedule, sweep, IRR',       total:6, live:false},
+    {mod:'w2',  short:'W2', name:'Session 1 · The model nobody can audit',      total:7, live:true, href:'week2.html'},
+    {mod:'w3',  short:'W3', name:'Session 2 · Can the board sign off the plan?',  total:7, live:true, href:'week3.html'},
+    {mod:'w4',  short:'W4', name:'Session 3 · The three statements, linked',    total:7, live:true, href:'week4.html'},
+    {mod:'w5',  short:'W5', name:'Session 4 · Forecast, plug, circularity',     total:7, live:true, href:'week5.html'},
+    {mod:'w6',  short:'W6', name:'Session 5 · Free cash flow, honestly',        total:6, live:true, href:'week6.html'},
+    {mod:'w7',  short:'W7', name:'Session 6 · Test Meridia’s valuation',       total:7, live:true, href:'week7.html'},
+    {mod:'w8',  short:'W8', name:'Session 7 · Case study: Frío Levante',      total:4, live:true, href:'week8.html'},
+    {mod:'w9',  short:'W9', name:'Session 8 · Accretion or dilution',           total:6, live:false},
+    {mod:'w10', short:'W10',name:'Session 9 · The LBO, on paper',               total:6, live:false},
+    {mod:'w11', short:'W11',name:'Session 10 · Debt schedule, sweep, IRR',       total:6, live:false},
     {mod:'wp',  short:'PW', name:'Presentation week · Audit, decide, present',total:4, live:false}
   ];
   function localDone(mod){try{var o=JSON.parse(localStorage.getItem(K+'_done_'+mod)||'{}');var n=0;for(var k in o){if(o[k])n++;}return n;}catch(e){return 0;}}

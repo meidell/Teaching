@@ -325,3 +325,28 @@ archetype: `finmod.css` = `bi.css` + additions at the END; `courseprogress.js`
   Kuehne+Nagel and DSV figures. The lesson links the original reports.
   The hub now shows the actual dates of Sessions 5 and 6. Session 7 has
   no confirmed date in the hub.
+
+- **Session 7 (`week8.html`, module `w8`, Thu 10 Dec 2026, built the same day): a CASE STUDY on Sessions 1–6.**
+  Jan Erik: "create a case study built on what they learnt in session 1-6, they then have to answer me in 3 blocks
+  and I need them to explain me (not hand in) the solutions … give them a bit of guiding (not all) … make them fill
+  in fields … for each block there must be a decision they do - but not see the answer to - and I tell them if the
+  decision is right or wrong". A NEW fictional company, **Frío Levante, S.L.** (Valencia, five cold stores, the
+  Ferrer family, 10.0 m shares, tax 25 %, a sixth warehouse in Zaragoza for 6.0 in FY2026), offered to Boreal for
+  €52.0 m. Four counted steps (`total:4`): s1 the case (company, seller's letter, three statements FY2023–25) +
+  team board (`w8_team`); s2 Block 1 (S1, S3): run the three checks, find the wrong line, decide the net debt;
+  s3 Block 2 (S2, S4): forecast FY2026 in the bank's case (management's plan is worked in full as the help) and
+  decide whether the bank agreement (minimum cash 2.0, facility 5.0, net debt ÷ EBITDA ≤ 3.0) allows the warehouse;
+  s4 Block 3 (S5, S6): WACC, FCFF, DCF in two forecasts, peers' multiple, and the answer to the seller's price.
+  Each block: number boxes (`w8_b1_*`, `w8_b2_*`, `w8_b3_*`), a decision select (`w8_d1`, `w8_d2`, `w8_d3`), a
+  reason (`…_why`), a Lock button (refuses empty boxes; "Change our answer" unlocks), then "call the instructor";
+  the team records what he said (`w8_d<n>_said`, Right / Wrong). ⚠ **The page holds NO answer: no numeric check,
+  no key, no hash. The solutions are only in `_private/week8-solutions.md`.** Never add a check to this page.
+  Market data are Session 5's (Bund 2.85 %, Spain ERP 5.78 %, βu 0.54, trucking 9.1×); the company's figures are
+  invented and computed in Python (not in Excel). No slides. Tested headless 10 Dec 2026: lock, reload,
+  unlock, 1280 and 390 px, no page errors, no sideways scroll.
+- **The hub names sessions, not weeks (10 Dec 2026, Jan Erik: "just name the session - not the weeks").** Cards
+  print "Session n"; `courseprogress.js` and `presence.js` names are "Session n · title". Module ids stay w2…w11.
+  ⚠ OPEN: `schedule.dates` has ten sessions and `TERM` eleven. With the case study on 10 Dec, w9 "Accretion or
+  dilution" now shows 17 Dec, w10 "The LBO, on paper" has no date, and "Sources, uses, and who pays" (the old w8)
+  is no longer on the hub. Jan Erik has not said which topics the two remaining sessions (17 Dec, 14 Jan) keep.
+

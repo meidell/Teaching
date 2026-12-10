@@ -179,16 +179,16 @@ window.StatsPresence = (function () {
   /* The register's sessions: one per SUMAS teaching week, one page each
      (MBA406 has no A/B parts). The final exam (Week 10) is not a session. */
   var SESSIONS=[
-    {mod:'w2', n:2, name:'Week 02 · The model nobody can audit', pages:['w2']},
-    {mod:'w3', n:3, name:'Week 03 · Can the board sign off the plan?', pages:['w3']},
-    {mod:'w4', n:4, name:'Week 04 · The three statements, linked', pages:['w4']},
-    {mod:'w5', n:5, name:'Week 05 · Forecast, plug, circularity', pages:['w5']},
-    {mod:'w6', n:6, name:'Week 06 · Free cash flow, honestly', pages:['w6']},
-    {mod:'w7', n:7, name:'Week 07 · The number you would defend', pages:['w7']},
-    {mod:'w8', n:8, name:'Week 08 · Sources, uses, and who pays', pages:['w8']},
-    {mod:'w9', n:9, name:'Week 09 · Accretion or dilution', pages:['w9']},
-    {mod:'w10', n:10, name:'Week 10 · The LBO, on paper', pages:['w10']},
-    {mod:'w11', n:11, name:'Week 11 · Debt schedule, sweep, IRR', pages:['w11']}
+    {mod:'w2', n:2, name:'Session 1 · The model nobody can audit', pages:['w2']},
+    {mod:'w3', n:3, name:'Session 2 · Can the board sign off the plan?', pages:['w3']},
+    {mod:'w4', n:4, name:'Session 3 · The three statements, linked', pages:['w4']},
+    {mod:'w5', n:5, name:'Session 4 · Forecast, plug, circularity', pages:['w5']},
+    {mod:'w6', n:6, name:'Session 5 · Free cash flow, honestly', pages:['w6']},
+    {mod:'w7', n:7, name:'Session 6 · Test Meridia’s valuation', pages:['w7']},
+    {mod:'w8', n:8, name:'Session 7 · Case study: Frío Levante', pages:['w8']},
+    {mod:'w9', n:9, name:'Session 8 · Accretion or dilution', pages:['w9']},
+    {mod:'w10', n:10, name:'Session 9 · The LBO, on paper', pages:['w10']},
+    {mod:'w11', n:11, name:'Session 10 · Debt schedule, sweep, IRR', pages:['w11']}
   ];
   function allWeeks(){ return SESSIONS.slice(); }
 
