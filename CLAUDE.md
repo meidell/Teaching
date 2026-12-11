@@ -172,6 +172,26 @@ Five things worth knowing before editing any of them:
   has compared the labels with what he knows of the class. Tested 10 Dec
   2026 headless on an invented cohort of eleven (every category but
   Struggling, 1280 and 390 px, another course unchanged), not on real data.
+  **Extended 11 Dec 2026** (Jan Erik: "build the 'how they work' functionality
+  for all my current UMEF classes - can we improve the functionality even
+  more?"): `workstyle:true` on `gen110`, `mia506`, `mpm503` (the three UMEF
+  courses still running; `mfb545`, `e1410`, `umef407` have ended and are
+  off). Three more measures, none of which changes a label: **steps done on
+  the pages** (`mod/<m>/steps`, the Activity tab's records; under 60 % of
+  the class median counts as weak evidence for Fast clicker), **sessions
+  attended** out of those held for the student's group (from `_presence`;
+  under 60 % adds a sentence to the reason), and **longer answers word for
+  word the same as a classmate's** (`wsNorm`: letters and digits only, at
+  least 40 characters and 7 words; flagged at 3 or more and at least half
+  → a "Same answers" chip, `QUICK='ws:same'`, a line on Today, the
+  classmate named in the drawer). ⚠ A team that shares its answers (BI's
+  team fields) is flagged by design; the wording says so everywhere. CSV:
+  `sessions_present`, `sessions_held`, `answers_identical_to_classmate`.
+  Tested headless on an invented cohort of ten for mia506 (1280 and 390 px),
+  gen110, mpm503, bi, and mfb545 unchanged; every category but Stopped
+  appeared, Struggling included. Same day, a bug found by that test: the
+  Activity tab called an undefined `ago()` and threw for any course with
+  step records; it now calls `whenAgo()`.
 - **The Activity tab (21 Oct 2026) counts what students actually did on a
   page.** Jan Erik: "I need to see if students actually do this session,
   e.g. if they fill in the grid." A page writes each widget step once to
