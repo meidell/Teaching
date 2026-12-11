@@ -484,3 +484,8 @@ global `EscWall`; `courseprogress.js` a port).
   ⚠ The lock is a timer only (Jan Erik's choice): the questions and answers are in the page source as base64
   from the moment it is pushed. The hub card links to it only from 18:15 (`href` computed in `TERM`); the
   course menu in courses.json does not link it. Change a question → rerun pick.py, build.py and pdf.js.
+
+
+## Midterm results (11 Dec 2026)
+
+Published to students through `/shared/results.html?course=escwa` (exam id `midterm`, out of 40): each student sees points and percent once, in a box, on their next signed-in page. The scores are only in `_private/midterm-results.csv` (from Jan Erik's marked sheets PDF, 21 students), never in a tracked file.

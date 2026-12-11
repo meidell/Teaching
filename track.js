@@ -233,7 +233,9 @@
    back links (← ✕), language switches, the 👁 button, any other <button>,
    and what the shared scripts add later (online class, course menu).
    (2) /shared/topbar.js adds the course progress bar; (3) /shared/workstyle.js
-   the status label and, on the course home page, the bar that announces it. */
+   the status label and, on the course home page, the bar that announces it;
+   (4) /shared/results.js an exam result published from /shared/results.html,
+   shown once in a box. */
 (function(){
   function go(){
     try{
@@ -270,7 +272,7 @@
       }
       if(!window.CourseConfig)return;
       setTimeout(function(){
-        ['/shared/topbar.js','/shared/workstyle.js'].forEach(function(u){var s=document.createElement('script');s.src=u;s.async=false;document.head.appendChild(s);});
+        ['/shared/topbar.js','/shared/workstyle.js','/shared/results.js'].forEach(function(u){var s=document.createElement('script');s.src=u;s.async=false;document.head.appendChild(s);});
       },700);
     }catch(e){}
   }

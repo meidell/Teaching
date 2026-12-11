@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Publish exam results</title>
+<!-- Publish exam results to the students, each sees only their own, ONCE (11 Dec 2026).
+     Jan Erik (ESCWA midterm): "publish these results to these users. the next time they login show
+     them the points and the percentage and when they click to close that popup disappears and never
+     comes back." The results are PASTED here (they are never in a tracked file: this repo is public);
+     each line is matched to a roster name, checked by hand, then written with the instructor token to
+     <ns>/<sid>/res/<exam id> = {t, s, of, p, ts}. /shared/results.js (loaded by track.js on every course
+     page) shows it once and writes res/<id>/seen when the student closes the box.
+     ⚠ <ns>/<sid> is world-readable to someone who guesses the sid (a slug of the name), so a published
+     result is as exposed as the workbook answers. Same gate and sign-in as the other instructor pages. -->
+<link rel="stylesheet" href="/shared/admin.css">
+<script src="/shared/adminui.js"></script>
+<style>
+  body{margin:0;background:var(--a-wash);color:var(--a-ink);font:14.5px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 16px 60px;}
+  .card{background:var(--a-card);border:1px solid var(--a-line);border-radius:4px;padding:14px 16px;margin:0 0 14px;}
+  .card h2{font-size:16px;margin:0 0 8px;}
+  label{font-size:13px;font-weight:600;color:var(--a-grey);display:block;margin:0 0 4px}
+  input[type=text],input[type=number],textarea,select{font:inherit;font-size:14px;border:1px solid var(--a-line);border-radius:4px;padding:6px 8px;background:var(--a-card);color:var(--a-ink);box-sizing:border-box}
+  textarea{width:100%;min-height:180px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+  .row{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 12px}.row>div{min-width:140px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;font-size:11.5px;color:var(--a-grey);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--a-line)}td{padding:6px 8px;border-bottom:1px solid var(--a-wash);vertical-align:middle}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tw{overflow-x:auto}#mT{min-width:720px}
+  td select{max-width:280px;width:100%}
+  .ok{color:var(--a-good);font-weight:600}.warn{color:var(--a-warn);font-weight:600}.bad{color:var(--a-bad);font-weight:600}
+  .muted{color:var(--a-grey);font-size:13px}
+  #locked{position:fixed;inset:0;background:var(--a-wash);z-index:500;display:none;align-items:center;justify-content:center;padding:20px}
+  #locked .lk{background:var(--a-card);border:1px solid var(--a-line);border-radius:4px;padding:30px;max-width:420px;text-align:center}
+</style>
+</head>
+<body>
+<header class="ahd"><div class="ahd-in">
+  <div class="ahd-title"><div class="ahd-k">Instructor · exam results</div><h1 id="ttl">Publish exam results</h1></div>
+  <span class="sp"></span>
+  <div class="ahd-tools">
+    <select class="apick" id="pick" aria-label="Choose a course"></select>
+    <button class="ab primary" id="bAuth" style="display:none"><i data-ic="key"></i>Sign in</button>
+    <button class="ab icon" id="bRefresh" title="Read again"><i data-ic="refresh"></i></button>
+    <a class="ab" id="lDash" href="admin2.html"><i data-ic="dashboard"></i><span class="lbl">Dashboard</span></a>
+  </div>
+</div></header>
+<div class="wrap">
+  <div id="warn" class="card" style="display:none"></div>
+  <p class="muted" id="meta">Reading the course…</p>
+  <div class="card"><h2>1 · The exam and the results</h2>
+    <div class="row">
+      <div><label for="eId">Exam id (letters, no spaces)</label><input type="text" id="eId" value="midterm" size="14"></div>
+      <div><label for="eT">Name the student sees</label><input type="text" id="eT" value="Midterm exam" size="24"></div>
+      <div><label for="eOf">Points out of</label><input type="number" id="eOf" value="40" min="1" style="width:80px"></div>
+    </div>
+    <label for="paste">Paste one student per line: family name, first name, points (tab, semicolon or comma between them; a percent column after the points is ignored and computed again)</label>
+    <textarea id="paste" placeholder="Shouna;Leen;40"></textarea>
+    <p><button class="ab primary" id="bMatch" type="button">Match the lines with the class list</button> <span class="muted" id="matchMsg"></span></p>
+  </div>
+  <div class="card" id="cMatch" style="display:none"><h2>2 · Check each match, then publish</h2>
+    <p class="muted">Each line is matched with the name the student typed when registering on the course site. Check every row: a name marked “check” matched on one word only. Choose “— do not publish —” for a line with no account.</p>
+    <div class="tw"><table id="mT"></table></div>
+    <p style="margin-top:12px"><button class="ab primary" id="bPub" type="button">Publish</button> <span class="muted" id="pubMsg"></span></p>
+  </div>
+  <div class="card"><h2>3 · What is published now</h2><div class="tw"><table id="nT"></table></div>
+    <p style="margin-top:10px"><button class="ab" id="bWithdraw" type="button">Withdraw this exam's results from every student</button> <span class="muted" id="wdMsg"></span></p></div>
+</div>
+<div id="locked"><div class="lk"><h2>Exam results</h2><p>Sign in once at the admin console; this device then opens every instructor page.</p><a class="ab primary" href="/admin/">Sign in at the admin console</a></div></div>
+
+<script src="/shared/config.js"></script>
+<script src="/shared/admin-gate.js"></script>
+<script src="/shared/fb-auth.js"></script>
+<script>
+"use strict";
+var DB = window.CourseConfig.DB, $ = function (id) { return document.getElementById(id); };
+var C = null, ROOT = null, PEOPLE = [], LINES = [];
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+async function token() { return window.__fbUser ? window.__fbUser.getIdToken() : Promise.reject(new Error('signed out')); }
+function examId() { return ($('eId').value || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'exam'; }
+function toks(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(function (w) { return w.length > 1; }); }
+function lev(a, b) { var m = a.length, n = b.length, d = []; for (var i = 0; i <= m; i++) { d[i] = [i]; } for (var j = 1; j <= n; j++) d[0][j] = j;
+  for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
+function tokMatch(a, b) { if (a === b) return 1; if (a.length >= 4 && b.length >= 4) { if (lev(a, b) <= (Math.min(a.length, b.length) >= 7 ? 2 : 1)) return 0.8; if (a.indexOf(b) === 0 || b.indexOf(a) === 0) return 0.7; } return 0; }
+function score(line, p) { var fam = toks(line.fam), fir = toks(line.first), pt = p.toks, sf = 0, si = 0;
+  fam.forEach(function (w) { var b = 0; pt.forEach(function (x) { b = Math.max(b, tokMatch(w, x)); }); sf = Math.max(sf, b); });
+  fir.forEach(function (w) { var b = 0; pt.forEach(function (x) { b = Math.max(b, tokMatch(w, x)); }); si = Math.max(si, b); });
+  return { v: sf * 1.1 + si, both: sf > 0 && si > 0 }; }
+
+function load() {
+  $('meta').textContent = 'Reading the class list…';
+  token().then(function (t) { return fetch(DB + '/' + C.ns + '.json?auth=' + encodeURIComponent(t)); })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (root) {
+      ROOT = root || {}; var ro = ROOT._roster || {}, seen = {};
+      PEOPLE = [];
+      Object.keys(ro).concat(Object.keys(ROOT)).forEach(function (sid) {
+        if (seen[sid] || sid.charAt(0) === '_') return; var n = (ro[sid] && ro[sid].name) || (ROOT[sid] && ROOT[sid].name);
+        if (!n || typeof n !== 'string') return; seen[sid] = 1; PEOPLE.push({ sid: sid, name: n, toks: toks(n) });
+      });
+      PEOPLE.sort(function (a, b) { return a.name.localeCompare(b.name); });
+      $('meta').textContent = PEOPLE.length + ' students registered on the course site.';
+      renderNow(); if (LINES.length) renderMatch();
+    }).catch(function (e) { if (/signed out/.test(e.message)) needSignIn(); else $('meta').innerHTML = '<span class="bad">Could not read the course: ' + esc(e.message) + '</span>'; });
+}
+function parse() {
+  return $('paste').value.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) {
+    var c = l.split(/\t|;|,/).map(function (x) { return x.trim(); });
+    var i = c.findIndex(function (x) { return /^\d+([.,]\d+)?$/.test(x); });
+    if (i < 1) return null;
+    return { fam: c[0], first: i > 1 ? c.slice(1, i).join(' ') : '', s: parseFloat(c[i].replace(',', '.')) };
+  }).filter(function (x) { return x && !/^family/i.test(x.fam); });
+}
+function doMatch() {
+  LINES = parse(); if (!LINES.length) { $('matchMsg').textContent = 'No line with a name and a number of points was found.'; return; }
+  LINES.forEach(function (L) {
+    var best = null, second = 0;
+    PEOPLE.forEach(function (p) { var s = score(L, p); if (!best || s.v > best.v) { if (best) second = Math.max(second, best.v); best = { v: s.v, both: s.both, sid: p.sid }; } else second = Math.max(second, s.v); });
+    L.sid = best && best.v > 0 && best.v > second ? best.sid : ''; L.sure = !!(best && best.both && best.v > second);
+  });
+  $('matchMsg').textContent = LINES.length + ' lines read.'; renderMatch();
+}
+function cur(sid) { var n = ROOT && ROOT[sid]; return n && n.res && n.res[examId()]; }
+function renderMatch() {
+  var of = +$('eOf').value || 40, opts = '<option value="">— do not publish —</option>' + PEOPLE.map(function (p) { return '<option value="' + esc(p.sid) + '">' + esc(p.name) + '</option>'; }).join('');
+  var used = {}; LINES.forEach(function (L) { if (L.sid) used[L.sid] = (used[L.sid] || 0) + 1; });
+  $('mT').innerHTML = '<tr><th>On the exam sheet</th><th class="n">Points</th><th class="n">Percent</th><th>Student on the site</th><th>Match</th><th>Published now</th></tr>' +
+    LINES.map(function (L, i) { var c = L.sid && cur(L.sid);
+      return '<tr><td>' + esc(L.fam + ' ' + L.first) + '</td><td class="n">' + L.s + ' / ' + of + '</td><td class="n">' + (Math.round(L.s / of * 1000) / 10) + ' %</td>' +
+        '<td><select data-i="' + i + '">' + opts.replace('value="' + esc(L.sid) + '"', 'value="' + esc(L.sid) + '" selected') + '</select></td>' +
+        '<td>' + (!L.sid ? '<span class="bad">no account found</span>' : used[L.sid] > 1 ? '<span class="bad">same student twice</span>' : L.sure ? '<span class="ok">name matches</span>' : '<span class="warn">check</span>') + '</td>' +
+        '<td>' + (c ? c.s + ' / ' + (c.of || of) + (c.seen ? ' · seen' : ' · not seen yet') : '—') + '</td></tr>'; }).join('');
+  Array.prototype.forEach.call($('mT').querySelectorAll('select'), function (s) { s.onchange = function () { var L = LINES[+s.dataset.i]; L.sid = s.value; L.sure = true; renderMatch(); }; });
+  $('cMatch').style.display = '';
+  var n = LINES.filter(function (L) { return L.sid; }).length; $('bPub').textContent = 'Publish ' + n + ' results';
+}
+async function publish() {
+  var id = examId(), of = +$('eOf').value || 40, t = ($('eT').value || '').trim() || 'Exam';
+  var list = LINES.filter(function (L) { return L.sid; }), dup = {};
+  for (var k = 0; k < list.length; k++) { if (dup[list[k].sid]) { alert('One student is chosen for two lines. Fix the rows marked "same student twice" first.'); return; } dup[list[k].sid] = 1; }
+  if (!list.length) return;
+  if (!confirm(list.length + ' students will see "' + t + '" with their points and percent in a box the next time they open a page of ' + (C.code || C.id) + ' while signed in. They see it once.\n\nA student whose result is already published with the same points is skipped (they are not shown it again).\n\nPublish?')) return;
+  var tk; try { tk = await token(); } catch (e) { needSignIn(); return; }
+  var ok = 0, skip = 0, fails = []; $('pubMsg').textContent = 'Sending…';
+  for (var i = 0; i < list.length; i++) { var L = list[i], c = cur(L.sid);
+    if (c && c.s === L.s && (c.of || 40) === of) { skip++; continue; }
+    var body = { t: t, s: L.s, of: of, p: Math.round(L.s / of * 1000) / 10, ts: Date.now() };
+    try { var r = await fetch(DB + '/' + C.ns + '/' + encodeURIComponent(L.sid) + '/res/' + id + '.json?auth=' + encodeURIComponent(tk), { method: 'PUT', body: JSON.stringify(body) });
+      if (r.ok) ok++; else fails.push(L.fam + ' (' + r.status + ')'); } catch (e) { fails.push(L.fam + ' (network)'); } }
+  $('pubMsg').innerHTML = (fails.length ? '<span class="bad">' : '<span class="ok">') + 'Published ' + ok + (skip ? ', ' + skip + ' already published' : '') + (fails.length ? ', refused: ' + esc(fails.join(', ')) : '') + '.</span>';
+  load();
+}
+function renderNow() {
+  var id = examId(), rows = PEOPLE.filter(function (p) { return cur(p.sid); });
+  $('nT').innerHTML = rows.length ? '<tr><th>Student</th><th class="n">Points</th><th class="n">Percent</th><th>Published</th><th>Seen by the student</th></tr>' + rows.map(function (p) { var c = cur(p.sid);
+    return '<tr><td>' + esc(p.name) + '</td><td class="n">' + c.s + ' / ' + c.of + '</td><td class="n">' + c.p + ' %</td><td>' + new Date(c.ts).toLocaleString('en-GB') + '</td><td>' + (c.seen ? '<span class="ok">' + new Date(c.seen).toLocaleString('en-GB') + '</span>' : '<span class="muted">not yet</span>') + '</td></tr>'; }).join('')
+    : '<tr><td class="muted">Nothing is published for the exam id "' + esc(id) + '".</td></tr>';
+  $('bWithdraw').style.display = rows.length ? '' : 'none';
+}
+async function withdraw() {
+  var id = examId(), rows = PEOPLE.filter(function (p) { return cur(p.sid); });
+  if (!rows.length || !confirm('Remove "' + id + '" from ' + rows.length + ' students? A student who has not opened it yet will not see it.')) return;
+  var tk; try { tk = await token(); } catch (e) { needSignIn(); return; }
+  var fails = []; for (var i = 0; i < rows.length; i++) { try { var r = await fetch(DB + '/' + C.ns + '/' + encodeURIComponent(rows[i].sid) + '/res/' + id + '.json?auth=' + encodeURIComponent(tk), { method: 'DELETE' }); if (!r.ok) fails.push(rows[i].name); } catch (e) { fails.push(rows[i].name); } }
+  $('wdMsg').textContent = fails.length ? 'Not removed for: ' + fails.join(', ') : 'Removed.'; load();
+}
+function needSignIn() { $('warn').style.display = 'block'; $('bAuth').style.display = ''; if (!$('warn').querySelector('.fba')) { $('warn').innerHTML = '<p>Publishing results needs the signed-in instructor account.</p><div id="wf"></div>'; FBAuth.form($('wf'), function () { $('warn').style.display = 'none'; $('bAuth').style.display = 'none'; load(); }, ''); } }
+function start() {
+  window.CourseConfig.load().then(function (reg) {
+    var list = reg.courses.filter(function (c) { return c.ns && !c.lms && c.status !== 'archived'; });
+    var want = new URLSearchParams(location.search).get('course');
+    C = list.find(function (c) { return c.id === want; }) || null;
+    $('pick').innerHTML = '<option value="">Choose a course</option>' + list.map(function (c) { return '<option value="' + c.id + '"' + (C && c.id === C.id ? ' selected' : '') + '>' + esc(c.code || c.id) + '</option>'; }).join('');
+    if (!C) { $('meta').innerHTML = want ? '<span class="bad">The course "' + esc(want) + '" is not in the registry.</span>' : 'Choose a course at the top.'; return; }
+    $('ttl').textContent = 'Publish exam results · ' + (C.code || C.id);
+    $('lDash').href = 'admin2.html?course=' + C.id;
+    FBAuth.restore(function (u) { if (u) load(); else needSignIn(); });
+  });
+  $('pick').onchange = function () { location.search = '?course=' + this.value; };
+  $('bRefresh').onclick = load; $('bAuth').onclick = needSignIn;
+  $('bMatch').onclick = doMatch; $('bPub').onclick = publish; $('bWithdraw').onclick = withdraw;
+  $('eId').onchange = function () { renderNow(); if (LINES.length) renderMatch(); };
+  $('eOf').onchange = function () { if (LINES.length) renderMatch(); };
+  if (window.AdminUI) AdminUI.icons(document);
+}
+(function () { if (AdminGate.isUnlocked()) { start(); return; } $('locked').style.display = 'flex'; })();
+</script>
+<script src="/track.js" defer></script>
+<script src="/shared/adminnav.js" defer></script>
+</body>
+</html>

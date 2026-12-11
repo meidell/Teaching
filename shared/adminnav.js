@@ -63,6 +63,7 @@
     ['chat', 'chat', 'Messages', '/shared/chat.html', ''],
     ['ins', 'insights', 'Insights', '/shared/insights.html', ''],
     ['tutor', 'chat', 'Tutor', '/shared/tutor.html', ''],
+    ['res', 'check', 'Exam results', '/shared/results.html', ''],
     ['board', 'board', 'Board · TV', '/shared/board.html', '']
   ];
   /* icons come from /shared/adminui.js (one set, currentColor); a page
