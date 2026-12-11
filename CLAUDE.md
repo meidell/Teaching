@@ -246,6 +246,16 @@ Five things worth knowing before editing any of them:
   mpm503 with a refused save, bi; no note and a session page show nothing),
   every database call stubbed, never on real data. Same day, later: the label is
   also a button in the top banner of every course page (see `topbar.js`).
+  **12 Dec 2026** (Jan Erik: "show the over time label to the students as well … add the labels
+  … to all classes on GBS"): `workstyle:true` also on `creator`, `finmod`, `escwa` (all four GBS
+  courses with a namespace). The published `ws` node carries `o` = the "Over time" label as figures
+  `{c, p, l, s, w, n, e, x, xd}` (shares as fractions); `workstyle.js` writes its own FR/EN sentence
+  from them ("How your work is spread over time"), appends the short label to the banner button
+  ("Thorough work · Steady"), and draws nothing for a `ws` sent before (no `o`) or a student "Too
+  little to say". The drawer says which over-time label the student sees. Labels reach a student
+  only after "Show each student their own label" is pressed on THAT course's roster tab. Tested
+  headless with stubbed writes (escwa, finmod, creator dashboards; notes on escwa EN and mia506 FR,
+  1280 and 390 px).
 - **"Over time" (11 Dec 2026), every course.** Jan Erik: "save the percentages of progress over time … to
   show the progress over time when I display a student … a label to how the student worked over time (stable,
   periodically, panically at the end)". Until then a section was stored as done WITH NO DATE. (1) **`progress.js`

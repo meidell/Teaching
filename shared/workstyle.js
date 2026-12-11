@@ -10,6 +10,10 @@
      m  this student's figures      d  the class medians
      f  flags: cur (nothing in the session the class is on), same
         (longer answers word for word a classmate's), team
+     o  the "Over time" label (12 Dec 2026), as figures: c (steady ·
+        inclass · waves · burst · rush), p busiest 7 days %, l late %,
+        s on session days %, w/n active weeks of weeks, e end of the
+        busiest 7 days, x/xd the exam just after them
    This file reads the signed-in student's OWN node on the course home
    page, shows the note in plain words in the course language, and lets
    the student answer: <ns>/<sid>/wsr = {a:'yes|partly|no', t, c, ts}.
@@ -58,6 +62,24 @@
     },
     cur: "La classe travaille en ce moment sur « {l} ». Rien n’y est enregistré pour vous (la moitié de la classe y a terminé {b} sections ou plus).",
     same: "{a} de vos {b} réponses longues sont, mot pour mot, les mêmes que celles d’un autre étudiant. Si vous les avez écrites en équipe, dites-le dans votre réponse.",
+    otPill: { steady: "Travail régulier", inclass: "Pendant les séances", waves: "Par vagues", burst: "D’un seul coup", rush: "Au dernier moment" },
+    otT: "Comment votre travail se répartit dans le temps",
+    ot: {
+      steady: "Vous travaillez régulièrement : vous avez travaillé sur le site pendant {w} des {n} semaines depuis la première séance.",
+      inclass: "Vous travaillez surtout les jours des séances : {s} de votre travail est fait ces jours-là.",
+      waves: "Vous travaillez par vagues : vous avez travaillé sur le site pendant {w} des {n} semaines, avec des pauses entre elles.",
+      burst: "Vous avez fait la plus grande partie de votre travail d’un seul coup : {p} de votre travail tombe dans les sept jours qui finissent le {e}.",
+      rush: "Vous avez fait la plus grande partie de votre travail au dernier moment : {p} de votre travail tombe dans les sept jours qui finissent le {e}{x}."
+    },
+    otWhy: {
+      steady: "Aucune période de sept jours ne contient plus de {p} de votre travail.",
+      inclass: "Entre les séances, peu de travail est enregistré pour vous.",
+      waves: "Vos sept jours les plus chargés, jusqu’au {e}, contiennent {p} de votre travail.",
+      burst: "{l} de vos réponses datées appartiennent à des séances qui avaient alors plus d’une semaine.",
+      rush: "{l} de vos réponses datées appartiennent à des séances qui avaient alors plus d’une semaine."
+    },
+    otX: ", juste avant « {x} » le {d}",
+    otNote: "Le site compte, jour par jour, les réponses que vous enregistrez et les minutes passées sur les pages du cours.",
     th: ["Ce que le site compte", "Vous", "La moitié de la classe a au moins"],
     row: { cov: "Part du cours terminée", pace: "Temps passé par section terminée", filled: "Réponses écrites remplies", words: "Nombre de mots par réponse écrite",
       quiz: "Réponses justes aux quiz", steps: "Étapes faites sur les pages", att: "Séances où vous avez marqué votre présence", cur: "Sections terminées dans « {l} »", idle: "Dernier travail enregistré" },
@@ -101,6 +123,24 @@
     },
     cur: "The class is now working on “{l}”. Nothing is recorded for you there (half of the class has finished {b} sections or more in it).",
     same: "{a} of your {b} longer answers are word for word the same as another student’s. If you wrote them as a team, say so in your answer.",
+    otPill: { steady: "Steady", inclass: "In the sessions", waves: "In waves", burst: "In one burst", rush: "At the last minute" },
+    otT: "How your work is spread over time",
+    ot: {
+      steady: "You work regularly: you worked on the site in {w} of the {n} weeks since the first session.",
+      inclass: "You work mostly on the days of the sessions: {s} of your work is done on those days.",
+      waves: "You work in waves: you worked on the site in {w} of the {n} weeks, with gaps between them.",
+      burst: "You did most of your work in one go: {p} of your work falls in the seven days that end on {e}.",
+      rush: "You did most of your work at the last minute: {p} of your work falls in the seven days that end on {e}{x}."
+    },
+    otWhy: {
+      steady: "No stretch of seven days holds more than {p} of your work.",
+      inclass: "Little work is recorded for you between the sessions.",
+      waves: "Your busiest seven days, up to {e}, hold {p} of your work.",
+      burst: "{l} of your dated answers belong to sessions that were more than a week old by then.",
+      rush: "{l} of your dated answers belong to sessions that were more than a week old by then."
+    },
+    otX: ", just before “{x}” on {d}",
+    otNote: "The site counts, day by day, the answers you save and the minutes you spend on the course pages.",
     th: ["What the site counts", "You", "Half of the class has at least"],
     row: { cov: "Part of the course finished", pace: "Time spent per section finished", filled: "Written answers filled in", words: "Words per written answer",
       quiz: "Quiz answers right", steps: "Steps done on the pages", att: "Sessions where you marked your presence", cur: "Sections finished in “{l}”", idle: "Last work recorded" },
@@ -189,6 +229,13 @@
     return "<div class='wsn-tw'><table><tr><th>" + S.th[0] + "</th><th class='n'>" + S.th[1] + "</th><th class='n'>" + S.th[2] + "</th></tr>" + R.join("") + "</table></div>";
   }
 
+  function day(iso) { if (!iso) return ""; var t = Date.parse(iso + "T12:00:00Z"); if (!isFinite(t)) return ""; return new Date(t).toLocaleDateString(FR ? "fr-FR" : "en-GB", { day: "numeric", month: "long", timeZone: "UTC" }); }
+  function overTime(o) {
+    if (!o || !S.ot[o.c]) return "";
+    var v = { w: o.w, n: o.n, p: pct(o.p * 100), s: pct(o.s * 100), l: pct(o.l * 100), e: day(o.e), x: o.x ? fill(S.otX, { x: o.x, d: day(o.xd) }) : "" };
+    return "<h3>" + esc(S.otT) + "</h3><p class='wsn-cat'>" + esc(fill(S.ot[o.c], v)) + "</p><p>" + esc(fill(S.otWhy[o.c], v)) + "</p><p class='wsn-dim'>" + esc(S.otNote) + "</p>";
+  }
+
   var W = null, RE = null;
 
   function openBox() {
@@ -201,7 +248,7 @@
     var why = sentence(W); if (why) h += "<p>" + esc(why) + "</p>";
     if (f.cur && d.curL) h += "<p class='wsn-flag'>" + esc(fill(S.cur, { l: d.curL, b: d.cur })) + "</p>";
     if (f.same && m.long) h += "<p class='wsn-flag'>" + esc(fill(S.same, { a: m.same, b: m.long })) + "</p>";
-    h += table(W) + "<p class='wsn-dim' style='margin-top:8px'>" + esc(S.sent) + esc(ago(W.ts || Date.now())) + ".</p>" +
+    h += table(W) + overTime(W.o) + "<p class='wsn-dim' style='margin-top:8px'>" + esc(S.sent) + esc(ago(W.ts || Date.now())) + ".</p>" +
       "<h3>" + esc(S.notT) + "</h3><ul>" + S.not.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
       "<h3>" + esc(S.askT) + "</h3><p>" + esc(S.ask) + "</p>" +
       ["yes", "partly", "no"].map(function (k) { return "<label class='wsn-r'><input type='radio' name='wsn-a' value='" + k + "'" + (RE && RE.a === k ? " checked" : "") + "><span>" + esc(S.ans[k]) + "</span></label>"; }).join("") +
@@ -240,7 +287,7 @@
     var s = JemBar.slot(); if (!s) return;
     css();
     var b = document.createElement("button"); b.type = "button"; b.id = "wsn-pill"; b.title = S.pillT;
-    b.textContent = S.pill[W.c] || S.pill.ontrack;
+    b.textContent = (S.pill[W.c] || S.pill.ontrack) + (W.o && S.otPill[W.o.c] ? " · " + S.otPill[W.o.c] : "");
     s.appendChild(b); b.addEventListener("click", openBox); if (JemBar.fit) JemBar.fit();
   }
   var HOME = /\/(index(-en)?\.html)?$/.test(location.pathname || "");
