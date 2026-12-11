@@ -305,7 +305,7 @@ function buildQuiz(QUIZ,secId,msgs){
   replaying=true;replayQ.forEach(function(fn){fn();});replaying=false;
   function finish(){
     scoreEl.textContent=correct+' / '+QUIZ.length;
-    msgEl.textContent=correct>=7?msgs[0]:correct>=5?msgs[1]:msgs[2];
+    var r=correct/QUIZ.length;msgEl.textContent=r>=7/8?msgs[0]:r>=5/8?msgs[1]:msgs[2];   /* 7 and 5 of 8, as a share (journée 3 has 16) */
     res.classList.add('show');markSection(secId);
     if(!replaying&&window.StatsTrack)StatsTrack.setScore(correct,QUIZ.length);
   }
