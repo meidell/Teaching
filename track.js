@@ -223,7 +223,11 @@
    the parcours or course from the top banner. add the progress bar in the
    top banner and show the labelled status of the student as well."
    (1) Here, at once (track.js is deferred, so the page is parsed): the
-   slides, lecture, PDF, transcript and tool buttons MOVE from the banner
+   transcript and tool buttons MOVE from the banner. A link to a slide deck
+   (…slides….html or .pdf) is HIDDEN: Jan Erik, same day, "put slides buttons
+   inside the respective session cards on the landing pages - not elsewhere",
+   then "just keep them in the cards of the actual landing page" — topbar.js
+   draws them there. A .lect-btn (the deck that opens inside the page) stays
    (.topbar, else nav.nav) into a row just under it, #jemTools. The same
    elements, so ids and handlers keep working. Kept in the banner: the logo,
    back links (← ✕), language switches, the 👁 button, any other <button>,
@@ -238,7 +242,7 @@
       var B=document.querySelector('.topbar')||document.querySelector('nav.nav');
       if(B&&!document.getElementById('jemTools')){
         var mv=[];
-        Array.prototype.forEach.call(B.querySelectorAll('a,button.lect-btn'),function(el){
+        Array.prototype.forEach.call(B.querySelectorAll('a'),function(el){
           if(el.closest('[class^="jem"],[class^="jcm"],[class^="jm-"],[id^="jem"]'))return;
           if(el.tagName==='A'){
             if(el.querySelector('img,picture'))return;
@@ -246,6 +250,8 @@
             if(/ (eye-btn|lang-btn|up|exit|pop|who) /.test(c))return;
             if(/^(backLink|exitLink|tbWeek)$/.test(el.id||''))return;
             if(/^[←✕↑]/.test(t)||/^(EN|FR|VI|DE)$/.test(t))return;
+            if(/ lect-btn /.test(c))return;                       /* the deck that opens INSIDE the page: no card can hold it */
+            if(/slides[^\/]*\.(html|pdf)([#?]|$)/i.test(h)){el.style.display='none';el.setAttribute('data-jem-deck','1');return;}   /* a deck: on the home page's session card only */
             if(/(^|\/)index(-en)?\.html([#?]|$)/.test(h)||/^\/[A-Za-z]+\/?$/.test(h))return;
           }
           mv.push(el);

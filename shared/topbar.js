@@ -6,8 +6,10 @@
    in the top banner and show the labelled status of the student as well."
 
    Three parts, no page edited:
-   1. /track.js moves the slides, lecture, PDF, transcript and tool
-      buttons out of the banner into a row just under it (#jemTools).
+   1. /track.js moves the tool and transcript buttons out of the banner
+      into a row just under it (#jemTools), and hides a link to a slide
+      deck: decks are offered in ONE place, the session's card on the
+      course home page (decks() below).
       The elements themselves are moved, so their ids and click handlers
       keep working. Back links, language switches, the 👁 button and the
       name stay.
@@ -66,6 +68,59 @@
   var CFG = window.CourseConfig; if (!CFG || !CFG.current) return;
   var C = CFG.current(); if (!C) return;
   var FR = C.lang === "fr";
+
+  /* ---- the slides of a session, inside its card on the course home page --------------------------
+     Jan Erik, 11 Dec 2026: "put slides buttons inside the respective session cards on the landing
+     pages - not elsewhere". On a home page, every card that links to <session>.html gets a button
+     when <session>-slides.html exists in the course folder (and a PDF button when
+     files/<session>-slides.pdf does). The answer is asked with HEAD once per tab and kept. A card
+     that already holds its own [data-slides] button is left alone. The card is usually a link, so
+     the button is a span; one listener opens the deck in a new tab and stops the card's own link. */
+  /* The decks the file-name rule gets wrong. SKIP: a deck that exists but must not be offered (BI's
+     week7-slides.html describes the session that was replaced on 10 Dec 2026). EXTRA: decks a session
+     page used to link from its banner under another name, keyed by the session page. */
+  var SKIP = { "/GBS/business-intelligence/week7-slides.html": 1 };
+  var EXTRA = {
+    "/GBS/financial-modelling/week8.html": [["files/session7-slides.pdf", "⬇ Slides as a PDF"]],
+    "/Kalaidos/fl3/seance10.html": [["seance9-normes-slides.html", "▶ Diapositives · les quatre normes comptables"], ["files/seance9-normes-slides.pdf", "⬇ Les quatre normes en PDF"]]
+  };
+  function decks() {
+    if (!/\/(index(-en)?\.html)?$/.test(location.pathname || "")) return;
+    var dir = (location.pathname || "/").replace(/[^\/]*$/, ""), seen = {};
+    function exists(u) {
+      var k = "jem_deck_" + u, c = null; try { c = sessionStorage.getItem(k); } catch (e) {}
+      if (c) return Promise.resolve(c === "1");
+      return fetch(u, { method: "HEAD" }).then(function (r) { try { sessionStorage.setItem(k, r.ok ? "1" : "0"); } catch (e) {} return r.ok; }).catch(function () { return false; });
+    }
+    function add(card, url, label) {
+      var box = card.querySelector(".jem-decks");
+      if (!box) { box = document.createElement("div"); box.className = "jem-decks"; box.style.cssText = "position:relative;z-index:3;margin-top:10px;"; card.appendChild(box); }
+      var b = document.createElement("span"); b.setAttribute("role", "link"); b.tabIndex = 0; b.setAttribute("data-jem-open", url); b.textContent = label;
+      b.style.cssText = "display:inline-block;margin:0 6px 0 0;background:" + ((C.theme && C.theme.bar) || "#152a5e") + ";color:#fff;padding:5px 13px;border-radius:99px;font:800 12px/1.3 'Helvetica Neue',Helvetica,Arial,sans-serif;cursor:pointer;";
+      box.appendChild(b);
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("a[href]"), function (a) {
+      var m = /^([\w-]+?)(-en)?\.html([#?].*)?$/.exec(a.getAttribute("href") || ""); if (!m || /slides|index/.test(m[1])) return;
+      var card = a.closest("[class*='card']") || a; if (!/card/.test(card.className || "")) return;
+      if (card.closest(".topbar,nav") || card.querySelector("[data-slides]") || seen[m[1]]) return;
+      seen[m[1]] = 1;
+      var deck = dir + m[1] + "-slides.html", pdf = dir + "files/" + m[1] + "-slides.pdf";
+      (SKIP[deck] ? Promise.resolve(false) : exists(deck)).then(function (ok) {
+        if (ok) add(card, deck, FR ? "▶ Diapositives" : "▶ Slides");
+        return exists(pdf);
+      }).then(function (ok) {
+        if (ok) add(card, pdf, FR ? "⬇ Diapositives en PDF" : "⬇ Slides as a PDF");
+        (EXTRA[dir + m[1] + ".html"] || []).forEach(function (x) { add(card, dir + x[0], x[1]); });
+      });
+    });
+    function open(e) {
+      var t = e.target && e.target.closest && e.target.closest("[data-jem-open]"); if (!t) return;
+      if (e.type === "keydown" && e.key !== "Enter") return;
+      e.preventDefault(); e.stopPropagation(); window.open(t.getAttribute("data-jem-open"), "_blank");
+    }
+    document.addEventListener("click", open, true); document.addEventListener("keydown", open, true);
+  }
+  try { decks(); } catch (e) {}
 
   function draw() {
     var b = bar(); if (!b) return;
