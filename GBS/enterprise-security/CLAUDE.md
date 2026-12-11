@@ -473,3 +473,14 @@ global `EscWall`; `courseprogress.js` a port).
   headless with an in-memory database at 1280 and 420 px: 6/6, wall row, DB work keys and done map,
   state after reload, no page errors, no sideways scroll. Session 8 should open `w7_nx`, the crisis-plan
   claim and Reflection 7.
+
+- **Midterm, 11 Dec 2026: 40 multiple-choice questions on paper, 60 minutes, Sessions 1–6 + the extra session of
+  13 Nov** (S1 6, S2 6, S3 7, S4 7, extra 3, S5 5, S6 6; 1 point each, no negative marking, paper dictionary).
+  Jan Erik changed it from short-answer that morning. Built in `_private/midterm/` (never committed): `pick.py`
+  (picks from the candidate files, `reword.json` trims correct options that were the longest, spreads the correct
+  letters 10/10/10/10) → `midterm.json`; `build.py` → `paper.html`, `key.html` and the public `midterm.html` from
+  `page.tpl.html`; `node pdf.js` → the two PDFs on the Desktop. `midterm.html` is closed until 18:15 Geneva time
+  (`Date.UTC(2026,11,11,17,15)`), then shows the questions, marks a clicked answer and explains the right one.
+  ⚠ The lock is a timer only (Jan Erik's choice): the questions and answers are in the page source as base64
+  from the moment it is pushed. The hub card links to it only from 18:15 (`href` computed in `TERM`); the
+  course menu in courses.json does not link it. Change a question → rerun pick.py, build.py and pdf.js.
