@@ -255,7 +255,9 @@ Five things worth knowing before editing any of them:
   little to say". The drawer says which over-time label the student sees. Labels reach a student
   only after "Show each student their own label" is pressed on THAT course's roster tab. Tested
   headless with stubbed writes (escwa, finmod, creator dashboards; notes on escwa EN and mia506 FR,
-  1280 and 390 px).
+  1280 and 390 px). Same evening (Jan Erik: "do the same for all umef courses"): also on
+  `mfb545`, `e1410`, `umef407`, so every UMEF course with a namespace has it (the note above that
+  they are off is out of date); tested the same way, notes on mfb545 FR 390 px, e1410, umef407.
 - **"Over time" (11 Dec 2026), every course.** Jan Erik: "save the percentages of progress over time … to
   show the progress over time when I display a student … a label to how the student worked over time (stable,
   periodically, panically at the end)". Until then a section was stored as done WITH NO DATE. (1) **`progress.js`
