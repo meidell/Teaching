@@ -246,6 +246,26 @@ Five things worth knowing before editing any of them:
   mpm503 with a refused save, bi; no note and a session page show nothing),
   every database call stubbed, never on real data. Same day, later: the label is
   also a button in the top banner of every course page (see `topbar.js`).
+- **"Over time" (11 Dec 2026), every course.** Jan Erik: "save the percentages of progress over time … to
+  show the progress over time when I display a student … a label to how the student worked over time (stable,
+  periodically, panically at the end)". Until then a section was stored as done WITH NO DATE. (1) **`progress.js`
+  now writes `<ns>/<sid>/days/<YYYY-MM-DD, Geneva>/<mod> = {s, d, t}`**: active seconds on that module that day
+  on this device (from the first page load of the day, `<key>_dbase_<mod>`) and sections done; one PUT from
+  `flush()` and `complete()`, only when a number changed. No rules change. (2) admin2 `otCompute()` reads every
+  dated trace the node already holds (work ts = last change only, quiz, steps, grid, kahoot, tutor) plus `days`;
+  a day's activity = max(dated answers, one point per 5 active minutes). Session dates: the course menu when it
+  names the module's page, else the n-th `w<n>` module takes the n-th `schedule.dates`; exams from
+  `menu.sessions[].exam`. Labels, in this order: Too little to say (< 5 points or one day) · At the last minute
+  (busiest 7 days ≥ 50 % AND ≥ 40 % of the dated answers belong to a session over a week old, AND the window ends
+  within 10 days before an exam or within the last 10 days) · In one burst (same without the end) · In the
+  sessions (≥ 60 % on session days) · Steady (active in ≥ 70 % of the weeks since the first session AND busiest
+  7 days ≤ 35 %) · In waves (the rest). Absolute rules about the student's own shape, not the class median.
+  Roster column "Over time" (sortable), CSV `over_time`, `over_time_reason`, `active_days`, `active_weeks`,
+  `busiest_7_days_pct`; the drawer has the label with its reason, a bar per day with session and exam lines, and
+  from two recorded days a line of course % (a module never recorded is taken at today's count). Same day: the
+  drawer's top line is one grey style, the code a discreet "· code 504370" (click still copies). Tested
+  headless on six invented escwa students (1280, 390 px) and a real escwa page writing its day record
+  (stubbed); never on real data.
 - **The Activity tab (21 Oct 2026) counts what students actually did on a
   page.** Jan Erik: "I need to see if students actually do this session,
   e.g. if they fill in the grid." A page writes each widget step once to

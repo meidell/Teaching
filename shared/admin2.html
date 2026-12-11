@@ -338,6 +338,14 @@ table.roster th.r,table.roster td.r{text-align:right;}
 .wsp.bad{background:var(--bad-bg);color:var(--bad);border-color:transparent;}
 .wsp.mute{background:transparent;color:var(--faint);}
 .wsbox{font-size:13px;line-height:1.7;margin-bottom:8px;}
+.otc{border:1px solid var(--line);border-radius:4px;padding:6px;margin:6px 0 4px;background:var(--a-card,#fff);}
+.otc svg{display:block;width:100%;height:auto;}
+@media(max-width:620px){.otc{overflow-x:auto;}.otc svg{min-width:560px;}}
+.otc text{font:10.5px system-ui,sans-serif;fill:var(--grey);} .otc text.exl{font-weight:800;fill:var(--ink);} .otc text.mo{fill:var(--faint);}
+.otc .g{stroke:var(--line);} .otc .ax{stroke:var(--grey);} .otc .b{fill:var(--accent);}
+.otc .se{stroke:var(--line2,var(--line));stroke-width:1;} .otc .ex{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 3;}
+.otc .ln{fill:none;stroke:var(--accent);stroke-width:2;} .otc .pt{fill:var(--accent);stroke:var(--a-card,#fff);stroke-width:1.5;}
+.otk{font-size:11.5px;color:var(--grey);line-height:1.5;margin:0 0 8px;}
 .wsbox .wsp{margin-right:6px;}
 table.wst{width:100%;border-collapse:collapse;font-size:12.5px;}
 table.wst th{font-size:9.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--grey);text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);}
@@ -367,13 +375,13 @@ table.wst .c{text-align:center;} table.wst .dim{color:var(--faint);font-size:11.
 .drawer .dh{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:12px;}
 .drawer .dh h2{font-size:19px;}
 .drawer .dh .m{font-size:12px;color:var(--grey);font-weight:600;margin-top:2px;}
-.pwpill{display:inline-flex;align-items:center;gap:7px;margin-top:7px;padding:4px 11px;border-radius:4px;
-  background:var(--accent-pale);border:1px solid var(--accent-line);cursor:pointer;user-select:none;}
-.pwpill:hover{background:var(--a-card);border-color:var(--accent);}
-.pwpill .l{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--grey);}
-.pwpill b{font:800 14px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:2.5px;color:var(--accent);}
-.pwpill.none{cursor:default;background:none;border-style:dashed;}
-.pwpill.none b{font-size:12px;letter-spacing:0;color:var(--grey);font-weight:600;}
+.drawer .dh .m a{color:var(--grey);font-weight:600;text-decoration:underline;text-decoration-color:var(--line2,var(--line));text-underline-offset:2px;}
+.drawer .dh .m a:hover{color:var(--accent);text-decoration-color:currentColor;}
+.pwpill{display:inline;cursor:pointer;user-select:none;color:var(--grey);font-weight:600;}
+.pwpill .l{font-weight:600;}
+.pwpill b{font:600 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5px;color:var(--grey);border-bottom:1px dotted var(--line2,var(--line));}
+.pwpill:hover b{color:var(--accent);border-bottom-color:currentColor;}
+.pwpill.none{cursor:default;} .pwpill.none b{font-family:inherit;letter-spacing:0;border:0;}
 .drawer .dh .x{margin-left:auto;background:none;border:none;font-size:20px;color:var(--grey);cursor:pointer;line-height:1;padding:2px 4px;}
 .drawer .dh .x:hover{color:var(--ink);}
 .drawer .db{overflow-y:auto;padding:16px 20px 40px;flex:1;}
@@ -1358,6 +1366,7 @@ function visibleRows(){
     else if(SORT==='recent')v=y.ts-x.ts;
     else if(SORT==='time')v=totalSecs(y.node)-totalSecs(x.node);
     else if(SORT==='course')v=coursePct(y.node)-coursePct(x.node);
+    else if(SORT==='ot')v=OT_CAT[otOf(x).cat].o-OT_CAT[otOf(y).cat].o||keeping(y)-keeping(x);
     else if(SORT==='ws')v=wsOrd((wsOf(x.sid)||{}).cat)-wsOrd((wsOf(y.sid)||{}).cat)||keeping(y)-keeping(x);
     else v=keeping(y)-keeping(x);
     return v*SORTDIR;
@@ -1371,6 +1380,7 @@ function buildHead(){
   var h='<th class="nm" data-sort="name">Student</th>'+
         (hasGroups()?'<th class="c" data-sort="group" title="Which of the two sessions they attend">Group</th>':'')+
         (WS?'<th class="c" data-sort="ws" title="A label from progress, time per section, written answers and quiz answers, each against the class median. Hover a label for the reason.">How they work</th>':'')+
+        '<th class="c" data-sort="ot" title="How the work is spread over time: steady, in waves, in the sessions, in one burst, at the last minute. Hover a label for the reason.">Over time</th>'+
         (hasProj()?'<th class="c" data-sort="keeping" title="Written, against the sections the course has reached">Keeping up</th>':'')+
         '<th class="c" data-sort="course">'+(hasProj()?'Course':'Progress')+'</th>'+
         '<th class="c" title="Mean of self-check scores">Self-check</th>'+
@@ -1429,6 +1439,7 @@ function renderRoster(){
       '<td class="nm">'+esc(s.name)+(totalDone(s.node)===0?'<span class="tagq">not started</span>':'')+'</td>'+
       (hasGroups()?'<td class="c">'+grpChip(s.grp)+'</td>':'')+
       (WS?'<td class="c">'+wsPill(s.sid)+'</td>':'')+
+      '<td class="c">'+otPill(s)+'</td>'+
       (hasProj()?'<td class="c"><span class="kp '+kc+'">'+k+'%</span></td>':'')+
       '<td class="c">'+(hasProj()?coursePct(s.node)+'%':'<span class="kp '+kc+'">'+k+'%</span>')+'</td>'+
       '<td class="c">'+(av==null?'<span class="dim">—</span>':Math.round(av*100)+'%')+'</td>'+
@@ -1448,6 +1459,136 @@ function setQuick(q){
     if(b.classList.contains('chipbtn'))b.classList.toggle('on',b.getAttribute('data-quick')===q);
   });
   renderRoster();
+}
+
+/* ---------------------------------------------------------------- */
+/* Over time (11 Dec 2026)                                           */
+/* ---------------------------------------------------------------- */
+/* Jan Erik: "save the percentages of progress over time … to show the progress over time when I display a
+   student. maybe we can also give a label to how the student worked over time (stable, periodically,
+   panically at the end)". Two sources. (1) Every dated thing the student already left: a written answer
+   (work/<f>.ts, the LAST change only), a quiz answer, a step, a grid, a quiz-game answer, a question to the
+   tutor. (2) From 11 Dec 2026, progress.js writes <sid>/days/<day>/<mod> = {s, d}: active seconds and
+   sections done per module per day. A day's activity = the larger of "dated answers that day" and "one point
+   per 5 active minutes". The label reads the shape of that series against the session dates. */
+var OT_KIND={answer:'answers written',quiz:'quiz answers',step:'steps done',other:'other answers'};
+function otDay(ts){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Zurich',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ts));}catch(e){return new Date(ts).toISOString().slice(0,10);}}
+function otN(day){var p=String(day).split('-');return Date.UTC(+p[0],+p[1]-1,+p[2])/864e5;}
+function otFmt(n){return new Date(n*864e5).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});}
+/* each module's session date: the course menu when it names the page, else the n-th w-module gets the n-th date */
+function otSessions(){
+  var out=[],dates=(COURSE&&COURSE.schedule&&COURSE.schedule.dates)||[],menu=(COURSE&&COURSE.menu&&COURSE.menu.sessions)||[],i=0;
+  MODULES.forEach(function(m){
+    if(!/^w\d+$/.test(m.id))return;
+    var file=String(m.href||'').split('/').pop(),hit=null;
+    menu.forEach(function(x){if(x.href&&file&&String(x.href).split('/').pop()===file&&x.date)hit=x.date;});
+    var d=hit||dates[i];i++;
+    if(d)out.push({n:otN(d),mod:m.id,code:(m.label||m.id).split(' · ')[0]});
+  });
+  menu.forEach(function(x){if(x.exam&&x.date)out.push({n:otN(x.date),exam:1,code:x.title||'Exam'});});
+  return out.sort(function(a,b){return a.n-b.n;});
+}
+function otTraces(node){
+  var out=[],lo=Date.UTC(2025,0,1),hi=Date.now()+864e5;
+  function add(ts,mod,k){if(typeof ts==='number'&&ts>lo&&ts<hi)out.push({ts:ts,mod:mod||null,k:k});}
+  var w=node.work||{},f,m,q;
+  for(f in w){if(w[f]&&w[f].ts)add(w[f].ts,w[f].mod,'answer');}
+  var M=node.mod||{};
+  for(m in M){var c=M[m]||{};
+    ['quiz','steps','grid'].forEach(function(kk){var o=c[kk];if(o&&typeof o==='object')for(q in o){if(o[q]&&o[q].ts)add(o[q].ts,m,kk==='quiz'?'quiz':'step');}});}
+  /* the quiz games and the tutor: anything dated one or two levels down */
+  ['kahoot','tutor'].forEach(function(k){var o=node[k];if(!o||typeof o!=='object')return;
+    for(var a in o){var x=o[a];if(!x||typeof x!=='object')continue;if(typeof x.ts==='number'){add(x.ts,null,'other');continue;}
+      for(var b in x){if(x[b]&&typeof x[b].ts==='number')add(x[b].ts,null,'other');}}});
+  return out;
+}
+function otCompute(row){
+  var node=row.node||{},T=otTraces(node),D={},n,k,today=otN(otDay(Date.now()));
+  function at(n){return D[n]||(D[n]={a:0,s:0,k:{}});}
+  T.forEach(function(t){var x=at(otN(otDay(t.ts)));x.a++;x.k[t.k]=(x.k[t.k]||0)+1;});
+  var dd=node.days||{},recDays=[];
+  for(k in dd){var s=0;for(var m in (dd[k]||{})){s+=((dd[k][m]||{}).s)||0;}at(otN(k)).s+=s;recDays.push(k);}
+  recDays.sort();
+  var W={},total=0,nd=0;
+  for(n in D){var v=Math.max(D[n].a,D[n].s/300);if(v>0){W[n]=v;total+=v;nd++;}}
+  var S=otSessions(),ses=S.filter(function(x){return !x.exam;}),ex=S.filter(function(x){return x.exam;});
+  var keys=Object.keys(W).map(Number).sort(function(a,b){return a-b;});
+  var start=ses.length?Math.min(ses[0].n,keys.length?keys[0]:ses[0].n):(keys.length?keys[0]:today);
+  var r={D:D,W:W,total:total,nd:nd,S:S,start:start,today:today,rec:recDays,cat:'none'};
+  if(total<5||nd<2){r.why='Fewer than five dated actions, or all on one day: too little to read a pattern.';return r;}
+  /* the busiest 7 days */
+  var best=0,bestEnd=keys[0];
+  keys.forEach(function(e){var s=0;keys.forEach(function(d){if(d<=e&&d>e-7)s+=W[d];});if(s>best){best=s;bestEnd=e;}});
+  r.peak=best/total;r.peakEnd=bestEnd;
+  /* weeks with any activity, counted from the first session */
+  var nW=Math.max(1,Math.ceil((today-start+1)/7)),wk={};keys.forEach(function(d){if(d>=start)wk[Math.floor((d-start)/7)]=1;});
+  r.weeks=Object.keys(wk).length;r.nW=nW;
+  /* on the session days themselves */
+  var sd={};ses.forEach(function(x){sd[x.n]=1;});var inS=0;keys.forEach(function(d){if(sd[d])inS+=W[d];});r.inSes=inS/total;
+  /* dated answers that belong to a session more than 7 days older */
+  var smod={};ses.forEach(function(x){smod[x.mod]=x.n;});var dm=0,late=0;
+  T.forEach(function(t){if(t.mod&&smod[t.mod]!=null){dm++;if(otN(otDay(t.ts))>smod[t.mod]+7)late++;}});
+  r.late=dm?late/dm:0;r.dm=dm;
+  var exNear=null;ex.forEach(function(x){if(bestEnd<=x.n&&bestEnd>=x.n-10)exNear=x;});
+  r.exNear=exNear;var recent=bestEnd>=today-10;
+  var pc=function(v){return Math.round(v*100)+'%';};
+  var span=otFmt(bestEnd-6)+'–'+otFmt(bestEnd);
+  if(r.peak>=0.5&&r.late>=0.4&&(exNear||recent)){
+    r.cat='rush';r.why=pc(r.peak)+' of the activity falls in the seven days '+span+(exNear?', just before '+exNear.code+' on '+otFmt(exNear.n):', the last days')+'. '+pc(r.late)+' of the dated answers belong to sessions that were more than a week old by then.';}
+  else if(r.peak>=0.5&&r.late>=0.4){
+    r.cat='burst';r.why=pc(r.peak)+' of the activity falls in the seven days '+span+', and '+pc(r.late)+' of the dated answers belong to sessions that were more than a week old: the work was caught up in one go.';}
+  else if(r.inSes>=0.6){
+    r.cat='inclass';r.why=pc(r.inSes)+' of the activity is on the days of the sessions: the work is done in class, little between sessions.';}
+  else if(r.weeks/nW>=0.7&&r.peak<=0.35){
+    r.cat='steady';r.why='Active in '+r.weeks+' of the '+nW+' weeks since the first session; no stretch of seven days holds more than '+pc(r.peak)+' of the activity.';}
+  else{
+    r.cat='waves';r.why='Active in '+r.weeks+' of the '+nW+' weeks, with gaps between; the busiest seven days ('+span+') hold '+pc(r.peak)+' of the activity.';}
+  return r;
+}
+var OT_CAT={none:{label:'Too little to say',cls:'mute',o:5},steady:{label:'Steady',cls:'good',o:0},inclass:{label:'In the sessions',cls:'ok',o:1},waves:{label:'In waves',cls:'ok',o:2},burst:{label:'In one burst',cls:'warn',o:3},rush:{label:'At the last minute',cls:'warn',o:4}};
+var OT={};
+function otOf(row){var k=row.sid;if(!OT[k])OT[k]=otCompute(row);return OT[k];}
+function otPill(row){var r=otOf(row),c=OT_CAT[r.cat];return '<span class="wsp '+c.cls+'" title="'+esc(r.why||'')+'">'+esc(c.label)+'</span>';}
+/* sections done per day, from the records; a module never recorded is taken at today's count (any change
+   after 11 Dec 2026 writes a record, so it has not moved since) */
+function otPctLine(row){
+  var dd=row.node.days||{},days=Object.keys(dd).sort();if(days.length<2)return null;
+  var tot=expectTotal();if(!tot)return null;
+  var first={},pts=[];
+  days.forEach(function(d){for(var m in dd[d]){if(first[m]==null)first[m]=(dd[d][m]||{}).d||0;}});
+  var cur={};MODULES.forEach(function(m){var c=row.node.mod&&row.node.mod[m.id];cur[m.id]=first[m.id]!=null?first[m.id]:(c?doneCount(c):0);});
+  days.forEach(function(d){for(var m in dd[d]){var v=(dd[d][m]||{}).d;if(v!=null&&v>(cur[m]||0))cur[m]=v;}
+    var done=0;MODULES.forEach(function(m){done+=Math.min(EXPECT[m.id]||0,cur[m.id]||0);});pts.push({n:otN(d),p:Math.round(done/tot*100)});});
+  return pts;
+}
+function otDrawer(row){
+  var r=otOf(row),c=OT_CAT[r.cat],W=680,H=190,L=36,R=12,T=14,B=46;
+  var x0=r.start-2,x1=r.today+1,keys=Object.keys(r.W).map(Number);
+  keys.forEach(function(d){if(d<x0)x0=d-1;});
+  var mx=1;keys.forEach(function(d){if(d>=x0&&r.W[d]>mx)mx=r.W[d];});mx=Math.ceil(mx/5)*5;
+  var X=function(n){return L+(n-x0)/(x1-x0)*(W-L-R);},Y=function(v){return T+(1-v/mx)*(H-T-B);},bw=Math.max(2,(W-L-R)/(x1-x0)-2);
+  var g='';[0,mx/2,mx].forEach(function(v){g+='<line class="g" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+Math.round(v)+'</text>';});
+  r.S.forEach(function(s){if(s.n<x0||s.n>x1+30)return;var xx=X(s.n)+bw/2,fut=s.n>r.today;
+    g+='<line class="'+(s.exam?'ex':'se')+'" x1="'+xx+'" x2="'+xx+'" y1="'+T+'" y2="'+(H-B)+'"'+(fut?' opacity=".35"':'')+'/>';
+    if(s.n<=x1)g+='<text x="'+xx+'" y="'+(H-B+14)+'" text-anchor="middle" class="'+(s.exam?'exl':'')+'">'+esc(s.exam?'Exam':s.code)+'</text>';});
+  keys.forEach(function(d){if(d<x0||d>x1)return;var v=r.W[d],x=r.D[d],ks=Object.keys(x.k).map(function(k){return x.k[k]+' '+OT_KIND[k];});
+    g+='<rect class="b" x="'+X(d).toFixed(1)+'" y="'+Y(v).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(1,Y(0)-Y(v)).toFixed(1)+'" rx="1.5"><title>'+esc(otFmt(d)+': '+(ks.length?ks.join(', '):'no dated answer')+(x.s?' · '+Math.round(x.s/60)+' min on the pages':''))+'</title></rect>';});
+  g+='<line class="ax" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(0)+'" y2="'+Y(0)+'"/>';
+  var m1=new Date(x0*864e5);m1=Date.UTC(m1.getUTCFullYear(),m1.getUTCMonth()+1,1)/864e5;
+  for(var mm=m1;mm<=x1;){g+='<text x="'+X(mm)+'" y="'+(H-8)+'" text-anchor="start" class="mo">'+new Date(mm*864e5).toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'})+'</text>';var dt=new Date(mm*864e5);mm=Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth()+1,1)/864e5;}
+  var h='<div class="dsec">Over time</div>'+
+    '<div class="wsbox"><span class="wsp '+c.cls+'">'+esc(c.label)+'</span> <span>'+esc(r.why||'')+'</span></div>'+
+    '<div class="otc"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Activity per day">'+g+'</svg></div>'+
+    '<div class="otk">Each bar is one day: the answers and quiz answers saved that day, or one point per 5 minutes on the pages when that is more. A thin line marks a session, a dashed line an exam. Hover a bar for the detail.</div>';
+  var P=otPctLine(row);
+  if(P){var H2=150,B2=30,Y2=function(v){return T+(1-v/100)*(H2-T-B2);},d='';
+    var g2='';[0,50,100].forEach(function(v){g2+='<line class="g" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y2(v)+'" y2="'+Y2(v)+'"/><text x="'+(L-6)+'" y="'+(Y2(v)+4)+'" text-anchor="end">'+v+'%</text>';});
+    P.forEach(function(p,i){d+=(i?'L':'M')+(X(p.n)+bw/2).toFixed(1)+' '+Y2(p.p).toFixed(1);});
+    g2+='<path class="ln" d="'+d+'"/>'+P.map(function(p){return '<circle class="pt" cx="'+(X(p.n)+bw/2).toFixed(1)+'" cy="'+Y2(p.p).toFixed(1)+'" r="3.5"><title>'+otFmt(p.n)+': '+p.p+'% of the course</title></circle>';}).join('');
+    h+='<div class="otc"><svg viewBox="0 0 '+W+' '+H2+'" role="img" aria-label="Course done over time">'+g2+'</svg></div><div class="otk">Course done, day by day, from the records the pages keep since 11 Dec 2026.</div>';}
+  else h+='<div class="otk">From 11 Dec 2026 the pages also record, each day, the minutes spent and the sections done. Once this student has two such days, a line of the course done over time appears here.</div>';
+  h+='<div class="wsnote">Before 11 Dec 2026 only the date of each saved answer is known, and only its last change. Work done in a team on someone else’s laptop does not appear here.</div>';
+  return h;
 }
 
 /* ---------------------------------------------------------------- */
@@ -1476,13 +1617,13 @@ function openDrawer(sid){
   $('dName').textContent=s.name;
   $('dMeta').innerHTML='Last seen '+esc(whenAgo(s.ts))+' · '+fmtDur(totalSecs(s.node))+' on the course'+
     ' · <a href="chat.html?course='+esc(COURSE?COURSE.id:'')+'&t=dm-'+encodeURIComponent(sid)+
-    '" style="color:var(--accent);font-weight:800;">message them</a>'+
+    '">message them</a>'+
     /* the sign-in code, promoted out of this run-on line — "I have lost my code"
        is the commonest reason to open a student, so it should not need hunting.
        Click to copy, because you are usually about to send it to them. */
-    (r&&r.pass?'<span class="pwpill" id="dPass" role="button" tabindex="0" title="Click to copy the student’s sign-in code or password">'+
-      '<span class="l">code</span><b>'+esc(r.pass)+'</b></span>':
-      '<span class="pwpill none"><span class="l">code</span><b>not registered</b></span>');
+    (r&&r.pass?' · <span class="pwpill" id="dPass" role="button" tabindex="0" title="Click to copy the student’s sign-in code or password">'+
+      '<span class="l">code</span> <b>'+esc(r.pass)+'</b></span>':
+      ' · <span class="pwpill none"><span class="l">code</span> <b>not registered</b></span>');
   var pw=$('dPass');
   if(pw)pw.addEventListener('click',function(){
     var v=pw.querySelector('b');
@@ -1496,6 +1637,7 @@ function openDrawer(sid){
     '<div><div class="k">Sections</div><div class="v">'+totalDone(s.node)+
       '<span style="font-size:13px;color:var(--faint)">/'+expectTotal()+'</span></div></div></div>';
   h+=wsDrawer(sid);
+  h+=otDrawer(s);
 
   /* presence — 20% of the grade, so the record belongs on the student and not
      only in the register. Missed sessions are named: "why is my mark 60%" is
@@ -2468,7 +2610,7 @@ function renderAll(){
     GRIDS_N=0;ACT_N=0;renderSolutions();renderTabs();
     return;
   }
-  WS=wsCompute();
+  WS=wsCompute();OT={};
   renderKpis();renderActs();renderPulse();renderDist();renderFunnel();
   renderSections();renderQuiz();renderReader();renderRoster();
   renderPresence();renderSubs();renderGrids();renderActivity();renderSolutions();renderTabs();
@@ -2493,14 +2635,14 @@ function renderAll(){
 /* ---------------------------------------------------------------- */
 function csv(v){v=(v==null?'':String(v));return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
 function exportCSV(){
-  var head=['name','student_id'].concat(hasGroups()?['group']:[]).concat(WS?['how_they_work','sessions_present','sessions_held','answers_identical_to_classmate','sections_in_current_session','team','label_shown','student_answer','student_answer_text']:[]).concat(['keeping_up_pct','course_pct','selfcheck_pct','total_sections','total_time_min','last_seen']);
+  var head=['name','student_id'].concat(hasGroups()?['group']:[]).concat(WS?['how_they_work','sessions_present','sessions_held','answers_identical_to_classmate','sections_in_current_session','team','label_shown','student_answer','student_answer_text']:[]).concat(['over_time','over_time_reason','active_days','active_weeks','busiest_7_days_pct','keeping_up_pct','course_pct','selfcheck_pct','total_sections','total_time_min','last_seen']);
   MODULES.forEach(function(m){head.push(m.id+'_done');head.push(m.id+'_total');head.push(m.id+'_score');});
   if(PROJECT)projSections().forEach(function(s){head.push('sec'+s.id+'_filled');head.push('sec'+s.id+'_total');});
   var lines=[head.join(',')];
   visibleRows().forEach(function(s){
     var av=avgScore(s.node);
     var r=[s.name,s.sid].concat(hasGroups()?[grpLabel(s.grp)]:[]).concat(
-          (WS?(function(x){var m=(x&&x.m)||{};return [wsCat((x||{}).cat).label,m.att==null?'':m.att,m.held==null?'':m.held,m.same==null?'':m.same,m.cur==null?'':m.cur,m.team||'',(s.node.ws?wsCat(s.node.ws.c).label:''),(s.node.wsr?(WS_ANS[s.node.wsr.a]||''):''),(s.node.wsr&&s.node.wsr.t?String(s.node.wsr.t).replace(/\s+/g,' '):'')];})(wsOf(s.sid)):[]).concat([keeping(s),coursePct(s.node),av==null?'':Math.round(av*100),
+          (WS?(function(x){var m=(x&&x.m)||{};return [wsCat((x||{}).cat).label,m.att==null?'':m.att,m.held==null?'':m.held,m.same==null?'':m.same,m.cur==null?'':m.cur,m.team||'',(s.node.ws?wsCat(s.node.ws.c).label:''),(s.node.wsr?(WS_ANS[s.node.wsr.a]||''):''),(s.node.wsr&&s.node.wsr.t?String(s.node.wsr.t).replace(/\s+/g,' '):'')];})(wsOf(s.sid)):[]).concat((function(o){return [OT_CAT[o.cat].label,o.why||'',o.nd,o.weeks==null?'':o.weeks,o.peak==null?'':Math.round(o.peak*100)];})(otOf(s))).concat([keeping(s),coursePct(s.node),av==null?'':Math.round(av*100),
            totalDone(s.node),Math.round(totalSecs(s.node)/60),s.ts?new Date(s.ts).toISOString():'']));
     MODULES.forEach(function(m){var c=s.mod[m.id];r.push(c?doneCount(c):0);r.push(c?(c.total||0):0);r.push(c&&c.score?c.score:'');});
     if(PROJECT)projCounts(s.node).forEach(function(c){r.push(c.filled);r.push(c.total);});

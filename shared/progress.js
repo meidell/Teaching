@@ -154,7 +154,33 @@
     document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flush();});
     window.addEventListener('pagehide',flush);
   }
-  function flush(){saveSecs();if(S.sid&&S.mod){put(mbase()+'/secs',S.secs);put(mbase()+'/updatedAt',now());put(base()+'/updatedAt',now());}}
+  function flush(){saveSecs();if(S.sid&&S.mod){put(mbase()+'/secs',S.secs);put(mbase()+'/updatedAt',now());put(base()+'/updatedAt',now());logDay();}}
+
+  /* ---- a record per day (11 Dec 2026) ----
+     Jan Erik: "save the percentages of progress over time … to show the progress over time when I
+     display a student". Until then a section was stored as done with no date, so the dashboard
+     could not say WHEN it was done. Now: <ns>/<sid>/days/<YYYY-MM-DD, Geneva>/<module> =
+     {s: active seconds on this module that day on this device, d: sections done in this module,
+     t}. One small write, only when a number changed. Read by admin2's "Over time" block. */
+  var DAYW='';
+  function gday(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Zurich',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}}
+  /* the module's seconds when the day began on this device: fixed at the first page load of the day */
+  function dayBase(){
+    if(!S.mod)return null;
+    var day=gday(),b=null;
+    try{b=JSON.parse(localStorage.getItem(lk('dbase'))||'null');}catch(e){}
+    if(!b||b.day!==day||b.b>S.secs){b={day:day,b:S.secs};try{localStorage.setItem(lk('dbase'),JSON.stringify(b));}catch(e){}}
+    return b;
+  }
+  function logDay(){
+    if(!S.sid||!S.mod)return;
+    var b=dayBase(),day=b.day,k,d=0;
+    for(k in S.done)if(S.done[k])d++;
+    var v={s:Math.max(0,S.secs-b.b),d:d};
+    if(!v.s&&!v.d)return;
+    var j=day+JSON.stringify(v);if(j===DAYW)return;DAYW=j;v.t=now();
+    put(base()+'/days/'+day+'/'+S.mod,v);
+  }
 
   /* ---- identity UI, themed from config ---- */
   function injectCSS(){
@@ -303,7 +329,7 @@
       o=o||{};
       S.mod=o.module||(document.body&&document.body.getAttribute('data-module'))||null;
       S.title=o.title||S.mod;S.total=o.total||0;
-      loadLocal();saveMeta();injectCSS();renderPill();wireWorkbook();
+      loadLocal();dayBase();saveMeta();injectCSS();renderPill();wireWorkbook();
       if(S.sid){identify();backfillAll();pushQuizMeta();}
       startTimer();
       /* name-box courses nudge after a moment; roster courses are handled
@@ -319,7 +345,7 @@
     },
     complete:function(id){
       if(!id||S.done[id])return;S.done[id]=true;saveDone();
-      if(S.sid){put(mbase()+'/done/'+id,true);put(mbase()+'/updatedAt',now());put(base()+'/updatedAt',now());}
+      if(S.sid){put(mbase()+'/done/'+id,true);put(mbase()+'/updatedAt',now());put(base()+'/updatedAt',now());logDay();}
     },
     setScore:function(done,total){
       try{localStorage.setItem(lk('score'),done+'/'+total);}catch(e){}
