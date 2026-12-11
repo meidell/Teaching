@@ -218,6 +218,23 @@
   else setTimeout(go,300);
 })();
 
+/* ---- The student's own "how you work" note (11 Dec 2026) ----------------
+   /shared/workstyle.js shows a student the label the instructor chose to
+   show them, with a box to answer. Course HOME pages only (one read of the
+   student's own node); silent when the instructor has shown nothing. */
+(function(){
+  function go(){
+    try{
+      var p=location.pathname||''; if(p.indexOf('/admin/')===0||p.indexOf('/shared/')===0||p.indexOf('/lms/')===0)return;
+      if(!/\/(index(-en)?\.html)?$/.test(p))return;
+      if(!document.body||!document.body.getAttribute('data-course')||!window.CourseConfig)return;
+      var s=document.createElement('script');s.src='/shared/workstyle.js';s.defer=true;document.head.appendChild(s);
+    }catch(e){}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,900);});
+  else setTimeout(go,900);
+})();
+
 /* ---- The course tutor (15 Nov 2026) --------------------------------------
    /shared/tutor.js adds "Ask the course tutor" and "Get feedback on this
    answer" to every page of a course whose courses.json entry has

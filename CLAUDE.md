@@ -166,10 +166,9 @@ Five things worth knowing before editing any of them:
   drawer (label, sentence, each measure beside the class median), two
   lines on Today (fast clickers, struggling) and a CSV column. It counts
   and compares; it never reads whether an answer is right, and a team
-  working on one laptop looks idle (the drawer says both). **Nothing is
-  written to the database and no student page shows it** — a note on the
-  student's own bar was discussed and deliberately left for after Jan Erik
-  has compared the labels with what he knows of the class. Tested 10 Dec
+  working on one laptop looks idle (the drawer says both). Until 11 Dec 2026 nothing
+  was written to the database and no student page showed it; see "Shown to
+  the student" below for what changed. Tested 10 Dec
   2026 headless on an invented cohort of eleven (every category but
   Struggling, 1280 and 390 px, another course unchanged), not on real data.
   **Extended 11 Dec 2026** (Jan Erik: "build the 'how they work' functionality
@@ -192,6 +191,46 @@ Five things worth knowing before editing any of them:
   appeared, Struggling included. Same day, a bug found by that test: the
   Activity tab called an undefined `ago()` and threw for any course with
   step records; it now calls `whenAgo()`.
+  **Three more things, 11 Dec 2026** (Jan Erik: "go. do the further
+  improvments. show the student the lable as well so that they are allowed
+  to react"). (1) **The session the class is on now** = the last module, in
+  course order, opened by at least a third of the students who have started
+  (and at least two). A student who had started and has nothing there, while
+  the class median there is 2 sections or more, gets a sentence in the
+  reason, a "Not in the current session" chip (`ws:cur`), a line on Today
+  and a drawer row; the label does not change. (2) **Teams**: `wsTeams()`
+  reads the GBS team board (`_wall/teams`, newest row per name), a `_teams`
+  node with members, or the student's newest workbook field whose id ends
+  in `_team`, `_teamsel` or `_equipe` (a typed name is compared on letters
+  and digits, accents removed; a team of one is no team). The roster has a
+  folded "By team" table (members with their labels, course done, written
+  answers filled by at least one member, when a member was last seen), and a
+  student who looks behind, stopped or fast while the team has the answers
+  gets "may be working on a teammate's device" in the reason. (3) **Shown
+  to the student**: nothing reaches a student until the instructor presses
+  "Show each student their own label" on the roster tab (a `confirm()`
+  first). That writes `<ns>/<sid>/ws = {c, ts, v, m, d, f}` (category, the
+  student's figures, the class medians, flags) with the instructor's token;
+  a student with nothing recorded gets none; "Stop showing the labels"
+  deletes them; a label that has changed since is shown as stale in the
+  drawer until sent again. **`/shared/workstyle.js`**, loaded by `track.js`
+  on course HOME pages only (`/` or `index(-en).html`), reads the signed-in
+  student's own `ws` and draws a bar at the top; the note it opens is
+  written in that file, FR or EN, from the figures (never the dashboard's
+  sentence, never a classmate's name): the label in student wording, the
+  figures beside "half of the class has at least", what the figures do not
+  show, and three sentences to tick (right, partly right, not right) with a
+  text of up to 800 characters, saved to `<ns>/<sid>/wsr = {a, t, c, ts}`
+  (the status is checked; a refusal is said). The dashboard shows the answer
+  in the drawer, an "Answered the label" chip (`ws:react`), a Today line for
+  a comment or a disagreement, and CSV columns. No rules change (`$sid`
+  takes any write that leaves data; only the token deletes). ⚠ `<ns>/<sid>`
+  is world-readable to someone who guesses the sid, so a shown label is as
+  exposed as the workbook answers are. Not offered on an `lms:true` course.
+  Tested headless on the invented cohort (dashboard: mia506 at 1280 and
+  390 px, gen110, mpm503, bi; student note: mia506 FR, gen110 EN at 390 px,
+  mpm503 with a refused save, bi; no note and a session page show nothing),
+  every database call stubbed, never on real data.
 - **The Activity tab (21 Oct 2026) counts what students actually did on a
   page.** Jan Erik: "I need to see if students actually do this session,
   e.g. if they fill in the grid." A page writes each widget step once to

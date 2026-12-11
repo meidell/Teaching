@@ -339,6 +339,12 @@ table.wst{width:100%;border-collapse:collapse;font-size:12.5px;}
 table.wst th{font-size:9.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--grey);text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);}
 table.wst td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top;}
 table.wst .c{text-align:center;} table.wst .dim{color:var(--faint);font-size:11.5px;}
+.wsshare{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;font-size:12.5px;line-height:1.5;border:1px solid var(--line);border-radius:4px;padding:9px 12px;margin:0 0 10px;}
+.wsteams{font-size:12.5px;border:1px solid var(--line);border-radius:4px;padding:9px 12px;margin:0 0 10px;}
+.wsteams summary{cursor:pointer;line-height:1.5;} .wsteams .tblwrap{margin-top:8px;} table.wstm{min-width:640px;}
+.wsm{display:inline-block;margin:2px 8px 2px 0;white-space:nowrap;}
+.wsre{font-size:12.5px;line-height:1.6;border-left:3px solid var(--line);padding:6px 0 6px 10px;margin:10px 0 0;}
+.wsre .wsans{margin-top:6px;} .wsre .wsq{white-space:pre-wrap;margin-top:3px;} .wsre .dim{color:var(--faint);}
 .wsnote{font-size:11.5px;color:var(--grey);margin-top:8px;line-height:1.45;}
 .kp{font-weight:800;}
 .kp.lo{color:var(--bad);} .kp.mid{color:var(--warn);} .kp.hi{color:var(--good);}
@@ -522,6 +528,8 @@ table.wst .c{text-align:center;} table.wst .dim{color:var(--faint);font-size:11.
     <span class="sp" style="flex:1"></span>
     <span class="muted" id="rosterCount"></span>
   </div>
+  <div class="wsshare" id="wsShare" style="display:none"></div>
+  <div class="wsteams" id="wsTeamBox" style="display:none"></div>
   <div class="tblwrap">
     <table class="roster"><thead><tr id="head"></tr></thead><tbody id="tbody"></tbody></table>
   </div>
@@ -752,6 +760,29 @@ function wsWords(v){v=String(v==null?'':v).trim();if(!v||/^https?:\/\/\S+$/i.tes
 function wsNorm(v){v=String(v==null?'':v).trim();if(/^https?:\/\/\S+$/i.test(v))return '';var t;try{t=v.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();}catch(e){t=v.toLowerCase().replace(/\s+/g,' ').trim();}
   return (t.length>=40&&t.split(' ').length>=7)?t:'';}
 function wsMed(a){a=a.filter(function(x){return x!=null&&isFinite(x);});return a.length?median(a):null;}
+/* Which team a student is in (11 Dec 2026). Three places a course can say it: the team board of the
+   GBS walls (_wall/teams, newest row per name), a _teams node with members, or the student's newest
+   workbook field whose id ends in _team, _teamsel or _equipe. A typed team name is compared on its
+   letters and digits only; a "team" of one is not a team. */
+function wsTeams(){
+  var of={},lab={},k;
+  ROWS.forEach(function(s){var w=workOf(s.node),best=null;
+    for(var id in w){if(!/_(team|teamsel|equipe)$/.test(id)||!hasVal(w,id))continue;if(!best||(w[id].ts||0)>(best.ts||0))best=w[id];}
+    if(best){var v=String(best.v).trim(),key;try{key=v.toLowerCase().normalize('NFD').replace(/[^\p{L}\p{N}]+/gu,'');}catch(e){key=v.toLowerCase().replace(/\s+/g,'');}
+      if(key&&key.length<=40){of[s.sid]='f:'+key;if(!lab['f:'+key])lab['f:'+key]=v.slice(0,40);}}});
+  var TM=(ROOT&&ROOT._teams)||{};
+  for(k in TM){var mem=TM[k]&&TM[k].members;if(!mem)continue;for(var sid in mem){if(mem[sid]){of[sid]='t:'+k;lab['t:'+k]=(TM[k].name||k);}}}
+  var wt=ROOT&&ROOT._wall&&ROOT._wall.teams;
+  if(wt){var latest={},byName={};ROWS.forEach(function(s){byName[String(s.name).trim().toLowerCase()]=s.sid;});
+    for(k in wt){var r=wt[k],m=/^J:([A-Z]?)$/.exec((r&&r.src)||'');if(!m||!r.n)continue;var nm=String(r.n).trim().toLowerCase();
+      if(!latest[nm]||(r.ts||0)>latest[nm].ts)latest[nm]={t:m[1],ts:r.ts||0};}
+    for(var n2 in latest){var sd=byName[n2];if(!sd)continue;if(latest[n2].t){of[sd]='w:'+latest[n2].t;
+      var tn=ROOT._wall['tn_'+latest[n2].t],nmT='';if(tn){var bt=0;for(var x in tn){if(tn[x]&&(tn[x].ts||0)>=bt&&tn[x].src){bt=tn[x].ts||0;nmT=String(tn[x].src);}}}
+      lab['w:'+latest[n2].t]='Team '+latest[n2].t+(nmT?' · '+nmT.slice(0,30):'');}else delete of[sd];}}
+  var teams={};for(var s2 in of){(teams[of[s2]]=teams[of[s2]]||{key:of[s2],label:lab[of[s2]]||of[s2],sids:[]}).sids.push(s2);}
+  for(k in teams){if(teams[k].sids.length<2){delete of[teams[k].sids[0]];delete teams[k];}}
+  return {of:of,teams:teams};
+}
 function wsCompute(){
   if(!wsOn()||!ROWS.length)return null;
   var need=ROWS.length>=6?2:1, F={}, ref={}, nRef=0, k;
@@ -782,11 +813,27 @@ function wsCompute(){
       words:words.length?median(words):null,quiz:qa>=4?qc/qa:null,qa:qa,idle:s.ts?days(s.ts):null};
   });
   var act=ROWS.filter(function(s){var m=st[s.sid];return m.done>0||m.filled>0;}).map(function(s){return st[s.sid];});
+  /* the session the class is on now: the last module, in the course's order, that at least a third of
+     the students who have started (and at least two) have opened. The overall % hides a student who
+     kept up for weeks and has just dropped; this does not. */
+  var cur=null;
+  MODULES.forEach(function(mm){var reach=0;ROWS.forEach(function(s){var c=s.mod[mm.id];if(c&&(doneCount(c)>0||(c.secs||0)>=30))reach++;});
+    if(reach>=Math.max(2,Math.ceil(act.length/3)))cur=mm;});
+  ROWS.forEach(function(s){st[s.sid].cur=cur?doneCount(s.mod[cur.id]):null;});
+  /* the team: what its members have filled between them, and when one of them was last seen */
+  var TMS=wsTeams();
+  for(var tk in TMS.teams){var T=TMS.teams[tk],u={},last=null,tc=[];
+    T.sids.forEach(function(sd){var nd=ROOT[sd]||{},w=workOf(nd);for(var id in ref){if(hasVal(w,id))u[id]=1;}
+      var mm=st[sd];if(mm){if(mm.idle!=null&&(last==null||mm.idle<last))last=mm.idle;tc.push(mm.cov);}});
+    T.fill=Object.keys(u).length;T.idle=last;T.cov=tc.length?median(tc):null;T.covMax=tc.length?Math.max.apply(null,tc):null;
+    T.sids.forEach(function(sd){if(st[sd]){st[sd].team=T.label;st[sd].teamKey=tk;st[sd].teamFill=T.fill;st[sd].teamIdle=T.idle;
+      st[sd].mates=T.sids.filter(function(o){return o!==sd;}).map(function(o){return NAME[o]||o;});}});}
   function col(f){return wsMed(act.map(function(m){return m[f];}));}
   var med={cov:col('cov'),pace:col('pace'),fill:col('fill'),words:col('words'),quiz:col('quiz'),idle:col('idle'),nRef:nRef,n:act.length};
   var anySteps=act.some(function(m){return m.steps>0;});med.steps=anySteps?col('steps'):null;
   med.attR=act.some(function(m){return m.held>0;})?col('attR'):null;
-  var out={med:med,by:{},count:{}};
+  med.cur=cur?col('cur'):null;med.curId=cur?cur.id:null;med.curLabel=cur?(cur.label||cur.id):null;
+  var out={med:med,by:{},count:{},teams:TMS.teams};
   ROWS.forEach(function(s){
     var m=st[s.sid],cat,why;
     var pr=(m.pace!=null&&med.pace)?m.pace/med.pace:null;
@@ -812,6 +859,12 @@ function wsCompute(){
     else{cat='ontrack';why='Close to the class median on the measures below.'+(weak.length?' To watch: '+weak.join(', and ')+'.':'');}
     /* two additions that never change the label: attendance, and answers shared word for word */
     if(m.attR!=null&&m.held>=2&&m.attR<0.6&&cat!=='none')why+=' Present at '+m.att+' of the '+m.held+' sessions held.';
+    m.curFlag=!!(cur&&med.cur!=null&&med.cur>=2&&m.cur===0&&cat!=='none'&&cat!=='stopped');
+    if(m.curFlag)why+=' Nothing is recorded in '+med.curLabel+', the session the class is on now (class median: '+Math.round(med.cur)+' sections done).';
+    /* a team on one laptop: the team has the answers, this member's own record does not */
+    m.teamCovers=!!(m.team&&nRef&&m.teamFill>m.filled&&med.fill!=null&&m.teamFill/nRef>=med.fill&&(cat==='behind'||cat==='stopped'||cat==='fast'||m.curFlag||(fr!=null&&fr<0.6)));
+    if(m.teamCovers)why+=' The team ('+m.team+') has '+m.teamFill+' of '+nRef+' written answers filled between its members, so this student may be working on a teammate’s device.';
+    if(m.curFlag)out.count.cur=(out.count.cur||0)+1;
     if(m.sameFlag)why+=' '+m.same+' of '+m.long+' longer answers are word for word the same as a classmate’s'+(m.twin?' (most often '+m.twin+')':'')+'.';
     out.by[s.sid]={cat:cat,why:why,m:m,pr:pr,fr:fr};
     out.count[cat]=(out.count[cat]||0)+1;if(m.sameFlag)out.count.same=(out.count.same||0)+1;
@@ -821,13 +874,18 @@ function wsCompute(){
 function wsOf(sid){return (WS&&WS.by[sid])||null;}
 function wsPill(sid){var x=wsOf(sid);if(!x)return '';var c=wsCat(x.cat);
   return '<span class="wsp '+c.cls+'" title="'+esc(x.why)+'">'+esc(c.label)+'</span>';}
-function wsList(cat){return ROWS.filter(function(s){var x=wsOf(s.sid);return x&&(cat==='same'?x.m.sameFlag:x.cat===cat);});}
+function wsList(cat){return ROWS.filter(function(s){var x=wsOf(s.sid);if(!x)return false;
+  if(cat==='same')return x.m.sameFlag;if(cat==='cur')return x.m.curFlag;if(cat==='react')return !!(s.node&&s.node.wsr);
+  if(cat.indexOf('team:')===0)return x.m.teamKey===cat.slice(5);return x.cat===cat;});}
 function renderWsChips(){
   var el=$('wsChips');if(!el)return;
   if(!WS){el.innerHTML='';return;}
   el.innerHTML='<span class="gsep"></span>'+WS_CATS.filter(function(c){return WS.count[c.id];}).map(function(c){
     return '<button class="chipbtn'+(QUICK==='ws:'+c.id?' on':'')+'" data-quick="ws:'+c.id+'">'+esc(c.label)+' <span class="gn">'+WS.count[c.id]+'</span></button>';
-  }).join('')+(WS.count.same?'<button class="chipbtn'+(QUICK==='ws:same'?' on':'')+'" data-quick="ws:same" title="Students whose longer written answers are, for at least half of them and at least three, word for word the same as a classmate’s. A team that shares its answers shows here.">Same answers <span class="gn">'+WS.count.same+'</span></button>':'');
+  }).join('')+(WS.count.same?'<button class="chipbtn'+(QUICK==='ws:same'?' on':'')+'" data-quick="ws:same" title="Students whose longer written answers are, for at least half of them and at least three, word for word the same as a classmate’s. A team that shares its answers shows here.">Same answers <span class="gn">'+WS.count.same+'</span></button>':'')+
+  (WS.count.cur?'<button class="chipbtn'+(QUICK==='ws:cur'?' on':'')+'" data-quick="ws:cur" title="Students who had started the course and have nothing recorded in '+esc(WS.med.curLabel||'')+', the session the class is on now.">Not in the current session <span class="gn">'+WS.count.cur+'</span></button>':'')+
+  (wsList('react').length?'<button class="chipbtn'+(QUICK==='ws:react'?' on':'')+'" data-quick="ws:react" title="Students who answered the label you showed them.">Answered the label <span class="gn">'+wsList('react').length+'</span></button>':'');
+  renderWsShare();renderWsTeams();
   Array.prototype.forEach.call(el.querySelectorAll('[data-quick]'),function(b){
     b.addEventListener('click',function(){setQuick(b.getAttribute('data-quick'));});
   });
@@ -849,10 +907,98 @@ function wsDrawer(sid){
     (md.steps!=null?row('Steps done on the pages',m.steps,Math.round(md.steps),'the steps a page records when the student does them'):'')+
     (m.held?row('Present at the sessions held',m.att+' of '+m.held,md.attR==null?'—':Math.round(md.attR*100)+'%','from the presence register'):'')+
     (m.long?row('Longer answers identical to a classmate’s',m.same+' of '+m.long,'',m.same?('most often '+esc(m.twin||'')+' ('+m.twinN+')'+(m.twins>1?', '+m.twins+' classmates in all':'')+'; a team that shares its answers looks like this'):'none'):'')+
+    (md.curId?row('Sections done in '+esc(md.curLabel),m.cur==null?'—':m.cur,md.cur==null?'—':Math.round(md.cur),'the session the class is on now'):'')+
     row('Last seen',m.idle==null?'—':Math.round(m.idle)+' d ago',md.idle==null?'—':Math.round(md.idle)+' d ago','')+
-    '</table>'+
+    (m.team?row('Team: '+esc(m.team),m.filled+(md.nRef?' of '+md.nRef:'')+' answers','','the team has '+m.teamFill+(md.nRef?' of '+md.nRef:'')+' between its members ('+esc(m.mates.join(', '))+'); one of them was last seen '+(m.teamIdle==null?'—':Math.round(m.teamIdle)+' d ago')):'')+
+    '</table>'+wsShownHTML(sid)+
     '<div class="wsnote">The label compares this student with the class at this point of the course. It counts time and words; it does not judge whether an answer is right. Students who work on one laptop as a team look idle here.</div>';
   return h;
+}
+
+/* ---- the label shown to the student, and their answer (11 Dec 2026) ----------------------------
+   Jan Erik: "show the student the lable as well so that they are allowed to react". Nothing is shown
+   until the button is pressed. It writes <ns>/<sid>/ws = {c, ts, m (their figures), d (the class
+   medians), f (flags)} with the instructor's token; /shared/workstyle.js reads the student's own node
+   on the course home page and writes their answer to <ns>/<sid>/wsr = {a, t, c, ts}. No classmate's
+   name is ever written. "Stop showing" deletes every ws node; the answers stay. */
+var WS_ANS={yes:'This is right',partly:'This is partly right',no:'This is not right'};
+function wsShown(){return ROWS.filter(function(s){return s.node&&s.node.ws;});}
+function wsLmsCourse(){try{return !!(window.CourseConfig&&CourseConfig.get&&COURSE&&(CourseConfig.get(COURSE.id)||{}).lms);}catch(e){return false;}}
+function wsPayload(sid){var x=wsOf(sid);if(!x||x.cat==='none')return null;var m=x.m,md=WS.med;
+  function r(v,d){return (v==null||!isFinite(v))?null:Math.round(v*(d||1))/(d||1);}
+  var p={c:x.cat,ts:Date.now(),v:1,
+    m:{cov:r(m.cov),pace:r(m.pace),filled:m.filled,words:r(m.words),quiz:r(m.quiz,100),qa:m.qa,steps:m.steps,att:m.att,held:m.held,idle:r(m.idle),same:m.same,long:m.long,cur:m.cur,depth:r(m.depth,100)},
+    d:{cov:r(md.cov),pace:r(md.pace),nRef:md.nRef,filled:(md.fill==null?null:Math.round(md.fill*md.nRef)),words:r(md.words),quiz:r(md.quiz,100),steps:r(md.steps),attR:r(md.attR,100),idle:r(md.idle),cur:r(md.cur),curL:md.curLabel||null},
+    f:{cur:m.curFlag?1:0,same:m.sameFlag?1:0,team:m.team?1:0}};
+  return JSON.parse(JSON.stringify(p,function(k,v){return v===null?undefined:v;}));}
+function renderWsShare(){
+  var el=$('wsShare');if(!el)return;
+  if(!WS||wsLmsCourse()){el.style.display='none';el.innerHTML='';return;}
+  var sh=wsShown(),re=wsList('react'),last=0;sh.forEach(function(s){if((s.node.ws.ts||0)>last)last=s.node.ws.ts;});
+  var can=ROWS.filter(function(s){var x=wsOf(s.sid);return x&&x.cat!=='none';}).length;
+  el.style.display='';
+  el.innerHTML=(sh.length
+    ?'<span><b>'+sh.length+' student'+(sh.length>1?'s see':' sees')+' their own label</b> on the course home page (last sent '+whenAgo(last)+'). '+
+      (re.length?re.length+' answered.':'Nobody has answered yet.')+'</span>'+
+      '<button class="chipbtn" id="wsPub">Send the labels again, as they are now</button><button class="chipbtn" id="wsUnpub">Stop showing the labels</button>'
+    :'<span><b>The students do not see their label.</b> You can show each student their own label, with their figures beside the class median and a box to answer you.</span>'+
+      '<button class="chipbtn" id="wsPub">Show each of the '+can+' students their own label</button>')+
+    '<span class="muted" id="wsPubMsg"></span>';
+  $('wsPub').addEventListener('click',wsPublish);
+  if($('wsUnpub'))$('wsUnpub').addEventListener('click',wsUnpublish);
+}
+async function wsPublish(){
+  var list=ROWS.filter(function(s){return wsPayload(s.sid);}),msg=$('wsPubMsg');
+  if(!list.length)return;
+  if(!confirm('Each of these '+list.length+' students will see, on the home page of the course, their own label (for example “'+wsCat(wsOf(list[0].sid).cat).label+'” in student wording), their figures beside the class median, and a box to answer you.\n\nA student sees only their own. Students with nothing recorded get no note.\n\nShow the labels?'))return;
+  var q=await authQ();if(!q){msg.innerHTML=' <b style="color:var(--bad)">Sign in with the instructor account first (the Sign in button at the top), then try again.</b>';return;}
+  var ok=0,fails=[];msg.textContent=' Sending…';
+  for(var i=0;i<list.length;i++){var s=list[i],p=wsPayload(s.sid);
+    try{var r=await fetch(DB+'/'+NS+'/'+encodeURIComponent(s.sid)+'/ws.json'+q,{method:'PUT',body:JSON.stringify(p)});
+      if(r.ok){ok++;s.node.ws=p;}else fails.push(s.name+' ('+r.status+')');}catch(e){fails.push(s.name+' (network)');}}
+  renderWsChips();
+  $('wsPubMsg').innerHTML=fails.length?' <b style="color:var(--bad)">'+ok+' sent, '+fails.length+' refused: '+esc(fails.slice(0,4).join(', '))+'</b>':' Sent to '+ok+'.';
+}
+async function wsUnpublish(){
+  var list=wsShown(),msg=$('wsPubMsg');
+  if(!confirm('The '+list.length+' students will no longer see their label. The answers they have sent stay on your dashboard.\n\nStop showing the labels?'))return;
+  var q=await authQ();if(!q){msg.innerHTML=' <b style="color:var(--bad)">Sign in with the instructor account first, then try again.</b>';return;}
+  var fails=[];msg.textContent=' Removing…';
+  for(var i=0;i<list.length;i++){var s=list[i];
+    try{var r=await fetch(DB+'/'+NS+'/'+encodeURIComponent(s.sid)+'/ws.json'+q,{method:'DELETE'});
+      if(r.ok)delete s.node.ws;else fails.push(s.name+' ('+r.status+')');}catch(e){fails.push(s.name+' (network)');}}
+  renderWsChips();
+  if(fails.length)$('wsPubMsg').innerHTML=' <b style="color:var(--bad)">Not removed for: '+esc(fails.slice(0,4).join(', '))+'</b>';
+}
+/* in the drawer: what the student was shown, and what they answered */
+function wsShownHTML(sid){
+  var n=ROOT&&ROOT[sid];if(!n||(!n.ws&&!n.wsr))return '';
+  var h='<div class="wsre">';
+  if(n.ws){var now=wsOf(sid);h+='<div>This student sees the label <b>'+esc(wsCat(n.ws.c).label)+'</b> on the course home page (sent '+whenAgo(n.ws.ts)+').'+
+    (now&&now.cat!==n.ws.c?' The label has since become <b>'+esc(wsCat(now.cat).label)+'</b>; the student still sees the old one until you send the labels again.':'')+'</div>';}
+  if(n.wsr){h+='<div class="wsans"><b>Their answer, '+whenAgo(n.wsr.ts)+': '+esc(WS_ANS[n.wsr.a]||'no choice ticked')+'</b>'+
+    (n.wsr.c?' <span class="dim">(about the label '+esc(wsCat(n.wsr.c).label)+')</span>':'')+
+    (n.wsr.t?'<div class="wsq">'+esc(String(n.wsr.t).slice(0,800))+'</div>':'')+'</div>';}
+  else if(n.ws)h+='<div class="dim">No answer from the student yet.</div>';
+  return h+'</div>';
+}
+/* one line per team: a team that works on one laptop is read as a team */
+function renderWsTeams(){
+  var el=$('wsTeamBox');if(!el)return;
+  var T=WS&&WS.teams,keys=T?Object.keys(T):[];
+  if(!keys.length){el.style.display='none';el.innerHTML='';return;}
+  keys.sort(function(a,b){return String(T[a].label).localeCompare(String(T[b].label));});
+  var open=el.querySelector('details')?el.querySelector('details').open:false,nRef=WS.med.nRef;
+  el.style.display='';
+  el.innerHTML='<details'+(open?' open':'')+'><summary><b>By team</b> · '+keys.length+' team'+(keys.length>1?'s':'')+'. A team that works on one device shows on one member’s record only; this table reads the team as one.</summary>'+
+    '<div class="tblwrap"><table class="wst wstm"><tr><th>Team</th><th>Members and their labels</th><th class="c">Course done<br>(median · highest)</th>'+(nRef?'<th class="c">Written answers filled<br>by at least one member</th>':'')+'<th class="c">A member was<br>last seen</th><th></th></tr>'+
+    keys.map(function(k){var t=T[k];
+      return '<tr><td><b>'+esc(t.label)+'</b></td><td>'+t.sids.map(function(sd){var nm=(ROOT[sd]&&ROOT[sd].name)||sd;return '<span class="wsm"><a href="#" data-open="'+esc(sd)+'">'+esc(nm)+'</a> '+wsPill(sd)+'</span>';}).join(' ')+'</td>'+
+        '<td class="c">'+(t.cov==null?'—':Math.round(t.cov)+'% · '+Math.round(t.covMax)+'%')+'</td>'+(nRef?'<td class="c">'+t.fill+' of '+nRef+(WS.med.fill!=null?' <span class="dim">(a student’s median: '+Math.round(WS.med.fill*nRef)+')</span>':'')+'</td>':'')+
+        '<td class="c">'+(t.idle==null?'—':Math.round(t.idle)+' d ago')+'</td><td><button class="chipbtn" data-quick="ws:team:'+esc(k)+'">Show in the roster</button></td></tr>';}).join('')+
+    '</table></div></details>';
+  Array.prototype.forEach.call(el.querySelectorAll('[data-open]'),function(a){a.addEventListener('click',function(e){e.preventDefault();openDrawer(a.getAttribute('data-open'));});});
+  Array.prototype.forEach.call(el.querySelectorAll('[data-quick]'),function(b){b.addEventListener('click',function(){setQuick(b.getAttribute('data-quick'));});});
 }
 
 function worstQuestion(){
@@ -956,6 +1102,16 @@ function renderActs(){
       t:'<b>'+sameL.length+' student'+(sameL.length>1?'s have':' has')+' at least half of the longer written answers word for word the same as a classmate’s.</b>',
       why:sameL.slice(0,6).map(function(s){return esc(s.name);}).join(', ')+(sameL.length>6?'…':'')+'. A team that shares its answers looks like this; open one to see with whom.',
       go:'ws:same'});
+    var curL=wsList('cur');
+    if(curL.length) A.push({sev:'mid',n:curL.length,
+      t:'<b>'+curL.length+' student'+(curL.length>1?'s who had started have':' who had started has')+' nothing recorded in '+esc(WS.med.curLabel)+', the session the class is on now.</b>',
+      why:curL.slice(0,6).map(function(s){return esc(s.name);}).join(', ')+(curL.length>6?'…':'')+'. The class median there is '+Math.round(WS.med.cur)+' sections done. A student who works on a teammate’s device shows here too; the drawer says when the team has the answers.',
+      go:'ws:cur'});
+    var reL=wsList('react').filter(function(s){return s.node.wsr.a==='no'||s.node.wsr.a==='partly'||s.node.wsr.t;});
+    if(reL.length) A.push({sev:'sev',n:reL.length,
+      t:'<b>'+reL.length+' student'+(reL.length>1?'s have':' has')+' answered the label you showed them</b> with a comment or a disagreement.',
+      why:reL.slice(0,6).map(function(s){return esc(s.name)+' ('+esc((WS_ANS[s.node.wsr.a]||'comment').replace('This is ',''))+')';}).join(', ')+(reL.length>6?'…':'')+'. Open one to read it.',
+      go:'ws:react'});
     if(strL.length) A.push({sev:'mid',n:strL.length,
       t:'<b>'+strL.length+' student'+(strL.length>1?'s put':' puts')+' in the time and still get'+(strL.length>1?'':'s')+' the quiz wrong.</b>',
       why:strL.slice(0,5).map(function(s){return esc(s.name);}).join(', ')+(strL.length>5?'…':''),
@@ -2304,14 +2460,14 @@ function renderAll(){
 /* ---------------------------------------------------------------- */
 function csv(v){v=(v==null?'':String(v));return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
 function exportCSV(){
-  var head=['name','student_id'].concat(hasGroups()?['group']:[]).concat(WS?['how_they_work','sessions_present','sessions_held','answers_identical_to_classmate']:[]).concat(['keeping_up_pct','course_pct','selfcheck_pct','total_sections','total_time_min','last_seen']);
+  var head=['name','student_id'].concat(hasGroups()?['group']:[]).concat(WS?['how_they_work','sessions_present','sessions_held','answers_identical_to_classmate','sections_in_current_session','team','label_shown','student_answer','student_answer_text']:[]).concat(['keeping_up_pct','course_pct','selfcheck_pct','total_sections','total_time_min','last_seen']);
   MODULES.forEach(function(m){head.push(m.id+'_done');head.push(m.id+'_total');head.push(m.id+'_score');});
   if(PROJECT)projSections().forEach(function(s){head.push('sec'+s.id+'_filled');head.push('sec'+s.id+'_total');});
   var lines=[head.join(',')];
   visibleRows().forEach(function(s){
     var av=avgScore(s.node);
     var r=[s.name,s.sid].concat(hasGroups()?[grpLabel(s.grp)]:[]).concat(
-          (WS?(function(x){var m=(x&&x.m)||{};return [wsCat((x||{}).cat).label,m.att==null?'':m.att,m.held==null?'':m.held,m.same==null?'':m.same];})(wsOf(s.sid)):[]).concat([keeping(s),coursePct(s.node),av==null?'':Math.round(av*100),
+          (WS?(function(x){var m=(x&&x.m)||{};return [wsCat((x||{}).cat).label,m.att==null?'':m.att,m.held==null?'':m.held,m.same==null?'':m.same,m.cur==null?'':m.cur,m.team||'',(s.node.ws?wsCat(s.node.ws.c).label:''),(s.node.wsr?(WS_ANS[s.node.wsr.a]||''):''),(s.node.wsr&&s.node.wsr.t?String(s.node.wsr.t).replace(/\s+/g,' '):'')];})(wsOf(s.sid)):[]).concat([keeping(s),coursePct(s.node),av==null?'':Math.round(av*100),
            totalDone(s.node),Math.round(totalSecs(s.node)/60),s.ts?new Date(s.ts).toISOString():'']));
     MODULES.forEach(function(m){var c=s.mod[m.id];r.push(c?doneCount(c):0);r.push(c?(c.total||0):0);r.push(c&&c.score?c.score:'');});
     if(PROJECT)projCounts(s.node).forEach(function(c){r.push(c.filled);r.push(c.total);});
