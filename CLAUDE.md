@@ -246,7 +246,7 @@ Five things worth knowing before editing any of them:
   mpm503 with a refused save, bi; no note and a session page show nothing),
   every database call stubbed, never on real data. Same day, later: the label is
   also a button in the top banner of every course page (see `topbar.js`).
-  **12 Dec 2026** (Jan Erik: "show the over time label to the students as well … add the labels
+  **11 Dec 2026, evening** (Jan Erik: "show the over time label to the students as well … add the labels
   … to all classes on GBS"): `workstyle:true` also on `creator`, `finmod`, `escwa` (all four GBS
   courses with a namespace). The published `ws` node carries `o` = the "Over time" label as figures
   `{c, p, l, s, w, n, e, x, xd}` (shares as fractions); `workstyle.js` writes its own FR/EN sentence

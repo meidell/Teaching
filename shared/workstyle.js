@@ -10,7 +10,7 @@
      m  this student's figures      d  the class medians
      f  flags: cur (nothing in the session the class is on), same
         (longer answers word for word a classmate's), team
-     o  the "Over time" label (12 Dec 2026), as figures: c (steady ·
+     o  the "Over time" label (11 Dec 2026), as figures: c (steady ·
         inclass · waves · burst · rush), p busiest 7 days %, l late %,
         s on session days %, w/n active weeks of weeks, e end of the
         busiest 7 days, x/xd the exam just after them
