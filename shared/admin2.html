@@ -945,7 +945,7 @@ function wsPayload(sid){var x=wsOf(sid);if(!x||x.cat==='none')return null;var m=
   /* the 'Over time' label, as figures; the student's page writes its own sentence */
   var row=ROWS.find(function(s){return s.sid===sid;}),o=row?otOf(row):null;
   if(o&&o.cat!=='none'){var iso=function(n){return new Date(n*864e5).toISOString().slice(0,10);};
-    p.o={c:o.cat,p:r(o.peak,100),l:r(o.late,100),s:r(o.inSes,100),w:o.weeks,n:o.nW,e:iso(o.peakEnd),x:o.exNear?(o.exNear.code||'exam'):null,xd:o.exNear?iso(o.exNear.n):null};}
+    p.o={c:o.cat,z:o.noS?1:undefined,p:r(o.peak,100),l:r(o.late,100),s:r(o.inSes,100),w:o.weeks,n:o.nW,e:iso(o.peakEnd),x:o.exNear?(o.exNear.code||'exam'):null,xd:o.exNear?iso(o.exNear.n):null};}
   return JSON.parse(JSON.stringify(p,function(k,v){return v===null?undefined:v;}));}
 function renderWsShare(){
   var el=$('wsShare');if(!el)return;
@@ -1482,7 +1482,10 @@ function otN(day){var p=String(day).split('-');return Date.UTC(+p[0],+p[1]-1,+p[
 function otFmt(n){return new Date(n*864e5).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});}
 /* each module's session date: the course menu when it names the page, else the n-th w-module gets the n-th date */
 function otSessions(){
-  var out=[],dates=(COURSE&&COURSE.schedule&&COURSE.schedule.dates)||[],menu=(COURSE&&COURSE.menu&&COURSE.menu.sessions)||[],i=0;
+  var sc=(COURSE&&COURSE.schedule)||{},out=[],dates=sc.dates||[],menu=(COURSE&&COURSE.menu&&COURSE.menu.sessions)||[],i=0;
+  /* no list of dates but a first date: one session a week from it (the online capstones) */
+  if(!dates.length&&sc.first&&/^\d{4}-\d\d-\d\d$/.test(sc.first)){var f0=otN(sc.first),nS=sc.sessions||MODULES.filter(function(m){return /^w\d+$/.test(m.id);}).length;
+    for(var j=0;j<nS;j++)dates.push(new Date((f0+7*j)*864e5).toISOString().slice(0,10));}
   MODULES.forEach(function(m){
     if(!/^w\d+$/.test(m.id))return;
     var file=String(m.href||'').split('/').pop(),hit=null;
@@ -1518,8 +1521,10 @@ function otCompute(row){
   for(n in D){var v=Math.max(D[n].a,D[n].s/300);if(v>0){W[n]=v;total+=v;nd++;}}
   var S=otSessions(),ses=S.filter(function(x){return !x.exam;}),ex=S.filter(function(x){return x.exam;});
   var keys=Object.keys(W).map(Number).sort(function(a,b){return a-b;});
-  var start=ses.length?Math.min(ses[0].n,keys.length?keys[0]:ses[0].n):(keys.length?keys[0]:today);
-  var r={D:D,W:W,total:total,nd:nd,S:S,start:start,today:today,rec:recDays,cat:'none'};
+  /* noS: no session dates, so no 'late' and no 'in the sessions'; asynchronous courses have dates but no class */
+  var noS=!ses.length,async=/asynchron/i.test(String(((COURSE&&COURSE.schedule)||{}).time||''));
+  var start=ses.length?Math.min(ses[0].n,keys.length?keys[0]:ses[0].n):otCohortStart();
+  var r={D:D,W:W,total:total,nd:nd,S:S,start:start,today:today,rec:recDays,cat:'none',noS:noS};
   if(total<5||nd<2){r.why='Fewer than five dated actions, or all on one day: too little to read a pattern.';return r;}
   /* the busiest 7 days */
   var best=0,bestEnd=keys[0];
@@ -1533,25 +1538,33 @@ function otCompute(row){
   /* dated answers that belong to a session more than 7 days older */
   var smod={};ses.forEach(function(x){smod[x.mod]=x.n;});var dm=0,late=0;
   T.forEach(function(t){if(t.mod&&smod[t.mod]!=null){dm++;if(otN(otDay(t.ts))>smod[t.mod]+7)late++;}});
-  r.late=dm?late/dm:0;r.dm=dm;
+  r.late=noS?null:(dm?late/dm:0);r.dm=dm;
   var exNear=null;ex.forEach(function(x){if(bestEnd<=x.n&&bestEnd>=x.n-10)exNear=x;});
   r.exNear=exNear;var recent=bestEnd>=today-10;
   var pc=function(v){return Math.round(v*100)+'%';};
   var span=otFmt(bestEnd-6)+'–'+otFmt(bestEnd);
-  if(r.peak>=0.5&&r.late>=0.4&&(exNear||recent)){
-    r.cat='rush';r.why=pc(r.peak)+' of the activity falls in the seven days '+span+(exNear?', just before '+exNear.code+' on '+otFmt(exNear.n):', the last days')+'. '+pc(r.late)+' of the dated answers belong to sessions that were more than a week old by then.';}
-  else if(r.peak>=0.5&&r.late>=0.4){
-    r.cat='burst';r.why=pc(r.peak)+' of the activity falls in the seven days '+span+', and '+pc(r.late)+' of the dated answers belong to sessions that were more than a week old: the work was caught up in one go.';}
-  else if(r.inSes>=0.6){
+  var since=noS?'since the class first worked on the site':'since the first session';
+  /* without session dates, a burst = half the activity in seven days of a course that has run three weeks or more */
+  var lumpy=r.peak>=0.5&&(noS?nW>=3:r.late>=0.4);
+  var lateTxt=noS?'The course has been running for '+nW+' weeks.':pc(r.late)+' of the dated answers belong to sessions that were more than a week old by then.';
+  if(lumpy&&(exNear||recent)){
+    r.cat='rush';r.why=pc(r.peak)+' of the activity falls in the seven days '+span+(exNear?', just before '+exNear.code+' on '+otFmt(exNear.n):', the last days')+'. '+lateTxt;}
+  else if(lumpy){
+    r.cat='burst';r.why=pc(r.peak)+' of the activity falls in the seven days '+span+'. '+lateTxt+' The work was caught up in one go.';}
+  else if(!noS&&!async&&r.inSes>=0.6){
     r.cat='inclass';r.why=pc(r.inSes)+' of the activity is on the days of the sessions: the work is done in class, little between sessions.';}
   else if(r.weeks/nW>=0.7&&r.peak<=0.35){
-    r.cat='steady';r.why='Active in '+r.weeks+' of the '+nW+' weeks since the first session; no stretch of seven days holds more than '+pc(r.peak)+' of the activity.';}
+    r.cat='steady';r.why='Active in '+r.weeks+' of the '+nW+' weeks '+since+'; no stretch of seven days holds more than '+pc(r.peak)+' of the activity.';}
   else{
-    r.cat='waves';r.why='Active in '+r.weeks+' of the '+nW+' weeks, with gaps between; the busiest seven days ('+span+') hold '+pc(r.peak)+' of the activity.';}
+    r.cat='waves';r.why='Active in '+r.weeks+' of the '+nW+' weeks '+since+', with gaps between; the busiest seven days ('+span+') hold '+pc(r.peak)+' of the activity.';}
   return r;
 }
 var OT_CAT={none:{label:'Too little to say',cls:'mute',o:5},steady:{label:'Steady',cls:'good',o:0},inclass:{label:'In the sessions',cls:'ok',o:1},waves:{label:'In waves',cls:'ok',o:2},burst:{label:'In one burst',cls:'warn',o:3},rush:{label:'At the last minute',cls:'warn',o:4}};
-var OT={};
+var OT={},OT_START=null;
+/* the first day anyone in the class saved something: the course's start when it has no session dates */
+function otCohortStart(){if(OT_START!=null)return OT_START;var m=Infinity;
+  ROWS.forEach(function(r){otTraces(r.node||{}).forEach(function(t){var n=otN(otDay(t.ts));if(n<m)m=n;});var dd=(r.node||{}).days||{};for(var k in dd){var n=otN(k);if(n<m)m=n;}});
+  OT_START=isFinite(m)?m:otN(otDay(Date.now()));return OT_START;}
 function otOf(row){var k=row.sid;if(!OT[k])OT[k]=otCompute(row);return OT[k];}
 function otPill(row){var r=otOf(row),c=OT_CAT[r.cat];return '<span class="wsp '+c.cls+'" title="'+esc(r.why||'')+'">'+esc(c.label)+'</span>';}
 /* sections done per day, from the records; a module never recorded is taken at today's count (any change
@@ -2615,7 +2628,7 @@ function renderAll(){
     GRIDS_N=0;ACT_N=0;renderSolutions();renderTabs();
     return;
   }
-  WS=wsCompute();OT={};
+  WS=wsCompute();OT={};OT_START=null;
   renderKpis();renderActs();renderPulse();renderDist();renderFunnel();
   renderSections();renderQuiz();renderReader();renderRoster();
   renderPresence();renderSubs();renderGrids();renderActivity();renderSolutions();renderTabs();

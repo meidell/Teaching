@@ -258,6 +258,16 @@ Five things worth knowing before editing any of them:
   1280 and 390 px). Same evening (Jan Erik: "do the same for all umef courses"): also on
   `mfb545`, `e1410`, `umef407`, so every UMEF course with a namespace has it (the note above that
   they are off is out of date); tested the same way, notes on mfb545 FR 390 px, e1410, umef407.
+  Then "do the same for all SUMAS courses": on `omba401`, `ombafr455`, `mba401`, `mba406`, `wind`,
+  `omba500`, `capstone-ba`, `green-ai` (18 courses in all). For it `otCompute` learned two cases:
+  no `schedule.dates` but `schedule.first` → one session a week from it (`sessions` of them);
+  no dates at all (omba401, ombafr455, mba401, e1410, umef407) → `noS`: weeks counted from the
+  first day anyone in the class saved something (`otCohortStart`), no "late" share, no "In the
+  sessions", and a burst = half the activity in seven days of a course running ≥ 3 weeks; the
+  payload carries `z:1` and the student's note leaves sessions out of its sentences. An
+  asynchronous course (`schedule.time` says so: wind, omba500) never gets "In the sessions".
+  ⚠ OMBA401/OMBAFR455 home pages have no banner slot, so the label shows only in the bar at
+  the top of the home page there, not as a banner button.
 - **"Over time" (11 Dec 2026), every course.** Jan Erik: "save the percentages of progress over time … to
   show the progress over time when I display a student … a label to how the student worked over time (stable,
   periodically, panically at the end)". Until then a section was stored as done WITH NO DATE. (1) **`progress.js`

@@ -79,6 +79,11 @@
       rush: "{l} de vos réponses datées appartiennent à des séances qui avaient alors plus d’une semaine."
     },
     otX: ", juste avant « {x} » le {d}",
+    otZ: {
+      steady: "Vous travaillez régulièrement : vous avez travaillé sur le site pendant {w} des {n} semaines depuis que la classe a commencé à y travailler.",
+      waves: "Vous travaillez par vagues : vous avez travaillé sur le site pendant {w} des {n} semaines depuis que la classe a commencé à y travailler, avec des pauses entre elles.",
+      late: "Le cours dure depuis {n} semaines."
+    },
     otNote: "Le site compte, jour par jour, les réponses que vous enregistrez et les minutes passées sur les pages du cours.",
     th: ["Ce que le site compte", "Vous", "La moitié de la classe a au moins"],
     row: { cov: "Part du cours terminée", pace: "Temps passé par section terminée", filled: "Réponses écrites remplies", words: "Nombre de mots par réponse écrite",
@@ -140,6 +145,11 @@
       rush: "{l} of your dated answers belong to sessions that were more than a week old by then."
     },
     otX: ", just before “{x}” on {d}",
+    otZ: {
+      steady: "You work regularly: you worked on the site in {w} of the {n} weeks since the class started working on it.",
+      waves: "You work in waves: you worked on the site in {w} of the {n} weeks since the class started working on it, with gaps between them.",
+      late: "The course has been running for {n} weeks."
+    },
     otNote: "The site counts, day by day, the answers you save and the minutes you spend on the course pages.",
     th: ["What the site counts", "You", "Half of the class has at least"],
     row: { cov: "Part of the course finished", pace: "Time spent per section finished", filled: "Written answers filled in", words: "Words per written answer",
@@ -233,7 +243,9 @@
   function overTime(o) {
     if (!o || !S.ot[o.c]) return "";
     var v = { w: o.w, n: o.n, p: pct(o.p * 100), s: pct(o.s * 100), l: pct(o.l * 100), e: day(o.e), x: o.x ? fill(S.otX, { x: o.x, d: day(o.xd) }) : "" };
-    return "<h3>" + esc(S.otT) + "</h3><p class='wsn-cat'>" + esc(fill(S.ot[o.c], v)) + "</p><p>" + esc(fill(S.otWhy[o.c], v)) + "</p><p class='wsn-dim'>" + esc(S.otNote) + "</p>";
+    /* z: the course has no session dates, so no sentence about sessions */
+    var a = o.z && S.otZ[o.c] ? S.otZ[o.c] : S.ot[o.c], b = o.z && (o.c === "burst" || o.c === "rush") ? S.otZ.late : S.otWhy[o.c];
+    return "<h3>" + esc(S.otT) + "</h3><p class='wsn-cat'>" + esc(fill(a, v)) + "</p><p>" + esc(fill(b, v)) + "</p><p class='wsn-dim'>" + esc(S.otNote) + "</p>";
   }
 
   var W = null, RE = null;
