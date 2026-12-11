@@ -405,3 +405,25 @@ separate environment: `python -m pip install uv` · `uv venv --python 3.12 ~/ven
 machine (Python 3.12.12, pandas 2.3.3, numpy 2.5.5): weeks 2, 3 and 4 print the tables the page shows
 (0.108 · 0.645 · all under 0.01). The earlier note "checked on Python 3.12" was on pandas 2. Not run in a
 real codespace by me.
+
+## Tool: `reseau-de-neurones.html` (11 Dec 2026)
+
+Jan Erik: "create a new tool - neural networks … step-by-step … for a layman … widgets and examples. first an easy
+example of height and age from zero to 18 (linear regression) and then zero to 80 - and after that another slightly
+better example for nn. show also how we calculate the coefficients (back propagation)". Same skeleton as `psi.html`
+(one scrolling page, no engine, no progress, inline JS/SVG, styles `nn-*`; `window.NNTOOL` exists for tests). Eight
+steps: (1) a line on 19 heights, ages 0–18 (best line 73.7 + 6.13 × age, typical gap 7.2 cm); (2) the same plus 13
+adult heights to 80: best line 122.9 + 0.89 × age, 25.9 cm; (3) one neuron = weight, bias, "0 if negative" (ReLU),
+its fold at −b/w; (4) three neurons added (folds near 16, 2 and adulthood; sliders are the fold age and the output
+weight, the true weight is ±1 and the bias ∓ the fold age), a hand setting, and "Laisser la machine régler" = Adam
+on the 7 numbers, 900 steps → 1.5 cm; (5) gradient descent on ONE weight (bias fixed at 73.7), the bowl, a
+learning-rate slider that diverges above about 0.009; (6) backpropagation by hand on a 1-neuron network and one
+example (age 1.0 = 10 years, 1.38 m; start w 0.5, b 0.2, v 0.6, c 0.4, rate 0.1), four phases per turn, a table of
+sensitivities with the rule that produced each; (7) 120 INVENTED payment operations (40 frauds; amount × operations
+in the last hour; frauds on three sides, a few exceptions on purpose), 0 to 8 hidden ReLU neurons trained in the
+page (Adam, 1 500 steps): 0 neurons = logistic regression = 94 of 120, 2 → 110, 3 → 113, 8 → 116; each neuron's
+fold is drawn as a dashed line; overfitting named; (8) summary and the link to day 4. ⚠ The heights are approximate
+and chosen for the example (the page says so); the fraud data is seeded (`rng(506)`), so the counts are fixed.
+Seven control questions (135 · 122.9 · 0 · 10 · 4.08 · 0.678 · 33). On a phone the charts scroll sideways
+(`min-width:600px`). A third card in the hub's `#outils`. Tested headless at 1280 and 390 px: every widget, the
+seven answers, no page error, no sideways scroll of the page.

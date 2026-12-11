@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<base href="/UMEF/ia-production/">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Comprendre un réseau de neurones, pas à pas · MIA 506 · Swiss UMEF</title>
+<meta name="description" content="MIA 506 : un outil pour comprendre ce qu’est un réseau de neurones. Huit étapes avec des widgets : une droite pour la taille des enfants, pourquoi la droite ne suffit plus de 0 à 80 ans, un neurone, un réseau de trois neurones, la descente de gradient, la rétropropagation calculée pas à pas, puis un réseau qui sépare des fraudes d’opérations honnêtes.">
+<meta name="theme-color" content="#176B87">
+<meta name="robots" content="noindex, follow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+<link rel="stylesheet" href="/shared/themes/umef-full.css">
+<script src="/shared/theme.js"></script>
+<script src="lang.js"></script>
+<link rel="stylesheet" href="mlops.css">
+<style>
+/* this page only */
+.note{background:var(--surface);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14.5px;}
+.note .nt{display:block;font-weight:800;color:var(--navy);margin-bottom:3px;}
+.nn-step{display:flex;align-items:center;gap:10px;margin:34px 0 12px;}
+.nn-step .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.nn-step h2{font-size:22px;line-height:1.25;color:var(--navy);margin:0;}
+.nn-ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 22px;margin:12px 0;}
+.nn-ctrls input[type=range]{width:100%;}
+.nn-ctrls .ctrl label{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;}
+.nn-ctrls .val{font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.nn-btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;}
+.nn-btns button{font:inherit;font-size:13.5px;font-weight:700;padding:7px 13px;border-radius:99px;border:1.5px solid var(--accent);background:var(--white);color:var(--accent-deep,var(--accent));cursor:pointer;}
+.nn-btns button:hover{background:var(--accent);color:#fff;}
+.nn-btns button.go{background:var(--accent);color:#fff;}
+.nn-btns button.on{background:var(--navy-surface,#12344D);border-color:var(--navy-surface,#12344D);color:#fff;}
+.nn-btns button:disabled{opacity:.45;cursor:default;}
+.nn-chart{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:8px;margin:12px 0;}
+.nn-chart svg{display:block;width:100%;height:auto;}
+.nn-chart text{font:12px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:var(--ink-soft);}
+.nn-chart text.b{font-weight:800;fill:var(--ink);}
+.nn-chart .ax{stroke:var(--grey);stroke-width:1;} .nn-chart .grid{stroke:var(--line);stroke-width:1;}
+.nn-chart .pt{fill:var(--ink);stroke:var(--white);stroke-width:1.5;}
+.nn-chart .fit{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;}
+.nn-chart .res{stroke:#C2571A;stroke-width:1.6;}
+.nn-chart .bend{stroke:var(--ink-soft);stroke-width:1.2;stroke-dasharray:4 4;}
+.nn-chart .me{fill:#C2571A;stroke:var(--white);stroke-width:2;}
+.nn-chart .trail{fill:#C2571A;opacity:.35;}
+.nn-chart .fr{fill:#C2571A;stroke:var(--white);stroke-width:1.3;} .nn-chart .ho{fill:var(--accent);stroke:var(--white);stroke-width:1.3;}
+.nn-chart .nl{stroke:var(--ink);stroke-width:1.3;stroke-dasharray:6 4;}
+.nn-chart .box{fill:var(--surface);stroke:var(--accent);stroke-width:1.6;}
+.nn-chart .boxo{fill:var(--white);stroke:var(--ink-soft);stroke-width:1.4;}
+.nn-chart .edge{stroke:var(--ink-soft);fill:none;}
+.nn-chart .fw{stroke:var(--accent);stroke-width:2;fill:none;} .nn-chart .bw{stroke:#C2571A;stroke-width:2;fill:none;stroke-dasharray:5 4;}
+.nn-chart text.num{font-size:15px;font-weight:800;fill:var(--navy);} .nn-chart text.sen{font-size:13px;font-weight:800;fill:#C2571A;}
+.nn-leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft);margin:4px 2px 8px;}
+.nn-leg span{display:inline-flex;align-items:center;gap:6px;}
+.nn-leg i{display:inline-block;width:12px;height:12px;border-radius:50%;}
+.nn-leg i.k{background:var(--ink);} .nn-leg i.l{background:var(--accent);border-radius:2px;height:4px;width:18px;} .nn-leg i.r{background:#C2571A;border-radius:2px;height:4px;width:18px;}
+.nn-leg i.f{background:#C2571A;} .nn-leg i.h{background:var(--accent);} .nn-leg i.d{background:none;border-top:2px dashed var(--ink);border-radius:0;height:0;width:18px;}
+.nn-read{font-size:16px;margin:8px 0 0;} .nn-read b{color:var(--navy);}
+.nn-calc{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0;font-size:15px;line-height:1.75;font-variant-numeric:tabular-nums;}
+.nn-calc b{color:var(--navy);} .nn-calc .o{color:#C2571A;font-weight:800;}
+.nn-tblw{overflow-x:auto;margin:12px 0;}
+table.nn{border-collapse:collapse;width:100%;min-width:560px;font-size:14px;background:var(--white);}
+table.nn th,table.nn td{border:1px solid var(--line);padding:7px 9px;text-align:right;font-variant-numeric:tabular-nums;}
+table.nn th{background:var(--surface);color:var(--navy);font-size:12.5px;}
+table.nn td:first-child,table.nn th:first-child{text-align:left;}
+table.nn td.o{color:#C2571A;font-weight:800;} table.nn td.n{font-weight:800;color:var(--navy);}
+.nn-neu{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:12px 0;}
+.nn-neu .bx{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:10px 14px;}
+.nn-neu .bx h4{margin:0 0 2px;font-size:14px;color:var(--navy);} .nn-neu .bx p{margin:0 0 8px;font-size:12.5px;color:var(--ink-soft);line-height:1.45;}
+.nn-neu .ctrl{margin:6px 0;} .nn-neu .ctrl label{display:flex;justify-content:space-between;font-size:13px;} .nn-neu input[type=range]{width:100%;}
+.nn-neu .val{font-weight:800;color:var(--navy);}
+.nn-q{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0;}
+.nn-q .t{font-size:15px;color:var(--ink);margin-bottom:8px;}
+.nn-q .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.nn-q input{width:110px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;font:inherit;font-size:15px;background:var(--white);color:var(--ink);}
+.nn-q button{font:inherit;font-weight:700;padding:8px 14px;border-radius:8px;border:0;background:var(--accent);color:#fff;cursor:pointer;}
+.nn-q .fb{font-size:14px;margin-top:8px;display:none;} .nn-q .fb.ok{display:block;color:#1B7A4B;font-weight:700;} .nn-q .fb.no{display:block;color:#B3401A;}
+.nn-q.done{border-color:#1B7A4B;}
+.nn-toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 18px;margin:8px 0 0;padding:0;list-style:none;font-size:14.5px;}
+.nn-toc a{color:var(--accent-deep,var(--accent));font-weight:700;text-decoration:none;} .nn-toc a:hover{text-decoration:underline;}
+/* on a phone a chart scrolls sideways instead of shrinking its text to 6 px */
+@media(max-width:620px){.nn-chart{overflow-x:auto;-webkit-overflow-scrolling:touch;}.nn-chart svg{min-width:600px;}}
+.nn-words{margin:8px 0 0;padding-left:20px;} .nn-words li{margin:5px 0;}
+</style>
+</head>
+<body data-course="mia506">
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <img class="brand" src="swiss_umef_logo.jpg" alt="Swiss UMEF">
+    <span class="course">IA EN PRODUCTION · OUTIL</span>
+    <span class="tb-spacer"></span>
+    <a class="home" href="index.html">← Cours</a>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="hero">
+    <div class="eyebrow">MIA 506 · outil pour comprendre</div>
+    <h1>Comprendre un <em>réseau de neurones</em>, pas à pas</h1>
+    <p class="sub">Un réseau de neurones est une formule de calcul qui contient beaucoup de nombres réglables. Une machine choisit ces nombres elle-même, à partir d’exemples, jusqu’à ce que la formule donne de bonnes réponses. Cette page le montre en huit étapes, avec des curseurs à bouger et des boutons à presser. Aucune connaissance en mathématiques n’est demandée au-delà de l’addition et de la multiplication.</p>
+  </div>
+
+  <div class="card">
+    <span class="label why">Pourquoi cette page</span>
+    <p>Les modèles que vous mettez en production dans ce cours apprennent à partir d’exemples. Le modèle de la journée 1 est une régression logistique : une seule formule simple. Les modèles qui reconnaissent des images, traduisent ou écrivent du texte sont des réseaux de neurones. Leur principe est le même, répété un très grand nombre de fois. Si vous comprenez un réseau de trois neurones, vous comprenez le principe d’un réseau de trois milliards de neurones.</p>
+    <p><b>Ce que vous faites sur cette page :</b> vous suivez les huit étapes dans l’ordre. À chaque étape, vous lisez l’exemple, vous bougez les curseurs, vous regardez le dessin et le calcul qui changent, puis vous répondez à la question de contrôle. La page dit tout de suite si votre réponse est juste. Rien n’est noté et rien n’est enregistré.</p>
+    <ol class="nn-toc">
+      <li><a href="#e1">1. Une droite prédit la taille de 0 à 18 ans</a></li>
+      <li><a href="#e2">2. De 0 à 80 ans, la droite ne suffit plus</a></li>
+      <li><a href="#e3">3. Un neurone est une droite que l’on plie</a></li>
+      <li><a href="#e4">4. Un réseau additionne plusieurs neurones</a></li>
+      <li><a href="#e5">5. La machine règle un nombre : la descente</a></li>
+      <li><a href="#e6">6. La machine règle tous les nombres : la rétropropagation</a></li>
+      <li><a href="#e7">7. Un exemple plus proche du cours : repérer des fraudes</a></li>
+      <li><a href="#e8">8. Ce qu’il faut retenir</a></li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <span class="label idea">Six mots, définis une fois</span>
+    <ul class="nn-words">
+      <li><b>Un exemple</b> est un cas dont on connaît la bonne réponse. Ici : un âge et la taille mesurée à cet âge.</li>
+      <li><b>Un modèle</b> est une formule qui reçoit un nombre en entrée (l’âge) et calcule une réponse (la taille).</li>
+      <li><b>Un réglage</b> est un nombre de la formule que l’on peut changer. Les spécialistes disent « paramètre ». Il en existe deux sortes : le <b>poids</b>, qui multiplie une entrée, et le <b>biais</b>, que l’on ajoute.</li>
+      <li><b>L’erreur</b> est un nombre qui mesure à quel point les réponses du modèle sont loin des bonnes réponses. Plus l’erreur est petite, meilleur est le modèle.</li>
+      <li><b>Apprendre</b> (ou entraîner) veut dire : changer les réglages, petit à petit, pour que l’erreur diminue.</li>
+      <li><b>Prédire</b> veut dire : donner un âge au modèle et lire la taille qu’il calcule.</li>
+    </ul>
+    <div class="note"><span class="nt">D’où viennent les tailles de cette page</span>Les tailles sont des moyennes approximatives, arrondies au centimètre et choisies pour l’exemple. Elles ont l’allure d’une courbe de croissance réelle : un bébé de 50 cm, une croissance rapide les deux premières années, environ 172 cm à 18 ans, puis une taille qui baisse lentement après 40 ans. Ne les utilisez pas comme des chiffres médicaux.</div>
+  </div>
+
+  <!-- ============ 1 ============ -->
+  <div class="nn-step" id="e1"><span class="n">1</span><h2>Une droite prédit la taille d’un enfant de 0 à 18 ans</h2></div>
+  <div class="card">
+    <span class="label case">L’exemple · 19 tailles, une par âge de 0 à 18 ans</span>
+    <p><b>Pourquoi commencer ici.</b> Le modèle le plus simple est une droite. Il a deux réglages seulement. Tout ce que fait un réseau de neurones se construit à partir de lui.</p>
+    <p>La formule de la droite est : <b>taille = biais + poids × âge</b>. Le <b>biais</b> est la taille que la droite donne à la naissance (âge 0). Le <b>poids</b> est le nombre de centimètres que la droite ajoute pour chaque année de plus.</p>
+    <div class="lab">
+      <div class="lab-title">Réglez la droite pour qu’elle passe au plus près des 19 points</div>
+      <div class="nn-ctrls">
+        <div class="ctrl"><label><span>Le poids : centimètres ajoutés par année</span> <span class="val" id="w1v"></span></label><input type="range" id="w1" min="0" max="12" step="0.01" value="3"></div>
+        <div class="ctrl"><label><span>Le biais : taille à la naissance</span> <span class="val" id="b1v"></span></label><input type="range" id="b1" min="30" max="130" step="0.1" value="100"></div>
+      </div>
+      <div class="nn-btns"><button type="button" class="go" id="fit1">Laisser la page trouver la meilleure droite</button><button type="button" id="rst1">Revenir à la droite de départ</button></div>
+    </div>
+    <div class="nn-chart"><svg id="ch1" viewBox="0 0 680 330" role="img" aria-label="Les 19 tailles et la droite réglée"></svg></div>
+    <div class="nn-leg"><span><i class="k"></i>une taille mesurée</span><span><i class="l"></i>la droite, c’est-à-dire le modèle</span><span><i class="r"></i>l’écart entre la droite et la taille mesurée</span></div>
+    <p class="nn-read" id="rd1"></p>
+    <div class="note"><span class="nt">Comment la page mesure l’erreur</span>Pour chaque âge, la page calcule l’écart entre la taille que donne la droite et la taille mesurée (les traits orange). Elle met chaque écart au carré, pour qu’un écart de −5 compte autant qu’un écart de +5 et pour qu’un grand écart compte beaucoup plus qu’un petit. Elle fait la moyenne de ces carrés : ce nombre est <b>l’erreur</b>. Sa racine carrée se lit en centimètres : c’est <b>l’écart typique</b> entre la droite et les points.</div>
+    <p><b>Ce que vous devez voir.</b> La meilleure droite ajoute environ 6 cm par année. Elle ne passe pas exactement par les points : un enfant grandit plus vite pendant ses deux premières années et presque plus après 16 ans. Une droite résume ces 19 points avec un écart typique d’environ 7 cm.</p>
+    <div class="nn-q" data-a="135" data-tol="0.7"><div class="t"><b>Question 1.</b> Pressez « Laisser la page trouver la meilleure droite ». Calculez vous-même, avec le biais et le poids affichés, la taille que cette droite donne à un enfant de 10 ans. Écrivez le résultat en centimètres.</div><div class="row"><input type="text" inputmode="decimal" aria-label="Votre réponse à la question 1"><button type="button">Vérifier</button></div><div class="fb" data-ok="Juste. 73,7 + 6,13 × 10 = 135,0 cm. La taille mesurée à 10 ans est 138 cm : la droite se trompe de 3 cm à cet âge." data-no="Pas encore. Prenez le biais (73,7) et ajoutez dix fois le poids (6,13)."></div></div>
+  </div>
+
+  <!-- ============ 2 ============ -->
+  <div class="nn-step" id="e2"><span class="n">2</span><h2>De 0 à 80 ans, aucune droite ne convient</h2></div>
+  <div class="card">
+    <span class="label case">L’exemple · les mêmes 19 tailles, plus 13 tailles d’adultes de 20 à 80 ans</span>
+    <p><b>Pourquoi cette étape.</b> Une personne grandit jusqu’à 18 ans environ, garde sa taille pendant des années, puis perd quelques centimètres en vieillissant. Le dessin n’a plus la forme d’une droite. Cette étape montre ce qu’une droite fait quand la réalité n’est pas droite.</p>
+    <div class="lab">
+      <div class="lab-title">Essayez de régler une droite sur les 32 points</div>
+      <div class="nn-ctrls">
+        <div class="ctrl"><label><span>Le poids : centimètres ajoutés par année</span> <span class="val" id="w2v"></span></label><input type="range" id="w2" min="-1" max="8" step="0.01" value="6.13"></div>
+        <div class="ctrl"><label><span>Le biais : taille à la naissance</span> <span class="val" id="b2v"></span></label><input type="range" id="b2" min="30" max="190" step="0.1" value="73.7"></div>
+      </div>
+      <div class="nn-btns"><button type="button" class="go" id="fit2">Laisser la page trouver la meilleure droite</button><button type="button" id="kid2">Reprendre la droite de l’étape 1</button></div>
+    </div>
+    <div class="nn-chart"><svg id="ch2" viewBox="0 0 680 330" role="img" aria-label="Les 32 tailles de 0 à 80 ans et la droite réglée"></svg></div>
+    <p class="nn-read" id="rd2"></p>
+    <p><b>Ce que vous devez voir.</b> La droite de l’étape 1 continue de monter : elle donne plus de 5 mètres à une personne de 80 ans. La meilleure droite possible sur les 32 points coupe le nuage en biais : elle donne plus d’un mètre à un nouveau-né et près de deux mètres à une personne de 80 ans. Son écart typique est d’environ 26 cm. Le problème ne vient pas des réglages. Il vient de la forme : une droite ne peut pas monter puis rester à plat.</p>
+    <div class="note"><span class="nt">L’idée qui mène au réseau de neurones</span>Il faudrait une ligne qui monte, puis qui <b>plie</b> vers 16 ans, puis qui plie encore un peu vers 40 ans. Une droite ne plie pas. Un neurone, lui, plie une fois. Plusieurs neurones additionnés plient plusieurs fois.</div>
+    <div class="nn-q" data-a="122.9" data-tol="0.7"><div class="t"><b>Question 2.</b> Pressez « Laisser la page trouver la meilleure droite » sur les 32 points. Quelle taille cette droite donne-t-elle à un nouveau-né (âge 0) ? Écrivez le résultat en centimètres.</div><div class="row"><input type="text" inputmode="decimal" aria-label="Votre réponse à la question 2"><button type="button">Vérifier</button></div><div class="fb" data-ok="Juste. À l’âge 0, la droite donne son biais : 122,9 cm. Un nouveau-né mesure 50 cm : la meilleure droite se trompe de 73 cm." data-no="Pas encore. À l’âge 0, le poids est multiplié par 0 : la droite donne exactement son biais. Lisez le biais affiché après avoir pressé le bouton."></div></div>
+  </div>
+
+  <!-- ============ 3 ============ -->
+  <div class="nn-step" id="e3"><span class="n">3</span><h2>Un neurone est une droite que l’on plie</h2></div>
+  <div class="card">
+    <span class="label idea">La brique de base</span>
+    <p><b>Pourquoi cette étape.</b> Un réseau de neurones est fait d’une seule sorte de brique, répétée. Cette étape montre ce que calcule une brique.</p>
+    <p>Un <b>neurone</b> fait trois opérations, toujours les mêmes. Il multiplie son entrée par son <b>poids</b>. Il ajoute son <b>biais</b>. Puis il applique une règle : <b>si le résultat est négatif, il répond 0 ; sinon il répond le résultat</b>. Cette règle s’appelle la fonction d’activation. Celle-ci porte le nom ReLU dans les livres. C’est elle qui crée le pli : sans elle, le neurone serait une simple droite.</p>
+    <div class="lab">
+      <div class="lab-title">Réglez un neurone, puis donnez-lui un âge</div>
+      <div class="nn-ctrls">
+        <div class="ctrl"><label><span>Le poids du neurone</span> <span class="val" id="w3v"></span></label><input type="range" id="w3" min="-2" max="2" step="0.1" value="-1"></div>
+        <div class="ctrl"><label><span>Le biais du neurone</span> <span class="val" id="b3v"></span></label><input type="range" id="b3" min="-60" max="60" step="1" value="16"></div>
+        <div class="ctrl"><label><span>L’âge donné en entrée</span> <span class="val" id="x3v"></span></label><input type="range" id="x3" min="0" max="80" step="1" value="10"></div>
+      </div>
+      <div class="nn-btns"><button type="button" data-p3="-1,16">Un neurone qui compte les années qui manquent avant 16 ans</button><button type="button" data-p3="1,-40">Un neurone qui compte les années passées après 40 ans</button></div>
+    </div>
+    <div class="nn-calc" id="calc3"></div>
+    <div class="nn-chart"><svg id="ch3" viewBox="0 0 680 280" role="img" aria-label="La réponse du neurone pour chaque âge de 0 à 80 ans"></svg></div>
+    <p class="nn-read" id="rd3"></p>
+    <p><b>Ce que vous devez voir.</b> La réponse du neurone est une ligne en deux morceaux : un morceau à plat sur 0, et un morceau en pente. Le pli se trouve à l’âge où « poids × âge + biais » vaut exactement 0. Le poids décide du sens et de la raideur de la pente. Le biais déplace le pli vers la gauche ou vers la droite.</p>
+    <div class="nn-q" data-a="0" data-tol="0.001"><div class="t"><b>Question 3.</b> Un neurone a le poids −1 et le biais 16. On lui donne l’âge 30. Quel nombre répond-il ?</div><div class="row"><input type="text" inputmode="decimal" aria-label="Votre réponse à la question 3"><button type="button">Vérifier</button></div><div class="fb" data-ok="Juste. −1 × 30 + 16 = −14. Le résultat est négatif, donc le neurone répond 0 : à 30 ans, il ne manque plus aucune année avant 16 ans." data-no="Pas encore. Calculez −1 × 30 + 16, puis appliquez la règle : si le résultat est négatif, le neurone répond 0."></div></div>
+  </div>
+
+  <!-- ============ 4 ============ -->
+  <div class="nn-step" id="e4"><span class="n">4</span><h2>Un réseau additionne plusieurs neurones</h2></div>
+  <div class="card">
+    <span class="label case">L’exemple · trois neurones pour la taille de 0 à 80 ans</span>
+    <p><b>Pourquoi cette étape.</b> Un neurone plie une fois. La courbe de la taille plie trois fois : vers 2 ans, vers 16 ans et vers 40 ans. On prend donc trois neurones et on additionne leurs réponses.</p>
+    <p>Le réseau de cette étape calcule en deux temps. D’abord, chacun des trois neurones reçoit l’âge et donne sa réponse. Ensuite, le réseau multiplie chaque réponse par un <b>poids de sortie</b>, additionne les trois produits et ajoute un <b>biais de sortie</b> : le total est la taille prédite. Les trois neurones du milieu forment ce que l’on appelle la <b>couche cachée</b>, parce qu’on ne voit ni leur entrée ni leur réponse quand on utilise le réseau.</p>
+    <div class="nn-chart"><svg id="net4" viewBox="0 0 680 250" role="img" aria-label="Le schéma du réseau : l’âge, trois neurones, la taille"></svg></div>
+    <div class="lab">
+      <div class="lab-title">Réglez le réseau à la main, ou laissez la machine le régler</div>
+      <div class="nn-btns"><button type="button" class="go" id="tr4">Laisser la machine régler le réseau</button><button type="button" id="hand4">Montrer un réglage fait à la main</button><button type="button" id="zero4">Revenir au réseau non réglé</button></div>
+      <div class="nn-neu">
+        <div class="bx"><h4>Neurone 1</h4><p>Il compte les années qui manquent avant l’âge du pli. Son poids vaut −1 et son biais vaut l’âge du pli.</p>
+          <div class="ctrl"><label><span>Âge du pli</span><span class="val" id="a40v"></span></label><input type="range" id="a40" min="0" max="80" step="0.1"></div>
+          <div class="ctrl"><label><span>Poids de sortie</span><span class="val" id="v40v"></span></label><input type="range" id="v40" min="-15" max="5" step="0.01"></div></div>
+        <div class="bx"><h4>Neurone 2</h4><p>Il compte les années passées après l’âge du pli. Son poids vaut 1 et son biais vaut l’âge du pli, avec le signe moins.</p>
+          <div class="ctrl"><label><span>Âge du pli</span><span class="val" id="a41v"></span></label><input type="range" id="a41" min="0" max="80" step="0.1"></div>
+          <div class="ctrl"><label><span>Poids de sortie</span><span class="val" id="v41v"></span></label><input type="range" id="v41" min="-2" max="2" step="0.01"></div></div>
+        <div class="bx"><h4>Neurone 3</h4><p>Il compte, comme le neurone 1, les années qui manquent avant l’âge de son pli.</p>
+          <div class="ctrl"><label><span>Âge du pli</span><span class="val" id="a42v"></span></label><input type="range" id="a42" min="0" max="80" step="0.1"></div>
+          <div class="ctrl"><label><span>Poids de sortie</span><span class="val" id="v42v"></span></label><input type="range" id="v42" min="-15" max="5" step="0.01"></div></div>
+        <div class="bx"><h4>La sortie</h4><p>Le biais de sortie est la taille que le réseau donne quand les trois neurones répondent 0.</p>
+          <div class="ctrl"><label><span>Biais de sortie</span><span class="val" id="c4v"></span></label><input type="range" id="c4" min="40" max="200" step="0.1"></div>
+          <div class="ctrl"><label><span>Âge pour lire le calcul</span><span class="val" id="x4v"></span></label><input type="range" id="x4" min="0" max="80" step="1" value="10"></div></div>
+      </div>
+    </div>
+    <div class="nn-chart"><svg id="ch4" viewBox="0 0 680 330" role="img" aria-label="Les 32 tailles et la réponse du réseau"></svg></div>
+    <div class="nn-leg"><span><i class="k"></i>une taille mesurée</span><span><i class="l"></i>la réponse du réseau</span><span><i class="d"></i>le pli d’un neurone</span></div>
+    <p class="nn-read" id="rd4"></p>
+    <div class="nn-calc" id="calc4"></div>
+    <p><b>Ce que vous devez voir.</b> Le réseau non réglé répond 100 cm à tout le monde. Quand la machine le règle, la ligne se plie aux bons endroits et l’écart typique descend à moins de 2 cm, contre 26 cm pour la meilleure droite. La machine n’a reçu aucune règle sur la croissance : elle a seulement reçu les 32 exemples et elle a changé les réglages pour faire baisser l’erreur. Les étapes 5 et 6 montrent comment elle s’y prend.</p>
+    <div class="note"><span class="nt">Ce que chaque neurone a appris</span>Après le réglage par la machine, lisez les âges des plis. Le neurone 1 s’est placé vers 16 ans : il décrit la croissance de l’enfance. Le neurone 3 s’est placé vers 2 ans : il ajoute la croissance très rapide du bébé. Le neurone 2 s’est placé à l’âge adulte, avec un petit poids de sortie négatif : il retire quelques centimètres aux personnes âgées. Personne n’a donné ces rôles aux neurones.</div>
+    <div class="nn-q" data-a="10" data-tol="0.001"><div class="t"><b>Question 4.</b> Comptez les réglages de ce réseau. Chacun des trois neurones a un poids et un biais. La sortie a un poids par neurone et un biais. Combien de réglages le réseau a-t-il en tout ?</div><div class="row"><input type="text" inputmode="numeric" aria-label="Votre réponse à la question 4"><button type="button">Vérifier</button></div><div class="fb" data-ok="Juste. 3 poids + 3 biais dans les neurones, puis 3 poids de sortie + 1 biais de sortie : 10 réglages. La droite de l’étape 1 en avait 2." data-no="Pas encore. Comptez 2 réglages par neurone (3 neurones), puis 3 poids de sortie, puis 1 biais de sortie."></div></div>
+  </div>
+
+  <!-- ============ 5 ============ -->
+  <div class="nn-step" id="e5"><span class="n">5</span><h2>Comment la machine règle un nombre : elle descend la pente de l’erreur</h2></div>
+  <div class="card">
+    <span class="label idea">La méthode, avec un seul réglage</span>
+    <p><b>Pourquoi cette étape.</b> Aux étapes 1, 2 et 4, vous avez pressé un bouton et la machine a trouvé les réglages. Cette étape montre sa méthode sur le cas le plus simple : un seul réglage à trouver.</p>
+    <p>On reprend la droite de l’étape 1, sur les enfants de 0 à 18 ans. On fixe le biais à 73,7 cm et on cherche seulement le poids. Pour chaque valeur possible du poids, la droite a une erreur. Le dessin ci-dessous montre cette erreur pour tous les poids de 0 à 12 : la courbe a la forme d’un bol, et le meilleur poids est au fond du bol.</p>
+    <p>La machine ne voit pas le bol entier. Elle connaît seulement l’endroit où elle se trouve. Elle répète trois gestes. <b>Un :</b> elle calcule la <b>pente</b> de la courbe à l’endroit où elle est, c’est-à-dire de combien l’erreur change quand le poids augmente d’un petit peu. <b>Deux :</b> elle multiplie cette pente par un petit nombre choisi d’avance, le <b>taux d’apprentissage</b>. <b>Trois :</b> elle retire le résultat du poids. Si la pente descend vers la droite, le poids augmente ; si elle monte vers la droite, le poids diminue. Cette méthode s’appelle la <b>descente de gradient</b> : « gradient » est le nom mathématique de la pente.</p>
+    <div class="lab">
+      <div class="lab-title">Faites descendre la bille, un pas à la fois</div>
+      <div class="nn-ctrls">
+        <div class="ctrl"><label><span>Le taux d’apprentissage</span> <span class="val" id="lr5v"></span></label><input type="range" id="lr5" min="0.0005" max="0.011" step="0.0005" value="0.003"></div>
+      </div>
+      <div class="nn-btns"><button type="button" class="go" id="st5">Faire un pas</button><button type="button" id="st5b">Faire 20 pas</button><button type="button" id="rs5">Remettre le poids à 0</button></div>
+    </div>
+    <div class="nn-chart"><svg id="ch5" viewBox="0 0 680 300" role="img" aria-label="L’erreur de la droite pour chaque valeur du poids, et la position actuelle"></svg></div>
+    <div class="nn-calc" id="calc5"></div>
+    <p><b>Ce que vous devez voir.</b> Avec un taux de 0,003, les premiers pas sont grands, parce que la pente est forte loin du fond. Les pas raccourcissent à mesure que la bille approche du fond, où la pente vaut 0. Essayez ensuite un taux de 0,0005 : la bille avance très lentement. Essayez un taux de 0,0085 : la bille saute d’un bord du bol à l’autre. Essayez 0,0095 ou plus : chaque saut est plus grand que le précédent et l’erreur augmente au lieu de diminuer. Le taux d’apprentissage est un choix de la personne qui entraîne le modèle, pas un nombre que la machine apprend.</p>
+    <div class="nn-q" data-a="4.08" data-tol="0.03"><div class="t"><b>Question 5.</b> Remettez le poids à 0 et réglez le taux d’apprentissage sur 0,003. Faites un seul pas. Quelle est la nouvelle valeur du poids ? Écrivez-la avec deux décimales.</div><div class="row"><input type="text" inputmode="decimal" aria-label="Votre réponse à la question 5"><button type="button">Vérifier</button></div><div class="fb" data-ok="Juste. La pente au poids 0 vaut environ −1 361. Le pas vaut 0,003 × 1 361 = 4,08 : le poids passe de 0 à 4,08, vers le fond du bol qui se trouve à 6,13." data-no="Pas encore. Pressez « Remettre le poids à 0 », vérifiez que le taux affiche 0,003, pressez « Faire un pas » une seule fois et lisez le nouveau poids dans le calcul sous le dessin."></div></div>
+  </div>
+
+  <!-- ============ 6 ============ -->
+  <div class="nn-step" id="e6"><span class="n">6</span><h2>Comment la machine règle tous les nombres : la rétropropagation</h2></div>
+  <div class="card">
+    <span class="label idea">Le calcul, sur un exemple et un neurone</span>
+    <p><b>Pourquoi cette étape.</b> À l’étape 5, il y avait un seul réglage et la pente se lisait sur un dessin. Un réseau a dix réglages, ou dix milliards. La machine a besoin de la pente de l’erreur pour <b>chaque</b> réglage. La <b>rétropropagation</b> est la méthode qui calcule toutes ces pentes en un seul passage, en partant de la sortie et en remontant vers l’entrée.</p>
+    <p>Pour suivre le calcul à la main, on prend le plus petit réseau possible : un neurone et une sortie, soit quatre réglages. On lui montre un seul exemple : <b>un enfant de 10 ans mesure 1,38 m</b>. Pour garder de petits nombres, l’âge est compté en dizaines d’années (10 ans s’écrit 1,0) et la taille en mètres.</p>
+    <p>Un tour d’apprentissage a quatre temps. Pressez le bouton pour avancer d’un temps à la fois.</p>
+    <div class="lab">
+      <div class="lab-title">Avancez dans le calcul, un temps à la fois</div>
+      <div class="nn-btns"><button type="button" class="go" id="nx6"></button><button type="button" id="many6">Faire 20 tours complets d’un coup</button><button type="button" id="rs6">Recommencer avec les réglages de départ</button></div>
+      <p class="nn-read" id="ph6"></p>
+    </div>
+    <div class="nn-chart"><svg id="ch6" viewBox="0 0 680 270" role="img" aria-label="Le petit réseau : l’entrée, le neurone, la sortie, avec les nombres du calcul"></svg></div>
+    <div class="nn-leg"><span><i class="l"></i>le calcul vers l’avant, de l’entrée vers la sortie</span><span><i class="r"></i>la remontée de l’erreur, de la sortie vers l’entrée</span></div>
+    <div class="nn-calc" id="calc6"></div>
+    <div class="nn-tblw"><table class="nn" id="tb6"></table></div>
+    <div class="note"><span class="nt">Les trois règles de la remontée</span>La <b>sensibilité</b> d’un nombre dit de combien l’erreur change quand ce nombre augmente d’un petit peu. C’est la pente de l’étape 5. La machine part de la sortie, où la sensibilité vaut 2 × l’écart, et elle remonte avec trois règles. <b>Une addition transmet la sensibilité sans la changer</b> : c’est pourquoi un biais reçoit la sensibilité du nombre auquel on l’ajoute. <b>Une multiplication transmet la sensibilité multipliée par l’autre nombre</b> : le poids de sortie reçoit la sensibilité de la sortie multipliée par la réponse du neurone, et la réponse du neurone reçoit la sensibilité de la sortie multipliée par le poids de sortie. <b>Un neurone qui a répondu 0 ne transmet rien</b> : ses réglages ne sont pas corrigés par cet exemple.</div>
+    <p><b>Ce que vous devez voir.</b> Au premier tour, le réseau répond 0,82 m au lieu de 1,38 m. Toutes les sensibilités sont négatives : augmenter n’importe lequel des quatre réglages ferait baisser l’erreur. La correction augmente donc les quatre. Au tour suivant, la réponse est 1,08 m et l’erreur est trois fois plus petite. Après 20 tours, la réponse est 1,38 m.</p>
+    <p><b>Ce que la page a simplifié.</b> Ici, le réseau apprend un seul exemple, ce qui est facile : il le retient par cœur. Un vrai entraînement calcule les sensibilités sur beaucoup d’exemples, fait leur moyenne, corrige une fois, puis recommence des milliers de fois. C’est exactement ce que le bouton « Laisser la machine régler le réseau » de l’étape 4 a fait sur les 32 tailles.</p>
+    <div class="nn-q" data-a="0.678" data-tol="0.002"><div class="t"><b>Question 6.</b> Recommencez avec les réglages de départ et faites un tour complet (quatre temps). Quelle est la nouvelle valeur du poids de sortie après la correction ? Écrivez-la avec trois décimales.</div><div class="row"><input type="text" inputmode="decimal" aria-label="Votre réponse à la question 6"><button type="button">Vérifier</button></div><div class="fb" data-ok="Juste. La sensibilité du poids de sortie vaut −1,12 × 0,7 = −0,784. La correction vaut −0,1 × (−0,784) = +0,078. Le poids de sortie passe de 0,6 à 0,678." data-no="Pas encore. Lisez la ligne « poids de sortie » du tableau après le quatrième temps : la dernière colonne donne la nouvelle valeur."></div></div>
+  </div>
+
+  <!-- ============ 7 ============ -->
+  <div class="nn-step" id="e7"><span class="n">7</span><h2>Un exemple plus proche du cours : séparer les fraudes des opérations honnêtes</h2></div>
+  <div class="card">
+    <span class="label case">L’exemple · 120 opérations de paiement, inventées pour cette page</span>
+    <p><b>Pourquoi cette étape.</b> La taille selon l’âge est un problème à une seule entrée, que l’on pourrait résoudre avec une règle et un crayon. Les réseaux de neurones servent quand il y a plusieurs entrées et que la séparation entre les cas n’est pas une ligne droite. Cet exemple a deux entrées et une réponse par oui ou non.</p>
+    <p>Chaque point du dessin est une opération de Jàppo Pay, l’opérateur de paiement mobile fictif du cours. Les 120 opérations sont <b>inventées pour cette page</b> : elles ne viennent pas du fichier des journées 1 à 4. Chaque opération a deux nombres : son <b>montant</b>, en milliers de francs CFA, et le <b>nombre d’opérations que le même client a faites pendant l’heure précédente</b>. 40 opérations sont des fraudes et 80 sont honnêtes.</p>
+    <p>Les fraudes de l’exemple sont de trois sortes. Certaines ont un très petit montant : le fraudeur teste si le compte volé fonctionne. D’autres ont un très gros montant : le fraudeur vide le compte. D’autres encore viennent d’un client qui enchaîne beaucoup d’opérations en une heure. Les opérations honnêtes sont au milieu. <b>Aucune droite ne peut mettre les fraudes d’un côté et les opérations honnêtes de l’autre.</b></p>
+    <p>Le réseau reçoit le montant et le nombre d’opérations. Il répond par une <b>probabilité de fraude</b> entre 0 et 1, comme la régression logistique de la journée 1. Au-dessus de 0,5, on dit qu’il classe l’opération comme une fraude. Le fond du dessin montre sa réponse pour toutes les opérations possibles : orange là où il annonce une fraude, bleu-vert là où il annonce une opération honnête.</p>
+    <div class="lab">
+      <div class="lab-title">Choisissez le nombre de neurones cachés, puis entraînez le réseau</div>
+      <div class="nn-btns" id="nb7"></div>
+      <div class="nn-btns"><button type="button" class="go" id="tr7">Entraîner le réseau</button><button type="button" id="rs7">Repartir d’autres réglages de départ</button></div>
+    </div>
+    <div class="nn-chart"><svg id="ch7" viewBox="0 0 680 400" role="img" aria-label="Les 120 opérations, et la réponse du réseau en couleur de fond"></svg></div>
+    <div class="nn-leg"><span><i class="f"></i>une fraude</span><span><i class="h"></i>une opération honnête</span><span><i class="d"></i>la ligne où un neurone caché commence à répondre plus que 0</span></div>
+    <p class="nn-read" id="rd7"></p>
+    <p><b>Ce que vous devez voir.</b> Avec 0 neurone caché, le réseau est exactement la régression logistique de la journée 1 : il trace une seule droite et il classe bien 94 opérations sur 120, parce qu’il ne peut isoler qu’un seul des trois groupes de fraudes. Avec 2 neurones, il trace deux lignes et monte à environ 110. Avec 3 neurones ou plus, les lignes entourent les opérations honnêtes et il dépasse 111. Chaque ligne pointillée est le pli d’un neurone, comme à l’étape 3 : dans un dessin à deux entrées, le pli d’un neurone est une droite, et le réseau construit sa frontière en combinant ces droites.</p>
+    <div class="note"><span class="nt">Pourquoi le réseau n’arrive pas à 120 sur 120</span>Quelques opérations honnêtes ont un gros montant, et quelques fraudes ressemblent à des opérations ordinaires. Avec ces deux nombres seulement, rien ne permet de les distinguer. Un réseau beaucoup plus grand pourrait dessiner un petit cercle autour de chacune et atteindre 120 sur 120 : il aurait alors appris ces 120 exemples par cœur, et il se tromperait sur de nouvelles opérations. Ce défaut s’appelle le <b>surapprentissage</b>. C’est la raison pour laquelle, à la journée 1, vous avez mesuré le modèle sur des opérations qu’il n’avait jamais vues.</div>
+    <div class="nn-q" data-a="33" data-tol="0.001"><div class="t"><b>Question 7.</b> Choisissez 8 neurones cachés. Chaque neurone caché a un poids pour le montant, un poids pour le nombre d’opérations et un biais. La sortie a un poids par neurone et un biais. Combien de réglages ce réseau a-t-il ? La page l’affiche sous le dessin : faites d’abord le calcul vous-même.</div><div class="row"><input type="text" inputmode="numeric" aria-label="Votre réponse à la question 7"><button type="button">Vérifier</button></div><div class="fb" data-ok="Juste. 8 × 3 = 24 réglages dans la couche cachée, puis 8 poids de sortie et 1 biais de sortie : 33 réglages. La rétropropagation calcule les 33 sensibilités à chaque tour." data-no="Pas encore. Comptez 3 réglages par neurone caché (8 neurones), puis 8 poids de sortie, puis 1 biais de sortie."></div></div>
+  </div>
+
+  <!-- ============ 8 ============ -->
+  <div class="nn-step" id="e8"><span class="n">8</span><h2>Ce qu’il faut retenir</h2></div>
+  <div class="card">
+    <span class="label read">Le résumé en six phrases</span>
+    <ol>
+      <li><b>Un neurone</b> multiplie ses entrées par des poids, ajoute un biais, et répond 0 si le résultat est négatif. Sa réponse est une ligne pliée une fois.</li>
+      <li><b>Un réseau de neurones</b> additionne les réponses de plusieurs neurones. Avec assez de neurones, il peut suivre une forme que la droite ne peut pas suivre.</li>
+      <li><b>L’erreur</b> mesure l’écart entre les réponses du réseau et les bonnes réponses des exemples.</li>
+      <li><b>La rétropropagation</b> calcule, en remontant de la sortie vers l’entrée, de combien l’erreur change quand chaque réglage augmente un peu.</li>
+      <li><b>La descente de gradient</b> corrige chaque réglage d’un petit pas dans le sens qui fait baisser l’erreur. Le taux d’apprentissage fixe la taille du pas.</li>
+      <li><b>L’entraînement</b> répète ces deux calculs des milliers de fois sur les exemples. Personne n’écrit de règle : les réglages viennent des exemples.</li>
+    </ol>
+    <p><b>Ce qui change dans un grand réseau.</b> Un réseau qui reconnaît des images ou qui écrit du texte a plusieurs couches cachées à la suite : la réponse d’une couche est l’entrée de la suivante. Il a des millions ou des milliards de réglages au lieu de dix. Les trois gestes restent les mêmes : calculer la réponse, mesurer l’erreur, remonter l’erreur et corriger.</p>
+    <p><b>Ce que cela veut dire pour un modèle en production.</b> Un réseau ne sait que ce que ses exemples contenaient. Le réseau de l’étape 4 n’a vu personne de plus de 80 ans : sa réponse pour 100 ans est une ligne prolongée, pas une connaissance. De la même façon, un modèle de fraude entraîné sur les opérations d’octobre répond sans avertir quand les opérations de décembre ne ressemblent plus à celles d’octobre. C’est pour cette raison que la journée 4 du cours surveille les données reçues, avec le PSI.</p>
+    <div class="nn-btns"><a href="psi.html" style="font-size:13.5px;font-weight:700;padding:7px 13px;border-radius:99px;border:1.5px solid var(--accent);color:var(--accent-deep,var(--accent));text-decoration:none;">Ouvrir l’outil sur le PSI</a><a href="regression-logistique.html" style="font-size:13.5px;font-weight:700;padding:7px 13px;border-radius:99px;border:1.5px solid var(--accent);color:var(--accent-deep,var(--accent));text-decoration:none;">Ouvrir l’outil sur la régression logistique</a></div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+function $(i){return document.getElementById(i);}
+function fr(x,d){var s=Math.abs(x).toFixed(d);if(parseFloat(s)===0)return s.replace('.',',');return (x<0?'−':'')+s.replace('.',',');}
+function big(x){return fr(x,0).replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
+function sgn(x,d){return (x<0?'− ':'+ ')+fr(Math.abs(x),d);}
+
+/* ---------- the data (approximate, chosen for the example) ---------- */
+var KID=[50,75,87,96,103,110,116,122,128,133,138,144,150,156,162,166,169,171,172];
+var AD=[[20,173],[25,173],[30,173],[35,173],[40,172],[45,172],[50,171],[55,171],[60,170],[65,169],[70,168],[75,167],[80,166]];
+var D18=KID.map(function(h,a){return [a,h];}),D80=D18.concat(AD);
+function ls(D){var n=D.length,sx=0,sy=0,sxx=0,sxy=0;D.forEach(function(p){sx+=p[0];sy+=p[1];sxx+=p[0]*p[0];sxy+=p[0]*p[1];});var w=(n*sxy-sx*sy)/(n*sxx-sx*sx);return {w:w,b:(sy-w*sx)/n};}
+function mse(D,f){var s=0;D.forEach(function(p){var e=f(p[0])-p[1];s+=e*e;});return s/D.length;}
+var L18=ls(D18),L80=ls(D80);
+
+/* ---------- a small chart frame ---------- */
+function frame(o){var W=o.W||680,H=o.H,L=o.L||52,R=o.R||16,T=o.T||26,B=o.B||40;
+  var x=function(v){return L+(v-o.x0)/(o.x1-o.x0)*(W-L-R);},y=function(v){return T+(1-(v-o.y0)/(o.y1-o.y0))*(H-T-B);};
+  var h='<defs><clipPath id="'+o.id+'c"><rect x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(H-T-B)+'"/></clipPath></defs>';
+  o.yt.forEach(function(v){h+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+(o.yf?o.yf(v):v)+'</text>';});
+  o.xt.forEach(function(v){h+='<text x="'+x(v)+'" y="'+(H-B+16)+'" text-anchor="middle">'+(o.xf?o.xf(v):v)+'</text>';});
+  h+='<line class="ax" x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-B)+'" y2="'+(H-B)+'"/><text x="'+((L+W-R)/2)+'" y="'+(H-6)+'" text-anchor="middle">'+o.xl+'</text><text x="8" y="13">'+o.yl+'</text>';
+  return {h:h,x:x,y:y,clip:'clip-path="url(#'+o.id+'c)"',L:L,R:W-R,T:T,B:H-B};}
+function curve(F,f,a,b,st){var d='';for(var v=a;v<=b+1e-9;v+=st){d+=(d?'L':'M')+F.x(v).toFixed(1)+' '+F.y(f(v)).toFixed(1);}return d;}
+function points(F,D,f){var h='';if(f)D.forEach(function(p){h+='<line class="res" x1="'+F.x(p[0])+'" x2="'+F.x(p[0])+'" y1="'+F.y(p[1])+'" y2="'+F.y(f(p[0]))+'"/>';});
+  D.forEach(function(p){h+='<circle class="pt" cx="'+F.x(p[0])+'" cy="'+F.y(p[1])+'" r="4.5"><title>'+p[0]+' an'+(p[0]>1?'s':'')+' : '+p[1]+' cm mesurés'+(f?', '+fr(f(p[0]),1)+' cm selon le modèle':'')+'</title></circle>';});return h;}
+function glide(get,set,target,done){var k=0,from=get(),n=28;var t=setInterval(function(){k++;var u=k/n;u=u*u*(3-2*u);set(from.map(function(v,i){return v+(target[i]-v)*u;}));if(k>=n){clearInterval(t);set(target);if(done)done();}},25);}
+
+/* ---------- 1 · a line, 0 to 18 ---------- */
+function paint1(){var w=+$('w1').value,b=+$('b1').value,f=function(x){return b+w*x;};
+  $('w1v').textContent=fr(w,2)+' cm par an';$('b1v').textContent=fr(b,1)+' cm';
+  var F=frame({id:'c1',H:330,x0:-0.5,x1:18.5,y0:30,y1:200,xt:[0,2,4,6,8,10,12,14,16,18],yt:[40,80,120,160,200],xl:'Âge, en années',yl:'Taille, en cm'});
+  $('ch1').innerHTML=F.h+'<g '+F.clip+'>'+points(F,D18,f)+'<path class="fit" d="'+curve(F,f,-0.5,18.5,19)+'"/></g>';
+  var e=mse(D18,f);
+  $('rd1').innerHTML='Votre droite : <b>taille = '+fr(b,1)+' + '+fr(w,2)+' × âge</b>. L’erreur vaut <b>'+fr(e,1)+'</b>. L’écart typique entre la droite et les points est de <b>'+fr(Math.sqrt(e),1)+' cm</b>.'+(Math.sqrt(e)<7.3?' Aucune autre droite ne fait mieux sur ces 19 points.':'');}
+$('w1').addEventListener('input',paint1);$('b1').addEventListener('input',paint1);
+function set1(v){$('w1').value=v[0];$('b1').value=v[1];paint1();}
+$('fit1').addEventListener('click',function(){glide(function(){return [+$('w1').value,+$('b1').value];},set1,[6.13,73.7]);});
+$('rst1').addEventListener('click',function(){set1([3,100]);});
+
+/* ---------- 2 · a line, 0 to 80 ---------- */
+function paint2(){var w=+$('w2').value,b=+$('b2').value,f=function(x){return b+w*x;};
+  $('w2v').textContent=fr(w,2)+' cm par an';$('b2v').textContent=fr(b,1)+' cm';
+  var F=frame({id:'c2',H:330,x0:-2,x1:82,y0:30,y1:230,xt:[0,10,20,30,40,50,60,70,80],yt:[40,80,120,160,200],xl:'Âge, en années',yl:'Taille, en cm'});
+  $('ch2').innerHTML=F.h+'<g '+F.clip+'>'+points(F,D80,f)+'<path class="fit" d="'+curve(F,f,-2,82,84)+'"/></g>';
+  var e=mse(D80,f);
+  $('rd2').innerHTML='Votre droite : <b>taille = '+fr(b,1)+' + '+fr(w,2)+' × âge</b>. Elle donne <b>'+fr(f(0),0)+' cm</b> à la naissance, <b>'+fr(f(18),0)+' cm</b> à 18 ans et <b>'+fr(f(80),0)+' cm</b> à 80 ans. L’écart typique est de <b>'+fr(Math.sqrt(e),1)+' cm</b>.';}
+$('w2').addEventListener('input',paint2);$('b2').addEventListener('input',paint2);
+function set2(v){$('w2').value=v[0];$('b2').value=v[1];paint2();}
+$('fit2').addEventListener('click',function(){glide(function(){return [+$('w2').value,+$('b2').value];},set2,[0.89,122.9]);});
+$('kid2').addEventListener('click',function(){set2([6.13,73.7]);});
+
+/* ---------- 3 · one neuron ---------- */
+function paint3(){var w=+$('w3').value,b=+$('b3').value,x=+$('x3').value,z=w*x+b,h=Math.max(0,z),f=function(v){return Math.max(0,w*v+b);};
+  $('w3v').textContent=fr(w,1);$('b3v').textContent=fr(b,0);$('x3v').textContent=x+' an'+(x>1?'s':'');
+  $('calc3').innerHTML='<b>1.</b> Le neurone multiplie l’âge par son poids : '+fr(w,1)+' × '+x+' = '+fr(w*x,1)+'.<br><b>2.</b> Il ajoute son biais : '+fr(w*x,1)+' '+sgn(b,0)+' = <b>'+fr(z,1)+'</b>.<br><b>3.</b> '+(z<0?'Le résultat est négatif : le neurone répond <span class="o">0</span>.':'Le résultat n’est pas négatif : le neurone répond <span class="o">'+fr(h,1)+'</span>.');
+  var F=frame({id:'c3',H:280,x0:-2,x1:82,y0:-4,y1:60,xt:[0,10,20,30,40,50,60,70,80],yt:[0,20,40,60],xl:'Âge donné en entrée, en années',yl:'Réponse du neurone'});
+  var bend=w!==0?-b/w:null,g=F.h+'<g '+F.clip+'>';
+  if(bend!==null&&bend>=0&&bend<=80)g+='<line class="bend" x1="'+F.x(bend)+'" x2="'+F.x(bend)+'" y1="'+F.T+'" y2="'+F.B+'"/>';
+  g+='<path class="fit" d="'+curve(F,f,-2,82,0.5)+'"/><circle class="me" cx="'+F.x(x)+'" cy="'+F.y(Math.min(h,62))+'" r="7"><title>À '+x+' ans, le neurone répond '+fr(h,1)+'</title></circle></g>';
+  if(bend!==null&&bend>=0&&bend<=80)g+='<text class="b" x="'+F.x(bend)+'" y="'+(F.T+10)+'" text-anchor="'+(bend>60?'end':'start')+'" dx="'+(bend>60?-6:6)+'">le pli, à '+fr(bend,1)+' ans</text>';
+  $('ch3').innerHTML=g;
+  var t;if(w===0)t='Le poids vaut 0 : le neurone ne regarde pas l’âge. Il répond '+fr(Math.max(0,b),0)+' à tout le monde.';
+  else if(bend<=0&&w>0)t='Le pli est avant l’âge 0 : sur ce dessin, le neurone se comporte comme une simple droite qui monte.';
+  else if(bend>=80&&w<0)t='Le pli est après 80 ans : sur ce dessin, le neurone se comporte comme une simple droite qui descend.';
+  else if((bend<=0&&w<0)||(bend>=80&&w>0))t='Avec ces réglages, le neurone répond 0 à tous les âges de 0 à 80 ans. Un tel neurone ne sert à rien : on dit qu’il est éteint.';
+  else if(w<0)t='Avec ces réglages, le neurone répond plus que 0 seulement <b>avant '+fr(bend,1)+' ans</b>. '+(w===-1?'Il compte les années qui manquent avant '+fr(bend,0)+' ans.':'Chaque année qui manque avant cet âge ajoute '+fr(-w,1)+' à sa réponse.');
+  else t='Avec ces réglages, le neurone répond plus que 0 seulement <b>après '+fr(bend,1)+' ans</b>. '+(w===1?'Il compte les années passées après '+fr(bend,0)+' ans.':'Chaque année passée après cet âge ajoute '+fr(w,1)+' à sa réponse.');
+  $('rd3').innerHTML=t;}
+['w3','b3','x3'].forEach(function(i){$(i).addEventListener('input',paint3);});
+document.querySelectorAll('[data-p3]').forEach(function(bt){bt.addEventListener('click',function(){var p=bt.dataset.p3.split(',');$('w3').value=p[0];$('b3').value=p[1];paint3();});});
+
+/* ---------- 4 · three neurons ---------- */
+var DIR=[-1,1,-1],ZERO={a:[10,50,5],v:[0,0,0],c:100},HAND={a:[16,40,2],v:[-6.6,-0.15,-11],c:172},P4=JSON.parse(JSON.stringify(ZERO)),run4=null;
+function neu4(P,i,x){return Math.max(0,DIR[i]*(x-P.a[i]));}
+function net4(P,x){var y=P.c;for(var i=0;i<3;i++)y+=P.v[i]*neu4(P,i,x);return y;}
+function toSliders4(){for(var i=0;i<3;i++){$('a4'+i).value=P4.a[i];$('v4'+i).value=P4.v[i];}$('c4').value=P4.c;}
+function paint4(){var i,x=+$('x4').value,f=function(v){return net4(P4,v);};
+  for(i=0;i<3;i++){$('a4'+i+'v').textContent=fr(P4.a[i],1)+' ans';$('v4'+i+'v').textContent=fr(P4.v[i],2);}
+  $('c4v').textContent=fr(P4.c,1)+' cm';$('x4v').textContent=x+' an'+(x>1?'s':'');
+  var F=frame({id:'c4',H:330,x0:-2,x1:82,y0:30,y1:230,xt:[0,10,20,30,40,50,60,70,80],yt:[40,80,120,160,200],xl:'Âge, en années',yl:'Taille, en cm'});
+  var g=F.h+'<g '+F.clip+'>';
+  for(i=0;i<3;i++)g+='<line class="bend" x1="'+F.x(P4.a[i])+'" x2="'+F.x(P4.a[i])+'" y1="'+(F.T+16)+'" y2="'+F.B+'"/>';
+  g+=points(F,D80,null)+'<path class="fit" d="'+curve(F,f,-2,82,0.25)+'"/><circle class="me" cx="'+F.x(x)+'" cy="'+F.y(f(x))+'" r="6"/></g>';
+  for(i=0;i<3;i++)g+='<text class="b" x="'+F.x(P4.a[i])+'" y="'+(F.T+11)+'" text-anchor="middle">N'+(i+1)+'</text>';
+  $('ch4').innerHTML=g;
+  var e=Math.sqrt(mse(D80,f));
+  $('rd4').innerHTML='L’écart typique entre le réseau et les 32 points est de <b>'+fr(e,1)+' cm</b>. La meilleure droite de l’étape 2 faisait 25,9 cm.'+(run4?' La machine corrige les réglages…':'');
+  var n=[0,1,2].map(function(k){return neu4(P4,k,x);}),lab=['années qui manquent avant '+fr(P4.a[0],1)+' ans','années passées après '+fr(P4.a[1],1)+' ans','années qui manquent avant '+fr(P4.a[2],1)+' ans'];
+  var c='<b>Le calcul pour une personne de '+x+' an'+(x>1?'s':'')+'.</b><br>';
+  for(i=0;i<3;i++)c+='Neurone '+(i+1)+' ('+lab[i]+') : il répond <span class="o">'+fr(n[i],1)+'</span>.<br>';
+  c+='Taille = '+fr(P4.c,1)+' '+sgn(P4.v[0],2)+' × '+fr(n[0],1)+' '+sgn(P4.v[1],2)+' × '+fr(n[1],1)+' '+sgn(P4.v[2],2)+' × '+fr(n[2],1)+' = <b>'+fr(f(x),1)+' cm</b>.';
+  var m=null;D80.forEach(function(p){if(p[0]===x)m=p[1];});if(m!==null)c+=' La taille mesurée à cet âge est '+m+' cm.';
+  $('calc4').innerHTML=c;
+  /* the diagram */
+  var s='',hx=340,ys=[50,125,200];
+  s+='<rect class="boxo" x="30" y="100" width="120" height="50" rx="10"/><text class="b" x="90" y="121" text-anchor="middle">l’âge</text><text x="90" y="139" text-anchor="middle">'+x+' an'+(x>1?'s':'')+'</text>';
+  s+='<rect class="boxo" x="530" y="100" width="120" height="50" rx="10"/><text class="b" x="590" y="121" text-anchor="middle">la taille</text><text x="590" y="139" text-anchor="middle">'+fr(f(x),1)+' cm</text>';
+  for(i=0;i<3;i++){var wd=Math.min(6,0.8+Math.abs(P4.v[i])*(i===1?8:0.45));
+    s+='<line class="edge" stroke-width="1.6" x1="150" y1="125" x2="'+(hx-62)+'" y2="'+ys[i]+'"/><line class="edge" stroke-width="'+wd.toFixed(1)+'" x1="'+(hx+62)+'" y1="'+ys[i]+'" x2="530" y2="125"/>';
+    s+='<rect class="box" x="'+(hx-62)+'" y="'+(ys[i]-24)+'" width="124" height="48" rx="10"/><text class="b" x="'+hx+'" y="'+(ys[i]-5)+'" text-anchor="middle">neurone '+(i+1)+'</text><text x="'+hx+'" y="'+(ys[i]+13)+'" text-anchor="middle">répond '+fr(n[i],1)+'</text>';
+    s+='<text x="'+(i===1?222:200)+'" y="'+(i===0?66:(i===1?117:196))+'" text-anchor="middle">poids '+fr(DIR[i],0)+' · biais '+fr(-DIR[i]*P4.a[i],1)+'</text><text x="'+(i===1?468:474)+'" y="'+(i===0?70:(i===1?117:190))+'" text-anchor="middle">× '+fr(P4.v[i],2)+'</text>';}
+  s+='<text x="590" y="170" text-anchor="middle">biais de sortie '+fr(P4.c,1)+'</text><text x="340" y="244" text-anchor="middle">la couche cachée : trois neurones</text>';
+  $('net4').innerHTML=s;}
+[0,1,2].forEach(function(i){$('a4'+i).addEventListener('input',function(){stop4();P4.a[i]=+this.value;paint4();});$('v4'+i).addEventListener('input',function(){stop4();P4.v[i]=+this.value;paint4();});});
+$('c4').addEventListener('input',function(){stop4();P4.c=+this.value;paint4();});$('x4').addEventListener('input',paint4);
+function stop4(){if(run4){clearInterval(run4);run4=null;$('tr4').textContent='Laisser la machine régler le réseau';}}
+function load4(Q){stop4();P4=JSON.parse(JSON.stringify(Q));toSliders4();paint4();}
+$('hand4').addEventListener('click',function(){load4(HAND);});$('zero4').addEventListener('click',function(){load4(ZERO);});
+function train4(){var keys=['a0','a1','a2','v0','v1','v2','c'],m={},s={},t=0,LR={a:0.25,v:0.08,c:0.6},left=900;keys.forEach(function(k){m[k]=0;s[k]=0;});
+  function one(){var g={a0:0,a1:0,a2:0,v0:0,v1:0,v2:0,c:0};
+    D80.forEach(function(p){var e=2*(net4(P4,p[0])-p[1])/D80.length;g.c+=e;for(var i=0;i<3;i++){var z=DIR[i]*(p[0]-P4.a[i]);if(z>0){g['v'+i]+=e*z;g['a'+i]+=e*P4.v[i]*(-DIR[i]);}}});
+    t++;keys.forEach(function(k){m[k]=0.9*m[k]+0.1*g[k];s[k]=0.999*s[k]+0.001*g[k]*g[k];var st=LR[k.charAt(0)]*(m[k]/(1-Math.pow(0.9,t)))/(Math.sqrt(s[k]/(1-Math.pow(0.999,t)))+1e-8);
+      if(k==='c')P4.c-=st;else P4[k.charAt(0)][+k.charAt(1)]-=st;});
+    P4.a=P4.a.map(function(a){return Math.min(80,Math.max(0,a));});}
+  $('tr4').textContent='Arrêter la machine';
+  run4=setInterval(function(){for(var i=0;i<6&&left>0;i++,left--)one();toSliders4();if(left<=0)stop4();paint4();},30);}
+$('tr4').addEventListener('click',function(){if(run4){stop4();paint4();}else train4();});
+
+/* ---------- 5 · gradient descent on one setting ---------- */
+var B5=L18.b,w5=0,trail5=[],run5=null,last5=null;
+function E5(w){return mse(D18,function(x){return B5+w*x;});}
+function G5(w){var s=0;D18.forEach(function(p){s+=2*(B5+w*p[0]-p[1])*p[0];});return s/D18.length;}
+function paint5(){var lr=+$('lr5').value;$('lr5v').textContent=fr(lr,4);
+  var F=frame({id:'c5',H:300,x0:0,x1:12,y0:0,y1:5000,xt:[0,2,4,6,8,10,12],yt:[0,1000,2000,3000,4000,5000],yf:big,xl:'Le poids de la droite, en centimètres par année',yl:'Erreur'});
+  var g=F.h+'<g '+F.clip+'><path class="fit" d="'+curve(F,E5,0,12,0.1)+'"/>';
+  trail5.forEach(function(w){g+='<circle class="trail" cx="'+F.x(Math.max(0,Math.min(12,w)))+'" cy="'+F.y(Math.min(E5(w),5000))+'" r="5"/>';});
+  var out=w5<0||w5>12||E5(w5)>5000;
+  g+='<circle class="me" cx="'+F.x(Math.max(0,Math.min(12,w5)))+'" cy="'+F.y(Math.min(E5(w5),5000))+'" r="8"><title>Poids '+fr(w5,2)+', erreur '+big(E5(w5))+'</title></circle></g>';
+  $('ch5').innerHTML=g;
+  var c='Le poids vaut <b>'+fr(w5,2)+'</b>. L’erreur vaut <b>'+big(E5(w5))+'</b>, soit un écart typique de '+fr(Math.sqrt(E5(w5)),1)+' cm. La pente de la courbe à cet endroit vaut <b>'+big(G5(w5))+'</b>.';
+  if(out)c+=' <span class="o">La bille est sortie du dessin : le taux d’apprentissage est trop grand.</span>';
+  if(last5)c+='<br>Dernier pas : taux × pente = '+fr(last5.lr,4)+' × ('+big(last5.g)+') = '+fr(last5.lr*last5.g,2)+'. Nouveau poids = '+fr(last5.w,2)+' − ('+fr(last5.lr*last5.g,2)+') = <b>'+fr(last5.w-last5.lr*last5.g,2)+'</b>.';
+  else c+='<br>Aucun pas n’a encore été fait. Le fond du bol se trouve au poids 6,13.';
+  c+='<br>Nombre de pas faits : '+trail5.length+'.';
+  $('calc5').innerHTML=c;}
+function step5(){var lr=+$('lr5').value,g=G5(w5);last5={lr:lr,g:g,w:w5};trail5.push(w5);w5=w5-lr*g;if(!isFinite(w5)||Math.abs(w5)>1e6)w5=w5>0?1e6:-1e6;}
+$('st5').addEventListener('click',function(){step5();paint5();});
+$('st5b').addEventListener('click',function(){if(run5)return;var k=0;run5=setInterval(function(){step5();paint5();if(++k>=20){clearInterval(run5);run5=null;}},90);});
+$('rs5').addEventListener('click',function(){if(run5){clearInterval(run5);run5=null;}w5=0;trail5=[];last5=null;paint5();});
+$('lr5').addEventListener('input',paint5);
+
+/* ---------- 6 · backpropagation on one example ---------- */
+var X6=1.0,Y6=1.38,LR6=0.1,S6,ph6,tour6,C6;
+function reset6(){S6={w:0.5,b:0.2,v:0.6,c:0.4};ph6=0;tour6=1;C6=null;}
+function calc6(){var z=S6.w*X6+S6.b,h=Math.max(0,z),y=S6.v*h+S6.c,e=y-Y6,dy=2*e,dh=dy*S6.v,dz=h>0?dh:0;
+  return {z:z,h:h,y:y,e:e,L:e*e,dy:dy,dc:dy,dv:dy*h,dh:dh,dz:dz,db:dz,dw:dz*X6};}
+function apply6(K){S6={w:S6.w-LR6*K.dw,b:S6.b-LR6*K.db,v:S6.v-LR6*K.dv,c:S6.c-LR6*K.dc};}
+function paint6(){var K=ph6===4?C6.K:calc6(),O=ph6===4?C6.old:S6,s='';
+  var bt=['Temps 1 · calculer la réponse du réseau','Temps 2 · mesurer l’erreur','Temps 3 · remonter l’erreur vers chaque réglage','Temps 4 · corriger les quatre réglages','Commencer le tour suivant'];
+  $('nx6').textContent=bt[ph6];
+  var tx=['<b>Tour '+tour6+'.</b> Le réseau a ses quatre réglages et reçoit l’âge 1,0. Rien n’est encore calculé.',
+    '<b>Tour '+tour6+', temps 1.</b> Le calcul va de gauche à droite. Le neurone calcule '+fr(O.w,3)+' × 1,0 '+sgn(O.b,3)+' = '+fr(K.z,3)+', qui n’est pas négatif : il répond '+fr(K.h,3)+'. La sortie calcule '+fr(O.v,3)+' × '+fr(K.h,3)+' '+sgn(O.c,3)+' = <b>'+fr(K.y,3)+' m</b>.',
+    '<b>Tour '+tour6+', temps 2.</b> La bonne réponse est 1,38 m. L’écart vaut '+fr(K.y,3)+' − 1,38 = <b>'+fr(K.e,3)+'</b>. L’erreur est le carré de l’écart : <b>'+fr(K.L,4)+'</b>.',
+    '<b>Tour '+tour6+', temps 3.</b> Le calcul repart de la sortie et remonte vers la gauche (les nombres orange). La sensibilité de la sortie vaut 2 × l’écart = '+fr(K.dy,3)+'. Le tableau donne la sensibilité de chaque réglage et la règle qui l’a produite.',
+    '<b>Tour '+tour6+', temps 4.</b> Chaque réglage est corrigé de « − 0,1 × sa sensibilité ». Le nombre 0,1 est le taux d’apprentissage. Le tableau montre les nouvelles valeurs. Pressez le bouton pour refaire le calcul avec elles.'];
+  $('ph6').innerHTML=tx[ph6];
+  var v=function(k,d){return ph6>=1?fr(k,d===undefined?3:d):'?';};
+  /* boxes: x(40) -> neuron(210) -> h(360) -> output(500) -> y(620) */
+  s+='<path class="fw" d="M92 120 H160"/><path class="fw" d="M300 120 H352"/><path class="fw" d="M408 120 H452"/><path class="fw" d="M592 120 H612"/>';
+  s+='<rect class="boxo" x="12" y="94" width="80" height="52" rx="10"/><text class="b" x="52" y="114" text-anchor="middle">l’âge</text><text class="num" x="52" y="136" text-anchor="middle">1,0</text>';
+  s+='<rect class="box" x="160" y="76" width="140" height="88" rx="12"/><text class="b" x="230" y="96" text-anchor="middle">le neurone</text><text x="230" y="116" text-anchor="middle">poids '+fr(O.w,3)+'</text><text x="230" y="133" text-anchor="middle">biais '+fr(O.b,3)+'</text><text x="230" y="152" text-anchor="middle">0 si négatif</text>';
+  s+='<text x="380" y="98" text-anchor="middle">sa réponse</text><text class="num" x="380" y="126" text-anchor="middle">'+v(K.h)+'</text>';
+  s+='<rect class="box" x="452" y="76" width="140" height="88" rx="12"/><text class="b" x="522" y="96" text-anchor="middle">la sortie</text><text x="522" y="118" text-anchor="middle">poids '+fr(O.v,3)+'</text><text x="522" y="137" text-anchor="middle">biais '+fr(O.c,3)+'</text>';
+  s+='<text x="642" y="98" text-anchor="middle">la taille</text><text class="num" x="642" y="126" text-anchor="middle">'+v(K.y)+'</text>';
+  s+='<text x="672" y="30" text-anchor="end">bonne réponse</text><text class="num" x="672" y="50" text-anchor="end">1,38</text>';
+  if(ph6>=2)s+='<text class="b" x="340" y="30" text-anchor="middle">écart '+fr(K.e,3)+' · erreur '+fr(K.L,4)+'</text>';
+  if(ph6>=3){s+='<path class="bw" d="M642 150 V206 H52 V152"/><path class="bw" d="M522 206 V168"/><path class="bw" d="M380 206 V140"/><path class="bw" d="M230 206 V168"/>';
+    s+='<text class="sen" x="642" y="226" text-anchor="middle">'+fr(K.dy,3)+'</text><text x="642" y="244" text-anchor="middle">sortie</text>';
+    s+='<text class="sen" x="522" y="226" text-anchor="middle">poids '+fr(K.dv,3)+'</text><text class="sen" x="522" y="244" text-anchor="middle">biais '+fr(K.dc,3)+'</text>';
+    s+='<text class="sen" x="380" y="226" text-anchor="middle">'+fr(K.dh,3)+'</text><text x="380" y="244" text-anchor="middle">réponse</text>';
+    s+='<text class="sen" x="230" y="226" text-anchor="middle">poids '+fr(K.dw,3)+'</text><text class="sen" x="230" y="244" text-anchor="middle">biais '+fr(K.db,3)+'</text>';
+    s+='<text x="110" y="226" text-anchor="middle">sensibilités</text>';}
+  $('ch6').innerHTML=s;
+  var c='';
+  if(ph6===0)c='Les quatre réglages de départ ont été choisis au hasard, comme dans un vrai entraînement : poids du neurone 0,5 · biais du neurone 0,2 · poids de sortie 0,6 · biais de sortie 0,4.';
+  else if(ph6===1)c='Le réseau répond <b>'+fr(K.y,3)+' m</b> pour un enfant de 10 ans.';
+  else if(ph6===2)c='Le réseau répond '+fr(K.y,3)+' m et la bonne réponse est 1,38 m : '+(Math.abs(K.e)<0.0005?'l’écart est de moins d’un millimètre. Le réseau a appris cet exemple.':'il est '+(K.e<0?'trop bas':'trop haut')+' de '+fr(Math.abs(K.e)*100,1)+' cm.');
+  else if(ph6===3)c=K.h>0?'Lisez le tableau de haut en bas : c’est l’ordre de la remontée.':'Le neurone a répondu 0 : il ne transmet rien, et ses deux réglages ne sont pas corrigés à ce tour.';
+  else {var N=calc6();c='Avec les nouveaux réglages, le réseau répondrait <b>'+fr(N.y,3)+' m</b>. L’erreur passe de '+fr(K.L,4)+' à <b>'+fr(N.L,4)+'</b>.';}
+  $('calc6').innerHTML=c;
+  var t='';
+  if(ph6>=3){var R=[['Biais de sortie',O.c,K.dc,'il est ajouté à la sortie : il reçoit la sensibilité de la sortie, '+fr(K.dy,3)],
+      ['Poids de sortie',O.v,K.dv,'il multiplie la réponse du neurone : '+fr(K.dy,3)+' × '+fr(K.h,3)],
+      ['Biais du neurone',O.b,K.db,K.h>0?'la réponse du neurone a la sensibilité '+fr(K.dy,3)+' × '+fr(O.v,3)+' = '+fr(K.dh,3)+' ; le biais est ajouté : il la reçoit telle quelle':'le neurone a répondu 0 : rien ne remonte'],
+      ['Poids du neurone',O.w,K.dw,K.h>0?'il multiplie l’âge : '+fr(K.dh,3)+' × 1,0':'le neurone a répondu 0 : rien ne remonte']];
+    t='<tr><th>Réglage</th><th>Valeur</th><th>Sensibilité</th><th style="text-align:left">D’où vient la sensibilité</th>'+(ph6===4?'<th>Correction</th><th>Nouvelle valeur</th>':'')+'</tr>';
+    R.forEach(function(r){t+='<tr><td>'+r[0]+'</td><td>'+fr(r[1],3)+'</td><td class="o">'+fr(r[2],3)+'</td><td style="text-align:left">'+r[3]+'</td>'+(ph6===4?'<td>− 0,1 × ('+fr(r[2],3)+') = '+fr(-LR6*r[2],3)+'</td><td class="n">'+fr(r[1]-LR6*r[2],3)+'</td>':'')+'</tr>';});}
+  $('tb6').innerHTML=t;$('tb6').parentNode.style.display=t?'':'none';}
+$('nx6').addEventListener('click',function(){
+  if(ph6<3)ph6++;
+  else if(ph6===3){var K=calc6();C6={K:K,old:S6};apply6(K);ph6=4;}
+  else{ph6=0;tour6++;C6=null;}
+  paint6();});
+$('many6').addEventListener('click',function(){if(ph6===4){ph6=0;tour6++;C6=null;}for(var i=0;i<20;i++){apply6(calc6());tour6++;}ph6=2;paint6();});
+$('rs6').addEventListener('click',function(){reset6();paint6();});
+
+/* ---------- 7 · a network with two inputs ---------- */
+function rng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(r){return Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r());}
+var DATA=(function(){var r=rng(506),P=[],i;function cl(v,a,b){return Math.min(b,Math.max(a,v));}
+  for(i=0;i<74;i++)P.push([cl(170+60*gauss(r),45,330),cl(1.6+1.1*gauss(r),0,4.4),0]);
+  P.push([395,1.2,0],[430,2.4,0],[120,6.6,0],[230,7.1,0],[14,0.8,0],[350,5.2,0]);
+  for(i=0;i<14;i++)P.push([2+20*r(),6*r(),1]);
+  for(i=0;i<14;i++)P.push([385+110*r(),6*r(),1]);
+  for(i=0;i<9;i++)P.push([40+340*r(),6.2+3.6*r(),1]);
+  P.push([150,2.2,1],[210,0.9,1],[260,3.1,1]);
+  return P.map(function(p){return [Math.round(p[0]),Math.round(p[1]),p[2],p[1]];});})();
+/* the count of operations is shown as a whole number; the network reads the unrounded value so that points do not pile up on one line */
+function sx(m){return m/250-1;}function sy(o){return o/5-1;}
+var N7=3,seed7=3,W7,S7,run7=null,done7=0;
+function init7(){var r=rng(seed7*97+N7),W={N:N7,w1:[],w2:[],b:[],v:[],c:0};
+  if(N7===0){W.w1=[0];W.w2=[0];}
+  else{for(var i=0;i<N7;i++){var ang=2*Math.PI*(i+r())/N7;W.w1.push(Math.cos(ang));W.w2.push(Math.sin(ang));W.b.push(-0.2-0.3*r());W.v.push(0.5+0.5*r());}W.c=-1;}
+  W7=W;S7={t:0};done7=0;}
+function fwd7(W,x,y){if(W.N===0)return 1/(1+Math.exp(-(W.w1[0]*x+W.w2[0]*y+W.c)));var s=W.c;for(var i=0;i<W.N;i++)s+=W.v[i]*Math.max(0,W.w1[i]*x+W.w2[i]*y+W.b[i]);return 1/(1+Math.exp(-s));}
+function step7(W,S,lr){var z0=function(a){return a.map(function(){return 0;});},g={w1:z0(W.w1),w2:z0(W.w2),b:z0(W.b),v:z0(W.v),c:[0]},n=DATA.length,ks=[];
+  DATA.forEach(function(p){var x=sx(p[0]),y=sy(p[3]),d=(fwd7(W,x,y)-p[2])/n;g.c[0]+=d;
+    if(W.N===0){g.w1[0]+=d*x;g.w2[0]+=d*y;return;}
+    for(var i=0;i<W.N;i++){var z=W.w1[i]*x+W.w2[i]*y+W.b[i];if(z>0){g.v[i]+=d*z;var dz=d*W.v[i];g.w1[i]+=dz*x;g.w2[i]+=dz*y;g.b[i]+=dz;}}});
+  ['w1','w2','b','v'].forEach(function(nm){W[nm].forEach(function(_,i){ks.push([nm,i]);});});ks.push(['c',0]);
+  S.t++;ks.forEach(function(k){var id=k[0]+k[1],G=g[k[0]][k[1]];S[id+'m']=0.9*(S[id+'m']||0)+0.1*G;S[id+'s']=0.999*(S[id+'s']||0)+0.001*G*G;
+    var st=lr*(S[id+'m']/(1-Math.pow(0.9,S.t)))/(Math.sqrt(S[id+'s']/(1-Math.pow(0.999,S.t)))+1e-8);if(k[0]==='c')W.c-=st;else W[k[0]][k[1]]-=st;});}
+function stats7(){var ok=0,L=0,tp=0,fp=0;DATA.forEach(function(p){var q=fwd7(W7,sx(p[0]),sy(p[3])),f=q>=0.5;if(f===(p[2]===1))ok++;if(f&&p[2])tp++;if(f&&!p[2])fp++;L-=p[2]?Math.log(q+1e-9):Math.log(1-q+1e-9);});return {ok:ok,loss:L/DATA.length,tp:tp,fp:fp};}
+function paint7(){var F=frame({id:'c7',H:400,x0:0,x1:500,y0:0,y1:10,xt:[0,100,200,300,400,500],yt:[0,2,4,6,8,10],xl:'Montant de l’opération, en milliers de francs CFA',yl:'Opérations du client pendant l’heure précédente'});
+  var g=F.h,nx=50,ny=32,cw=(F.R-F.L)/nx,chh=(F.B-F.T)/ny,i,j;
+  for(i=0;i<nx;i++)for(j=0;j<ny;j++){var m=(i+0.5)/nx*500,o=(1-(j+0.5)/ny)*10,q=fwd7(W7,sx(m),sy(o));
+    g+='<rect x="'+(F.L+i*cw).toFixed(1)+'" y="'+(F.T+j*chh).toFixed(1)+'" width="'+(cw+0.4).toFixed(1)+'" height="'+(chh+0.4).toFixed(1)+'" fill="'+(q>=0.5?'#C2571A':'#176B87')+'" opacity="'+(Math.abs(q-0.5)*0.75+0.04).toFixed(2)+'"/>';}
+  g+='<g '+F.clip+'>';
+  if(W7.N>0&&done7>0)for(i=0;i<W7.N;i++){var a=W7.w1[i]/250,b=W7.w2[i]/5,c=W7.b[i]-W7.w1[i]-W7.w2[i];
+    if(Math.abs(b)>Math.abs(a)*30)g+='<line class="nl" x1="'+F.x(0)+'" x2="'+F.x(500)+'" y1="'+F.y(-c/b)+'" y2="'+F.y(-(c+a*500)/b)+'"/>';
+    else g+='<line class="nl" x1="'+F.x(-c/a)+'" x2="'+F.x(-(c+b*10)/a)+'" y1="'+F.y(0)+'" y2="'+F.y(10)+'"/>';}
+  DATA.forEach(function(p){g+='<circle class="'+(p[2]?'fr':'ho')+'" cx="'+F.x(p[0])+'" cy="'+F.y(p[3])+'" r="5"><title>'+(p[2]?'Fraude':'Opération honnête')+' : '+p[0]+' 000 FCFA, '+p[1]+' opération'+(p[1]>1?'s':'')+' pendant l’heure précédente. Probabilité de fraude selon le réseau : '+fr(fwd7(W7,sx(p[0]),sy(p[3])),2)+'</title></circle>';});
+  g+='</g>';$('ch7').innerHTML=g;
+  var s=stats7(),np=N7===0?3:4*N7+1;
+  $('rd7').innerHTML=(N7===0?'Le réseau n’a aucun neurone caché : c’est la régression logistique.':'Le réseau a <b>'+N7+' neurone'+(N7>1?'s':'')+' caché'+(N7>1?'s':'')+'</b>.')+' Il a <b>'+np+' réglages</b>. '+
+    (done7===0?'Il n’est pas encore entraîné : ses réglages de départ sont tirés au hasard. ':'Il a fait <b>'+big(done7)+' tours</b> de correction. ')+
+    'Il classe bien <b>'+s.ok+' opérations sur 120</b> : il repère '+s.tp+' des 40 fraudes et il prend '+s.fp+' des 80 opérations honnêtes pour des fraudes. Son erreur vaut '+fr(s.loss,2)+'.'+(run7?' L’entraînement est en cours…':'');
+  $('tr7').textContent=run7?'Arrêter l’entraînement':(done7>0?'Continuer l’entraînement':'Entraîner le réseau');}
+function stop7(){if(run7){clearInterval(run7);run7=null;}}
+function train7(){var left=1500;run7=setInterval(function(){for(var i=0;i<25&&left>0;i++,left--){step7(W7,S7,0.03);done7++;}if(left<=0)stop7();paint7();},40);paint7();}
+$('tr7').addEventListener('click',function(){if(run7){stop7();paint7();}else train7();});
+$('rs7').addEventListener('click',function(){stop7();seed7++;init7();paint7();});
+(function(){var h='';[0,1,2,3,4,6,8].forEach(function(n){h+='<button type="button" data-n7="'+n+'">'+(n===0?'0 neurone caché : une seule droite':n+' neurone'+(n>1?'s':''))+'</button>';});$('nb7').innerHTML=h;
+  function mark(){document.querySelectorAll('[data-n7]').forEach(function(b){b.classList.toggle('on',+b.dataset.n7===N7);});}
+  document.querySelectorAll('[data-n7]').forEach(function(b){b.addEventListener('click',function(){stop7();N7=+b.dataset.n7;init7();mark();paint7();});});mark();})();
+
+/* ---------- the control questions ---------- */
+function num(s){s=String(s||'').trim().replace(/[\s'’%]/g,'').replace(',','.').replace('−','-');return parseFloat(s);}
+document.querySelectorAll('.nn-q').forEach(function(q){
+  var inp=q.querySelector('input'),bt=q.querySelector('button'),fb=q.querySelector('.fb'),a=parseFloat(q.dataset.a),tol=parseFloat(q.dataset.tol);
+  function check(){var v=num(inp.value);if(isNaN(v)){fb.className='fb no';fb.textContent='Entrez un nombre.';return;}
+    var ok=Math.abs(v-a)<=tol+1e-9;fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'✓ ':'')+fb.getAttribute(ok?'data-ok':'data-no');q.classList.toggle('done',ok);}
+  bt.addEventListener('click',check);inp.addEventListener('keydown',function(e){if(e.key==='Enter')check();});
+});
+
+window.NNTOOL={P4:function(){return P4;},w5:function(){return w5;},S6:function(){return S6;},stats7:stats7,done7:function(){return done7;}};
+reset6();init7();toSliders4();
+paint1();paint2();paint3();paint4();paint5();paint6();paint7();
+})();
+</script>
+<script src="/shared/config.js"></script>
+<script src="/shared/chat.js" defer></script>
+<script src="/track.js" defer></script>
+</body>
+</html>
