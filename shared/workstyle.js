@@ -16,8 +16,10 @@
    The wording is written here, from the figures; the instructor's
    sentence (which may name a classmate) never leaves the dashboard.
 
-   Loaded by /track.js on a course home page only. Silent when there is
-   no note, no sign-in, or the hidden instructor student.
+   Loaded by /track.js on every course page, after /shared/topbar.js: the
+   label is a button in the top banner (JemBar.slot); the bar that
+   announces it is drawn on the course home page only. Silent when there
+   is no note, no sign-in, or the hidden instructor student.
    ===================================================================== */
 (function () {
   "use strict";
@@ -31,6 +33,8 @@
   var URL_RE = DB + "/" + NS + "/" + encodeURIComponent(SID) + "/wsr.json";
 
   var S = FR ? {
+    pill: { thorough: "Travail approfondi", ontrack: "Au rythme de la classe", fast: "Très rapide, peu d’écrit", struggling: "Quiz souvent faux", behind: "En retard sur la classe", stopped: "Aucun travail récent" },
+    pillT: "Comment votre enseignant lit votre travail dans ce cours. Cliquez pour voir les chiffres et pour lui répondre.",
     bar: "Votre enseignant vous montre comment votre travail dans ce cours lui apparaît, et vous pouvez lui répondre.",
     open: "Lire la note et répondre", close: "Fermer", hide: "Masquer ce bandeau",
     title: "Comment votre travail dans ce cours apparaît à votre enseignant",
@@ -72,6 +76,8 @@
     prev: "Vous avez déjà répondu ",
     min: " min", h: " h ", sec: " s"
   } : {
+    pill: { thorough: "Thorough work", ontrack: "At the pace of the class", fast: "Very fast, little written", struggling: "Quiz often wrong", behind: "Behind the class", stopped: "No recent work" },
+    pillT: "How your instructor reads your work in this course. Click to see the figures and to answer.",
     bar: "Your instructor is showing you how your work in this course looks from the instructor’s side, and you can answer.",
     open: "Read the note and answer", close: "Close", hide: "Hide this bar",
     title: "How your work in this course looks to your instructor",
@@ -152,7 +158,9 @@
       "#wsn-box .wsn-s{background:" + bar + ";color:#fff;border:0;border-radius:6px;font:inherit;font-weight:700;padding:10px 18px;cursor:pointer;}" +
       "#wsn-box .wsn-s[disabled]{opacity:.6;cursor:default;}" +
       "#wsn-box .wsn-m{margin:10px 0 0;font-size:14px;} #wsn-box .wsn-m.bad{color:#B3261E;font-weight:700;} #wsn-box .wsn-m.good{color:#1B6B3A;font-weight:700;}" +
-      "#wsn-box .wsn-dim{color:#5b6675;font-size:13px;}";
+      "#wsn-box .wsn-dim{color:#5b6675;font-size:13px;}" +
+      "#wsn-pill{font:700 12px/1.2 'Helvetica Neue',Helvetica,Arial,sans-serif;color:inherit;background:transparent;border:1.5px solid currentColor;border-radius:99px;padding:4px 11px;cursor:pointer;white-space:nowrap;opacity:.92;}" +
+      "#wsn-pill:hover{opacity:1;}";
     document.head.appendChild(c);
   }
 
@@ -222,10 +230,23 @@
       btn.disabled = false; btn.textContent = S.send;
       if (!r.ok) { msg.className = "wsn-m bad"; msg.textContent = S.fail; return; }
       RE = body; msg.className = "wsn-m good"; msg.textContent = S.ok;
+      try { sessionStorage.setItem(C.key + "_ws_cache", JSON.stringify({ t: Date.now(), sid: SID, w: W, r: RE })); } catch (e) {}
     }).catch(function () { btn.disabled = false; btn.textContent = S.send; msg.className = "wsn-m bad"; msg.textContent = S.fail; });
   }
 
+  /* the label in the top banner, on every page of the course; a click opens the note */
+  function pill() {
+    if (!window.JemBar || document.getElementById("wsn-pill")) return;
+    var s = JemBar.slot(); if (!s) return;
+    css();
+    var b = document.createElement("button"); b.type = "button"; b.id = "wsn-pill"; b.title = S.pillT;
+    b.textContent = S.pill[W.c] || S.pill.ontrack;
+    s.appendChild(b); b.addEventListener("click", openBox); if (JemBar.fit) JemBar.fit();
+  }
+  var HOME = /\/(index(-en)?\.html)?$/.test(location.pathname || "");
   function bar() {
+    pill();
+    if (!HOME) return;
     var seen = 0; try { seen = parseInt(localStorage.getItem(SEEN) || "0", 10) || 0; } catch (e) {}
     if (W.ts && seen >= W.ts) return;     /* hidden by the student; a newer note shows again */
     css();
@@ -236,9 +257,19 @@
     b.querySelector(".wsn-x").addEventListener("click", function () { b.remove(); try { localStorage.setItem(SEEN, String(W.ts || Date.now())); } catch (e) {} });
   }
 
+  /* one read of the student's own node per ten minutes on session pages; the home page always reads again */
+  var CK = C.key + "_ws_cache", cached = null;
+  try { cached = JSON.parse(sessionStorage.getItem(CK) || "null"); } catch (e) {}
+  if (!HOME && cached && cached.sid === SID && Date.now() - cached.t < 6e5) {
+    if (cached.w && S.cat[cached.w.c]) { W = cached.w; RE = cached.r || null; bar(); }
+    return;
+  }
   fetch(URL_WS).then(function (r) { return r.ok ? r.json() : null; }).then(function (w) {
-    if (!w || !w.c || !S.cat[w.c]) return;
+    if (!w || !w.c || !S.cat[w.c]) { try { sessionStorage.setItem(CK, JSON.stringify({ t: Date.now(), sid: SID, w: null })); } catch (e) {} return; }
     W = w;
-    fetch(URL_RE).then(function (r) { return r.ok ? r.json() : null; }).then(function (x) { RE = x || null; }).catch(function () {}).then(bar);
+    fetch(URL_RE).then(function (r) { return r.ok ? r.json() : null; }).then(function (x) { RE = x || null; }).catch(function () {}).then(function () {
+      try { sessionStorage.setItem(CK, JSON.stringify({ t: Date.now(), sid: SID, w: W, r: RE })); } catch (e) {}
+      bar();
+    });
   }).catch(function () {});
 })();

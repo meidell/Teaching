@@ -79,6 +79,10 @@ table.pres thead th.nm{background:var(--accent);color:#fff;z-index:3;}
 .pcell.yes{background:var(--good-bg);color:var(--good);}
 .pcell.no{background:var(--wash);color:var(--faint);}
 .pcell:hover{outline:2px solid var(--accent-bright);}
+.pcell.nh{background:transparent;border:1px dashed var(--line);box-sizing:border-box;}
+table.pres td.nh{background:var(--wash);}
+table.pres thead th.nh{opacity:.62;}
+table.pres thead th .pdate{font-weight:600;letter-spacing:0;text-transform:none;font-size:10.5px;}
 table.pres td.tot{font-weight:800;color:var(--accent);}
 .pres .live{color:var(--bad);font-weight:800;}
 .presbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
@@ -1887,36 +1891,65 @@ var PRESSEL=null;
    hand every student a mark of about half. So the register is rendered per
    group, over that group's students and that group's sessions, and each has
    its own CSV. Courses with no groups get exactly one block, unchanged. */
+/* The planned register (11 Dec 2026). Jan Erik: "create a presence table bassed on the sessions (and
+   their dates) even if empty". A course with presencePlan:true in courses.json gets one column per
+   PLANNED session (w1…w<presenceSessions>, dated from schedule.dates, in order) whether or not it was
+   held, plus any other session that was opened. A session with no mark is grey, shows no absence and
+   does not count in the rate; a click in it marks the student present by hand, and the session then
+   counts as held. Every other course keeps one column per session held. */
+function presPlanOn(){return !!(COURSE&&COURSE.presencePlan);}
+function presDate(mod){var m=/^w(\d+)$/.exec(mod||''),d=COURSE&&COURSE.schedule&&COURSE.schedule.dates;
+  if(!m||!d||!d[parseInt(m[1],10)-1])return '';
+  var t=new Date(d[parseInt(m[1],10)-1]+'T12:00:00');if(isNaN(t))return '';
+  return t.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});}
+/* the column's code: the course's own (J1, S1) from the module label; a planned session with no page yet
+   borrows the letter of the sessions that have one (J5), else the module id */
+function presCode(x,plan){
+  if(!plan)return x.mod.toUpperCase();
+  var c=String(x.label).split(' \u00b7 ')[0];if(/^[A-Za-z\u00c0-\u00ff]{1,3}\d{1,2}$/.test(c))return c;
+  var n=/^w(\d+)$/.exec(x.mod),pre='';
+  MODULES.forEach(function(m){var k=/^([A-Za-z\u00c0-\u00ff]{1,3})\d{1,2} \u00b7 /.exec(m.label||'');if(k&&/^w\d+$/.test(m.id))pre=k[1];});
+  return (n&&pre)?pre+n[1]:x.mod.toUpperCase();
+}
+function presColumns(grp){
+  var S=presSessions(grp);
+  if(!presPlanOn()){S.forEach(function(x){x.held=true;});return S;}
+  var by={};S.forEach(function(x){by[x.id]=x;});
+  return presSessionList(grp).map(function(c){var x=by[c.id];
+    return {id:c.id,mod:c.mod,grp:grp,label:c.label,open:!!(x&&x.open),marks:(x&&x.marks)||{},held:!!x,date:presDate(c.mod)};});
+}
 function presBlock(grp){
-  var S=presSessions(grp), rows=byName();
+  var S=presColumns(grp), rows=byName();
   if(hasGroups())rows=rows.filter(function(r){return r.grp===grp;});
-  var held=S.length;
+  var held=S.filter(function(x){return x.held;}).length, plan=presPlanOn();
   var title=hasGroups()
     ? '<div class="ghead"><h4>'+esc(grpLabel(grp))+' group</h4>'+
       '<span class="m">'+held+' session'+(held===1?'':'s')+' held · '+rows.length+' student'+(rows.length===1?'':'s')+'</span></div>'
     : '';
-  if(!held)return title+'<div class="sub" style="margin-bottom:8px">No session held for this group yet.</div>'+emptyNote(grp);
+  if(!held&&!plan)return title+'<div class="sub" style="margin-bottom:8px">No session held for this group yet.</div>'+emptyNote(grp);
   if(!rows.length)return title+'<div class="sub" style="margin-bottom:8px">Nobody is in this group yet — '+
     'students choose when they register, and the ones who signed up before the split are in '+esc(grpLabel(defGrp()))+'.</div>';
   var head='<tr><th class="nm">Student</th>'+S.map(function(x){
-      return '<th title="'+esc(x.label)+'">'+esc(x.mod.toUpperCase())+(x.open?'<br><span class="live">live</span>':'')+'</th>';
+      return '<th'+(x.held?'':' class="nh"')+' title="'+esc(x.label)+(x.date?' \u00b7 '+esc(x.date):'')+(x.held?'':' \u00b7 no mark yet, not counted')+'">'+esc(presCode(x,plan))+
+        (x.date?'<br><span class="pdate">'+esc(x.date.replace(/ \d{4}$/,''))+'</span>':'')+(x.open?'<br><span class="live">live</span>':'')+'</th>';
     }).join('')+'<th>Present</th><th>Rate</th></tr>';
   var body=rows.map(function(r){
     var here=0;
     var cells=S.map(function(x){
       var on=!!x.marks[r.sid]; if(on)here++;
+      if(!x.held)return '<td class="nh"><span class="pcell nh" data-sid="'+esc(r.sid)+'" data-ses="'+esc(x.id)+'" data-on="0" title="No mark for this session yet \u2014 click to mark this student present by hand; the session then counts as held"></span></td>';
       return '<td><span class="pcell '+(on?'yes':'no')+'" data-sid="'+esc(r.sid)+'" data-ses="'+esc(x.id)+'" data-on="'+(on?1:0)+
              '" title="'+(on?'Present \u2014 click to remove':'Absent \u2014 click to mark present')+'">'+(on?'\u2713':'\u00b7')+'</span></td>';
     }).join('');
     return '<tr><td class="nm">'+esc(r.name)+'</td>'+cells+
-           '<td class="tot">'+here+' / '+held+'</td><td class="tot">'+Math.round(here/held*100)+'%</td></tr>';
+           '<td class="tot">'+here+' / '+held+'</td><td class="tot">'+(held?Math.round(here/held*100)+'%':'\u2014')+'</td></tr>';
   }).join('');
   var totals='<tr><td class="nm"><b>In the room</b></td>'+S.map(function(x){
-      var n=0;for(var k in x.marks)n++;return '<td class="tot">'+n+'</td>';}).join('')+
+      var n=0;for(var k in x.marks)n++;return '<td class="tot'+(x.held?'':' nh')+'">'+(x.held?n:'')+'</td>';}).join('')+
       '<td class="tot">\u2014</td><td class="tot">\u2014</td></tr>';
   return title+emptyNote(grp)+
     '<div class="presbar"><button class="btn" data-pcsv="'+esc(grp||'')+'">\u2b07 Presence CSV</button>'+
-    '<span class="muted">'+held+' session'+(held>1?'s':'')+' held \u00b7 '+rows.length+' students</span></div>'+
+    '<span class="muted">'+held+' session'+(held===1?'':'s')+' held'+(plan?' of '+S.length+' planned':'')+' \u00b7 '+rows.length+' students</span></div>'+
     '<div class="wrapx full"><table class="pres"><thead>'+head+'</thead><tbody>'+body+totals+'</tbody></table></div>';
 }
 /* An opened-and-closed window with nobody marked at it. Nearly always a
@@ -1931,13 +1964,13 @@ function emptyNote(grp){
     'If one of those was a real session, the buttons did not reach the room — mark people by hand below and it will count.</div>';
 }
 function presCsv(grp){
-  var S=presSessions(grp), rows=byName(), held=S.length;
+  var S=presColumns(grp), rows=byName(), held=S.filter(function(x){return x.held;}).length;
   if(hasGroups())rows=rows.filter(function(r){return r.grp===grp;});
-  var lines=[['Student'].concat(hasGroups()?['Group']:[]).concat(S.map(function(x){return x.mod;}))
+  var lines=[['Student'].concat(hasGroups()?['Group']:[]).concat(S.map(function(x){return '"'+x.mod+(x.date?' '+x.date:'')+(x.held?'':' (no mark)')+'"';}))
              .concat(['Present','Held','Rate %']).join(',')];
   rows.forEach(function(r){
     var here=0;
-    var cs=S.map(function(x){var on=!!x.marks[r.sid];if(on)here++;return on?'1':'0';});
+    var cs=S.map(function(x){var on=!!x.marks[r.sid];if(on)here++;return x.held?(on?'1':'0'):'';});
     lines.push(['"'+String(r.name).replace(/"/g,'""')+'"'].concat(hasGroups()?[grpLabel(grp)]:[])
       .concat(cs).concat([here,held,held?Math.round(here/held*100):0]).join(','));
   });
@@ -1966,7 +1999,7 @@ function renderPresenceNow(){
   if(!hasPresence()){el.style.display='none';PRES_N=0;return;}
   var ALL=presSessions();PRES_N=ALL.length;
   el.style.display='block';
-  if(!ALL.length){
+  if(!ALL.length&&!presPlanOn()){
     el.innerHTML='<h3 id="presence">Presence</h3>'+
       '<div class="sub">No session has been held yet. '+
       (hasGroups()?'Pick the room you are standing in, then the week, and open the window \u2014 only that group\u2019s buttons turn red.'
@@ -1978,7 +2011,7 @@ function renderPresenceNow(){
   }
   var blocks=hasGroups()?GRPS().map(function(g){return presBlock(g.id);}).join(''):presBlock('');
   el.innerHTML='<h3 id="presence">Presence</h3>'+
-    '<div class="sub">One column per session held. <b>20% of the grade, pro rata</b> \u2014 the rate column is the mark. '+
+    '<div class="sub">'+(presPlanOn()?'One column per planned session, with its date. A grey column has no mark yet: it shows no absence and does not count in the rate. ':'One column per session held. ')+'<b>20% of the grade, pro rata</b> \u2014 the rate column is the mark. '+
     'Students press the button in the room while you have the window open; click any cell here to correct it by hand.'+
     (hasGroups()?' The class is taught twice, so there is one register per room and each rate is out of that room\u2019s sessions.':'')+'</div>'+
     presControl()+blocks;

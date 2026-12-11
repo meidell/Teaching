@@ -218,21 +218,57 @@
   else setTimeout(go,300);
 })();
 
-/* ---- The student's own "how you work" note (11 Dec 2026) ----------------
-   /shared/workstyle.js shows a student the label the instructor chose to
-   show them, with a box to answer. Course HOME pages only (one read of the
-   student's own node); silent when the instructor has shown nothing. */
+/* ---- The top banner of a course page (11 Dec 2026) ----------------------
+   Jan Erik: "remove slide or outil or any other buttons that has to do with
+   the parcours or course from the top banner. add the progress bar in the
+   top banner and show the labelled status of the student as well."
+   (1) Here, at once (track.js is deferred, so the page is parsed): the
+   slides, lecture, PDF, transcript and tool buttons MOVE from the banner
+   (.topbar, else nav.nav) into a row just under it, #jemTools. The same
+   elements, so ids and handlers keep working. Kept in the banner: the logo,
+   back links (← ✕), language switches, the 👁 button, any other <button>,
+   and what the shared scripts add later (online class, course menu).
+   (2) /shared/topbar.js adds the course progress bar; (3) /shared/workstyle.js
+   the status label and, on the course home page, the bar that announces it. */
 (function(){
   function go(){
     try{
       var p=location.pathname||''; if(p.indexOf('/admin/')===0||p.indexOf('/shared/')===0||p.indexOf('/lms/')===0)return;
-      if(!/\/(index(-en)?\.html)?$/.test(p))return;
-      if(!document.body||!document.body.getAttribute('data-course')||!window.CourseConfig)return;
-      var s=document.createElement('script');s.src='/shared/workstyle.js';s.defer=true;document.head.appendChild(s);
+      if(!document.body||!document.body.getAttribute('data-course'))return;
+      var B=document.querySelector('.topbar')||document.querySelector('nav.nav');
+      if(B&&!document.getElementById('jemTools')){
+        var mv=[];
+        Array.prototype.forEach.call(B.querySelectorAll('a,button.lect-btn'),function(el){
+          if(el.closest('[class^="jem"],[class^="jcm"],[class^="jm-"],[id^="jem"]'))return;
+          if(el.tagName==='A'){
+            if(el.querySelector('img,picture'))return;
+            var c=' '+(el.className||'')+' ',t=(el.textContent||'').replace(/\s+/g,' ').trim(),h=el.getAttribute('href')||'';
+            if(/ (eye-btn|lang-btn|up|exit|pop|who) /.test(c))return;
+            if(/^(backLink|exitLink|tbWeek)$/.test(el.id||''))return;
+            if(/^[←✕↑]/.test(t)||/^(EN|FR|VI|DE)$/.test(t))return;
+            if(/(^|\/)index(-en)?\.html([#?]|$)/.test(h)||/^\/[A-Za-z]+\/?$/.test(h))return;
+          }
+          mv.push(el);
+        });
+        if(mv.length){
+          var st=document.createElement('style');
+          st.textContent='#jemTools{display:flex;flex-wrap:wrap;align-items:center;padding:0 18px;max-width:1180px;margin:0 auto;box-sizing:border-box;}'+
+            '#jemTools>a,#jemTools>button{margin:9px 8px 3px 0!important;font:700 13px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif!important;padding:6px 13px!important;border-radius:99px!important;'+
+            'border:1.5px solid currentColor!important;background:transparent!important;color:inherit!important;text-decoration:none!important;white-space:nowrap;cursor:pointer;opacity:.85;box-shadow:none!important;letter-spacing:0!important;text-transform:none!important;}'+
+            '#jemTools>a:hover,#jemTools>button:hover{opacity:1;}@media print{#jemTools{display:none;}}';
+          document.head.appendChild(st);
+          var row=document.createElement('div');row.id='jemTools';
+          mv.forEach(function(el){row.appendChild(el);});
+          B.parentNode.insertBefore(row,B.nextSibling);
+        }
+      }
+      if(!window.CourseConfig)return;
+      setTimeout(function(){
+        ['/shared/topbar.js','/shared/workstyle.js'].forEach(function(u){var s=document.createElement('script');s.src=u;s.async=false;document.head.appendChild(s);});
+      },700);
     }catch(e){}
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,900);});
-  else setTimeout(go,900);
+  go();
 })();
 
 /* ---- The course tutor (15 Nov 2026) --------------------------------------
