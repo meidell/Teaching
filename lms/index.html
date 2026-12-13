@@ -736,7 +736,7 @@ async function tStudents() {
   pane().innerHTML = `
     <div class="acard tw"><h2>${d.students.length} enrolled${d.waiting.length ? ` · <span class="muted">${d.waiting.length} waiting to sign in</span>` : ''}</h2>
       ${d.students.length ? `<table class="t"><tr><th>Student</th><th>Group</th><th>Progress</th><th class="n">Time</th><th>Last active</th><th>Status</th></tr>
-      ${d.students.map(s => `<tr class="click" data-u="${s.id}"><td>${esc(s.name || '—')}<div class="small muted">${esc(s.email)}</div></td>
+      ${d.students.map(s => `<tr class="click" data-u="${s.id}"><td>${esc(s.name || '—')}<div class="small muted">${s.email ? esc(s.email) : '<span class="apill warn" title="This student signs in with the name and password of the old site. Emails from the platform do not reach them.">no email</span>'}</div></td>
         <td>${w ? `<select class="f" data-grp="${s.id}" onclick="event.stopPropagation()">${groupOpts(s.group_id)}</select>` : esc(s.group_label || '—')}</td>
         <td>${s.pct == null ? '<span class="muted small">no counted modules</span>' : `<div class="bar" title="${s.pct}%"><i style="width:${s.pct}%"></i></div><span class="small muted">${s.pct}%</span>`}</td>
         <td class="n">${hrs(s.secs)}</td><td class="small">${fWhen(s.last_activity || s.last_seen)}</td>
@@ -779,7 +779,9 @@ async function drawer(uid) {
     const secs = {}; s.stats.forEach(x => secs[x.module_id] = x);
     const att = { present: 0, late: 0, absent: 0, excused: 0, none: 0 }; s.attendance.forEach(a => att[a.status || 'none']++);
     dr.innerHTML = `<div class="row" style="justify-content:space-between;margin:0"><h2>${esc(s.user.name || s.user.email)}</h2><button class="ab icon ghost" id="dC">${ic('x')}</button></div>
-      <p class="small muted">${esc(s.user.email)} · ${esc(s.user.status)}</p>
+      <p class="small muted">${s.user.email ? esc(s.user.email) : 'No email: signs in with the name and password of the old site, and receives no emails from the platform'} · ${esc(s.user.status)}</p>
+      ${!s.user.email && st.ed.can.teacher ? `<div class="asec">Password</div><p class="small">If the student has forgotten their password, type a new one here and give it to them. Nobody can send them a reset link, because the account has no email.</p>
+        <div class="row"><input class="f" id="dPw" type="text" autocomplete="off" placeholder="New password" style="max-width:220px"><button class="ab sm" id="dPwB">Set the password</button></div><div class="msg" id="dPwX"></div>` : ''}
       <div class="asec">Modules</div><table class="t"><tr><th>Module</th><th class="n">Done</th><th class="n">Time</th><th class="n">Score</th></tr>
       ${st.ed.modules.map(m => `<tr><td>${esc(m.title || m.module_id)}</td><td class="n">${(per[m.module_id] || []).length}${m.total ? ' / ' + m.total : ''}</td>
         <td class="n">${hrs(secs[m.module_id] && secs[m.module_id].secs)}</td><td class="n">${secs[m.module_id] && secs[m.module_id].score != null ? Number(secs[m.module_id].score) + ' / ' + Number(secs[m.module_id].score_max) : '—'}</td></tr>`).join('')}</table>
@@ -790,6 +792,7 @@ async function drawer(uid) {
       ${st.ed.can.staff ? `<div class="row"><button class="ab sm" id="dW">${s.user.status === 'active' ? 'Mark as withdrawn' : 'Re-activate'}</button></div>` : ''}`;
     AdminUI.icons(dr);
     $('dC').onclick = () => dr.classList.remove('on');
+    if ($('dPwB')) $('dPwB').onclick = () => act($('dPwX'), () => { if (!$('dPw').value.trim()) throw new Error('Type the new password first.'); return call('POST', `/editions/${st.ed.id}/students/${uid}/password`, { pass: $('dPw').value }); }, null, () => 'Done. Give the student this password; it works on the course pages at once.');
     if ($('dW')) $('dW').onclick = () => act(null, () => call('PATCH', `/editions/${st.ed.id}/students/${uid}`, { status: s.user.status === 'active' ? 'withdrawn' : 'active' }), () => { drawer(uid); tStudents(); });
   } catch (e) { dr.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
@@ -1041,10 +1044,14 @@ async function tSettings() {
     <div class="acard tw"><h2>Modules</h2><p class="small muted">From courses.json; each page reports its own number of steps.</p>
       <table class="t"><tr><th>Id</th><th>Title</th><th class="n">Steps</th></tr>${ed.modules.map(m => `<tr><td><span class="ahd-code">${esc(m.module_id)}</span></td><td>${m.href ? `<a href="/${esc(ed.dir)}/${esc(m.href)}" target="_blank" rel="noopener">${esc(m.title || m.module_id)}</a>` : esc(m.title || m.module_id)}</td><td class="n">${m.total || '—'}</td></tr>`).join('')}</table></div>
     ${ed.legacy ? `<div class="acard tw"><h2>From the old sign-in</h2>
-      <p><b>${ed.legacy.linked}</b> of <b>${ed.legacy.total}</b> students of the old site have linked an email to their history${ed.legacy.total ? ` (${Math.round(ed.legacy.linked / ed.legacy.total * 100)} %)` : ''}.</p>
+      <p>The old site has <b>${ed.legacy.total}</b> students in this course. <b>${ed.legacy.accounts}</b> of them have an account on the platform, and <b>${ed.legacy.linked}</b> of those accounts have an email address.</p>
+      <p class="small muted">A student without an email signs in on the course pages with the name and password they chose on the old site. The page asks them to add an email, and they can close the box.</p>
+      ${a ? `<div class="row"><button class="ab" id="lgA">${ic('users')}Give every student of the old site an account</button></div><div class="msg" id="lgAX"></div>
+      <p class="small muted">The button makes an account, with no email, for each student of the old site who has none, enrols it in this edition and copies their work across. A student who is in another course of the same school with the same name and the same password gets the same account. Safe to press more than once.</p>` : ''}
       <p class="small muted">Students are asked to link on the course's pages while it still runs on the old site (the course must be in LMS_LINK in /shared/config.js). On the day the course switches, press the button: every linked student's latest work on the old site is read again and merged here, so nothing done between linking and switching is lost. Safe to press more than once.</p>
       ${a ? `<div class="row"><button class="ab" id="lgB">${ic('refresh')}Re-read the old site for linked students</button></div><div class="msg" id="lgX"></div>` : ''}</div>` : ''}</div>`;
   AdminUI.icons(pane());
+  if (a && $('lgA')) $('lgA').onclick = () => act($('lgAX'), () => call('POST', `/editions/${ed.id}/legacy-accounts`), () => loadDept(st.dept.id, ed.id), r => `${r.created} accounts made, ${r.joined} joined to the account the student already has in another course, ${r.enrolled} students enrolled.`);
   if (a && $('lgB')) $('lgB').onclick = () => act($('lgX'), () => call('POST', `/editions/${ed.id}/legacy-refresh`), null, r => `${r.students} linked students re-read (${r.live} reached on the old site).`);
   if (a) $('eB').onclick = () => act($('eX'), () => call('PATCH', `/editions/${ed.id}`, { label: $('eL').value.trim(), starts_on: $('eS').value || null, ends_on: $('eE').value || null, join_code: $('eJ').value.trim().toUpperCase() || null, status: $('eT').value }), () => loadDept(st.dept.id, ed.id));
 }

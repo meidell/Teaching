@@ -48,7 +48,13 @@
       joinL: 'Course code', join: 'Join the course',
       out: 'Sign out', signedAs: 'Signed in as {e}', home: 'My courses: progress, sessions, grades',
       net: 'The server could not be reached. Your work is kept on this device; try again in a moment.',
-      expired: 'Your session has ended. Sign in again — nothing on this device is lost.'
+      expired: 'Your session has ended. Sign in again — nothing on this device is lost.',
+      pwLink: 'I already have a password for this course', pwH: 'Sign in with your password',
+      pwP: 'Type the name and the password you chose when you first signed in on this course site.',
+      pwL: 'Password', pwGo: 'Sign in', mailLink: 'sign in with my email instead',
+      addH: 'Add your email address', addP: 'You sign in with a name and a password. Add your email address so that you can sign in on any device with a code, recover your account if you forget the password, and receive your grades by email.',
+      addGo: 'Email me a code', addDone: 'Done. From now on you sign in with {e}.', later2: 'Later', addBtn: 'Add my email address',
+      noMail: 'Signed in as {e} · no email address yet'
     },
     fr: {
       pill: 'Connectez-vous pour enregistrer votre progression', synced: ' · synchronisé', offline: ' · enregistré sur cet appareil',
@@ -60,7 +66,13 @@
       joinL: 'Code du cours', join: 'Rejoindre le cours',
       out: 'Se déconnecter', signedAs: 'Connecté en tant que {e}', home: 'Mes cours : progression, séances, notes',
       net: 'Le serveur est injoignable. Votre travail reste sur cet appareil ; réessayez dans un instant.',
-      expired: 'Votre session a expiré. Reconnectez-vous — rien n’est perdu sur cet appareil.'
+      expired: 'Votre session a expiré. Reconnectez-vous — rien n’est perdu sur cet appareil.',
+      pwLink: 'J’ai déjà un mot de passe pour ce cours', pwH: 'Se connecter avec son mot de passe',
+      pwP: 'Tapez le nom et le mot de passe que vous avez choisis la première fois que vous vous êtes connecté·e sur ce site de cours.',
+      pwL: 'Mot de passe', pwGo: 'Se connecter', mailLink: 'me connecter plutôt avec mon e-mail',
+      addH: 'Ajoutez votre adresse e-mail', addP: 'Vous vous connectez avec un nom et un mot de passe. Ajoutez votre adresse e-mail : vous pourrez alors vous connecter sur n’importe quel appareil avec un code, retrouver votre compte si vous oubliez le mot de passe, et recevoir vos notes par e-mail.',
+      addGo: 'Recevoir un code par e-mail', addDone: 'C’est fait. Désormais, vous vous connectez avec {e}.', later2: 'Plus tard', addBtn: 'Ajouter mon adresse e-mail',
+      noMail: 'Connecté·e en tant que {e} · pas encore d’adresse e-mail'
     }
   };
   function L() { var l = document.documentElement.getAttribute('data-lang'); return STR[l === 'fr' || l === 'en' ? l : (FR ? 'fr' : 'en')]; }
@@ -99,7 +111,7 @@
     var old = jget(K + '_auth', null);
     /* 8 Dec 2026: the platform gives each enrolment its id (unique in the
        edition, the old Firebase id for a student who linked their history) */
-    var sid = (S.ed && S.ed.sid) || (old && old.sid) || san(user.name || user.email.split('@')[0]);
+    var sid = (S.ed && S.ed.sid) || (old && old.sid) || san(user.name || String(user.email || '').split('@')[0]);
     lsSet(K + '_auth', JSON.stringify({ sid: sid, name: user.name || (old && old.name) || '', lms: 1, grp: S.grp || undefined, ts: Date.now() }));
   }
   function auth() { var a = jget(K + '_auth', null); return a && a.lms && sess() ? a : null; }
@@ -264,7 +276,7 @@
     if (w) { if (a) { w.textContent = '👤 ' + a.name; w.classList.add('on'); } return; }
     var p = document.getElementById('lms-pill');
     if (!p) { p = document.createElement('div'); p.id = 'lms-pill'; document.body.appendChild(p); p.addEventListener('click', function () { openModal(auth() ? 'me' : 'email'); }); }
-    if (a) { p.className = ''; p.textContent = '👤 ' + (a.name || sess().user.email) + (state === 'off' ? t.offline : t.synced); }
+    if (a) { p.className = ''; p.textContent = '👤 ' + (a.name || sess().user.email || '') + (state === 'off' ? t.offline : t.synced); }
     else if (sess() && !S.ok) { p.className = 'unset'; p.textContent = t.joinH; }
     else if (isInstructor()) { p.className = 'inst'; p.textContent = 'Jan Erik Meidell'; }
     else { p.className = 'unset'; p.textContent = t.pill; }
@@ -289,7 +301,9 @@
       b.innerHTML = '<h3>' + esc(t.h) + '</h3><p>' + esc(t.lead) + '</p>' + noteH +
         '<label>' + esc(t.emailL) + '</label><input id="lms-e" type="email" autocomplete="email" placeholder="' + esc(t.emailP) + '" value="' + esc(M.email) + '">' +
         '<label>' + esc(t.nameL) + '</label><input id="lms-n" autocomplete="name" placeholder="' + esc(t.nameP) + '" value="' + esc(M.name || ((jget(K + '_auth', null) || {}).name) || '') + '">' +
-        '<div class="err" id="lms-x"></div><button class="go" id="lms-b">' + esc(t.send) + '</button><button class="ln" id="lms-l">' + esc(t.later) + '</button>';
+        '<div class="err" id="lms-x"></div><button class="go" id="lms-b">' + esc(t.send) + '</button>' +
+        (C.ns ? '<button class="ln" id="lms-p">' + esc(t.pwLink) + '</button>' : '') + '<button class="ln" id="lms-l">' + esc(t.later) + '</button>';
+      if (document.getElementById('lms-p')) document.getElementById('lms-p').onclick = function () { openModal('pass'); };
       on('lms-b', function () {
         var e = val('lms-e'); M.email = e; M.name = val('lms-n');
         busy(true); call('POST', '/auth/start', { email: e }).then(function () { lsSet(PKEY, JSON.stringify({ email: e, name: M.name, ts: Date.now() })); openModal('code'); }, err).then(function () { busy(false); });
@@ -306,6 +320,48 @@
         }).catch(err).then(function () { busy(false); });
       });
       document.getElementById('lms-l').onclick = function () { lsDel(PKEY); openModal('email'); };
+    } else if (step === 'pass') {
+      var oa = jget(K + '_auth', null) || {};
+      b.innerHTML = '<h3>' + esc(t.pwH) + '</h3><p>' + esc(t.pwP) + '</p>' + noteH +
+        '<label>' + esc(t.nameL) + '</label><input id="lms-n" autocomplete="username" value="' + esc(oa.name || M.name || '') + '">' +
+        '<label>' + esc(t.pwL) + '</label><input id="lms-w" type="password" autocomplete="current-password">' +
+        '<div class="err" id="lms-x"></div><button class="go" id="lms-b">' + esc(t.pwGo) + '</button><button class="ln" id="lms-m">' + esc(t.mailLink) + '</button>';
+      document.getElementById('lms-m').onclick = function () { openModal('email'); };
+      on('lms-b', function () {
+        var nm = val('lms-n'), pw = document.getElementById('lms-w').value;
+        /* the old id of this device when the name is the same one, else the slug of the name */
+        var body = { course: C.id, pass: pw };
+        if (oa.sid && !oa.lms && oa.name && san(oa.name) === san(nm)) body.sid = oa.sid; else body.name = nm;
+        busy(true); passIn(body).then(function (ok) { if (ok) close(); }).catch(err).then(function () { busy(false); });
+      });
+    } else if (step === 'addmail' || step === 'addcode') {
+      if (step === 'addmail') {
+        b.innerHTML = '<h3>' + esc(t.addH) + '</h3><p>' + esc(t.addP) + '</p>' + noteH +
+          '<label>' + esc(t.emailL) + '</label><input id="lms-e" type="email" autocomplete="email" placeholder="' + esc(t.emailP) + '" value="' + esc(M.email) + '">' +
+          '<div class="err" id="lms-x"></div><button class="go" id="lms-b">' + esc(t.addGo) + '</button><button class="ln" id="lms-l">' + esc(t.later2) + '</button>';
+        on('lms-b', function () {
+          var e = val('lms-e'); M.email = e;
+          busy(true); call('POST', '/auth/start', { email: e }).then(function () { openModal('addcode'); }, err).then(function () { busy(false); });
+        });
+      } else {
+        b.innerHTML = '<h3>' + esc(t.addH) + '</h3><p>' + esc(t.sent.replace('{e}', M.email)) + '</p>' +
+          '<label>' + esc(t.codeL) + '</label><input id="lms-c" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">' +
+          '<div class="err" id="lms-x"></div><button class="go" id="lms-b">' + esc(t.go) + '</button><button class="ln" id="lms-k">' + esc(t.other) + '</button><button class="ln" id="lms-l">' + esc(t.later2) + '</button>';
+        document.getElementById('lms-k').onclick = function () { openModal('addmail'); };
+        on('lms-b', function () {
+          busy(true);
+          call('POST', '/me/email', { email: M.email, code: val('lms-c') }).then(function (r) {
+            /* the address had an account already: the two are one now, under a new session */
+            var s2 = sess();
+            if (r.token) lsSet(SKEY, JSON.stringify({ t: r.token, user: r.user }));
+            else if (s2) { s2.user = r.user; lsSet(SKEY, JSON.stringify(s2)); }
+            var box = document.getElementById('lms-box');
+            box.innerHTML = '<h3>' + esc(t.addH) + '</h3><p>' + esc(t.addDone.replace('{e}', r.user.email)) + '</p><button class="go" id="lms-l">OK</button>';
+            document.getElementById('lms-l').onclick = close;
+            return r.token ? enter() : null;
+          }).catch(err).then(function () { busy(false); });
+        });
+      }
     } else if (step === 'join') {
       b.innerHTML = '<h3>' + esc(t.joinH) + '</h3><p>' + esc(t.joinP) + '</p>' + noteH +
         '<label>' + esc(t.joinL) + '</label><input id="lms-j" class="code" maxlength="12" autocapitalize="characters">' +
@@ -315,10 +371,13 @@
       });
       document.getElementById('lms-o').onclick = logout;
     } else {
-      b.innerHTML = '<h3>' + esc(t.h) + '</h3><p>' + esc(t.signedAs.replace('{e}', s.user.email)) + (S.ed ? ' · ' + esc(S.ed.label) : '') + '</p>' +
+      var noMail = !s.user.email;
+      b.innerHTML = '<h3>' + esc(t.h) + '</h3><p>' + esc((noMail ? t.noMail : t.signedAs).replace('{e}', s.user.email || s.user.name || '')) + (S.ed ? ' · ' + esc(S.ed.label) : '') + '</p>' +
+        (noMail ? '<button class="go" id="lms-a" style="margin-bottom:10px">' + esc(t.addBtn) + '</button>' : '') +
         '<a class="go" href="/lms/me.html?lang=' + (FR ? 'fr' : 'en') + '" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-bottom:10px;">' + esc(t.home) + '</a>' +
         '<button class="ln" id="lms-o">' + esc(t.out) + '</button><button class="ln" id="lms-l">OK</button>';
       document.getElementById('lms-o').onclick = logout;
+      if (document.getElementById('lms-a')) document.getElementById('lms-a').onclick = function () { openModal('addmail'); };
     }
     var l = document.getElementById('lms-l'); if (l && !l.onclick) l.onclick = close;
     m.classList.add('on');
@@ -332,6 +391,21 @@
   function busy(b) { var e = document.getElementById('lms-b'); if (e) e.disabled = b; }
   function err(e) { var x = document.getElementById('lms-x'); if (x) x.textContent = (e && e.status) ? e.message : L().net; }
   function close() { var m = document.getElementById('lms-modal'); if (m) m.classList.remove('on'); }
+  /* SPEC §3b · the old site's name and password (accounts with no email) */
+  function passIn(body) {
+    return call('POST', '/auth/password', body).then(function (r) {
+      lsSet(SKEY, JSON.stringify({ t: r.token, user: r.user })); lsDel(PKEY);
+      return enter().then(function (ok) { if (ok) askMail(); return ok; });
+    });
+  }
+  /* an account with no email is asked to add one: at most once a week on this device, always closable */
+  function askMail() {
+    var s = sess(); if (!s || !s.user || s.user.email || isInstructor()) return;
+    var k = 'jem_lms_askmail', last = Number(lsGet(k) || 0);
+    if (Date.now() - last < 7 * 864e5) return;
+    lsSet(k, String(Date.now()));
+    setTimeout(function () { var m = document.getElementById('lms-modal'); if (!(m && m.classList.contains('on'))) openModal('addmail'); }, 2500);
+  }
   function logout() {
     var s = sess(); if (s) call('POST', '/auth/logout').catch(function () {});
     signedOut(false); close();
@@ -427,8 +501,16 @@
     var e = edition();
     if (e) { S.ed = e; S.role = 'student'; S.ok = true; }
     setPill();
+    var old = jget(K + '_auth', null);
     if (sess()) {
-      enter().then(function (ok) { if (!ok) setPill(); }, function () { setPill('off'); if (S.ed) { backfill(); } });
+      enter().then(function (ok) { if (!ok) setPill(); else askMail(); }, function () { setPill('off'); if (S.ed) { backfill(); } });
+    } else if (!isInstructor() && C.ns && old && old.sid && old.pass != null && !old.lms && old.sid.charAt(0) !== '_') {
+      /* 13 Dec 2026 · this device still holds the old site's sign-in: it opens the
+         platform account made from it, with no question. A refusal falls back to the box. */
+      passIn({ course: C.id, sid: old.sid, pass: old.pass }).then(function (ok) { if (!ok) setPill(); }, function (e) {
+        setPill();
+        if (e && (e.status === 409 || e.status === 404)) openModal('email', e.status === 409 ? e.message : ''); else if (e && e.status) openModal('pass', e.message); else setPill('off');
+      });
     } else if (!isInstructor()) {
       var pd = pending();
       if (pd) { M.email = pd.email; M.name = pd.name || ''; }

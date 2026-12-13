@@ -20,8 +20,12 @@
    one lms.js uses), so the day the course switches nothing is asked again
    — on this device or any other, since the email is now enrolled.
 
-   "Later" is allowed SKIPS times, each hiding the box for HIDE_H hours;
-   then the box cannot be closed. It never blocks for a fault that is not
+   13 Dec 2026 (Jan Erik: "allow for the email field not to have a value -
+   but demand that for new inscriptions"): every old student now has a
+   platform account without an email (API SPEC §3b), so for them "Later" is
+   always there and hides the box for HIDE_H hours. A student who registered
+   on the old site AFTER the cut-off (their _roster/<sid>.ts, read once) is a
+   new inscription: for them the box cannot be closed. It never blocks for a fault that is not
    the student's: server unreachable, the old password not verifiable,
    or a course with nothing on the platform — those let the page be used.
    A course the student already linked through another course's page is
@@ -35,7 +39,8 @@
   var CFG = window.CourseConfig, C = CFG && CFG.current();
   if (!C || C.lms || !C.ns) return;
   var API = CFG.lmsApi(), K = C.key, SKEY = 'jem_lms', LKEY = K + '_lmslink';
-  var SKIPS = 3, HIDE_H = 12;
+  var HIDE_H = 72, CUTOFF = Date.UTC(2026, 11, 13, 13, 0);   /* 13 Dec 2026, 14:00 Geneva */
+  var NEW = false;   /* this student registered after the cut-off: the email is required */
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -54,28 +59,28 @@
 
   var FR = C.lang === 'fr';
   var T = FR ? {
-    k: 'Important · une minute, une seule fois',
-    h: 'Votre compte change : ajoutez votre e-mail',
-    p: 'Le site passe bientôt à une connexion par <b>e-mail</b>, sans mot de passe. Pour garder tout ce que vous avez déjà fait — progression, réponses, quiz — reliez-le maintenant à votre e-mail. Cela vaut pour tous vos cours, sur tous vos appareils.',
+    k: 'Une minute, une seule fois',
+    h: 'Ajoutez votre adresse e-mail à votre compte',
+    p: 'Avec votre e-mail, vous vous connectez sur n’importe quel appareil avec un code envoyé par e-mail, vous retrouvez votre compte si vous oubliez votre mot de passe, et vous recevez vos notes par e-mail. Tout ce que vous avez déjà fait (progression, réponses, quiz) reste avec vous, dans tous vos cours.',
     who: 'Connecté·e en ce moment :', notme: 'ce n’est pas moi',
     emailL: 'Votre e-mail', emailP: 'vous@exemple.com', send: 'Recevoir le code par e-mail',
     sent: 'Un code à 6 chiffres a été envoyé à <b>{e}</b> (regardez aussi dans les indésirables). Il est valable 10 minutes.',
     codeL: 'Le code reçu', go: 'Relier mon compte', other: 'changer d’e-mail', resend: 'renvoyer le code',
-    later: 'Plus tard ({n} fois encore)', later1: 'Plus tard (une dernière fois)', must: 'Pour continuer, reliez votre compte à votre e-mail. Un problème ? Dites-le à votre enseignant.',
+    later: 'Plus tard', must: 'Vous vous êtes inscrit·e récemment : pour continuer, ajoutez votre adresse e-mail. Un problème ? Dites-le à votre enseignant.',
     okH: 'C’est fait ✓', okP: 'Votre progression dans ce cours est reliée à <b>{e}</b>. Quand le site passera au nouveau système, vous vous connecterez avec cet e-mail — et vous retrouverez tout.', cont: 'Continuer',
     taken: 'Cette progression est déjà reliée à une autre adresse e-mail. Utilisez celle-là.',
     bad: 'Votre ancien code n’a pas pu être vérifié. Vous pouvez continuer ; dites-le à votre enseignant.',
     net: 'Le serveur ne répond pas. Réessayez dans un instant — vous pouvez continuer en attendant.',
     wake: 'Le serveur démarre, un instant…', toast: '✓ Compte relié à {e}'
   } : {
-    k: 'Important · one minute, once',
-    h: 'Your account is changing: add your email',
-    p: 'The site is moving to signing in with your <b>email</b>, no password. To keep everything you have already done — progress, answers, quizzes — link it to your email now. It covers all your courses, on all your devices.',
+    k: 'One minute, once',
+    h: 'Add your email address to your account',
+    p: 'With your email, you sign in on any device with a code sent by email, you recover your account if you forget your password, and you receive your grades by email. Everything you have already done (progress, answers, quizzes) stays with you, in all your courses.',
     who: 'Signed in right now as:', notme: 'this is not me',
     emailL: 'Your email', emailP: 'you@example.com', send: 'Email me the code',
     sent: 'A 6-digit code was sent to <b>{e}</b> (check your spam folder too). It is valid for 10 minutes.',
     codeL: 'The code you received', go: 'Link my account', other: 'use another email', resend: 'send the code again',
-    later: 'Later ({n} more times)', later1: 'Later (one last time)', must: 'To continue, link your account to your email. A problem? Tell your teacher.',
+    later: 'Later', must: 'You registered recently: to continue, add your email address. A problem? Tell your teacher.',
     okH: 'Done ✓', okP: 'Your progress in this course is linked to <b>{e}</b>. When the site moves to the new system, you sign in with this email — and find everything.', cont: 'Continue',
     taken: 'This progress is already linked to another email address. Use that one.',
     bad: 'Your old code could not be verified. You can continue; tell your teacher.',
@@ -131,17 +136,16 @@
   function toast(msg) { css(); var t = document.createElement('div'); t.id = 'll-toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 4500); }
 
   var M = { email: '' }, A = null;
-  function skipsLeft() { var s = state(); return Math.max(0, SKIPS - (s.skips || 0)); }
   function close() { var o = document.getElementById('ll-ov'); if (o) o.remove(); document.documentElement.style.overflow = ''; }
   function open(step, msg) {
     css();
     var o = document.getElementById('ll-ov');
     if (!o) { o = document.createElement('div'); o.id = 'll-ov'; o.innerHTML = '<div id="ll-box" role="dialog" aria-modal="true"></div>'; document.body.appendChild(o); }
     document.documentElement.style.overflow = 'hidden';
-    var b = document.getElementById('ll-box'), left = skipsLeft(), soft = msg === T.net || msg === T.bad;
+    var b = document.getElementById('ll-box'), soft = msg === T.net || msg === T.bad;
     var foot = '';
     if (step !== 'done') {
-      foot = (left > 0 || soft) ? '<button class="ln" id="ll-later">' + esc(soft ? T.cont : (left === 1 ? T.later1 : T.later.replace('{n}', left))) + '</button>' : '<div class="must">' + esc(T.must) + '</div>';
+      foot = (!NEW || soft) ? '<button class="ln" id="ll-later">' + esc(soft ? T.cont : T.later) + '</button>' : '<div class="must">' + esc(T.must) + '</div>';
     }
     var err = '<div class="err" id="ll-x">' + (msg ? esc(msg) : '') + '</div>';
     if (step === 'email') {
@@ -212,7 +216,20 @@
     if (s.ok || s.bad || s.na) return;
     if (s.until && Date.now() < s.until) return;
     A = a; shown = true;
-    if (sess()) {
+    isNew(a).then(function (n) { NEW = n; go(a); });
+  }
+  /* registered on the old site after the cut-off? (the roster entry carries ts; a fault = no) */
+  function isNew(a) {
+    var k = 'jem_lmslink_new_' + C.ns + '_' + a.sid, v = null;
+    try { v = sessionStorage.getItem(k); } catch (e) {}
+    if (v) return Promise.resolve(v === '1');
+    return fetch(CFG.DB + '/' + encodeURIComponent(C.ns) + '/_roster/' + encodeURIComponent(a.sid) + '.json')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { var n = !!(j && Number(j.ts) > CUTOFF); try { sessionStorage.setItem(k, n ? '1' : '0'); } catch (e) {} return n; }, function () { return false; });
+  }
+  function go(a) {
+    var cur = sess();
+    if (cur && cur.user && cur.user.email) {
       /* already signed in on the platform (another course's page): link silently */
       claim(a).then(function (res) {
         if (res === 'ok') toast(T.toast.replace('{e}', state().email));
