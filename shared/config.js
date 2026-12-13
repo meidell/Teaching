@@ -38,7 +38,15 @@ window.CourseConfig = (function () {
      history to it (3 Nov 2026). A course id listed here turns it on; a
      course that is already lms:true never needs it. On localhost,
      localStorage.jem_lmslink_test = "<course id>" turns it on for one. */
-  var LMS_LINK = {};
+  /* 13 Dec 2026 · Jan Erik: close the gaps first, then move every course.
+     On for every RUNNING course with student records. Not for the courses
+     that have ended (mfb545, green-ai, e1410, umef407), wind (passive),
+     trading (no students yet) or demo. A course whose students have no
+     edition on the platform to link to shows nothing (lmslink.js asks
+     GET /link/<ns> first). ⚠ The codes go out through one Gmail account,
+     about 500 emails a day at most. */
+  var LMS_LINK = { omba401: 1, ombafr455: 1, statistics: 1, mba401: 1, mba406: 1, gen110: 1, qm1: 1, mia506: 1, mpm503: 1,
+                   flc: 1, fl3: 1, creator: 1, bi: 1, finmod: 1, escwa: 1, omba500: 1, "capstone-ba": 1 };
   function lmsLinkOn(id) {
     var c = COURSES[id]; if (!c || !c.ns || lmsOn(id, c)) return false;
     if (local()) { try { if (localStorage.getItem("jem_lmslink_test") === id) return true; } catch (e) {} }
@@ -288,6 +296,7 @@ window.CourseConfig = (function () {
   function lmsMerge(id, root) {
     var c = COURSES[id];
     if (!c || !lmsOn(id, c)) return Promise.resolve(root);
+    if (root && root._lmsMerged) return Promise.resolve(root);     /* the read went through lmsShim, already merged */
     var s = null; try { s = JSON.parse(localStorage.getItem("jem_lms") || "null"); } catch (e) {}
     var label = c.label || id;
     if (!s || !s.t) {
@@ -317,6 +326,74 @@ window.CourseConfig = (function () {
         return root;
       });
   }
+
+  /* 13 Dec 2026 · EVERY Firebase path of a student, for a course on the platform.
+     About forty pages write straight to Firebase under the student: the steps
+     done on a page (mod/<m>/steps), scoring grids, revision-game answers
+     (kahoot), a team, exam runs, the day-by-day trace, the label the
+     instructor shows (ws) and the student's answer (wsr), exam results (res),
+     and some answers (work/…). Rather than edit each page, a request to
+     DB/<ns>/<sid>/<path>.json, when <ns> belongs to a course with lms:true,
+     goes to the platform's GET/PUT/PATCH/POST/DELETE
+     /courses/<id>/node/<sid>/<path> (API SPEC §12), which answers as Firebase
+     does. Left on Firebase: every "_" node (_roster, _chat, _presence,
+     _release, _wall, the hidden student _jem …) and, under a student,
+     chats, push, webpush and tutor. A read of the whole namespace is
+     answered by Firebase and the platform together (lmsMerge, marked
+     _lmsMerged so a page that merges again does nothing twice); a shallow
+     read lists the students of both. The caller is the platform session on
+     this device (jem_lms): the student's own node, or the instructor's. */
+  var LMS_KEEP = { chats: 1, push: 1, webpush: 1, tutor: 1 };
+  function lmsByNs(ns) {
+    for (var id in COURSES) { var c = COURSES[id]; if (c.ns === ns && lmsOn(id, c)) return id; }
+    return null;
+  }
+  function lmsToken() { try { var s = JSON.parse(localStorage.getItem("jem_lms") || "null"); return s && s.t ? s.t : null; } catch (e) { return null; } }
+  function jsonResponse(v, status) { return new Response(JSON.stringify(v === undefined ? null : v), { status: status || 200, headers: { "content-type": "application/json" } }); }
+  function lmsShim() {
+    if (window.__lmsShim || !window.fetch) return;
+    var any = false; for (var id in COURSES) if (COURSES[id].ns && lmsOn(id, COURSES[id])) any = true;
+    if (!any) return;
+    window.__lmsShim = true;
+    var raw = window.fetch.bind(window);
+    window.__fbFetch = raw;
+    window.fetch = function (input, init) {
+      var url = typeof input === "string" ? input : (input && input.url) || "";
+      if (url.indexOf(DB + "/") !== 0) return raw(input, init);
+      var rest = url.slice(DB.length + 1), qi = rest.indexOf("?"), query = qi >= 0 ? rest.slice(qi + 1) : "";
+      var path = (qi >= 0 ? rest.slice(0, qi) : rest).replace(/\.json$/, "");
+      var segs = path.split("/").filter(Boolean).map(function (s) { try { return decodeURIComponent(s); } catch (e) { return s; } });
+      var id = segs.length ? lmsByNs(segs[0]) : null;
+      if (!id) return raw(input, init);
+      var method = ((init && init.method) || (typeof input !== "string" && input.method) || "GET").toUpperCase();
+      var shallow = /(^|&)shallow=true(&|$)/.test(query);
+      var t = lmsToken();
+      /* the whole namespace */
+      if (segs.length === 1) {
+        if (method !== "GET") return raw(input, init);
+        if (shallow) {
+          return raw(input, init).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (fb) {
+            if (!t) return jsonResponse(fb);
+            return raw(lmsApi() + "/courses/" + encodeURIComponent(id) + "/node?shallow=true", { headers: { authorization: "Bearer " + t } })
+              .then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+              .then(function (api) { return jsonResponse(Object.assign({}, fb || {}, api || {})); });
+          });
+        }
+        return raw(input, init).then(function (r) {
+          if (!r.ok) return r;
+          return r.json().then(function (root) { return lmsMerge(id, root); }).then(function (m) { m = m || {}; m._lmsMerged = true; return jsonResponse(m); });
+        });
+      }
+      var sid = segs[1];
+      if (sid.charAt(0) === "_" || (segs.length > 2 && LMS_KEEP[segs[2]])) return raw(input, init);
+      if (!t) return Promise.resolve(jsonResponse({ error: "Sign in to the platform first." }, 401));
+      var api = lmsApi() + "/courses/" + encodeURIComponent(id) + "/node/" + segs.slice(1).map(encodeURIComponent).join("/") + (shallow ? "?shallow=true" : "");
+      var body = init && init.body;
+      return raw(api, { method: method, headers: { authorization: "Bearer " + t, "content-type": "application/json" },
+        body: method === "GET" || method === "DELETE" ? undefined : (body == null ? "null" : body), keepalive: !!(init && init.keepalive) });
+    };
+  }
+  lmsShim();
 
   return {
     DB: DB,

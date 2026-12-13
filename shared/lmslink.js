@@ -222,7 +222,20 @@
     }
     open('email');
   }
+  /* ask first whether this course has an edition on the platform to link to
+     (13 Dec 2026): without one, the box would take an email and a code and
+     then fail. The answer is kept for the tab. A fault answers "no". */
+  function linkable() {
+    var k = 'jem_lmslink_ok_' + C.ns, v = null;
+    try { v = sessionStorage.getItem(k); } catch (e) {}
+    if (v) return Promise.resolve(v === '1');
+    return fetch(API + '/link/' + encodeURIComponent(C.ns)).then(function (r) { return r.ok ? r.json() : { ok: false }; })
+      .then(function (j) { try { sessionStorage.setItem(k, j && j.ok ? '1' : '0'); } catch (e) {} return !!(j && j.ok); }, function () { return false; });
+  }
   function start() {
+    linkable().then(function (ok) { if (ok) watch(); });
+  }
+  function watch() {
     check();
     /* the old identity may arrive after load (the student signs in with login.js) */
     var n = 0, iv = setInterval(function () { if (shown || ++n > 300) { clearInterval(iv); return; } check(); }, 2000);

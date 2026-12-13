@@ -17,12 +17,12 @@
    on this device or any other. If the student is not signed in when the
    page opens, it looks again every 5 s for ten minutes (they may sign in
    on the page). Silent for the hidden instructor student `_jem`, for an
-   instructor device in instructor view, and on a course on the platform.
+   instructor device in instructor view. A course on the platform works the same: config.js sends the read and the "seen" mark there.
    ===================================================================== */
 (function () {
   "use strict";
   var CFG = window.CourseConfig; if (!CFG || !CFG.current) return;
-  var C = CFG.current(); if (!C || !C.ns || C.lms) return;
+  var C = CFG.current(); if (!C || !C.ns) return;   /* a course on the platform too: config.js sends the reads to it (13 Dec 2026) */
   var FR = C.lang === "fr", DB = CFG.DB, T = C.theme || {};
   function instructorView() {
     try { return !!localStorage.getItem("jem_fb_session") && localStorage.getItem("jem_view") !== "student"; } catch (e) { return false; }
@@ -35,7 +35,7 @@
   function tick() {
     if (started) return;
     var a = auth();
-    if (a && a.sid && String(a.sid).charAt(0) !== "_" && !a.lms && !instructorView()) { started = true; fetchRes(a.sid); return; }
+    if (a && a.sid && String(a.sid).charAt(0) !== "_" && !instructorView()) { started = true; fetchRes(a.sid); return; }
     if (++tries < 120) setTimeout(tick, 5000);
   }
 

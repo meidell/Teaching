@@ -116,7 +116,7 @@
   function send(keep) {
     if (!canSend()) return;
     var id = S.ed.id;
-    Object.keys(dirty).forEach(function (mod) { delete dirty[mod]; call('PUT', '/editions/' + id + '/progress', modBody(mod), keep).then(synced, failed); });
+    Object.keys(dirty).forEach(function (mod) { delete dirty[mod]; call('PUT', '/editions/' + id + '/progress', modBody(mod), keep).then(synced, failed); logDay(mod, keep); });
     var wk = Object.keys(workQ);
     while (wk.length) {
       var chunk = {}, part = wk.splice(0, 100);
@@ -124,6 +124,23 @@
       call('PUT', '/editions/' + id + '/work', { fields: chunk }, keep).then(synced, failed);
     }
     Object.keys(quizQ).forEach(function (mod) { var a = quizQ[mod]; delete quizQ[mod]; pushQuizMeta(); call('PUT', '/editions/' + id + '/quiz', { module: mod, answers: a }, keep).then(synced, failed); });
+  }
+  /* a record per day, as progress.js writes it on Firebase (11 Dec 2026):
+     days/<YYYY-MM-DD, Geneva>/<module> = {s: active seconds on the module that
+     day on this device, d: sections done, t}. Read by admin2's "Over time".
+     Goes to the platform's record of the student (API SPEC §12). */
+  var DAYW = {};
+  function gday() { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Zurich', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } }
+  function logDay(mod, keep) {
+    var sid = S.ed && S.ed.sid; if (!sid || !mod) return;
+    var day = gday(), secs = parseInt(lsGet(lk('secs', mod)) || '0', 10) || 0, b = jget(lk('dbase', mod), null);
+    if (!b || b.day !== day || b.b > secs) { b = { day: day, b: secs }; lsSet(lk('dbase', mod), JSON.stringify(b)); }
+    var done = jget(lk('done', mod), {}), d = 0, k;
+    for (k in done) if (done[k]) d++;
+    var v = { s: Math.max(0, secs - b.b), d: d };
+    if (!v.s && !v.d) return;
+    var j = day + JSON.stringify(v); if (DAYW[mod] === j) return; DAYW[mod] = j; v.t = Date.now();
+    call('PUT', '/courses/' + encodeURIComponent(C.id) + '/node/' + encodeURIComponent(sid) + '/days/' + day + '/' + encodeURIComponent(mod), v, keep).catch(function () { DAYW[mod] = ''; });
   }
   /* the quiz's question text, once per module and edition (progress.js wrote
      _quizmeta to Firebase): the dashboard's per-question statistics need it */

@@ -28,9 +28,9 @@
 (function () {
   "use strict";
   var CFG = window.CourseConfig; if (!CFG || !CFG.current) return;
-  var C = CFG.current(); if (!C || !C.ns || C.lms) return;
+  var C = CFG.current(); if (!C || !C.ns) return;   /* a course on the platform too: config.js sends the reads to it (13 Dec 2026) */
   var auth = null; try { auth = JSON.parse(localStorage.getItem(C.key + "_auth") || "null"); } catch (e) {}
-  if (!auth || !auth.sid || String(auth.sid).charAt(0) === "_" || auth.lms) return;
+  if (!auth || !auth.sid || String(auth.sid).charAt(0) === "_") return;
   var DB = CFG.DB, NS = C.ns, SID = auth.sid, T = C.theme || {}, FR = C.lang === "fr";
   var SEEN = C.key + "_ws_seen";
   var URL_WS = DB + "/" + NS + "/" + encodeURIComponent(SID) + "/ws.json";
