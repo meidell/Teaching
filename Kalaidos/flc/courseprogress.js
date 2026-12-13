@@ -9,8 +9,7 @@
    /shared/progress.js), then refines from Firebase flc/<sid>/mod
    when the student is signed in through /shared/login.js (flc_auth).
 
-   Four blocs of 3 h 30 (two on Saturday in Lausanne, two evenings on
-   Zoom). `total` = SECTIONS.length of that bloc page. The exam (15 Mar 2027)
+   Four blocs of 3 h 30, four evenings on Zoom (since 13 Dec 2026). `total` = SECTIONS.length of that bloc page. The exam (15 Mar 2027)
    is not a chapter. Module ids w1…w4, pages bloc1.html … bloc4.html.
    ⚠ Adding a REQUIRED chapter mid-course lowers every student's displayed
    percentage; a tool page (the Jeopardy, a simulator) must be opt:true or

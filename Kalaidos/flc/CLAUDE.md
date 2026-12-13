@@ -22,19 +22,22 @@ articles) apply here too.
 | LMS / exam | OpenOlat (Zoom login there) · exam on **Inspera** |
 | id / ns / keyPrefix | `flc` · folder `Kalaidos/flc` · joinCode `FLCO` · theme `kalaidos` (new, 25 Oct 2026) |
 
-### Calendar (proposed by the school — to be confirmed by 1 Nov 2026)
+### Calendar (changed 13 Dec 2026: four evenings online, no Saturday in Lausanne)
 
 | Bloc | Date | Heure | Format | Module id |
 |---|---|---|---|---|
-| 1 | Sam 16.01.2027 | 09:30–13:00 | présentiel, Lausanne | `w1` |
-| 2 | Sam 16.01.2027 | 14:00–17:30 | présentiel, Lausanne | `w2` |
-| 3 | Mar 26.01.2027 | 17:30–21:00 | en ligne (Zoom) | `w3` |
-| 4 | Jeu 28.01.2027 | 17:30–21:00 | en ligne (Zoom) | `w4` |
+| 1 | Mar 19.01.2027 | 17:30–21:00 | en ligne (Zoom) | `w1` |
+| 2 | Mar 26.01.2027 | 17:30–21:00 | en ligne (Zoom) | `w2` |
+| 3 | Jeu 28.01.2027 | 17:30–21:00 | en ligne (Zoom) | `w3` |
+| 4 | Mar 09.02.2027 | 17:30–21:00 | en ligne (Zoom) | `w4` |
 | Examen | **Lun 15.03.2027** | 120 min | Inspera, open book | — |
 
 The dates are a proposal: the school allows changing them with the students.
 If they move, change `schedule` in courses.json, the hub's `BLOCS` array, the
-eyebrow of each bloc page and `SESSIONS` in presence.js together.
+eyebrow of each bloc page, the "Avant le bloc N" lines, and the sessions on the
+platform (/lms/ → FL&C → Timetable) together. On 13 Dec 2026 blocs 1–2 lost
+their Saturday wording ("ce matin", "Jeopardy du samedi", "écran de la salle");
+the workshops themselves were not redesigned for breakout rooms.
 
 ### Deadlines owed to the school
 

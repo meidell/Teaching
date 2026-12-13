@@ -3,7 +3,7 @@
    room.
 
    FL&C: the PEA says « Obligation de présence : aucune », so the register is
-   information only (who followed which bloc, in Lausanne or on Zoom) and the
+   information only (who followed which bloc, all four on Zoom since 13 Dec 2026) and the
    copy says so. One class, one session per BLOC: w1…w4 — see SESSIONS below. The copy is French; the logic is
    SUMAS/mba406/presence.js unchanged. The group machinery is kept but inert. Attendance has to be
    recorded honestly, in the room, at a moment the instructor controls —
