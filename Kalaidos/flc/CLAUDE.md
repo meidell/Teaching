@@ -177,3 +177,7 @@ landing page prints no address — the bloc pages keep the room address for
 the in-person Saturday, which the landing page shows as ONE entry
 ("Séances 1–2 · 09:30–17:30", merged from same-day sessions). Details of the
 shared decision: `Kalaidos/fl3/CLAUDE.md` § 7 Nov 2026.
+
+## On the platform since 13 Dec 2026
+
+Jan Erik: "move now". `lms:true` on `flc` in `shared/config.js`: progress, answers, quiz picks and every other record of a student are written to the Teaching API (Render), not Firebase; messages, presence and announcements stay on Firebase. A student signs in with their email and a 6-digit code. An old Firebase sign-in on the device is claimed automatically; a new student needs the edition's join code (in `/lms/` → the FL&C edition → Settings) or a line on its roster. The dashboard and the other instructor pages show FL&C's students only on a device signed in at `/lms/`.

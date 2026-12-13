@@ -156,7 +156,7 @@ window.CourseConfig = (function () {
                    label:"SWISS UMEF · MIA 506 Déploiement et pilotage des systèmes d’IA en production" },
     "mpm503":    { school:"UMEF", ns:"mpm503",    theme:"umef",  lang:"fr", login:true,
                    label:"SWISS UMEF · MPM 503 Gestion de projet agile et méthodes hybrides" },
-    "flc":       { school:"Kalaidos", ns:"flc", theme:"kalaidos", lang:"fr", login:true,
+    "flc":       { school:"Kalaidos", ns:"flc", theme:"kalaidos", lang:"fr", login:true, lms:true,   /* on the platform since 13 Dec 2026 (Jan Erik: "move now") */
                    label:"Kalaidos · Financial Leadership & Controlling" },
     "fl3":       { school:"Kalaidos", ns:"fl3", theme:"kalaidos", lang:"fr", login:true,
                    label:"Kalaidos · Financial Leadership III" },
