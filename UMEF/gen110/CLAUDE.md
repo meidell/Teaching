@@ -975,3 +975,36 @@ Jupyter notebook on a given dataset, draws a few charts, then explains the code 
 
 - **Séance 8 (built 8 Dec 2026 for Tue 15 Dec) = how a machine learns: decision tree, neural network, Claude** — Jan Erik, after séance 7: "a good introduction into the logic of machine learning … two models, decision trees and neural network … scripts from Python embedded on the side that explains it bit by bit … interactive widgets, a lot of them … how actually a Claude is working … very, very easy to understand examples … a few videos from Josh Starmer … some quizzes and an exercise or two". It REPLACES the CV séance in slot 8 (`_build/seance8-postuler.tpl.html` is kept, unbuilt, with no slot; séances 9 and 10 unchanged). Source `_build/seance8.tpl.html` (assembled once from parts, edit it directly), module `w8`, ten sections `s0`–`s9`, page 1080 px wide with `.duo` = tool on the left, numbered explanation of the Python + a `/shared/codelab.js` block on the right. One invented example throughout: mangoes with two measurements (colour 0–10, softness 0–10) and the answer ripe / not ripe — `A_TR` 40 and `A_TE` 30 for the tree and the neuron, `B_TR` 60 / `B_TE` 40 ("good to sell today", a middle zone) for the network; the same lists are in the Python setup `s8setup` (FR names `mangues`, `nouvelles`, `lot_b`, `nouvelles_b`, `phrases`; EN `mangoes`, `new_mangoes`, `batch_b`, `new_b`, `sentences`). Change a data point and the facts printed in the text change: best colour threshold 28/40; root question softness ≤ 4.15 (mixing 0.341); depth 1–6 train/new = 31/16 · 35/26 · 38/22 · 39/21 · 40/20 · 40/20; neuron (0.3, 0.4, −3.5) = 37/40; gradient descent step 0.05, 1000 rounds = 34/40; network 1 hidden neuron 42/60, 4 neurons 58/60 and 37/40 new; scikit-learn depth 2 = 88 % / 80 %. "Mélange / mixing" is the page's word for Gini impurity (named once). 8.6 = tokens, a next-word model counted from 18 sentences (draw, temperature, context of 1 or 2 words), then what differs in Claude. 8.7 = two exercises on 240 invented Wax & Co conversations (`s8clients`, `random.seed(8)`): a tree (three blanks), then a scaled `MLPClassifier`. Nine Python blocks (`p0`–`p6`, `e1`, `e2`), each self-contained (no `data-ns`), each with a check script `chk*`; steps `py_<id>` are marked on `codelab:solved`. Eight StatQuest videos, ids and runtimes read from YouTube on 8 Dec 2026 (five numbered in class, three "at home"); embedded with youtube-nocookie. Fields `w8_arbre`, `w8_claude`, `w8_choix`, `w8_projet`. Quiz: 8 questions through `_release/w8/quiz`. Tested headless FR 1280 / EN 390 with a stubbed database (every widget, a section turning done, the menu, hub, project page, no page error, no sideways scroll) and all nine Python blocks in real Pyodide in both languages (starting code → "not yet", model answer → correct). Not tested: the quiz launch against the real database, the YouTube frames, the Python download on the classroom Wi-Fi (about 6 MB, then about 20 MB more for scikit-learn at 8.2).
 
+
+## 14 Dec 2026 (eve of the séance) — séance 8 reworked: games and widgets, Python folded
+
+Jan Erik: the students are "unruly 1st year bachelor students … not smart so your visualisations and widgets will be
+essential"; the session must have him explaining, widgets to play with, and exercises. Agreed plan, built that night:
+- **Every Python block is folded** under its widget in `<details class="pyfold">` ("Pour les curieux … facultatif, ne
+  compte pas dans la progression"); `.duo` is one column now. The `py_*` steps left `EXTRA_STEPS`, `REQ` and `STEP_T`
+  keys are kept for old records; `doneSteps()` ignores any `py_` key; `syncLab()` no longer marks anything.
+- **The seven "L’idée" cards are folded** (`details.card.explain`, summary "Votre enseignant l’explique en classe…"):
+  Jan Erik explains, the text is there to re-read. They open by themselves on an instructor device
+  (`StatsEx.isInstructor()` or `AdminGate.isUnlocked()`). Videos stay visible.
+- **8.0 game "Vous contre la machine"** (top of s0, step `vs`): 12 mangoes of `A_TE` drawn as SVG (colour = fill,
+  softness = a brown bar), the student sorts them, then sees Mame Diarra's answer, their score and the machine's
+  (`growTree(A_TR,2)`; root softness ≤ 4.15, then colour > 3.5 if soft, > 7.15 if hard). Both sets
+  (`[0,3,4,5,6,9,10,12,13,14,21,26]`, then a replay on `[1,2,7,8,11,15,16,22,23,24,27,29]`) give the machine 10/12.
+  Result "Vous avez battu la machine / Égalité / La machine a gagné" → hidden `w8_vs`, `data-board` on the card.
+- **8.6 game "Devinez le mot suivant"** (after the language-model card, step `guess`): five rounds per language
+  (`ROUNDS`, two words of context when that pair was seen, as the tool), the model's words + distractors up to six,
+  points = the probability of the word picked, bars after each pick. `w8_mot` = "N manches sur 5" where N = rounds
+  where a most probable word was picked (`data-board`). The `w8_claude` notebook now needs 30 words (was 60; REQ type
+  `w<N>:` takes any number).
+- **8.7 without code**: 240 conversations made in the page (`WAX`, `rng(8)`: minutes `1+round(239·r²)`, messages
+  `1+floor(12·√r)`, bought if ≤ 60 min AND ≥ 4 messages, 8 % flipped; 180 training / 60 test). Ex 1 (`x1`): a tree of
+  two questions with two sliders (minutes 10–240, messages 1–12), start (120, 2) = 46/60, best (60, 3) = 58/60, goal
+  51/60 on test. Ex 2 (`x2`): one neuron, three sliders (minutes weight −0.3…0.3, messages −2…2, bias −20…20), goal
+  51/60 (the tip −0.05 / 0.5 reaches 53 with bias −1.5). `plot()` now takes `xmax, ymax, xstep, ystep, xl, yl,
+  thrs`. The old Python e1/e2 (three measurements, `s8clients`) are folded inside each exercise. `w8_choix` asks for
+  the tree or the NEURON, the two test results, the two questions, and which one works without a computer.
+- Denominator `EXTRA_STEPS (22) + .cl-row (16) + .q (8) + [data-work] (6) = 52`. courses.json: `w8_vs`, `w8_mot` added,
+  `w8_choix` relabelled; `nav.js` 8.7 = "Deux exercices pour Wax & Co". `boardlink.js` is loaded.
+- Tested headless 14 Dec 2026 (FR 1280, EN 390, database stubbed): both games to their step and field, both
+  exercises from start to goal, the done-when ticks, folded cards for a student, a folded Python editor sized once on
+  screen, no page error, no sideways scroll. Not tested: board.html with the real class, Pyodide in the folds.
