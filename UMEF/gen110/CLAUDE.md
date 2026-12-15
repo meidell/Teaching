@@ -1026,3 +1026,17 @@ leaves 12/1, 2/1, 6/1, 20/18; errors 1 + 1 + 1 + 2 = 5 → 35/40), the example m
 « souplesse ≤ 9,1 » that isolates one mango (38/40 but 22/30). These numbers are typed in the text: change `A_TR`
 and they must be recomputed. Counts nothing new (denominator unchanged). Tested headless FR 1280 / EN 390: depths
 2, 3, 6, sliders, chart click, no page error, no sideways scroll.
+
+## 15 Dec 2026 — 8.3: the neuron drawn, a mango followed step by step
+
+Jan Erik: "I need a visualisation of a neural network with the mango that they can follow. The video will be too
+complicated for them to understand by itself". New first card of 8.3 (before Video 4): « Regardez d'abord · une mangue
+traverse le neurone, étape par étape » — `neuronSVG(c,s,w1,w2,b,step,narrow)` draws the mango (its colour from green
+to orange), the two measurements, the two weighted arrows (thickness = |weight|, teal positive, red negative, dashed
+at 0), the bias, the neuron (Σ, then z) and the answer box; four steps (enter · multiply · add the bias · decide), the
+current part in orange, the calculation with the mango's numbers under it. Four mangoes to pick: 8/3 (the section's
+own example), 2/2, 7/6, 5/5 (z = 0 → « pas mûre », the edge case) — none of them is a quiz mango (4/5, 6/6, 9/0.5,
+3/8). Settings fixed at the example (1, 1, −10). Under 520 px the drawing turns vertical (`narrow`). The tuning card's
+chart now has the same drawing for the circled mango with the slider settings (all steps shown), so moving a weight
+thickens or thins its arrow. Counts nothing new. Tested headless FR 1280 / EN 390: four steps, the 5/5 case, a slider,
+no page error, no sideways scroll.
