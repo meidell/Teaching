@@ -774,3 +774,18 @@ last one and is marked by that field (no more `s7read`). Section IDS unchanged; 
 text updated. The data cards of 10.4 and 10.5 are now a « Qui est qui » box (investisseur / société associée), numbered
 tables (`table.fx.dt`, Bovay's years in `table.fx.dt3`, the BC 2 results « à calculer »), a sentence defining BC 1 / BC 2,
 and « Ce que vous calculez ». No figure changed; the « · N min » labels went (WRITING.md rule 7).
+
+## 15 Dec 2026 — séance 10: the deck, the transcript, the solutions
+
+Jan Erik: "make slides for séance 10 and a instructor transcript for 3 hours and solutions". **`_build/slides_s10.py`
+writes `seance10-slides.html` (38 slides) AND `seance10-transcript.html`** (about 6 600 words to say, with the
+timing of the whole 17h30–21h00 evening, the answers in yellow boxes) from one call per slide; then
+`python3 _build/slides_pdf.py seance10`. Edit the generator only. The six cards of 10.1 are covered in full, each
+« Pas à pas » widget with a slide to click through it; the cases and the equity-method ateliers get their data and an
+« À vous » slide with no answers (the PDF goes to students; the theory slides show the page's own figures, which
+include the machine of case 1 because widget 3 shows them on the page too). Measured headless at 1280×720,
+1440×900, 1024×768 and 1920×1080: nothing over the page. Topbar of seance10.html: 🖥️ Diapositives · ⬇ PDF ·
+📄 Transcript (instructor device only), hidden under 700 px. **Solutions**: `_private/build_s10_corrige.py` replays
+the sixteen sheet entries on `WS_ROWS` (asserting every row's `sol`, profit 434,2, assets 9'911,4) and writes every
+answer of 10.1–10.5 with a model answer for `w10_bi` → `_private/seance10-solutions.pdf` (5 pages; copy on the
+Desktop as `FL3-seance10-solutions.pdf`).
