@@ -29,7 +29,7 @@ window.CourseProgress=(function(){
     {mod:'w7', short:'S7', name:'Séance 7 · Évaluation d’entreprise', total:7, live:true, href:'seance7.html'},
     {mod:'w8', short:'S8', name:'Séance 8 · Comptes consolidés : fondements, BC 1 → BC 2', total:7, live:true, href:'seance8.html'},
     {mod:'w9', short:'S9', name:'Séance 9 · Examen blanc', total:5, live:true, href:'seance9.html'},
-    {mod:'w10', short:'S10', name:'Séance 10 · Éliminations et mise en équivalence', total:9, live:true, href:'seance10.html'}
+    {mod:'w10', short:'S10', name:'Séance 10 · Éliminations et mise en équivalence', total:6, live:true, href:'seance10.html'}
   ];
 
 

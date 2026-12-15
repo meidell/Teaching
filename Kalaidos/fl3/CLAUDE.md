@@ -763,3 +763,14 @@ arrives as its own click (`cum` entries, « mère x + fille y »); a consolidati
 the daughter's, the mother's, the consolidation's. The texts say « la mère » / « la fille », never M / T. The sheet
 walk's columns read Mère · Fille · Cumul · Écritures de consolidation · Consolidé. End balances unchanged (tested
 headless at 1280 and 390 px).
+
+## 15 Dec 2026 (afternoon) — séance 10 shortened to six sections
+
+Jan Erik: "reduce the cases down to two. remove the jeopardy and the last quiz", and make the data of the two
+equity-method sections "more structured and clearer". Removed: case 3 Chevalley (old 10.4, `cvNum`/`cvJournal`),
+the Jeopardy (old 10.8) and the quiz (old 10.9). The field `w10_flou` moved into the exam section, which is now the
+last one and is marked by that field (no more `s7read`). Section IDS unchanged; numbers now 10.1 s1 · 10.2 s2 ·
+10.3 s3 · 10.4 s5 mise en équivalence · 10.5 s6 Bovay · 10.6 s7 l'examen. `courseprogress.js` w10 total 6; hub card
+text updated. The data cards of 10.4 and 10.5 are now a « Qui est qui » box (investisseur / société associée), numbered
+tables (`table.fx.dt`, Bovay's years in `table.fx.dt3`, the BC 2 results « à calculer »), a sentence defining BC 1 / BC 2,
+and « Ce que vous calculez ». No figure changed; the « · N min » labels went (WRITING.md rule 7).
