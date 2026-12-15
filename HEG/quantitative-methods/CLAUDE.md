@@ -222,6 +222,47 @@ listed; shared login, no class password.
   `~/Downloads/quantitativemethods_I_I_W12.pdf` (36 slides, 39 pages,
   not annotated; slide 23 prints the class width as 208.1490, it is
   1 457 ⁄ 7 = 208.14).
+  **Week 14 (15 Dec 2026): Bivariate data, independence and concentration**
+  (`week14.html`, module `w14`; `week14-homework.html`, module `w14-hw`),
+  from the plain Session #14 deck (`quantitativemethods_I_I_W14.pdf`, 51
+  printed slides, not annotated) and the homework sheet 14.1–14.7. Two
+  question-then-answer builds (printed slides 49 and 51: H = 2 950, then
+  the portfolios' H and N_eff) → 53 Part 1 slides, 62 with Part 2 and the
+  tail; the other builds (25, 26, 31, 41, 47, 48) are one slide each.
+  Redrawn: slide 14's 3-D bars as grouped bars (said in the note), the
+  stacked bars (15, the French labels translated), the mosaic (16), every
+  Lorenz figure (36, 38, 39 with y = x^1.4 and x^5, 42, 43, 45). **One
+  printed slip**, red on the slide and `.corr` on the page: slide 46
+  writes the fourth trapezium's height as 0.535; it is **0.525** (the
+  slide's own 0.0765 uses 0.525). Notes only: slide 24's K² = 8.61 is
+  8.605 exact (8.59 with the one-decimal expected counts shown); slide
+  50's ten airline shares add to 87.9 % (H 1 298.77 → 1 299). Sections:
+  14.1 tables (Jane's 160 receipts, Station/Campus × small/medium/large
+  40/30/10 and 20/30/30; four views: counts, joint, per row, per column),
+  14.2 independence, K² and V (that table: K² 16.67, V 0.32, peeled in
+  six moves; the ±5 editable table), 14.3 the Lorenz curve (the deck's
+  bonuses; five cafés on sliders 80/40/220/60/100 → I_G 0.32), 14.4 the
+  Gini index (the bonuses peeled to 0.429; the one-corner curve, I_G =
+  x − y), 14.5 Herfindahl (chains 40/30/15/15 + 20 independents, merge
+  button: H rises by 2ab), 14.6 six exercises, 14.7 quiz (site's own,
+  positions 2,0,3,1,4,0,2,1,3,0,1,4). Steps `views · k2 · indep · lorenz
+  · gini · kink · hhi`; four classify groups, 27 rows; denominator
+  7 + 6 + 27 + 12 = 52 (56 with the four reading ticks). **Homework**: the
+  week10-homework engine with one addition, a field may carry
+  `options` + `correct` (a pick drawn as buttons, for "comment" and
+  "conclude"); "draw the Lorenz curve" is marked by the curve's points.
+  With classes of values the level is the class MIDPOINT (deck slide
+  34): 14.1 I_G 0.094; 14.3 0.27 with midpoints, 0.261 with class means
+  (the 0.01 tolerance takes both, the solution explains both; raw data
+  0.306). Other answers: 14.2 0.10 · 14.4 0.141 · 14.5 1 280.68 and
+  1 957.28 · 14.6 blanks 215/3/4/240, K² 5.29, V 0.130 · 14.7 K² 14.21,
+  V 0.227. No answer sheet came with it; every value recomputed in
+  Python. Assembled from week13.html's engine blocks; no generator; the
+  W14 SPEC entry left `_build/scaffold.py`. Headless check (15 Dec 2026):
+  every widget and section to done, 6 exercises, quiz 12/12, homework
+  7/7 with a wrong answer refused, no overflow at 1280 and 390 px, PDF
+  62 pages; on the projector at 1280×720 four slides scroll by 7–65 px
+  (Week 13 has thirteen).
   **Week 13 (9 Dec 2026): Describing data using numerical measures**
   (`week13.html`, module `w13`), from `QM I W13 annotated.pdf` (42
   printed slides; yellow boxes `.ann`, blue "try first" `.ann.hint`, red
