@@ -235,7 +235,8 @@
    (2) /shared/topbar.js adds the course progress bar; (3) /shared/workstyle.js
    the status label and, on the course home page, the bar that announces it;
    (4) /shared/results.js an exam result published from /shared/results.html,
-   shown once in a box. */
+   shown once in a box; (5) /shared/applink.js "Open on my phone": a QR code that
+   signs the Insights app in as the student of this page (15 Dec 2026). */
 (function(){
   function go(){
     try{
@@ -272,7 +273,7 @@
       }
       if(!window.CourseConfig)return;
       setTimeout(function(){
-        ['/shared/topbar.js','/shared/workstyle.js','/shared/results.js'].forEach(function(u){var s=document.createElement('script');s.src=u;s.async=false;document.head.appendChild(s);});
+        ['/shared/topbar.js','/shared/workstyle.js','/shared/results.js','/shared/applink.js'].forEach(function(u){var s=document.createElement('script');s.src=u;s.async=false;document.head.appendChild(s);});
       },700);
     }catch(e){}
   }

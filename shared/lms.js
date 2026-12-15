@@ -46,7 +46,7 @@
       codeL: 'Code', go: 'Sign in', other: 'use another address', later: 'not now',
       joinH: 'One more step', joinP: 'You are signed in, but not yet enrolled in this course. Type the course code your teacher gave you.',
       joinL: 'Course code', join: 'Join the course',
-      out: 'Sign out', signedAs: 'Signed in as {e}', home: 'My courses: progress, sessions, grades',
+      out: 'Sign out', signedAs: 'Signed in as {e}', home: 'My courses: progress, sessions, grades', phone: 'Open this course on my phone (QR code)',
       net: 'The server could not be reached. Your work is kept on this device; try again in a moment.',
       expired: 'Your session has ended. Sign in again — nothing on this device is lost.',
       pwLink: 'I already have a password for this course', pwH: 'Sign in with your password',
@@ -64,7 +64,7 @@
       codeL: 'Code', go: 'Se connecter', other: 'utiliser une autre adresse', later: 'plus tard',
       joinH: 'Encore une étape', joinP: 'Vous êtes connecté, mais pas encore inscrit à ce cours. Tapez le code du cours donné par votre professeur.',
       joinL: 'Code du cours', join: 'Rejoindre le cours',
-      out: 'Se déconnecter', signedAs: 'Connecté en tant que {e}', home: 'Mes cours : progression, séances, notes',
+      out: 'Se déconnecter', signedAs: 'Connecté en tant que {e}', home: 'Mes cours : progression, séances, notes', phone: 'Ouvrir ce cours sur mon téléphone (code QR)',
       net: 'Le serveur est injoignable. Votre travail reste sur cet appareil ; réessayez dans un instant.',
       expired: 'Votre session a expiré. Reconnectez-vous — rien n’est perdu sur cet appareil.',
       pwLink: 'J’ai déjà un mot de passe pour ce cours', pwH: 'Se connecter avec son mot de passe',
@@ -375,8 +375,10 @@
       b.innerHTML = '<h3>' + esc(t.h) + '</h3><p>' + esc((noMail ? t.noMail : t.signedAs).replace('{e}', s.user.email || s.user.name || '')) + (S.ed ? ' · ' + esc(S.ed.label) : '') + '</p>' +
         (noMail ? '<button class="go" id="lms-a" style="margin-bottom:10px">' + esc(t.addBtn) + '</button>' : '') +
         '<a class="go" href="/lms/me.html?lang=' + (FR ? 'fr' : 'en') + '" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-bottom:10px;">' + esc(t.home) + '</a>' +
+        (window.JemAppLink ? '<button class="go" id="lms-ph" style="margin-bottom:10px">' + esc(t.phone) + '</button>' : '') +
         '<button class="ln" id="lms-o">' + esc(t.out) + '</button><button class="ln" id="lms-l">OK</button>';
       document.getElementById('lms-o').onclick = logout;
+      if (document.getElementById('lms-ph')) document.getElementById('lms-ph').onclick = function () { close(); JemAppLink.open(); };
       if (document.getElementById('lms-a')) document.getElementById('lms-a').onclick = function () { openModal('addmail'); };
     }
     var l = document.getElementById('lms-l'); if (l && !l.onclick) l.onclick = close;
