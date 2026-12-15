@@ -801,3 +801,6 @@ one button per card made from the card's own label (the three controls of 10.1 =
 (`fl3_w10_twopen`) — 10.1 went from about 14 000 px to 6 650 px at 1280; (3) « Oui » / « Non » in a table column
 headed « …change… » drawn as coloured marks. The deck and transcript are unchanged and still match. Tested headless
 at 1280 and 390 px: bars in 10.1–10.5, fold opens and the widget clicks, no page error, no sideways scroll.
+- ⚠ **Case 1 (10.2) is largely solved in 10.1 — left as is (Jan Erik, 15 Dec 2026).** Widget 3 walks case 1's machine
+  (90 / 60 / 5 years: 30, 6, −24, 4,8) and card 2 + widget 2 use case 1's stock figures (40 → 60, 25 %: 10, 15, +5),
+  but downstream; the 80/20 split of the stock (8/2, 4/1) is the only new step. Case 1 counts as a guided repeat.
