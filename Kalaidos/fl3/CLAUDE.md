@@ -735,3 +735,19 @@ option, the model text and the barème → headless Chrome → `files/seance9-co
 the Desktop as `FL3-seance9-corrige.pdf`). The hub's séance 9 card gets a download button from
 `Date.UTC(2026,11,10,19,30)` (the device's clock, re-checked every 20 s). A soft gate, like the exam page: the
 file name is in the hub's source, and the exam page already holds its own key. Re-run after editing `EXAM`.
+
+## 15 Dec 2026 (day of séance 10) — « Pas à pas » under each card of 10.1
+
+Jan Erik: "this is to complicated. can you build a widget for each of the steps that shows (step by step -
+click by click) how these accounts start, change and end for each of the 6 steps". Each of the six numbered
+cards of 10.1 ends on a widget (`#tw1`…`#tw6`): Précédent / Suivant / Recommencer, one entry per click, the
+sentence saying what happens and why, the entry as Débit / Crédit / amount, the effect on the group profit
+(this entry and since the start), T-accounts in the `.tacc` look with the new line in yellow, and at the end a
+table « au départ · à la fin · changement ». Grey dashed accounts and « comptes individuels » entries are what
+a company booked itself; they do not count in the profit meter. Engine **`twalk.js`** (`buildTWalk`,
+`buildSheetWalk`), content **`seance10-pas.js`**, CSS at the end of `fl3.css` (`.tw*`). Figures = the page's
+own: cards 1, 2, 4, 5, 6 = cas 2 (opening balances = the Cumul column; the sheet walk reads `WS_ROWS`, now a
+variable shared with `buildWorksheet`), card 3 = cas 1 (the machine). Card 6 replays the sixteen corrigé
+entries on the whole sheet and ends on the three controls; checked in node that every row ends at the 10.3
+answer (profit 434,2, total 9'911,4, minoritaires 80). Counts nothing (no step, no field). Tested headless at
+1280 and 390 px: every widget clicked to the end, the right balances, no sideways scroll.
