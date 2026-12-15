@@ -751,3 +751,15 @@ variable shared with `buildWorksheet`), card 3 = cas 1 (the machine). Card 6 rep
 entries on the whole sheet and ends on the three controls; checked in node that every row ends at the 10.3
 answer (profit 434,2, total 9'911,4, minoritaires 80). Counts nothing (no step, no field). Tested headless at
 1280 and 390 px: every widget clicked to the end, the right balances, no sideways scroll.
+
+**Same day, second round — who is who.** Jan Erik: "it is too unclear who is mother and who is daughter and in the
+accounts which are consolidation and which are individual". Every widget opens on a « Qui est qui » strip (Alpibois SA
+= la mère, 80 %; Charpente Muller SA = la fille; the direction of the sale where there is one; what the consolidation
+is). Every T-account has an owner (`own` 'm' blue, 'f' brown, 'c' teal = consolidation) and a badge, and the accounts
+are drawn in two groups: the companies' own books, then the consolidation. A company's booking says « Inscrit par la
+mère / la fille, dans ses propres comptes »; where the widget shows those bookings first (cards 2, 3, 4) the Cumul
+arrives as its own click (`cum` entries, « mère x + fille y »); a consolidation account says what its cumul is made of
+(`from`, read from `WS_ROWS`) or that it exists only in the consolidation. Card 3 now has the machine three times:
+the daughter's, the mother's, the consolidation's. The texts say « la mère » / « la fille », never M / T. The sheet
+walk's columns read Mère · Fille · Cumul · Écritures de consolidation · Consolidé. End balances unchanged (tested
+headless at 1280 and 390 px).
