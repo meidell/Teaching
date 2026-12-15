@@ -789,3 +789,15 @@ include the machine of case 1 because widget 3 shows them on the page too). Meas
 the sixteen sheet entries on `WS_ROWS` (asserting every row's `sol`, profit 434,2, assets 9'911,4) and writes every
 answer of 10.1–10.5 with a model answer for `w10_bi` → `_private/seance10-solutions.pdf` (5 pages; copy on the
 Desktop as `FL3-seance10-solutions.pdf`).
+
+## 15 Dec 2026 (evening) — séance 10 easier to follow, same content
+
+Jan Erik: "make this page easier to follow and to understand … without changing the content — I do not want to
+reread the slides or the page". **`seance10-nav.js`** (loaded after seance10-pas.js; CSS at the end of `fl3.css`),
+no text of the page changed: (1) a sticky bar under the top bar in every section with three or more labelled cards,
+one button per card made from the card's own label (the three controls of 10.1 = one button « Les contrôles »; the
+« · KCHF » tail dropped), the card on screen highlighted, a click scrolls to it; (2) the six « Pas à pas » widgets of
+10.1 folded in `details.twfold` behind « ▶ Pas à pas » + the widget's own title, opened state per device
+(`fl3_w10_twopen`) — 10.1 went from about 14 000 px to 6 650 px at 1280; (3) « Oui » / « Non » in a table column
+headed « …change… » drawn as coloured marks. The deck and transcript are unchanged and still match. Tested headless
+at 1280 and 390 px: bars in 10.1–10.5, fold opens and the widget clicks, no page error, no sideways scroll.
