@@ -838,3 +838,7 @@ interest (4), click 4 a full year (8) — "error?". The figures were right (loan
 the 2028 charge is 8 = 4 for Jan–Jun, paid 30.6.2028, + 4 for Jul–Dec, accrued); the sentence "La fille a payé 8 en
 2028" was wrong. Clicks 2 and 4 (and widget 2's note on the mother's produits financiers) now say so, as do the deck notes
 and the transcript (`_build/slides_s10.py` regenerated, PDF re-printed). No figure changed.
+**Same day — the dividend click (widget 4, clic 3).** Jan Erik asked whether « compté dans le bénéfice consolidé de 2027 »
+should read 2028. 2027 is right (acquisition 1.1.2027; the dividend paid in 2028 comes out of the 2027 profit). The click
+now opens with « Le dividende versé en 2028 est pris sur le bénéfice 2027 de la fille, approuvé par son assemblée générale
+au printemps 2028. »; the same sentence is in the deck note and the transcript (regenerated, PDF re-printed).
