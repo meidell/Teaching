@@ -842,3 +842,36 @@ and the transcript (`_build/slides_s10.py` regenerated, PDF re-printed). No figu
 should read 2028. 2027 is right (acquisition 1.1.2027; the dividend paid in 2028 comes out of the 2027 profit). The click
 now opens with « Le dividende versé en 2028 est pris sur le bénéfice 2027 de la fille, approuvé par son assemblée générale
 au printemps 2028. »; the same sentence is in the deck note and the transcript (regenerated, PDF re-printed).
+
+## 15 Dec 2026 — séance 11: the course summary as a video (PowerPoint + transcript)
+
+Jan Erik: "I need another session. Session 11. it will be recorded as a video and should last 3.5 hours … I will speak
+for 2 hours - give a good resumé of the whole course and give me slides and a transcript that I can read". Chosen:
+PowerPoint (its *Enregistrer* view shows the speaker notes as a teleprompter), the whole transcript in each slide's
+notes, plus a reading transcript.
+- **Source = `_build/s11/`** (tracked, no answers to anything real): `part0.js` opening · `partA.js` séances 1–6 +
+  exercice A · `partB.js` séance 7 + exercice B · `partC.js` séances 8 and 10 + exercice C · `part4.js` exam method,
+  traps, checklist, goodbye. One object per slide (`type`, `sec`, `title`, `say`, `cue`); the types and limits are in
+  `SPEC.md`, enforced by `node check.js` (also: no name of `forbidden.json` = exam_cards.py's FORBIDDEN, no minute
+  count on a slide). Exercise figures asserted in `checkA.py` (Tonnellerie Mermoud SA absorbe Distillerie Cavin SA,
+  then the 725a test: 1 pour 2, 160 actions, agio 128'000, bénéfice de fusion 12'000; seuil 519'000 vs 450'000,
+  725c 579'000 vs 570'000, conversion 138'000), `checkB.py` (Imprimerie du Nozon SA, KCHF: VS 2'300, durable 260, VR
+  2'600, praticiens 2'500, ke 8 %, WACC 7,2 %, VE 3'500, FP 2'900, EVA 104), `checkC.py` (Fonderie Liardet SA buys
+  70 % of Tôlerie Pochon SA for 700: impôts différés 30, FP BC 2 820, goodwill 126, PMC 246, marge 20 = 14 + 6, PMB
+  30, PMC 291, bénéfice du groupe 409,8).
+- **72 slides, 17'394 words ≈ 129 min at 135 words a minute**; three exercise slides (the students pause the video)
+  and two pause slides (after parts 1 and 2) make the 3 h 30.
+- **Build**: `npm i pptxgenjs` in any scratch folder, then
+  `SKILL=<pptx skill dir> NODE_PATH=<that folder>/node_modules node build.js <out>` → `FL3-seance11.pptx` (LAYOUT_WIDE,
+  Calibri, the course teal; layouts *S11 Titre / Partie / Contenu / Exercice*; sections per part) and
+  `seance11-transcript.html` (each slide's text « à l’écran » + the words + cues) → PDF by headless Chrome.
+  Text sizes are estimated in build.js (`fit()`, Calibri ≈ 0.44 em per glyph), so LOOK at the result: the check was
+  an export to PDF through PowerPoint itself (AppleScript `save … as save as PDF`, file inside
+  `~/Library/Containers/com.microsoft.Powerpoint/Data/`), every slide viewed, no overflow.
+- **Outputs**: `files/seance11-slides.pdf` (the PowerPoint export, for students: it includes the correction slides);
+  `_private/FL3-seance11.pptx` and `_private/FL3-seance11-transcript.pdf` (59 pages), copies on the Desktop.
+- **Hub**: a card « Séance 11 · Le résumé du cours, en vidéo » (`video:true`, no date, « Vidéo · à regarder quand vous
+  voulez, avant l’examen »), `live:false` until the video is recorded; then set `live:true` (it opens the slides PDF)
+  and add the video link. Not in courses.json modules nor courseprogress (no page).
+- Law points written from the course pages, not re-read in the law: scission creditors (art. 45–46 LFus) worded
+  « appel publié dans la FOSC » without a count; 963b al. 4 (20 % can demand a recognised standard).
