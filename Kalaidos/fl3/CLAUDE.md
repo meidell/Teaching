@@ -804,3 +804,37 @@ at 1280 and 390 px: bars in 10.1–10.5, fold opens and the widget clicks, no pa
 - ⚠ **Case 1 (10.2) is largely solved in 10.1 — left as is (Jan Erik, 15 Dec 2026).** Widget 3 walks case 1's machine
   (90 / 60 / 5 years: 30, 6, −24, 4,8) and card 2 + widget 2 use case 1's stock figures (40 → 60, 25 %: 10, 15, +5),
   but downstream; the 80/20 split of the stock (8/2, 4/1) is the only new step. Case 1 counts as a guided repeat.
+
+## 15 Dec 2026 — séance 9 open for practice, retake as often as wanted
+
+Jan Erik: "allow students to reset and retake the exam as much as they want (open it)". `XCLOSE = Infinity` (the
+time window no longer closes; put a date back to close it), `released()` returns true (no instructor launch; the
+launch button left the instructor panel). After the hand-in, « ↺ Recommencer l'examen » (9.1 and a card at the end
+of 9.5) clears `fl3_w9_exam_v1` and the steps xStart/xDone and reloads on 9.1: a new 120-minute countdown. Tries and
+the best score are kept per device in `fl3_examhist_w9` (outside the `fl3_w9_` prefix, so the reset link keeps it)
+and sent with the record (`tries`, `best`); the record itself is the LAST try, and the instructor table says
+"rendu (essai n, meilleur x)". The rules table, the intro and the hub card were reworded. Tested headless at 390 px
+(start, hand in, retake, start again).
+
+## 15 Dec 2026 — exam cards (`exam-cards.html`)
+
+Jan Erik, with the five 2027 exam PDFs: "create exam cards as in applied statistics HEG based on the content and the
+content of the trial exam and the content of the exam (but not the same questions)". **`_build/exam_cards.py`** (data +
+every answer computed and asserted) + **`_build/exam_cards.tpl.html`** (the engine) → `exam-cards.html`. Edit those two,
+never the HTML. 22 cards in the exam's order: Partie 1 (12: fondation/agio/libération partielle, apport en nature + 753/755,
+entreprise individuelle → SA, Sàrl → SA, ajustement DPS / actions gratuites, fusion from valeurs intrinsèques + soulte,
+fusion with a participation already held, scission par séparation, transfert de patrimoine + art. 75, 725a/725c, assainissement,
+liquidation + IA + 745), Partie 2 (7: 963a thresholds, périmètre by control, capital consolidation with deferred tax, RPC 30
+ROE, equity method with goodwill and a loss, stock + machine eliminations, internal dividend + vrai/faux), Partie 3 (3:
+praticiens, CAPM/WACC/Gordon, EVA/MVA/report). Fields are numbers (tolerance) or one-of-N picks; hint + worked solution per
+card; solved cards per device in `fl3_xc_solved`, and `StatsTrack` module `xc` (not in courses.json modules nor in
+courseprogress CHAPTERS, so nobody's course % moves). The build stops if a company name of the real exam, the EEA or the
+trial exam appears (`FORBIDDEN`); names were also grepped against fl3 and flc pages (Ducret → Favez). Linked from the hub
+(`#cartes`, before the revision game) and the course menu tools. Tested headless at 1280 and 390 px: every card accepts
+its own answers, a wrong one is refused, no sideways scroll.
+
+**15 Dec 2026 — the interest wording in widget 1 (« Pas à pas » of card 1, 10.1).** Jan Erik: click 2 had six months of
+interest (4), click 4 a full year (8) — "error?". The figures were right (loan 1.7.2027, interest payable each 30 June:
+the 2028 charge is 8 = 4 for Jan–Jun, paid 30.6.2028, + 4 for Jul–Dec, accrued); the sentence "La fille a payé 8 en
+2028" was wrong. Clicks 2 and 4 (and widget 2's note on the mother's produits financiers) now say so, as do the deck notes
+and the transcript (`_build/slides_s10.py` regenerated, PDF re-printed). No figure changed.
