@@ -1008,3 +1008,21 @@ essential"; the session must have him explaining, widgets to play with, and exer
 - Tested headless 14 Dec 2026 (FR 1280, EN 390, database stubbed): both games to their step and field, both
   exercises from start to goal, the done-when ticks, folded cards for a student, a folded Python editor sized once on
   screen, no page error, no sideways scroll. Not tested: board.html with the real class, Pyodide in the folds.
+
+## 15 Dec 2026 (day of séance 8) — 8.2: the tree drawn, a mango followed, the logic with numbers
+
+Jan Erik: "we need to visualise this tree and explain the logic of the tree and its nodes with numbers and easy to
+understand examples". In 8.2 the monospace text tree (`#s2tree`, `.treetxt` CSS kept unused) is replaced by an SVG
+drawn by `drawTree()` inside `w2()`: one box per node (mangoes, ripe / not ripe, a mixing bar and value, the
+question on a dark strip), oui/non on the branches, leaves in orange (mûre) or green (pas mûre) with "N erreurs
+ici" (the minority count); wider than the screen it scrolls inside `#s2draw`, centred on the root at each depth
+change. **Suivez une mangue**: two sliders (or a click on the chart, `cv._m` inverted) set one mango (`UI.s2ex`,
+default 6 / 7); its path is drawn in orange, `plot()` got `o.pt` (a diamond), and `#s2path` says box by box the
+question, the mango's value and the side it goes; the answer names the leaf's majority (a one-mango leaf is called
+the sign of learning by heart; a 1–1 tie answers « mûre », as `growTree` does). `growTree` nodes now carry `rows`
+(for the mixing value). New card `.tread` « Lire l'arbre » before the notebook: the depth-2 tree in six numbered
+points with its real numbers (40 = 21 + 19; 14 hard of which 2 ripe / 26 soft of which 19; colour ≤ 7.15 and ≤ 3.5;
+leaves 12/1, 2/1, 6/1, 20/18; errors 1 + 1 + 1 + 2 = 5 → 35/40), the example mango 6 / 7, and depth 3's
+« souplesse ≤ 9,1 » that isolates one mango (38/40 but 22/30). These numbers are typed in the text: change `A_TR`
+and they must be recomputed. Counts nothing new (denominator unchanged). Tested headless FR 1280 / EN 390: depths
+2, 3, 6, sliders, chart click, no page error, no sideways scroll.
