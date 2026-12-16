@@ -451,3 +451,8 @@ C = slope from t × SE); bakery payment method × age (χ² independence, 2 × 3
   same id, so an attempt made before signing in is sent later; `_jem` never). The dashboard's **Mock exam** tab
   (`/shared/admin2.html?course=statistics#mock`) shows it; the roster cell of the module shows the last score
   (`53.5/60`) instead of `1/1`.
+- **Redo and solutions (16 Dec 2026).** "Redo the exam" (top and bottom of the results) starts the same paper at once
+  with empty boxes and a new clock; earlier attempts stay recorded. Jan Erik: "add a solution button to each exercise
+  and give a detailed solution": each exercise in the RESULTS has "Show the solution" — never before hand-in. The
+  solutions are written in the template's JS (`SOLS()`) from the same data as `key()`, so a changed number changes
+  them too; they keep s and the standard errors unrounded in the steps (4 decimals shown).
