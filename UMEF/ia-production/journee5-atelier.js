@@ -70,6 +70,8 @@ window.addEventListener('DOMContentLoaded', function () {
         }
         var d = JSON.parse(t), txt = '';
         try { txt = p.fmt === 'openai' ? d.choices[0].message.content : d.candidates[0].content.parts.map(function (x) { return x.text || ''; }).join(''); } catch (e) {}
+        if (!(txt || '').trim()) { var fr = '', nt = ''; try { fr = d.choices[0].finish_reason; nt = d.usage.completion_tokens; } catch (e) {}
+          say('Le modèle a répondu (' + ms + ' ms) mais n’a rien écrit. Raison de l’arrêt : ' + (fr || '?') + ', jetons produits : ' + (nt || '?') + '. Si la raison est « length », le modèle a utilisé tous ses jetons pour raisonner : rechargez la page (Cmd + Maj + R sur Mac, Ctrl + F5 sur Windows), vérifiez que le modèle est openai/gpt-oss-20b, puis Tester.', false); return; }
         say('✓ Le modèle répond (' + ms + ' ms) : « ' + (txt || '').trim().slice(0, 160) + ' »', true);
       });
     }).catch(function (e) { say('L’appel n’a pas abouti : ' + e.message + '. Vérifiez votre connexion à Internet.', false); });

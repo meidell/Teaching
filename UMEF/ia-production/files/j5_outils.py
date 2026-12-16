@@ -148,6 +148,17 @@ async def demander(messages, temperature=0.0, max_jetons=300, cache=True):
     if statut != 200:
         raise RuntimeError(_t("Le fournisseur a répondu ", "The provider answered ") + str(statut) + " : " + texte[:400])
     d = json.loads(texte)
+    if (f["format"] == "openai" and "gpt-oss" in modele and corps["max_tokens"] < 4000
+            and not (d["choices"][0]["message"].get("content") or "").strip()
+            and d["choices"][0].get("finish_reason") == "length"):
+        # Le raisonnement caché a pris tous les jetons : on redemande une fois avec 2 000 jetons de plus.
+        corps["max_tokens"] += 2000
+        await asyncio.sleep(f["pause"])
+        _dernier_appel[0] = time.time()
+        statut, texte = await _poster(url, entetes, corps)
+        if statut != 200:
+            raise RuntimeError(_t("Le fournisseur a répondu ", "The provider answered ") + str(statut) + " : " + texte[:400])
+        d = json.loads(texte)
     if f["format"] == "openai":
         sortie = (d["choices"][0]["message"].get("content") or "").strip()
         u = d.get("usage") or {}

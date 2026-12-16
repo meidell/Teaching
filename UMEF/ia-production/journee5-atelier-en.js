@@ -70,6 +70,8 @@ window.addEventListener('DOMContentLoaded', function () {
         }
         var d = JSON.parse(t), txt = '';
         try { txt = p.fmt === 'openai' ? d.choices[0].message.content : d.candidates[0].content.parts.map(function (x) { return x.text || ''; }).join(''); } catch (e) {}
+        if (!(txt || '').trim()) { var fr = '', nt = ''; try { fr = d.choices[0].finish_reason; nt = d.usage.completion_tokens; } catch (e) {}
+          say('The model answered (' + ms + ' ms) but wrote nothing. Reason it stopped: ' + (fr || '?') + ', tokens produced: ' + (nt || '?') + '. If the reason is “length”, the model used all its tokens to reason: reload the page (Cmd + Shift + R on a Mac, Ctrl + F5 on Windows), check that the model is openai/gpt-oss-20b, then Test.', false); return; }
         say('✓ The model answers (' + ms + ' ms): “' + (txt || '').trim().slice(0, 160) + '”', true);
       });
     }).catch(function (e) { say('The call did not go through: ' + e.message + '. Check your Internet connection.', false); });
