@@ -118,6 +118,11 @@ async def demander(messages, temperature=0.0, max_jetons=300, cache=True):
         url = f["url"]
         entetes = {"Content-Type": "application/json", "Authorization": "Bearer " + cfg["cle"]}
         corps = {"model": modele, "messages": messages, "temperature": temperature, "max_tokens": max_jetons}
+        if "gpt-oss" in modele:
+            # Un modèle « qui raisonne » écrit d'abord un raisonnement caché, compté dans max_tokens :
+            # on lui demande un raisonnement court et on lui laisse 600 jetons de plus pour ce raisonnement.
+            corps["reasoning_effort"] = "low"
+            corps["max_tokens"] = max_jetons + 600
     else:
         url = f["url"].format(modele=modele)
         entetes = {"Content-Type": "application/json", "x-goog-api-key": cfg["cle"]}
@@ -164,7 +169,7 @@ async def demander(messages, temperature=0.0, max_jetons=300, cache=True):
 # 2. Les prix publiés, en dollars américains par million de jetons (entrée, sortie).
 #    Source : la liste publique des modèles d'OpenRouter, openrouter.ai/api/v1/models,
 #    consultée le 16 décembre 2026. Le prix d'OpenRouter est celui du fournisseur pour ces modèles.
-#    Les offres gratuites (Mistral « Experiment », Gemini, Groq) ne facturent rien dans leurs limites :
+#    Les offres gratuites (Groq, Gemini) ne facturent rien dans leurs limites :
 #    ces prix disent ce que le même usage coûterait sur l'offre payante.
 # ---------------------------------------------------------------------------------------------
 PRIX = {

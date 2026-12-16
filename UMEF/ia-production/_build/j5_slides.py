@@ -30,7 +30,7 @@ SLIDES = [
     S("do", "", "Pour commencer",
       '<ol><li>Ouvrez <b>janerikmeidell.com/UMEF/ia-production</b>, puis « Journée 5 ». Connectez-vous au carnet avec le même nom que les autres journées.</li>'
       '<li>Travaillez sur un ordinateur, pas sur un téléphone : vous écrivez du Python dans la page.</li>'
-      '<li>Gardez votre téléphone à côté de vous : Mistral envoie un code par SMS pour vérifier votre compte.</li>'
+      '<li>Ayez un compte Google ou GitHub, ou votre adresse e-mail : il sert à créer la clé Groq.</li>'
       '<li>Exécutez les fenêtres de code dans l’ordre. Après un rechargement, la page relance seule les fenêtres précédentes.</li></ol>'),
     S("info", "", "Le cas de la journée : l’assistant du service client de Jàppo Pay",
       '<ul><li>Les conseillers du service client de Jàppo Pay cherchent chaque jour les mêmes réponses dans <b>douze documents internes</b> : les frais, les plafonds, ce qui se passe quand le modèle de fraude bloque une opération.</li>'
@@ -45,12 +45,11 @@ SLIDES = [
       '<li>Une application ne passe pas par une fenêtre de discussion : elle appelle le modèle par une <b>API</b>, une adresse Internet qui reçoit une demande et rend une réponse, comme votre serveur de la journée 1.</li>'
       '<li>Le modèle ne lit pas des mots mais des <b>jetons</b> (tokens), des morceaux de mots. Le fournisseur compte les jetons envoyés et les jetons reçus et facture chacun à un prix différent.</li>'
       '<li>Trois choses à mesurer avant de construire : ce que coûte un appel, combien de temps il prend, s’il donne deux fois la même réponse.</li></ul>'),
-    S("do", "Étape 0", "Créez votre clé d’API Mistral et enregistrez-la dans la page",
-      '<ol><li>Ouvrez <b>console.mistral.ai</b> et créez un compte avec votre adresse e-mail.</li>'
-      '<li>Choisissez l’offre gratuite <b>« Experiment »</b> : pas de carte bancaire, un numéro de téléphone vérifié par SMS.</li>'
-      '<li>Rubrique <b>API Keys</b> → créez une clé et copiez-la tout de suite : la console ne la montre qu’une fois.</li>'
-      '<li>Dans la page, section 5.1 : collez la clé, <b>Enregistrer</b>, puis <b>Tester</b>. Vous devez voir une phrase du modèle et un temps de réponse.</li></ol>'
-      '<p>Si Mistral refuse votre numéro : Google Gemini (aistudio.google.com), Groq (console.groq.com/keys) ou OpenRouter, dans le menu « Fournisseur ».</p>'),
+    S("do", "Étape 0", "Créez votre clé d’API Groq et enregistrez-la dans la page",
+      '<ol><li>Ouvrez <b>console.groq.com/keys</b> et connectez-vous avec un compte Google ou GitHub, ou avec votre adresse e-mail. L’offre gratuite ne demande pas de carte bancaire.</li>'
+      '<li>Cliquez sur <b>Create API Key</b>, nommez la clé et copiez-la tout de suite : la console ne la montre qu’une fois.</li>'
+      '<li>Dans la page, section 5.1 : laissez « Groq » dans le menu Fournisseur, collez la clé, <b>Enregistrer</b>, puis <b>Tester</b>. Vous devez voir une phrase du modèle et un temps de réponse.</li></ol>'
+      '<p>Mistral n’est plus gratuit : son mode Free refuse les appels (erreur 402) sans crédits prépayés. Google Gemini est gratuit mais ne donne qu’environ vingt appels par jour.</p>'),
     S("keep", "Étape 0", "Où va votre clé, et ce qu’une offre gratuite fait de vos demandes",
       '<ul><li>La clé reste dans <b>ce navigateur</b>, sur cet ordinateur. Elle n’est jamais écrite dans le carnet ni envoyée au site du cours ; la page l’envoie seulement au fournisseur, à chaque appel.</li>'
       '<li>Ne collez jamais la clé dans une fenêtre de code ni dans un champ de réponse.</li>'

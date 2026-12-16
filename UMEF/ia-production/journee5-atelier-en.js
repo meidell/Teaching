@@ -17,7 +17,7 @@ window.addEventListener('DOMContentLoaded', function () { setTimeout(syncLab, 60
 var J5_PROV = {
   mistral:    {url: 'https://api.mistral.ai/v1/chat/completions', fmt: 'openai', modele: 'mistral-small-latest'},
   gemini:     {url: 'https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent', fmt: 'gemini', modele: 'gemini-2.5-flash-lite'},
-  groq:       {url: 'https://api.groq.com/openai/v1/chat/completions', fmt: 'openai', modele: 'llama-3.3-70b-versatile'},
+  groq:       {url: 'https://api.groq.com/openai/v1/chat/completions', fmt: 'openai', modele: 'openai/gpt-oss-20b'},
   openrouter: {url: 'https://openrouter.ai/api/v1/chat/completions', fmt: 'openai', modele: 'mistralai/mistral-small-2603'}
 };
 var J5_KEY = 'llmcfg_mia506';
@@ -51,6 +51,7 @@ window.addEventListener('DOMContentLoaded', function () {
     if (p.fmt === 'openai') {
       url = p.url; h = {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + c.cle};
       body = {model: c.modele, messages: [{role: 'user', content: q}], max_tokens: 30, temperature: 0};
+      if (/gpt-oss/.test(c.modele)) { body.reasoning_effort = 'low'; body.max_tokens = 630; }
     } else {
       url = p.url.replace('{m}', encodeURIComponent(c.modele)); h = {'Content-Type': 'application/json', 'x-goog-api-key': c.cle};
       body = {contents: [{role: 'user', parts: [{text: q}]}], generationConfig: {maxOutputTokens: 30, temperature: 0}};
@@ -62,6 +63,7 @@ window.addEventListener('DOMContentLoaded', function () {
       return r.text().then(function (t) {
         if (!r.ok) {
           var why = r.status === 401 || r.status === 403 ? 'The key is refused: paste it again, then click Save.'
+            : r.status === 402 ? 'This provider asks for a subscription or prepaid credits. Choose Groq in the Provider menu.'
             : r.status === 429 ? 'Too many calls: wait one minute and try again.'
             : (r.status === 400 || r.status === 404) && /model/i.test(t) ? 'This provider has no model with this name.' : '';
           say('The provider answered ' + r.status + '. ' + why + '\n' + t.slice(0, 240), false); return;

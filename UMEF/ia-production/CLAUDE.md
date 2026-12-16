@@ -490,3 +490,16 @@ Data: `jappo_docs_en.json` + `jappo_questions_en.json` from `DOCS_EN` / `QUESTIO
 because the hub would then redirect to an `index-en.html` that does not exist); "FR" in the English one; the
 top-bar day-4 and course links stay French; the slides exist only in French and say so. Tested 16 Dec 2026 with
 the day-5 headless test adapted (stand-in server answering English): all pass, 390 px, no page error.
+
+## Journée 5: Groq replaces Mistral as the recommended provider (16 Dec 2026)
+
+Jan Erik tested a Mistral key made in the free mode: the API answered 402, code 2314, "You need a subscription to
+access this API" (`billing_no_api_budget_configured`). Mistral's "Experiment" plan is gone; Free mode creates keys
+(type "Studio", 7-day expiry) but refuses model calls without prepaid credit (docs.mistral.ai "Usage and rate limits").
+Both pages (FR + EN), section 5.1: Groq is the first option in the menu and therefore the default
+(`openai/gpt-oss-20b`: Jan Erik's free key got 404 `model_not_found` for `llama-3.3-70b-versatile`, which Groq lists as "Contact sales"), the steps describe console.groq.com/keys
+(Google/GitHub/email sign-in); Gemini is labelled "about twenty calls a day" (reports from Oct–Dec 2026, not
+Google's own figure); Mistral is labelled paid (prepaid credits). The Test button explains a 402. Checklist item r3
+no longer mentions an SMS. Slides regenerated (Étape 0 is Groq). Price questions still use Mistral Small's PUBLISHED
+prices (that is a price, not a free plan). ⚠ Groq's free-plan limits per model could not be read on its pages, and
+Jan Erik's free Groq key works with gpt-oss-20b (16 Dec 2026). gpt-oss reasons before answering: `demander()` and the Test button send `reasoning_effort: "low"` and 600 extra max_tokens when the model name contains "gpt-oss". The free plan's daily request limit is unknown (a docs table shows 100/day): watch for 429s in class.
