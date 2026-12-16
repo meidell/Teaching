@@ -469,4 +469,9 @@ Jan Erik: "create journée 5". `journee5.html` (module `w5`, nine sections, `cou
   message, 390 px without sideways scroll, no page error. ⚠ **NOT tested: a real provider** (no key on this machine)
   — the expected numbers on the page (16 of 20, 10 of 12 attacks) are the stand-in's; a real model differs.
   ⚠ Still open (the hub promised them "avant la journée 5"): the length of the 8 Jan presentations and where the
-  report is handed in. No slides and no reponses-types PDF yet.
+  report is handed in. No reponses-types PDF yet.
+- **Slides (16 Dec 2026)**: `_build/j5_slides.py` is the single source (CSS/JS imported from `j2_slides.py`) →
+  `_private/journee5-slides.html` + `journee5-slides-enseignant.html` (63, with solutions; public, unlinked; the day
+  page's link switches to it on an instructor device) + `journee5-slides.html` (49, no `k-sol`). Linked from the day
+  page's download row; the hub card gets its button from `topbar.js`. The outputs on the solution slides are labelled
+  examples or "typique" (from `j5_solution.py`), not a real run. Checked headless: no slide overflows at 1280×720.
