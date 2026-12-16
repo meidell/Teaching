@@ -537,3 +537,16 @@ listed; shared login, no class password.
   PDF is a public URL like the page source: same classroom gate, no more.
 - The hub lists **both semesters** in one grid with a `.semhead` divider, which
   is the only layout this hub has that `HEG/statistics/index.html` does not.
+
+## 16 Dec 2026 — presence only on the course page; why week 13 and 14 got no marks
+
+Jan Erik: "the presence does NOT work for week 14. just put the presence button on the course page instead of the
+sessions and it turns active for the week that is currently activated". **Cause found:** `_site/attendance/qm1` was
+`false` (the per-course *Attendance on/off* switch on `/admin/`), so `config.js` hid `#presSlot` and `.pres` on
+every qm1 page: the W13 window (open 9–16 Dec) and the W14 window got 0 marks, W11 and W12 had 34 and 33. The rules,
+`_presence_now` (w14, open) and presence.js were fine. The switch needs the instructor account, so it was not
+flipped here — switch it ON on /admin/. Eight other courses were also off that day (bi, creator, gen110, mba401,
+mba406, mia506, mpm503, statistics). **Change:** the week pages no longer mount `QMPresence.mount`; their
+`#presSlot` became a one-line `.pres` note linking to `index.html#presSlot` (hidden too when attendance is off).
+The hub's `QMPresence.hub` (driven by `_presence_now`) is the only button. Open/close stays in the dashboard's
+Presence tab. Tested headless: hub live for W14, a click marks, the box hidden when the switch is off.
