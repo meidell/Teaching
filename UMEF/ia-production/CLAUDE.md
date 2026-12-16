@@ -475,3 +475,18 @@ Jan Erik: "create journée 5". `journee5.html` (module `w5`, nine sections, `cou
   page's link switches to it on an instructor device) + `journee5-slides.html` (49, no `k-sol`). Linked from the day
   page's download row; the hub card gets its button from `topbar.js`. The outputs on the solution slides are labelled
   examples or "typique" (from `j5_solution.py`), not a real run. Checked headless: no slide overflows at 1280×720.
+
+## Journée 5 in English (16 Dec 2026)
+
+Jan Erik: "translate to english as well". `journee5-en.html` + `journee5-config-en.js` + `journee5-atelier-en.js`
+are HAND-TRANSLATED twins (no generator, unlike mfb545): a change to the French page must be made in both.
+Same ids, `data-work` keys, module `w5` and progress key, so the workbook and progress are shared; codelab code
+is saved per page. Python identifiers stay French (`reponse`, `noter`, `garde_sortie`…); comments, prints,
+prompts and check messages are English. The English page sets `LANGUE = "en"` before loading `files/j5_outils.py`,
+which then uses "i don't know" as `ABSTENTION`, reads "20,000" / "0.9", and words its errors in English (the
+French behaviour is unchanged; `REFUS` gained English refusals; a `mots` entry may be a list of alternatives).
+Data: `jappo_docs_en.json` + `jappo_questions_en.json` from `DOCS_EN` / `QUESTIONS_EN` in `_build/docs_j5.py`
+(same ids and figures; 8,569 characters). Links: "EN" in the French top bar (a PLAIN link, no `data-lang-switch`,
+because the hub would then redirect to an `index-en.html` that does not exist); "FR" in the English one; the
+top-bar day-4 and course links stay French; the slides exist only in French and say so. Tested 16 Dec 2026 with
+the day-5 headless test adapted (stand-in server answering English): all pass, 390 px, no page error.
