@@ -68,29 +68,13 @@ window.CourseConfig = (function () {
      so one style rule hides them all. The last answer is cached per device
      (jem_att_off_<id>) and applied at once, so a switched-off button does not
      flash up while the database answers. */
+  /* The attendance switch no longer hides anything (16 Dec 2026, Jan Erik: "always visible", for every course):
+     the presence button is grey when no window is open and red when one is. This only clears what an
+     older version left on the device. */
   function attBoot() {
     var id = currentId(); if (!id) return;
-    /* a page with data-att-always keeps its presence button whatever the switch says
-       (qm1, 16 Dec 2026: "just always make it visible. grayed or active but visible") */
-    if (document.body && document.body.hasAttribute("data-att-always")) return;
-    var KEY = "jem_att_off_" + id, st = null;
-    function apply(off) {
-      if (off && !st) {
-        st = document.createElement("style"); st.id = "jem-att-off";
-        st.textContent = "#presSlot,.pres{display:none!important}";
-        document.head.appendChild(st);
-      } else if (!off && st) { st.remove(); st = null; }
-      window.ATTENDANCE_OFF = !!off;
-    }
-    try { if (localStorage.getItem(KEY) === "1") apply(true); } catch (e) {}
-    fetch(DB + "/_site/attendance/" + encodeURIComponent(id) + ".json")
-      .then(function (r) { return r.ok ? r.json() : undefined; })
-      .then(function (v) {
-        if (v === undefined) return;            /* rules not published or offline: keep the cached answer */
-        var off = v === false;
-        try { if (off) localStorage.setItem(KEY, "1"); else localStorage.removeItem(KEY); } catch (e) {}
-        apply(off);
-      }).catch(function () {});
+    try { localStorage.removeItem("jem_att_off_" + id); } catch (e) {}
+    window.ATTENDANCE_OFF = false;
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", attBoot); else setTimeout(attBoot, 0);
 
