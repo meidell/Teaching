@@ -420,3 +420,28 @@ Jan Erik: "remove the content of week 11-15 and just name them all Exam preparat
 ## One presence button, on the course page only (9 Dec 2026)
 
 Jan Erik: "just put the presence button on the first course landing page. and when I activate a week, then it lights up. so only one presence button." The box on `index.html` (`StatsPresence.hub`) was already there and follows whichever window is open for the student's group. `#presSlot` and the `StatsPresence.mount` call were removed from every week page (weeks 1–15 and week9-book); weeks 11–15 now send the student to the course page. Do not put a presence box back on a week page.
+
+## Mock final exam · `mock-exam.html` (16 Dec 2026)
+
+Jan Erik: "make a mock-up exam … DO NOT reproduce any direct question from the exam 2027 (the pdf), but make it
+similar - no answers, no hints. they have max 2 hours and get the results once they click hand-in". ⚠ The January
+2027 paper was only used to match the FORM (6 × 10 points, the six blocks, the rounding rule); it is not in the
+repo and must never be. The mock's situations and numbers are new: delivery van N(182, 24 km); hotel bar spending
+(t interval, sample size); transport app share (left-tailed z test, 60 of 250); cooling units before/after
+(paired t); online shop visitors → orders (Excel printout with blanks A = SS residual, B = standard error,
+C = slope from t × SE); bakery payment method × age (χ² independence, 2 × 3, expected counts whole numbers).
+- Generated: `_build/mock_exam.py` (needs scipy: z, t, χ² tables and the regression printout) from
+  `_build/mock_exam.tpl.html`. Edit the template, re-run.
+- Flow: a start screen with the rules → Start stores the start time (localStorage `stats_mock_v1`), a countdown of
+  2 h in the top bar, answers saved as typed, automatic hand-in at 0 (also when the page is reopened later), no
+  hints. Hand in → score out of 60, per box the student's answer, the correct value, the points and one line of
+  calculation; "Start a new attempt" clears it. All-or-nothing per box (the page says the real exam also marks
+  the calculation). Normal answers accept the table value and the exact value.
+- The answers are COMPUTED in the page's JS from the question data and the printed table values; the reference
+  values (all checked in scipy): 0.0918 · 0.7745 · 161.84 · 46.00 · 8.81 · [39.70, 52.30] · 34 · 0.24 · −2.07 ·
+  0.0192 (reject at 5 %, not at 1 %) · 0.97 · 0.63 · 4.07 · reject · [0.39, 1.56] · 655.71 · 9.05 · 27.99 ·
+  140.58 · intercept not significant (0.0642) · 44 · 16.27 · 2 · 5.99 · reject.
+- Progress: module `mock` (opt, total 1), `complete('s1')` + `setScore(points, 60)` at hand-in; nothing else
+  written. Linked from the hub (assessment panel + toolkit), weeks 11–15, courses.json.
+- Tested headless 16 Dec 2026: right answers (dot and comma) → 60/60, reload keeps answers and the clock,
+  expiry hands in by itself, 390 px dark without sideways scroll, no page error.
