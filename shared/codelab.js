@@ -74,6 +74,7 @@
     rows: '{n} ligne(s)', shown: ', {n} affichées', sec: '{s} s', noRows: 'La requête a réussi et ne renvoie aucune ligne.',
     ok: 'Correct :', notYet: 'Pas encore.', err: 'Erreur', prior: 'Exécution des étapes précédentes de cette page…', priorErr: 'L’étape précédente ({n}) contient une erreur. Corrigez-la et exécutez-la d’abord.',
     noOut: 'Le code a tourné et n’a rien affiché. Utilisez print(…) pour voir un résultat.',
+    dots: 'Votre code contient encore « ... ». Ces trois points marquent la place du code que vous devez écrire : remplacez-les par votre code, puis exécutez de nouveau la fenêtre.',
     nrows: 'Votre résultat a {a} ligne(s) ; la réponse en a {e}.', ncols: 'Votre résultat a {a} colonne(s) ; la réponse en a {e}.',
     cell: 'La ligne {r}, colonne {c} vaut {a} ; attendu autre chose.', order: 'Les bonnes lignes sont là, mais pas dans l’ordre demandé.',
     rowMiss: 'Une ligne attendue manque, par exemple : {r}.',
@@ -90,6 +91,7 @@
     rows: '{n} row(s)', shown: ', the first {n} shown', sec: '{s} s', noRows: 'The query ran and returned no rows.',
     ok: 'Correct:', notYet: 'Not yet.', err: 'Error', prior: 'Running the earlier steps of this page…', priorErr: 'The earlier step ({n}) has an error. Fix it and run it first.',
     noOut: 'The code ran and printed nothing. Use print(…) to see a result.',
+    dots: 'Your code still contains “...”. These three dots mark the place of the code you must write: replace them with your code, then run the window again.',
     nrows: 'Your result has {a} row(s); the answer has {e}.', ncols: 'Your result has {a} column(s); the answer has {e}.',
     cell: 'Row {r}, column {c} is {a}, which is not the expected value.', order: 'The right rows are there, but not in the order the task asks for.',
     rowMiss: 'An expected row is missing, for example: {r}.',
@@ -373,6 +375,7 @@
           if (last) h += last.charAt(0) === '\u0000' ? '<pre class="cl-pre">' + esc(last.slice(1)) + '</pre>' : '<div class="cl-html">' + last + '</div>';
           (figs || []).forEach(function (b, i) { h += '<img class="cl-fig" alt="' + T.figure + ' ' + (i + 1) + '" src="data:image/png;base64,' + b + '">'; });
           if (err.length) h += '<pre class="cl-pre cl-err">' + esc(err.join('\n')) + '</pre>';
+          if (failed && /ellipsis/i.test(failed.message || '') && /\.\.\./.test(code)) h += '<div class="cl-msg"><b>' + esc(T.dots) + '</b></div>';
           if (failed) h += '<pre class="cl-pre cl-err">' + esc(cleanTrace(failed.message)) + '</pre>';
           if (!h) h = '<div class="cl-msg">' + T.noOut + '</div>';
           h = '<div class="cl-msg">' + f(T.sec, { s: secs.toFixed(secs < 1 ? 3 : 2) }) + '</div>' + h;
