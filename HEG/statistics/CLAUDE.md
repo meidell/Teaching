@@ -445,3 +445,9 @@ C = slope from t × SE); bakery payment method × age (χ² independence, 2 × 3
   written. Linked from the hub (assessment panel + toolkit), weeks 11–15, courses.json.
 - Tested headless 16 Dec 2026: right answers (dot and comma) → 60/60, reload keeps answers and the clock,
   expiry hands in by itself, 390 px dark without sideways scroll, no page error.
+- **Statistics for the instructor (16 Dec 2026).** Jan Erik: "a link so that I can see the scores and statistics".
+  Every attempt handed in is kept on the device (`stats_mock_hist`) and written, once the student is signed in, to
+  `statistics/<sid>/mod/mock/attempts/<start ts>` = {s, m, sec, auto, ts, b:{box:1|0}, l:{box:label}} (a PUT with the
+  same id, so an attempt made before signing in is sent later; `_jem` never). The dashboard's **Mock exam** tab
+  (`/shared/admin2.html?course=statistics#mock`) shows it; the roster cell of the module shows the last score
+  (`53.5/60`) instead of `1/1`.

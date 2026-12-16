@@ -294,6 +294,11 @@ Five things worth knowing before editing any of them:
   drawer's top line is one grey style, the code a discreet "· code 504370" (click still copies). Tested
   headless on six invented escwa students (1280, 390 px) and a real escwa page writing its day record
   (stubbed); never on real data.
+- **The Mock exam tab (16 Dec 2026)** appears when any student has `mod/<m>/attempts/<id>` = {s, m, sec, auto, ts,
+  b:{box:1|0}, l:{box:label}} (first writer: HEG/statistics `mock-exam.html`). Per module: students and attempts,
+  median and mean of the best and of the last score, median time, the best scores in bands of 10 points, each answer
+  box's share right in each student's LAST attempt (weakest first), and a table per student (name opens the drawer).
+  Same day, the roster: a module with `total` ≤ 1 and a `score` shows the score in its cell instead of `1/1`.
 - **The Activity tab (21 Oct 2026) counts what students actually did on a
   page.** Jan Erik: "I need to see if students actually do this session,
   e.g. if they fill in the grid." A page writes each widget step once to

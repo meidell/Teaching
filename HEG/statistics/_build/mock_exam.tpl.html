@@ -343,6 +343,7 @@ var LABEL={q1a:'1a probability',q1b:'1b probability',q1c:'1c distance',q2m:'2a m
   q5a:'5a (A)',q5b:'5a (B)',q5c:'5a (C)',q5i:'5b meaning of (C)',q5p:'5c prediction',q5s:'5d intercept',
   q6h:'6a null hypothesis',q6e:'6b expected count',q6c:'6b χ²',q6df:'6c degrees of freedom',q6k:'6c critical value',q6d:'6c decision'};
 
+LBL=LABEL;
 function parse(t){
   if(t==null)return NaN; t=String(t).trim().replace(/[\s'’ ]/g,'').replace('−','-');
   var pct=/%$/.test(t); t=t.replace(/%$/,'');
@@ -382,19 +383,19 @@ function showPaper(){
   tick(); clearInterval(timer); timer=setInterval(tick,1000);
 }
 function grade(){
-  var K=key(), a=S.ans||{}, tot=0, rows=[];
+  var K=key(), a=S.ans||{}, tot=0, rows=[], bx={};
   ORDER.forEach(function(g){
     var sub=0,max=0,html='';
     g[1].forEach(function(id){
       var k=K[id], v=a[id], ok, given;
       if(k.mc!=null){ok=String(v)===String(k.mc); var lab=document.querySelector('input[name="'+id+'"][value="'+v+'"]');given=lab?lab.parentNode.textContent.trim():'—';}
       else{var x=parse(v); ok=!isNaN(x)&&x>=k.lo-1e-9&&x<=k.hi+1e-9; given=(v&&String(v).trim())||'—';}
-      var p=ok?k.pts:0; sub+=p; max+=k.pts;
+      var p=ok?k.pts:0; sub+=p; max+=k.pts; bx[id]=ok?1:0;
       html+='<tr><td>'+LABEL[id]+'</td><td>'+esc(given)+'</td><td>'+esc(k.show)+'</td><td class="'+(ok?'ok':'no')+'">'+p+' / '+k.pts+'</td></tr><tr><td></td><td colspan="3" class="w">'+esc(k.w)+'</td></tr>';
     });
     tot+=sub; rows.push('<div class="box"><h2>'+g[0]+' · '+sub+' / '+max+' points</h2><div class="scroll"><table class="res"><thead><tr><th>Box</th><th>Your answer</th><th>Correct value</th><th>Points</th></tr></thead><tbody>'+html+'</tbody></table></div></div>');
   });
-  return {tot:tot,html:rows.join('')};
+  return {tot:tot,html:rows.join(''),bx:bx};
 }
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function showResults(){
@@ -408,11 +409,36 @@ function showResults(){
   window.scrollTo(0,0);
   return g;
 }
+/* ---------- every attempt handed in, for the instructor's statistics ----------
+   Kept on this device (stats_mock_hist) and written to <ns>/<sid>/mod/mock/attempts/<start ts>
+   once the student is signed in: a PUT with the same id twice changes nothing, so a
+   student who signs in later sends the attempts made before. */
+var HKEY='stats_mock_hist';
+function hist(){try{return JSON.parse(localStorage.getItem(HKEY)||'[]');}catch(e){return [];}}
+function saveHist(h){try{localStorage.setItem(HKEY,JSON.stringify(h));}catch(e){}}
+var LBL;
+function syncNow(){
+  var sid=window.StatsTrack&&StatsTrack.sid&&StatsTrack.sid(), C=window.StatsTrack&&StatsTrack.course&&StatsTrack.course();
+  if(!sid||!C||!C.ns||!window.CourseConfig||sid.charAt(0)==='_')return false;
+  var H=hist(), todo=H.filter(function(x){return !x.sent;});
+  if(!todo.length)return true;
+  todo.forEach(function(x){
+    var rec={s:x.s,m:x.m,sec:x.sec,auto:x.auto,ts:x.ts,b:x.b,l:LBL};
+    fetch(CourseConfig.DB+'/'+C.ns+'/'+encodeURIComponent(sid)+'/mod/mock/attempts/'+x.id+'.json',{method:'PUT',body:JSON.stringify(rec)})
+      .then(function(r){if(r.ok){var H2=hist();H2.forEach(function(y){if(y.id===x.id)y.sent=1;});saveHist(H2);}}).catch(function(){});
+  });
+  return true;
+}
+var syncT=null;
+function syncSoon(){var n=0;clearInterval(syncT);if(syncNow())return;syncT=setInterval(function(){if(syncNow()||++n>60)clearInterval(syncT);},5000);}
+
 function handIn(auto){
   if(!S||S.done)return;
   S.ans=collect(); S.done=Date.now(); S.auto=!!auto; save(S); lock(true);
   var g=showResults();
   if(window.StatsTrack){try{StatsTrack.complete('s1');StatsTrack.setScore(g.tot,60);}catch(e){}}
+  var H=hist(); H.push({id:String(S.start),s:g.tot,m:60,sec:Math.round((S.done-S.start)/1000),auto:S.auto?1:0,ts:S.done,b:g.bx,sent:0});
+  saveHist(H); syncSoon();
 }
 $('startBtn').onclick=function(){S={start:Date.now(),ans:{},done:null};save(S);showPaper();window.scrollTo(0,0);};
 $('handBtn').onclick=$('topHand').onclick=function(){if(confirm('Hand in your answers now? You cannot change them afterwards.'))handIn(false);};
@@ -425,7 +451,7 @@ if(S&&S.done)showResults();
 else if(S&&S.start){ if(Date.now()>=S.start+DUR){fill(S.ans||{});handIn(true);} else showPaper(); }
 
 window.MOCK={key:key,parse:parse};
-window.addEventListener('DOMContentLoaded',function(){if(window.StatsTrack)StatsTrack.init({module:'mock',title:'Mock final exam',total:1});});
+window.addEventListener('DOMContentLoaded',function(){if(window.StatsTrack)StatsTrack.init({module:'mock',title:'Mock final exam',total:1});setTimeout(syncSoon,1500);});
 })();
 </script>
 <script src="/shared/config.js" defer></script>

@@ -526,6 +526,7 @@ table.wst .c{text-align:center;} table.wst .dim{color:var(--faint);font-size:11.
   <div class="pane" data-pane="subs"><div class="card" id="subsCard"></div></div>
   <div class="pane" data-pane="grids"><div id="gridsCard"></div></div>
   <div class="pane" data-pane="activity"><div id="activityCard"></div></div>
+  <div class="pane" data-pane="mock"><div id="mockCard"></div></div>
 
   <!-- ======================= LEVEL 3 ======================= -->
   <div class="pane" data-pane="roster">
@@ -1433,7 +1434,7 @@ function renderRoster(){
       var dc=doneCount(c),tot=c.total||e||dc;
       var cl=(tot&&dc>=tot)?'d':(dc>0?'p':'');
       cells+='<td class="c"><span class="pill '+cl+'" title="'+esc(m.label||m.id)+' — '+dc+' of '+tot+
-             (c.score?' · self-check '+esc(c.score):'')+' · '+fmtDur(c.secs)+'">'+dc+'/'+tot+'</span></td>';
+             (c.score?' · score '+esc(c.score):'')+' · '+fmtDur(c.secs)+'">'+(c.score&&tot<=1?esc(c.score):dc+'/'+tot)+'</span></td>';
     });
     var k=keeping(s),av=avgScore(s.node);
     var kc=k>=60?'hi':k>=35?'mid':'lo';
@@ -2425,6 +2426,67 @@ function stepRecords(){
   });
   return out;
 }
+/* ---------- Mock exam (16 Dec 2026): every attempt a student handed in on a mock-exam page ----------
+   Written by the page to <sid>/mod/<m>/attempts/<start ts> = {s, m, sec, auto, ts, b:{box:1|0}, l:{box:label}}
+   (first: HEG/statistics/mock-exam.html, module "mock"). Best = highest score; Last = newest attempt.
+   The box table counts each student's LAST attempt, so a box reads as "how many get it right now". */
+var MOCK_N=0;
+function renderMock(){
+  var box=$('mockCard'); if(!box)return;
+  var mods={};
+  ROWS.forEach(function(r){
+    Object.keys(r.mod||{}).forEach(function(m){
+      var at=r.mod[m]&&r.mod[m].attempts; if(!at||typeof at!=='object')return;
+      var list=Object.keys(at).map(function(k){return at[k];}).filter(function(a){return a&&typeof a.s==='number';}).sort(function(a,b){return (a.ts||0)-(b.ts||0);});
+      if(!list.length)return;
+      (mods[m]=mods[m]||[]).push({sid:r.sid,name:r.name,list:list});
+    });
+  });
+  var ms=Object.keys(mods); MOCK_N=0; ms.forEach(function(m){MOCK_N+=mods[m].length;});
+  if(!ms.length){box.innerHTML='';return;}
+  var modLabel={}; MODULES.forEach(function(x){modLabel[x.id]=x.label||x.id;});
+  function med(a){if(!a.length)return null;var b=a.slice().sort(function(x,y){return x-y;}),k=b.length>>1;return b.length%2?b[k]:(b[k-1]+b[k])/2;}
+  function mean(a){return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:null;}
+  function f1(v){return v==null?'—':(Math.round(v*10)/10).toString();}
+  var N=ROWS.length;
+  box.innerHTML=ms.sort().map(function(m){
+    var S=mods[m], max=S[0].list[0].m||60, nAtt=0, best=[], last=[], secs=[], labels={}, boxes={};
+    S.forEach(function(x){
+      nAtt+=x.list.length;
+      x.best=Math.max.apply(null,x.list.map(function(a){return a.s;}));
+      x.last=x.list[x.list.length-1];
+      best.push(x.best); last.push(x.last.s); secs.push(x.last.sec||0);
+      var b=x.last.b||{}; Object.keys(b).forEach(function(k){if(!boxes[k])boxes[k]={ok:0,n:0};boxes[k].n++;if(b[k])boxes[k].ok++;});
+      var l=x.last.l||{}; Object.keys(l).forEach(function(k){labels[k]=l[k];});
+    });
+    var h='<div class="card gcard"><h3>'+esc(modLabel[m]||m)+' · the attempts handed in</h3>'+
+      '<div class="sub">'+S.length+' of '+N+' student'+(N===1?'':'s')+' handed in at least one attempt · '+nAtt+' attempt'+(nAtt===1?'':'s')+' in all · only students signed in on the device they used are counted</div>';
+    h+='<div class="kpis" style="margin:10px 0;">'+
+      tile('Best score, median',f1(med(best))+' / '+max,'mean '+f1(mean(best)))+
+      tile('Last attempt, median',f1(med(last))+' / '+max,'mean '+f1(mean(last)))+
+      tile('Time used, median',fmtDur(med(secs)),'last attempt; 2 h allowed')+
+      tile('Attempts per student',f1(nAtt/S.length),'handed in')+'</div>';
+    /* best scores in bands of 10 points */
+    var bands=[];for(var lo=0;lo<max;lo+=10)bands.push({lo:lo,hi:Math.min(lo+10,max),c:0});
+    best.forEach(function(v){var i=Math.min(bands.length-1,Math.floor(v/10));bands[i].c++;});
+    var bm=Math.max.apply(null,bands.map(function(b){return b.c;}))||1;
+    h+='<h4 style="margin:14px 0 2px;">Best score of each student, in bands of 10 points</h4><div class="gtally">'+bands.map(function(b){
+      return '<span>'+(b.hi===max?b.lo+' to '+max:b.lo+' to under '+b.hi)+'</span><span class="bar"><i style="width:'+Math.round(b.c/bm*100)+'%"></i></span><span><b>'+b.c+'</b></span>';}).join('')+'</div>';
+    /* boxes, weakest first */
+    var keys=Object.keys(boxes).sort(function(a,b){return boxes[a].ok/boxes[a].n-boxes[b].ok/boxes[b].n||String(labels[a]||a).localeCompare(String(labels[b]||b),undefined,{numeric:true});});
+    h+='<h4 style="margin:14px 0 2px;">Each answer box: the share of students who got it right in their last attempt, weakest first</h4><div class="gtally">'+keys.map(function(k){
+      var B=boxes[k],pc=Math.round(B.ok/B.n*100);
+      return '<span>'+esc(labels[k]||k)+'</span><span class="bar"><i style="width:'+pc+'%"></i></span><span><b>'+pc+' %</b> · '+B.ok+' / '+B.n+'</span>';}).join('')+'</div>';
+    /* students */
+    S.sort(function(a,b){return b.best-a.best||String(a.name).localeCompare(String(b.name));});
+    h+='<div class="amx-wrap"><table class="amx"><thead><tr><th style="text-align:left">Student</th><th>Attempts</th><th>Best</th><th>Last</th><th>Time used (last)</th><th>Handed in (last)</th></tr></thead><tbody>'+
+      S.map(function(x){return '<tr><td style="text-align:left"><a href="#" data-sid="'+esc(x.sid)+'" class="mockStu">'+esc(x.name)+'</a></td><td>'+x.list.length+'</td><td><b>'+x.best+'</b></td><td>'+x.last.s+
+        '</td><td>'+fmtDur(x.last.sec)+(x.last.auto?' (time ran out)':'')+'</td><td>'+whenAgo(x.last.ts)+'</td></tr>';}).join('')+'</tbody></table></div></div>';
+    return h;
+  }).join('');
+  Array.prototype.forEach.call(box.querySelectorAll('a.mockStu'),function(a){a.addEventListener('click',function(e){e.preventDefault();openDrawer(a.getAttribute('data-sid'));});});
+}
+
 function renderActivity(){
   var box=$('activityCard'); if(!box)return;
   var A=stepRecords(), mods=Object.keys(A);
@@ -2584,7 +2646,8 @@ var TABS=[
   {id:'solutions',label:'Solutions',  show:function(){return hasReleases();},  n:function(){return SOL_N;}},
   {id:'subs',     label:'Handed in',  show:function(){return SUBS_N>0;},       n:function(){return SUBS_N;}},
   {id:'grids',    label:'Comparisons',show:function(){return GRIDS_N>0;},      n:function(){return GRIDS_N;}},
-  {id:'activity', label:'Activity',   show:function(){return ACT_N>0;},        n:function(){return ACT_N;}}
+  {id:'activity', label:'Activity',   show:function(){return ACT_N>0;},        n:function(){return ACT_N;}},
+  {id:'mock',     label:'Mock exam',  show:function(){return MOCK_N>0;},       n:function(){return MOCK_N;}}
 ];
 var TAB=null;
 try{TAB=localStorage.getItem('jem_admin2_tab');}catch(e){}
@@ -2624,13 +2687,13 @@ function renderAll(){
     $('kpis').innerHTML=tile('Cohort',0,'nobody yet');
     $('acts').innerHTML='<li class="clear">No students have identified themselves yet.</li>';
     $('empty').style.display='block';
-    GRIDS_N=0;ACT_N=0;renderSolutions();renderTabs();
+    GRIDS_N=0;ACT_N=0;MOCK_N=0;renderSolutions();renderTabs();
     return;
   }
   WS=wsCompute();OT={};OT_START=null;
   renderKpis();renderActs();renderPulse();renderDist();renderFunnel();
   renderSections();renderQuiz();renderReader();renderRoster();
-  renderPresence();renderSubs();renderGrids();renderActivity();renderSolutions();renderTabs();
+  renderPresence();renderSubs();renderGrids();renderActivity();renderMock();renderSolutions();renderTabs();
   /* a half-width card with nothing beside it should take the whole row */
   $('row2').classList.toggle('solo',$('secCard').style.display==='none');
   $('row3').classList.toggle('solo',$('readerCard').style.display==='none'||$('quizCard').style.display==='none');
