@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The brand game · the screen · Creator Economy</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧴</text></svg>">
+<script src="/shared/adminui.js"></script>
+<script src="brandgame.js"></script>
+<style>
+/* =====================================================================
+   CREATOR ECONOMY · THE BRAND GAME — the room's screen and the
+   instructor's controls (16 Dec 2026, Session 7). Instructor device only
+   (instructor account). It writes creator/_release/brand/state and
+   creator/_release/brand/res with the ID token and reads each student's
+   creator/<sid>/game/<g>.json (sids from a shallow read, as board.html).
+   Flow: New game → teams register (lobby) → Open the auction (minutes)
+   → Close the auction (BG.auction) → Start round r (news card, minutes)
+   → Close round r (BG.round, published) → … → Show the winner.
+   Before a round is computed, res is kept in localStorage
+   (creator_bgtv_snap_<g>_<r>), so "Reopen round r" can undo it.
+   ===================================================================== */
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--bg:#0B1633;--card:#1D3470;--line:rgba(255,255,255,.16);--ink:#fff;--soft:rgba(255,255,255,.82);--dim:rgba(255,255,255,.58);--acc:#F2C14E;--ok:#5CC98A;--no:#E86A6A;}
+html,body{min-height:100%;}
+body{font-family:"Avenir Next","Avenir","Nunito Sans","Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 18px;background:#101F44;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;}
+.bar .crs{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:var(--dim);}
+.bar h1{font-size:17px;font-weight:800;}
+.sp{flex:1;}
+.ctl{display:inline-flex;align-items:center;gap:6px;font:700 13px inherit;color:var(--soft);background:transparent;border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer;}
+.ctl:hover{border-color:var(--acc);color:#fff;}
+.ctl.pri{background:var(--acc);border-color:var(--acc);color:#0B1633;font-size:15px;padding:9px 18px;}
+.ctl:disabled{opacity:.4;cursor:default;}
+.bar select,.bar input{font:600 13px inherit;background:#0B1633;color:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px;}
+.bar input{width:56px;}
+.bar label{font-size:12px;color:var(--dim);}
+.main{padding:22px 34px 40px;}
+.meta{font-size:14px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);font-weight:800;margin-bottom:8px;display:flex;gap:18px;flex-wrap:wrap;}
+.h{font-size:clamp(26px,3.6vw,44px);font-weight:800;line-height:1.2;margin:4px 0 16px;}
+.clock{font:800 clamp(40px,7vw,90px) ui-monospace,Menlo,monospace;color:var(--acc);font-variant-numeric:tabular-nums;}
+.clock.late{color:var(--no);}
+.news{background:var(--card);border:2px solid var(--acc);border-radius:16px;padding:18px 22px;max-width:1100px;margin:10px 0 18px;}
+.news .t{font-size:clamp(22px,2.8vw,36px);font-weight:800;line-height:1.25;margin-bottom:8px;}
+.news .x{font-size:clamp(16px,1.7vw,22px);line-height:1.5;color:var(--soft);}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 14px;font-size:clamp(15px,1.6vw,20px);font-weight:700;}
+.chip.ok{border-color:var(--ok);} .chip small{display:block;font-size:12px;color:var(--dim);font-weight:600;}
+table.lg{border-collapse:collapse;width:100%;max-width:1300px;font-size:clamp(14px,1.5vw,19px);margin:8px 0 18px;}
+table.lg th{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);}
+table.lg th:nth-child(-n+2){text-align:left;}
+table.lg td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;}
+table.lg td:nth-child(-n+2){text-align:left;}
+table.lg tr:first-child td{color:var(--acc);font-weight:800;}
+.neg{color:var(--no);}
+.note{margin:40px auto;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;text-align:center;}
+.note h2{font-size:20px;margin-bottom:8px;} .note p{color:var(--soft);font-size:14px;line-height:1.5;}
+.lobby{text-align:center;padding:24px 0;}
+.lobby .url{font:800 clamp(20px,3.6vw,42px) ui-monospace,Menlo,monospace;color:var(--acc);margin:10px 0;}
+.lobby p{color:var(--soft);font-size:clamp(15px,1.8vw,22px);max-width:62ch;margin:8px auto;}
+.warn{color:var(--acc);font-size:13px;}
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:start;}
+@media(max-width:1000px){.two{grid-template-columns:1fr;}}
+.sub{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);font-weight:800;margin:14px 0 6px;}
+svg text{font-family:inherit;}
+.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:960px;margin:10px 0 24px;align-items:end;}
+.podium .p{background:var(--card);border-radius:16px;padding:18px;text-align:center;border:2px solid var(--line);}
+.podium .p.g{border-color:var(--acc);padding-top:36px;} .podium .p .m{font-size:42px;} .podium .p .nm{font-size:clamp(18px,2.2vw,28px);font-weight:800;margin:6px 0;} .podium .p .pt{font-size:clamp(18px,2.2vw,28px);color:var(--acc);font-weight:800;font-variant-numeric:tabular-nums;}
+.small{font-size:13px;color:var(--dim);line-height:1.5;max-width:90ch;}
+</style>
+</head>
+<body>
+<div class="bar" id="bar" style="display:none">
+  <span class="crs">Creator Economy · Session 7</span><h1>The brand game</h1>
+  <span class="sp"></span>
+  <span class="warn" id="msg"></span>
+  <span id="ctlExtra"></span>
+  <button class="ctl pri" id="bGo">…</button>
+  <button class="ctl" id="bMore" title="Two more minutes">+2 min</button>
+  <button class="ctl" id="bUndo" title="Undo the last computed round and open it again">Reopen the last round</button>
+  <button class="ctl" id="bNew">New game</button>
+  <button class="ctl" id="bTv" title="Full screen">TV</button>
+</div>
+<div class="main" id="main"></div>
+<div id="gate"></div>
+
+<script src="/shared/config.js"></script>
+<script src="/shared/admin-gate.js"></script>
+<script src="/shared/fb-auth.js"></script>
+<script>
+(function(){
+var DB=CourseConfig.DB,NS='creator';
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','"':'&quot;','>':'&gt;'}[c];});}
+var F=BG.fmt;function chf(n){return (n<0?'−':'')+'CHF '+F(Math.abs(n));}
+var TOKEN='';
+async function tok(){try{TOKEN=await FBAuth.token();}catch(e){TOKEN='';}return TOKEN?'?auth='+encodeURIComponent(TOKEN):'';}
+var S=null,RES=null,GAME={},SIDS=null,POLL=null;
+
+async function putNode(path,body){
+  var a=await tok();if(!a){$('msg').textContent='⚠ sign in with the instructor account';return false;}
+  var r=await fetch(DB+'/'+NS+'/_release/brand/'+path+'.json'+a,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).catch(function(){return {ok:false,status:0};});
+  if(!r.ok){$('msg').textContent='⚠ the database refused the write ('+r.status+')';return false;}
+  $('msg').textContent='';return true;
+}
+async function writeRes(){RES.ts=Date.now();if(!await putNode('res',RES))return false;try{localStorage.setItem('creator_bgtv_res',JSON.stringify(RES));}catch(e){}return true;}
+async function writeState(st){st.g=st.g||S.g;st.ts=Date.now();st.resTs=RES&&RES.ts||0;st.rounds=st.rounds||(S&&S.rounds)||BG.ROUNDS;if(!await putNode('state',st))return false;S=st;return true;}
+
+async function sids(){var a=await tok();var r=await fetch(DB+'/'+NS+'.json'+(a?a+'&':'?')+'shallow=true');if(!r.ok){needAuth();return null;}
+  SIDS=Object.keys((await r.json())||{}).filter(function(k){return k.charAt(0)!=='_';});return SIDS;}
+async function readGame(){
+  if(!S||!S.g)return;await sids();if(!SIDS)return;var a=await tok();
+  var rows=await Promise.all(SIDS.map(function(sid){return fetch(DB+'/'+NS+'/'+encodeURIComponent(sid)+'/game/'+encodeURIComponent(S.g)+'.json'+a).then(function(x){return x.ok?x.json():null;}).catch(function(){return null;}).then(function(o){return [sid,o];});}));
+  GAME={};rows.forEach(function(r){if(r[1]&&r[1].team)GAME[r[0]]=r[1];});
+  /* new teams reach the published list (lobby and auction only: teams after that cannot join) */
+  if(S.phase==='lobby'||S.phase==='hire'){var t={},ch=false;Object.keys(GAME).forEach(function(s){t[s]={n:GAME[s].team.n,m:GAME[s].team.m||''};if(!RES.teams||!RES.teams[s]||RES.teams[s].n!==t[s].n)ch=true;});
+    if(ch||Object.keys(t).length!==Object.keys(RES.teams||{}).length){RES.teams=t;if(await writeRes())await writeState(Object.assign({},S));}}
+}
+function teamName(s){return RES&&RES.teams&&RES.teams[s]?RES.teams[s].n:s;}
+function lastRound(){var n=0;Object.keys(RES&&RES.rounds||{}).forEach(function(k){n=Math.max(n,+k.slice(1));});return n;}
+function league(n){var R=RES.rounds&&RES.rounds['r'+n];if(!R)return [];return Object.keys(R.rep).map(function(s){return {s:s,x:R.rep[s]};}).sort(function(a,b){return b.x.score-a.x.score;});}
+function usedNews(){var u={};Object.keys(RES&&RES.rounds||{}).forEach(function(k){u[RES.rounds[k].news]=1;});return u;}
+function usedScandals(){var u=[];Object.keys(RES&&RES.rounds||{}).forEach(function(k){if(RES.rounds[k].scandal)u.push(RES.rounds[k].scandal);});return u;}
+
+/* ---------------- drawing ---------------- */
+var PAL=['#F2C14E','#5CC98A','#6FA8FF','#E86A6A','#C792EA','#4FD1C5','#F6A15B','#B8C0CC','#FF7AB6','#9AD45B'];
+function chart(n){
+  var teams=Object.keys(RES.teams||{});if(n<1||!teams.length)return '';
+  var W=760,H=320,L=78,R=170,T=16,B=36,ser={},mn=0,mx=1;
+  teams.forEach(function(s){ser[s]=[0];for(var i=1;i<=n;i++){var x=RES.rounds['r'+i]&&RES.rounds['r'+i].rep[s];ser[s].push(x?x.score:ser[s][i-1]);}ser[s].forEach(function(v){mn=Math.min(mn,v);mx=Math.max(mx,v);});});
+  var X=function(i){return L+(W-L-R)*i/Math.max(1,n);},Y=function(v){return T+(H-T-B)*(1-(v-mn)/(mx-mn||1));};
+  var g='<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="max-width:900px" role="img" aria-label="Score of each brand after each round">';
+  var step=Math.pow(10,Math.floor(Math.log10((mx-mn)/4||1))),k=Math.ceil((mx-mn)/4/step)*step;
+  for(var v=Math.ceil(mn/k)*k;v<=mx;v+=k){g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="rgba(255,255,255,'+(v===0?'.5':'.12')+'")"/><text x="'+(L-8)+'" y="'+(Y(v)+4)+'" fill="rgba(255,255,255,.6)" font-size="11" text-anchor="end">'+(v/1000)+'k</text>';}
+  for(var i=0;i<=n;i++)g+='<text x="'+X(i)+'" y="'+(H-12)+'" fill="rgba(255,255,255,.6)" font-size="11" text-anchor="middle">'+(i?'R'+i:'start')+'</text>';
+  var ends=teams.map(function(s,j){return {s:s,j:j,y:Y(ser[s][n])};}).sort(function(a,b){return a.y-b.y;});
+  for(var e=1;e<ends.length;e++)if(ends[e].y-ends[e-1].y<14)ends[e].y=ends[e-1].y+14;
+  teams.forEach(function(s,j){var c=PAL[j%PAL.length];g+='<polyline fill="none" stroke="'+c+'" stroke-width="3" stroke-linejoin="round" points="'+ser[s].map(function(v,i){return X(i)+','+Y(v);}).join(' ')+'"/>';});
+  ends.forEach(function(o){var c=PAL[o.j%PAL.length];g+='<text x="'+(W-R+8)+'" y="'+(o.y+4)+'" fill="'+c+'" font-size="13" font-weight="700">'+esc(teamName(o.s)).slice(0,22)+'</text>';});
+  return g+'</svg>';
+}
+function leagueTable(n){
+  return '<table class="lg"><tr><th>#</th><th>Brand</th><th>Score</th><th>Profit, all rounds</th><th>Profit, round '+n+'</th><th>Bottles</th><th>Share</th><th>Price</th><th>Reputation</th><th>Marketing</th></tr>'+
+    league(n).map(function(o,i){var x=o.x;return '<tr><td>'+(i+1)+'</td><td>'+esc(teamName(o.s))+(x.sent?'':' <span class="small">(sent nothing)</span>')+'</td><td>'+chf(x.score)+'</td><td class="'+(x.cum<0?'neg':'')+'">'+chf(x.cum)+'</td><td class="'+(x.profit<0?'neg':'')+'">'+chf(x.profit)+'</td><td>'+F(x.sales)+'</td><td>'+x.share+' %</td><td>'+x.price+(x.dec&&x.dec.disc?' −'+x.dec.disc+'%':'')+'</td><td>'+x.rep+'</td><td>'+chf(x.mkt)+'</td></tr>';}).join('')+'</table>';
+}
+function clock(){if(!S||!S.deadline)return '';var left=Math.round((S.deadline-Date.now())/1000);return left<=0?'<span class="clock late">time is up</span>':'<span class="clock">'+Math.floor(left/60)+':'+('0'+left%60).slice(-2)+'</span>';}
+function tickClock(){var el=$('clk');if(el)el.innerHTML=clock();}
+
+var KEEP={};
+function render(){
+  ['xR','xM','xN'].forEach(function(id){var el=$(id);if(el)KEEP[id+':'+(S&&S.phase)+':'+(S&&S.r)]=el.value;});
+  render0();
+  ['xR','xM','xN'].forEach(function(id){var el=$(id),k=id+':'+(S&&S.phase)+':'+(S&&S.r);if(el){if(KEEP[k]!=null)el.value=KEEP[k];el.onchange=function(){KEEP[k]=el.value;};}});
+}
+function render0(){
+  var main=$('main'),go=$('bGo'),ex=$('ctlExtra');ex.innerHTML='';$('bMore').style.display='none';$('bUndo').style.display=lastRound()&&S&&S.phase==='results'?'':'none';
+  if(!S||!S.g){main.innerHTML='<div class="lobby"><p>No game yet. Press <b>New game</b>, then tell the teams to open Session 7.</p></div>';go.textContent='New game';go.onclick=newGame;return;}
+  var teams=Object.keys(RES.teams||{});
+  if(S.phase==='lobby'){
+    main.innerHTML='<div class="lobby"><div class="meta" style="justify-content:center">The brand game · Session 7</div><p>Open this page on your team\'s laptop, signed in, and register your brand in Step 1:</p><div class="url">janerikmeidell.com/GBS/creator-economy/week7.html</div><p>One laptop per team. Teammates can follow the brand on their own device.</p></div><div class="sub">Brands registered: '+teams.length+'</div><div class="chips">'+teams.map(function(s){return '<div class="chip ok">'+esc(RES.teams[s].n)+'<small>'+esc(RES.teams[s].m||'')+'</small></div>';}).join('')+'</div>';
+    ex.innerHTML='<label>Rounds <input id="xR" type="number" min="1" max="15" value="'+(S.rounds||BG.ROUNDS)+'"></label> <label>Auction minutes <input id="xM" type="number" min="1" max="60" value="15"></label>';
+    go.textContent='Open the auction';go.onclick=openAuction;return;
+  }
+  if(S.phase==='hire'){
+    var n=teams.filter(function(s){return GAME[s]&&GAME[s].bid;}).length;
+    main.innerHTML='<div class="meta"><span>Step 2 · the auction</span><span>sealed bids</span></div><div class="h">Each brand bids for up to eight content creators. The highest bid wins each one; at most five per brand.</div><div id="clk">'+clock()+'</div><div class="sub">Bids received from '+n+' of '+teams.length+' brands</div><div class="chips">'+teams.map(function(s){var b=GAME[s]&&GAME[s].bid;return '<div class="chip'+(b?' ok':'')+'">'+esc(RES.teams[s].n)+'<small>'+(b?(b.list||[]).length+' bids · '+new Date(b.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'no bid yet')+'</small></div>';}).join('')+'</div>';
+    $('bMore').style.display='';go.textContent='Close the auction and assign the content creators';go.onclick=closeAuction;return;
+  }
+  if(S.phase==='hired'){
+    main.innerHTML='<div class="meta"><span>Step 2 · the result of the auction</span></div><div class="h">Who hired whom (fee per post)</div><table class="lg"><tr><th>#</th><th>Brand</th><th style="text-align:left">Content creators</th></tr>'+teams.map(function(s,i){var ro=RES.sim[s].roster||[];return '<tr><td>'+(i+1)+'</td><td>'+esc(teamName(s))+'</td><td style="text-align:left">'+(ro.length?ro.map(function(r){return esc(BG.CR[r.c].h)+' '+chf(r.fee);}).join(' · '):'none')+(ro.length<5?' <span class="small">('+(5-ro.length)+' to hire in round 1)</span>':'')+'</td></tr>';}).join('')+'</table>';
+    roundControls(1);return;
+  }
+  if(S.phase==='round'){
+    var N=BG.NEWSID[S.news],nn=teams.filter(function(s){return GAME[s]&&GAME[s]['r'+S.r];}).length;
+    main.innerHTML='<div class="meta"><span>Round '+S.r+' of '+S.rounds+'</span><span>one month</span></div><div class="news"><div class="t">'+esc(N.t)+'</div><div class="x">'+esc(N.txt)+(N.eff.scandal&&S.scandal?'<br><b style="color:var(--acc)">The content creator: '+esc(BG.CR[S.scandal].h)+', hired by '+esc(ownerOf(S.scandal))+'.</b>':'')+'</div></div><div id="clk">'+clock()+'</div><div class="sub">Decisions received from '+nn+' of '+teams.length+' brands</div><div class="chips">'+teams.map(function(s){var d=GAME[s]&&GAME[s]['r'+S.r];return '<div class="chip'+(d?' ok':'')+'">'+esc(teamName(s))+'<small>'+(d?'sent '+new Date(d.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}):'not yet (keeps last round\'s)')+'</small></div>';}).join('')+'</div>';
+    $('bMore').style.display='';go.textContent='Close round '+S.r+' and compute the results';go.onclick=closeRound;return;
+  }
+  if(S.phase==='results'){
+    var R=RES.rounds['r'+S.r],m=R.market;
+    main.innerHTML='<div class="meta"><span>Results of round '+S.r+' of '+S.rounds+'</span><span>'+esc(BG.NEWSID[R.news].t)+'</span></div><div class="small" style="margin-bottom:8px">'+F(m.demand)+' bottles wanted this month · '+F(m.sold)+' sold by the brands in the room · about '+F(m.none)+' buyers took none of them.</div>'+leagueTable(S.r)+'<div class="sub">Score after each round (profit so far + CHF 1,000 per reputation point above 65)</div>'+chart(S.r);
+    if(S.r<S.rounds)roundControls(S.r+1);else{go.textContent='Show the winner';go.onclick=endGame;}
+    return;
+  }
+  if(S.phase==='end'){
+    var n2=lastRound(),rk=league(n2);
+    main.innerHTML='<div class="meta"><span>The game is over · '+n2+' rounds</span></div><div class="h">The winner</div><div class="podium">'+[1,0,2].map(function(i){var r=rk[i];return '<div class="p'+(i===0?' g':'')+'"><div class="m">'+['🥇','🥈','🥉'][i]+'</div><div class="nm">'+(r?esc(teamName(r.s)):'—')+'</div><div class="pt">'+(r?chf(r.x.score):'')+'</div></div>';}).join('')+'</div>'+leagueTable(n2)+chart(n2);
+    go.textContent='Finished';go.onclick=null;return;
+  }
+}
+function ownerOf(c){for(var s in RES.sim){if((RES.sim[s].roster||[]).some(function(r){return r.c===c;}))return teamName(s);}return 'no brand';}
+function roundControls(r){
+  var used=usedNews(),def=BG.DEFAULT_SEQ[r-1]||'quiet';
+  $('ctlExtra').innerHTML='<label>News of round '+r+' <select id="xN">'+BG.NEWS.map(function(n){return '<option value="'+n.id+'"'+(n.id===def?' selected':'')+'>'+(used[n.id]&&n.id!=='quiet'&&n.id!=='scandal'?'(used) ':'')+esc(n.t)+'</option>';}).join('')+'</select></label> <label>Minutes <input id="xM" type="number" min="1" max="30" value="'+(r<=2?10:7)+'"></label>';
+  var go=$('bGo');go.textContent='Start round '+r;go.onclick=function(){startRound(r);};
+}
+
+/* ---------------- actions ---------------- */
+async function newGame(){
+  if(S&&S.g&&S.phase!=='end'&&!confirm('Abandon the game in progress and open a new one?'))return;
+  GAME={};RES={g:'g'+Date.now().toString(36),teams:{},rounds:{},sim:{}};
+  if(!await writeRes())return;
+  if(await writeState({g:RES.g,phase:'lobby',r:0,rounds:BG.ROUNDS}))render();
+}
+async function openAuction(){
+  var rounds=Math.max(1,Math.min(15,+($('xR')&&$('xR').value)||BG.ROUNDS)),min=Math.max(1,+($('xM')&&$('xM').value)||15);
+  await readGame();
+  if(!Object.keys(RES.teams||{}).length&&!confirm('No brand has registered yet. Open the auction anyway? (Teams can still register during the auction.)'))return;
+  if(await writeState({phase:'hire',r:0,rounds:rounds,deadline:Date.now()+min*60000}))render();
+}
+async function closeAuction(){
+  await readGame();var bids={};Object.keys(RES.teams).forEach(function(s){if(GAME[s]&&GAME[s].bid)bids[s]=GAME[s].bid;});
+  if(Object.keys(bids).length<Object.keys(RES.teams).length&&!confirm('Not every brand has sent bids. Close the auction anyway? A brand without bids starts with no content creator and hires free ones in round 1.'))return;
+  var A=BG.auction(bids);RES.auction={bids:A.bids,taken:A.taken};RES.sim={};
+  Object.keys(RES.teams).forEach(function(s){var st=BG.blank();st.roster=(A.won[s]||[]).map(function(w){return {c:w.c,fee:w.fee,h:[]};});RES.sim[s]=st;});
+  if(!await writeRes())return;
+  if(await writeState({phase:'hired',r:0,rounds:S.rounds}))render();
+}
+async function startRound(r){
+  var news=$('xN').value,min=Math.max(1,+$('xM').value||8),sc=null;
+  if(BG.NEWSID[news].eff.scandal){var p=BG.pickScandal(BG.norm(RES.sim),usedScandals());if(!p){alert('No brand has a content creator with a high or medium risk mark that was not already in a scandal. Choose another news card.');return;}sc=p.c;}
+  if(await writeState({phase:'round',r:r,rounds:S.rounds,news:news,scandal:sc,deadline:Date.now()+min*60000})){await readGame();render();}
+}
+async function closeRound(){
+  await readGame();var r=S.r,decs={},last={};
+  Object.keys(RES.teams).forEach(function(s){decs[s]=GAME[s]&&GAME[s]['r'+r]||null;});
+  var nsent=Object.keys(decs).filter(function(s){return decs[s];}).length;
+  if(nsent<Object.keys(decs).length&&!confirm((Object.keys(decs).length-nsent)+' brand(s) sent nothing for this round; their decisions of the previous round will be used. Close the round?'))return;
+  try{localStorage.setItem('creator_bgtv_snap_'+S.g+'_'+r,JSON.stringify({res:RES,state:S}));}catch(e){}
+  var pr=RES.rounds&&RES.rounds['r'+(r-1)];if(pr)Object.keys(pr.rep).forEach(function(s){last[s]=pr.rep[s].dec;});
+  var out=BG.round(RES.sim,decs,S.news,{scandal:S.scandal},last);
+  RES.rounds=RES.rounds||{};RES.rounds['r'+r]={news:S.news,scandal:S.scandal||null,market:out.market,rep:out.rep};RES.sim=out.sim;
+  if(!await writeRes())return;
+  if(await writeState({phase:'results',r:r,rounds:S.rounds,news:S.news}))render();
+}
+async function reopen(){
+  var r=S.r,snap=null;try{snap=JSON.parse(localStorage.getItem('creator_bgtv_snap_'+S.g+'_'+r)||'null');}catch(e){}
+  if(!snap){alert('This device holds no copy of the game before round '+r+' was computed, so the round cannot be reopened here.');return;}
+  if(!confirm('Undo the results of round '+r+' and open the round again for 3 minutes? The teams can change and send their decisions again.'))return;
+  RES=snap.res;if(!await writeRes())return;
+  var st=snap.state;if(await writeState({phase:'round',r:r,rounds:st.rounds,news:st.news,scandal:st.scandal||null,deadline:Date.now()+3*60000})){await readGame();render();}
+}
+async function endGame(){if(await writeState({phase:'end',r:S.r,rounds:S.rounds}))render();}
+$('bMore').addEventListener('click',async function(){if(!S||!S.deadline)return;var st=Object.assign({},S);st.deadline=Math.max(Date.now(),S.deadline)+120000;if(await writeState(st))render();});
+$('bUndo').addEventListener('click',reopen);
+$('bNew').addEventListener('click',newGame);
+$('bTv').addEventListener('click',function(){if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){});});
+
+function needAuth(){$('bar').style.display='none';$('main').innerHTML='';$('gate').innerHTML='<div class="note"><h2>Sign in to run the brand game</h2><p style="margin-bottom:14px">The screen writes the state of the game and reads every team\'s decisions, so it needs the instructor account.</p><div id="auth"></div></div>';FBAuth.form($('auth'),function(){boot();},NS);}
+async function boot(){
+  $('gate').innerHTML='';$('bar').style.display='flex';
+  var st=await fetch(DB+'/'+NS+'/_release/brand/state.json').then(function(x){return x.ok?x.json():null;}).catch(function(){return null;});
+  var rs=await fetch(DB+'/'+NS+'/_release/brand/res.json').then(function(x){return x.ok?x.json():null;}).catch(function(){return null;});
+  S=st&&st.g?st:null;RES=rs&&S&&rs.g===S.g?rs:{g:S&&S.g,teams:{},rounds:{},sim:{}};RES.teams=RES.teams||{};RES.rounds=RES.rounds||{};RES.sim=BG.norm(RES.sim||{});
+  if(S)await readGame();render();
+  if(POLL)clearInterval(POLL);
+  POLL=setInterval(async function(){if(document.hidden||!S||!S.g)return;if(['lobby','hire','round'].indexOf(S.phase)>=0){await readGame();var a=document.activeElement;if(a&&(a.tagName==='SELECT'||a.tagName==='INPUT'))return;render();}},4000);
+  setInterval(tickClock,1000);
+}
+$('gate').innerHTML='<div class="note"><p>Loading…</p></div>';
+FBAuth.restore(function(u){if(!u){needAuth();return;}boot();});
+})();
+</script>
+</body>
+</html>

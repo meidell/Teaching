@@ -530,3 +530,44 @@ block, progress = steps pressed. Two instructions from Jan Erik shape every page
   Search Console and Bing results as two cards, the 9 rows under Session 3's nine headings (quoted 2 of 9,
   highlighted; influencermarketinghub.com 3 of 9 instead), and what the two boxes get. CSS `.wkx*` in the
   page's own style block; the table fits at 1280 and scrolls inside its box under 760 px.
+
+- ⚠ **Session 7 is now THE BRAND GAME; the crisis session moved to Session 8 (16 Dec 2026, for Thu 17 Dec).**
+  Jan Erik: "I manage a big brand and will hire 5 content [creators] game, that goes for two hours … 10 rounds,
+  for each round there are macro news … compare also how the others are doing, at the end there is a winner.
+  Very much following the philosophy of the games from cesim.com"; then "tomorrow. session 7. push that session
+  to 8", teams of 1–3, a skincare line, sealed bids. **The crisis page is `week8.html`, module `w8`**: every
+  `w7_*` field became `w8_*`, its walls `_wall/w8stmt|w8press|w8ctl` (the one S7 statement Team A posted on
+  `_wall/w7stmt` is no longer shown), "Session 8" in its texts; week5.html and revision.js now say Session 8
+  uses the clause. The planned live-commerce session (old w8) is GONE from the hub, courseprogress.js and
+  presence.js (its card was replaced by the crisis). The hub's w7 card has `date:'2026-12-17'` and the
+  nextCard uses `w.date` when present (it did not add DAY to it).
+  **Files:** `brandgame.js` (the pool of 36 INVENTED content creators, 15 news cards, `DEFAULT_SEQ`, the
+  model, the auction; shared by both pages and the Node tests), `week7.html` (the team page: register,
+  bids, the decision form, reports, ranking, the lesson `w7_lesson`; steps s1–s4, `total:4`),
+  `brandgame-tv.html` (instructor screen and controls; linked from the hub's instructor line and from
+  week7.html on an instructor device). **Data:** `creator/_release/brand/state` {g, phase lobby|hire|hired|
+  round|results|end, r, rounds, news, scandal, deadline, ts, resTs} and `creator/_release/brand/res` {g,
+  teams, auction, rounds:{r1:{news, scandal, market, rep:{sid:report}}}, sim} — written by the screen
+  with the token (the deployed `_release/$mod/$ex` rule, no rules change); students write only
+  `creator/<sid>/game/<g>/team|bid|r<n>`. The MODEL RUNS ON THE SCREEN ONLY (reads every team's node,
+  computes, publishes). Firebase drops empty arrays/objects: `BG.norm()` restores them. A teammate's
+  device "follows" a brand (`creator_bg_follow_<g>`) and sees everything but the forms. Before a round
+  is computed the screen keeps a copy (`creator_bgtv_snap_<g>_<r>`): "Reopen the last round" undoes it
+  on that device only. **The model** (all invented, written out on the page): views = median views ×
+  posts^0.85 × format × best-format 1.15/0.9 × fatigue (−7 % per post in the previous two months, floor
+  55 %); buyers reached × CH share × skincare share × engagement × format reactions × format persuasion
+  (formats short/tutorial/live/stories with fee × 1/1.4/1.2/0.5); hidden ads +15 % reactions; awareness =
+  45 % of last month + persuaded + boost (CPM CHF 9, saturating at 30k); website stock keeps 85 %; logit
+  choice among the brands and "none" (u0 2.3), demand 1,000 bottles a month per team; price sensitivity
+  1.3 around CHF 49; cost CHF 11 a bottle; reputation drifts 12 % towards 65, ± the listed causes;
+  score = cumulative profit + CHF 1,000 × (reputation − 65). Calibrated with Node (scratch sens.js): each
+  lever has an interior optimum (2 posts, price ≈ CHF 55, boost ≈ CHF 5k, website ≈ CHF 5k, 10 % code
+  slightly positive, each creator's best format beats any single format); the strongest lever is
+  choosing good-value creators at the auction. Auction: bids sorted by bid ÷ asked fee, ≤ 5 per brand,
+  ≤ 8 bids, first price; free creators can be hired in any round at asked fee + 15 %. Scandal card: the
+  screen picks the hired creator with a HIGH (else medium) risk mark and the most views, never twice.
+  **Tested 16 Dec 2026 headless** (puppeteer, an in-memory database stand-in that strips empty values
+  like Firebase): four teams in separate browser contexts, register, bids, auction, ten default rounds
+  (one team skipping some), scandal (the owner ends the contract at no cost), the Fairness check fine,
+  winner on the screen and on the team page, steps s1–s3 recorded, 390 px with no sideways scroll, no
+  page error. Not tested: a real class (Firebase latency, many teams), the follower mode by hand.
