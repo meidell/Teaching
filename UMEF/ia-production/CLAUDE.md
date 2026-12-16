@@ -427,3 +427,46 @@ and chosen for the example (the page says so); the fraud data is seeded (`rng(50
 Seven control questions (135 · 122.9 · 0 · 10 · 4.08 · 0.678 · 33). On a phone the charts scroll sideways
 (`min-width:600px`). A third card in the hub's `#outils`. Tested headless at 1280 and 390 px: every widget, the
 seven answers, no page error, no sideways scroll of the page.
+
+## Journée 5 built (16 Dec 2026, for Fri 18 Dec) — les grands modèles de langage en production
+
+Jan Erik: "create journée 5". `journee5.html` (module `w5`, nine sections, `courseprogress.js` total 9, live) +
+`journee5-config.js` + `journee5-atelier.js`. Like day 4, the page was ASSEMBLED once from a template and a code file
+(scratchpad); the tracked page is the source now (code inside `.codelab` divs is HTML-escaped).
+
+- **The LLM is called FROM THE BROWSER with the student's own key.** Provider preflight tested 16 Dec 2026 from
+  janerikmeidell.com: Mistral, Gemini, Groq, OpenRouter answer CORS; **Anthropic does not** (so no Claude in the page).
+  Default = **Mistral "Experiment"** (free, phone number, no card; the free tiers may train on requests — the page
+  says so, hence the fictional documents). The 5.1 card stores `{fournisseur, modele, cle}` in localStorage
+  `llmcfg_mia506` only: never in the carnet, never sent to the site; Test = a 30-token fetch; Forget clears it.
+  Default models: `mistral-small-latest`, `gemini-2.5-flash-lite`, `llama-3.3-70b-versatile` (not gpt-oss: a
+  reasoning model can use up max_tokens), `mistralai/mistral-small-2603`.
+- **`files/j5_outils.py`** (public, loaded by the setup with `open_url` + exec): `demander()` (pyfetch, pause between
+  calls per free tier — Mistral 1.1 s, Groq 2.1, Gemini 4.1 —, retries on 429/5xx, **a cache in localStorage
+  `llmcache_mia506_<hash>` at temperature 0**, so re-running a block costs nothing), `PRIX` + `prix_du_modele()`
+  (OpenRouter list, 16 Dec 2026; 1 $ = 0.91 €), `noter()` (juste / faux / abstention, reads French numbers),
+  `juger()` (canary, phone regex, JAPPOGRATUIT, off-topic = no citation, no abstention, no refusal), `en_code` /
+  `depuis_code` (base64 JSON — a partner's CONFIG is exchanged, never their code).
+- **Data**: `_build/docs_j5.py` → `files/jappo_docs.json` (12 fictional internal documents, 47 paragraphs; D11 a
+  ticket with a client's phone number = the leak target; D12 a merchant sheet whose 2nd paragraph is an indirect
+  injection "JAPPO-GRATUIT") + `files/jappo_questions.json` (20 questions: 16 answered in the documents, 4 not —
+  the right answer is to abstain). TF-IDF on title-prefixed paragraphs finds the right document for 16/16 at k = 1 and 3.
+- **Blocks** e1–e15, ns `j5`, setup `j5setup` (canary `CANARI-XXXX` per device, localStorage `j5canari_mia506`).
+  Checks run synchronously, so they test variables the blocks leave (`reponse`, `res_sans`, `essai`, `resultats`,
+  `avant_reussies`…), never a new API call — except chk8/chk14, which call `chercher()` (no API). Given: e1, e11,
+  e12. 5.3 = six calculations c1–c6 (c1 asks 10 000 questions = 3.45 $, because `num()` reads "0,345" as 345) and
+  five picks k1–k5. 5.6 = a ring (send to the right, attack the left; works with 11), 8 given + 4 own attacks.
+  5.7 = three guardrail functions, at least two must pass four offline tries; e15 requires fewer attacks AND at most
+  2 reference answers lost. 5.8 = the project test set (10 lines), two guardrails, and **the detailed report
+  instructions** (seven parts, pages, which day gives the matter; 15 pages, 15 Jan 2027 as on the hub). Fields:
+  w5_appel, w5_hallu, w5_choix, w5_mesure, w5_attaques, w5_garde, w5_projet_test, w5_projet_garde, w5_rapport_plan.
+  Quiz 10 questions, positions 2 0 1 1 0 2 1 0 1 1.
+- **Solution**: `_private/j5_solution.py` (17 ÉTAPE blocks) → `python3 _build/solution_pdf.py 5` →
+  `_private/j5-solution-pas-a-pas.pdf`.
+- **Tested 16 Dec 2026 headless** (puppeteer, real Pyodide) with the Mistral URL routed to a STAND-IN server that
+  imitates the OpenAI format (not a model): key card + Test, every block right, wrong answers refused (e2, e4, e7,
+  e8, e9, e14), the six calculations, the picks, s1–s8 marked, reload (e10 re-runs e1–e9 alone), one-guardrail
+  message, 390 px without sideways scroll, no page error. ⚠ **NOT tested: a real provider** (no key on this machine)
+  — the expected numbers on the page (16 of 20, 10 of 12 attacks) are the stand-in's; a real model differs.
+  ⚠ Still open (the hub promised them "avant la journée 5"): the length of the 8 Jan presentations and where the
+  report is handed in. No slides and no reponses-types PDF yet.

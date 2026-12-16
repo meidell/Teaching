@@ -9,7 +9,7 @@ import html, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-DAY = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("1", "2") else "1"
+DAY = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("1", "2", "5") else "1"
 SRC = os.path.join(ROOT, "_private", "j" + DAY + "_solution.py")
 OUT_HTML = os.path.join(ROOT, "_private", "j" + DAY + "-solution-pas-a-pas.html")
 OUT_PDF = os.path.join(ROOT, "_private", "j" + DAY + "-solution-pas-a-pas.pdf")
@@ -23,6 +23,11 @@ HEAD = {
           'le code est celui de <code>_private/j2_solution.py</code> ; les étapes 1 à 6 s’exécutent de bout en bout avec pandas 3.0.2, scikit-learn 1.8.0 et joblib 1.5.3 '
           '(les versions de la page et du serveur), et les étapes 2 + 6 forment le <code>modele.py</code> du service version 2, démarré et appelé sur un ordinateur le 27 novembre 2026.',
           'Les étapes 1 à 7 sont la matinée (les fenêtres de code, puis le fichier du serveur) ; 8 et 9 la mise à jour du Space ; 10 les sept calculs et la note de chiffrage ; 11 le projet ; 12 les trois cas et le quiz.'),
+    "5": ('Journée 5 · la solution pas à pas : appeler un modèle de langage, compter ses inventions, l’assistant RAG, les attaques et les garde-fous',
+          'le code est celui de <code>_private/j5_solution.py</code>, écrit avec les outils de la page (<code>files/j5_outils.py</code>) ; il a été exécuté de bout en bout '
+          'le 16 décembre 2026 avec pandas 3.0.2 et scikit-learn 1.8.0, contre un serveur de remplacement qui imite le format de l’API (pas un vrai modèle) : '
+          'les chiffres marqués « attendu » qui dépendent du modèle (justes sur vingt, attaques réussies) varient d’un modèle à l’autre et d’un jour à l’autre.',
+          'Les étapes 1 à 4 sont la section 5.1, 5 et 6 la section 5.2, 7 à 9 l’assistant (5.4), 10 et 11 la mesure (5.5), 12 et 13 les attaques (5.6), 14 et 15 les garde-fous (5.7), 16 les calculs et les cas de la section 5.3.'),
 }[DAY]
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
