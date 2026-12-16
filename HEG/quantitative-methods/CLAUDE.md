@@ -550,3 +550,7 @@ mba406, mia506, mpm503, statistics). **Change:** the week pages no longer mount 
 `#presSlot` became a one-line `.pres` note linking to `index.html#presSlot` (hidden too when attendance is off).
 The hub's `QMPresence.hub` (driven by `_presence_now`) is the only button. Open/close stays in the dashboard's
 Presence tab. Tested headless: hub live for W14, a click marks, the box hidden when the switch is off.
+- **Same day, later — always visible.** Jan Erik: "just always make it visible. grayed or active but visible". The hub
+  and the week pages carry `<body data-att-always …>`; `config.js → attBoot()` returns at once on such a page, so the
+  Attendance on/off switch no longer hides anything in qm1. The button is grey ("Presence not open") or red (a window
+  is open). Any course can opt in the same way.

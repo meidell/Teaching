@@ -70,6 +70,9 @@ window.CourseConfig = (function () {
      flash up while the database answers. */
   function attBoot() {
     var id = currentId(); if (!id) return;
+    /* a page with data-att-always keeps its presence button whatever the switch says
+       (qm1, 16 Dec 2026: "just always make it visible. grayed or active but visible") */
+    if (document.body && document.body.hasAttribute("data-att-always")) return;
     var KEY = "jem_att_off_" + id, st = null;
     function apply(off) {
       if (off && !st) {
