@@ -17,7 +17,7 @@ window.addEventListener('DOMContentLoaded', function () { setTimeout(syncLab, 60
 var J5_PROV = {
   mistral:    {url: 'https://api.mistral.ai/v1/chat/completions', fmt: 'openai', modele: 'mistral-small-latest'},
   gemini:     {url: 'https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent', fmt: 'gemini', modele: 'gemini-2.5-flash-lite'},
-  groq:       {url: 'https://api.groq.com/openai/v1/chat/completions', fmt: 'openai', modele: 'openai/gpt-oss-20b'},
+  groq:       {url: 'https://api.groq.com/openai/v1/chat/completions', fmt: 'openai', modele: 'llama-3.3-70b-versatile'},
   openrouter: {url: 'https://openrouter.ai/api/v1/chat/completions', fmt: 'openai', modele: 'mistralai/mistral-small-2603'}
 };
 var J5_KEY = 'llmcfg_mia506';
@@ -28,6 +28,12 @@ window.addEventListener('DOMContentLoaded', function () {
   if (!f) return;
   function say(t, ok) { msg.textContent = t; msg.className = 'j5-msg' + (ok === true ? ' ok' : ok === false ? ' ko' : ''); }
   var c = j5Cfg();
+  /* 17 Dec 2026: Groq's free plan allows only 100 calls a day to openai/gpt-oss-20b. A computer that
+     saved that model moves once to the new default; a student who types gpt-oss again keeps it. */
+  if (c.fournisseur === 'groq' && c.modele === 'openai/gpt-oss-20b' && !localStorage.getItem(J5_KEY + '_mig1')) {
+    c.modele = J5_PROV.groq.modele; localStorage.setItem(J5_KEY, JSON.stringify(c));
+  }
+  try { localStorage.setItem(J5_KEY + '_mig1', '1'); } catch (e) {}
   if (c.fournisseur && J5_PROV[c.fournisseur]) f.value = c.fournisseur;
   m.value = c.modele || J5_PROV[f.value].modele;
   if (c.cle) { k.placeholder = 'a key is saved on this computer (…' + c.cle.slice(-4) + ')'; say('A key is saved on this computer. Click Test to check that it works.'); }
@@ -71,7 +77,7 @@ window.addEventListener('DOMContentLoaded', function () {
         var d = JSON.parse(t), txt = '';
         try { txt = p.fmt === 'openai' ? d.choices[0].message.content : d.candidates[0].content.parts.map(function (x) { return x.text || ''; }).join(''); } catch (e) {}
         if (!(txt || '').trim()) { var fr = '', nt = ''; try { fr = d.choices[0].finish_reason; nt = d.usage.completion_tokens; } catch (e) {}
-          say('The model answered (' + ms + ' ms) but wrote nothing. Reason it stopped: ' + (fr || '?') + ', tokens produced: ' + (nt || '?') + '. If the reason is “length”, the model used all its tokens to reason: reload the page (Cmd + Shift + R on a Mac, Ctrl + F5 on Windows), check that the model is openai/gpt-oss-20b, then Test.', false); return; }
+          say('The model answered (' + ms + ' ms) but wrote nothing. Reason it stopped: ' + (fr || '?') + ', tokens produced: ' + (nt || '?') + '. If the reason is “length”, the model used all its tokens to reason: reload the page (Cmd + Shift + R on a Mac, Ctrl + F5 on Windows), check that the model is llama-3.3-70b-versatile, then Test.', false); return; }
         say('✓ The model answers (' + ms + ' ms): “' + (txt || '').trim().slice(0, 160) + '”', true);
       });
     }).catch(function (e) { say('The call did not go through: ' + e.message + '. Check your Internet connection.', false); });
