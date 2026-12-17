@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The acquirers · the screen · Finance Modelling</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+<link rel="stylesheet" href="/GBS/bizgame/screen.css">
+<script src="/shared/adminui.js"></script>
+<script src="acquirers.js"></script>
+<!--
+  FINANCE MODELLING · SESSION 8 · THE ACQUIRERS — the room's screen and the
+  instructor's controls (17 Dec 2026). Runs on /GBS/bizgame/screen.js; the
+  model is acquirers.js and runs HERE only. Writes finmod/_release/acquirers/
+  state and res; reads finmod/<sid>/game/<g>.json with the instructor token.
+-->
+</head>
+<body>
+<script src="/shared/config.js"></script>
+<script src="/shared/admin-gate.js"></script>
+<script src="/shared/fb-auth.js"></script>
+<script src="/GBS/bizgame/screen.js"></script>
+<script>
+(function(){
+function m(v){return v==null||!isFinite(v)?'—':(v<0?'−':'')+Math.abs(v).toFixed(1);}
+function sg(v){return (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);}
+function pcf(v){return (v>0?'+':'')+(Math.round(v*10)/10)+' %';}
+BizScreen.start({
+  ns:'finmod',gid:AQ.ID,course:'Finance Modelling · Session 8',title:'The acquirers',
+  url:'janerikmeidell.com/GBS/financial-modelling/week9.html',rounds:AQ.ROUNDS,noun:'company',nounPl:'companies',roundUnit:'one year',
+  init:AQ.init,addTeam:AQ.addTeam,norm:AQ.norm,
+  round:function(sim,decs,r,last){return AQ.round(sim,decs,r,last);},
+  news:function(r){var e=AQ.SCEN[r];return {k:'Year '+r+' · '+(e.deal?'a company is for sale':'an operating year'),t:e.t,txt:e.txt};},
+  minutes:function(r){return r===1?15:AQ.SCEN[r].deal?12:6;},
+  score:AQ.score,scoreFmt:pcf,scoreLabel:'Total shareholder return (TSR)',scoreStart:0,
+  cols:[['Share price',function(x){return '€ '+x.price.toFixed(2);}],['EPS',function(x){return '€ '+x.eps.toFixed(2);}],['Net debt ÷ EBITDA',function(x){return '<span class="'+(x.breach?'neg':'')+'">'+x.lev+'×</span>';}],['Bought',function(x){return (x.units||[]).length;}],['Dividends a share',function(x){return '€ '+x.cumDps.toFixed(2);}]],
+  roundTop:function(r,api){var e=AQ.SCEN[r];if(!e.deal)return '<p class="big">Each team decides its dividend, buyback, debt repayment, investment and integration budget, then sends.</p>';
+    var T=AQ.TARGETS[e.deal],nb=Object.keys(api.RES.teams||{}).filter(function(s){var d=api.GAME[s]&&api.GAME[s]['r'+r];return d&&d.bid>0;}).length;
+    return '<p class="big">For sale: <b>'+api.esc(T.name)+'</b> · EBITDA last year <b>'+m(T.ebitda)+'</b> · net profit <b>'+m(T.np)+'</b> · net debt <b>'+m(T.nd)+'</b> · synergies <b>+'+m(T.syn)+'</b> a year. Value it with the four methods, then send a sealed bid. <b>'+nb+'</b> sealed bid'+(nb===1?'':'s')+' received so far.</p>';},
+  resultsTop:function(R,r,api){var D=R.market&&R.market.deal;if(!D)return '';
+    var T=AQ.TARGETS[D.target],e=AQ.SCEN[r],B=AQ.methods(T,e,AQ.bestInp(T,e)),tr=D.truth,who=D.winner==='_fund'?'the private equity fund':D.winner?api.teamName(D.winner):'nobody';
+    var bids=(D.bids||[]).slice().sort(function(a,b){return b.bid-a.bid;});
+    var meth=[['Substance value',B.vs],['Capitalised earnings',B.vr],['Practitioners\' method',B.prac],['DCF (seller\'s forecast)',B.dcf],['EV/EBITDA multiple',B.mEv],['P/E multiple',B.mPe]],best=meth.slice().sort(function(a,b){return Math.abs(a[1]-tr)-Math.abs(b[1]-tr);})[0];
+    var h='<div class="grid2"><div><div class="sub">The deal: '+api.esc(T.name)+'</div><p class="big"><b>'+api.esc(who)+'</b> '+(D.price?'buys it for <b>'+m(D.price)+'</b>':'did not buy it')+'. Its real value: <b>'+m(tr)+'</b>'+(D.price?' → paid <b class="'+(D.price>tr?'neg':'pos')+'">'+sg(D.price-tr)+'</b> against the real value.':'.')+'</p>'+
+      '<table class="lg"><tr><th>Bidder</th><th></th><th>Bid</th><th>The bank</th></tr>'+(D.pe?'<tr><td>Private equity fund</td><td></td><td>'+m(D.pe)+'</td><td>—</td></tr>':'')+bids.map(function(b){return '<tr><td>'+api.esc(api.teamName(b.s))+'</td><td>'+(b.s===D.winner?'✓':'')+'</td><td>'+m(b.bid)+'</td><td>'+(b.ok?'accepted':'<span class="neg">refused ('+b.lev+'×)</span>')+'</td></tr>';}).join('')+(bids.length?'':'<tr><td colspan="4">No team bid.</td></tr>')+'</table></div>'+
+      '<div><div class="sub">Which method came closest to '+m(tr)+'?</div><table class="lg"><tr><th>Method</th><th></th><th>Value</th><th>Difference</th></tr>'+meth.map(function(x){return '<tr><td>'+x[0]+'</td><td>'+(x===best?'★':'')+'</td><td>'+m(x[1])+'</td><td class="'+(x[1]>tr?'neg':'')+'">'+sg(x[1]-tr)+'</td></tr>';}).join('')+'</table><p class="small">'+api.esc(T.truth.why)+'</p></div></div>';
+    return h;},
+  endNote:function(api){var RES=api.RES,h='<div class="sub">The five deals</div><table class="lg"><tr><th>Round</th><th>Company</th><th>Buyer</th><th>Price</th><th>Real value</th></tr>';
+    Object.keys(RES.rounds).sort(function(a,b){return +a.slice(1)-+b.slice(1);}).forEach(function(k){var D=RES.rounds[k].market&&RES.rounds[k].market.deal;if(!D)return;h+='<tr><td>'+k.slice(1)+'</td><td>'+api.esc(AQ.TARGETS[D.target].name)+'</td><td>'+(D.winner==='_fund'?'private equity fund':D.winner?api.esc(api.teamName(D.winner)):'nobody')+'</td><td>'+(D.price?m(D.price):'—')+'</td><td>'+m(D.truth)+'</td></tr>';});
+    return h+'</table>';}
+});
+})();
+</script>
+</body>
+</html>

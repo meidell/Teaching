@@ -350,3 +350,27 @@ archetype: `finmod.css` = `bi.css` + additions at the END; `courseprogress.js`
   dilution" now shows 17 Dec, w10 "The LBO, on paper" has no date, and "Sources, uses, and who pays" (the old w8)
   is no longer on the hub. Jan Erik has not said which topics the two remaining sessions (17 Dec, 14 Jan) keep.
 
+
+- **Session 8 (`week9.html`, module `w9`, Thu 17 Dec 2026, built the same day): THE ACQUIRERS, a Cesim-style
+  business game** — and the first game on the **GBS game engine** `/GBS/bizgame/` (`team.js` + `team.css` for the
+  team page: registration, follow mode, polling, the blue bar, tabs, line/bar charts, team-column tables;
+  `screen.js` + `screen.css` for the instructor screen: lobby, rounds with clock and +2 min, results, podium,
+  "Reopen the last round" from a localStorage snapshot). Jan Erik asked for one engine for the three GBS classes
+  (BI and escwa next; creator's brand game predates it and runs on its own copy). The model is `acquirers.js`
+  (`AQ`, also loaded by Node for tests) and runs on `acquirers-tv.html` only. Database: `finmod/_release/acquirers/
+  state|res` (instructor), `finmod/<sid>/game/<g>/team|r<n>` (team laptop) — no rules change. Teams can register
+  in the lobby and during round 1. `total:3`.
+  **The game:** every team starts with EBITDA 60, cash 40, debt 150, 20 m shares (price €18.02 at 8×). Odd rounds
+  sell a company (Frío Norte, PharmaCool, Nordfrost, IberCold with a PE fund bidding ×1.06 of value, Alpen Logistik
+  with a lawsuit of 12 in footnote 14); even rounds operate (payout, buyback, repay, organic capex at 12 % EBITDA
+  return, integration budget = synergies, fix the rate once at floating + 0.4). Sealed bids, the bank refuses a bid
+  above the covenant (4.0×, 3.5× from round 5). Share price = market multiple × EBITDA (−6 % per turn of ND/EBITDA
+  above 1.5, −10 % above the covenant) − net debt. Score = TSR. The valuation tab computes the substance value,
+  capitalised earnings value (rf + 5 + illiquidity + size), practitioners' (2VR+VS)/3 and goodwill, DCF on the
+  seller's forecast (WACC = rf + β×5.5 + 3 size premium), EV/EBITDA and P/E of peers, and a football field; the
+  method formulas and the worked example (1,080 · 2,000 · 1,693 / 613 · 2,100) are those of the FL III séance-11
+  summary Jan Erik sent. The REAL value of a target = DCF of `truth.path` at the market WACC (revealed after the
+  deal, with the closest method). Results tabs: overview + deal, income statements, debt, share prices, all deals
+  with EVA per bought company, your company, ranking. Calibrated in Node: buying wisely + integrating beats
+  buybacks, which beat overpaying 40 % and idle cash. Headless test 17 Dec 2026: 4 teams incl. `_jem` and a late
+  registration, 10 rounds, no page errors, 390 px no sideways scroll. Every company and figure is invented.

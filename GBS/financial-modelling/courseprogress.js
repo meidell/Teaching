@@ -44,7 +44,7 @@ window.CourseProgress=(function(){
     {mod:'w6',  short:'W6', name:'Session 5 · Free cash flow, honestly',        total:6, live:true, href:'week6.html'},
     {mod:'w7',  short:'W7', name:'Session 6 · Test Meridia’s valuation',       total:7, live:true, href:'week7.html'},
     {mod:'w8',  short:'W8', name:'Session 7 · Case study: Frío Levante',      total:4, live:true, href:'week8.html'},
-    {mod:'w9',  short:'W9', name:'Session 8 · Accretion or dilution',           total:6, live:false},
+    {mod:'w9',  short:'W9', name:'Session 8 · The acquirers (business game)',   total:3, live:true, href:'week9.html'},
     {mod:'w10', short:'W10',name:'Session 9 · The LBO, on paper',               total:6, live:false},
     {mod:'w11', short:'W11',name:'Session 10 · Debt schedule, sweep, IRR',       total:6, live:false},
     {mod:'wp',  short:'PW', name:'Presentation week · Audit, decide, present',total:4, live:false}
