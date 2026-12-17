@@ -52,6 +52,22 @@
 .out b{font-size:19px;color:var(--navy);font-variant-numeric:tabular-nums;}
 .out b.neg{color:#B00020;}
 .wait{color:var(--grey);font-size:14px;padding:10px 0;}
+.dash{border:2px solid var(--navy);border-radius:14px;background:#fff;margin:12px 0 16px;overflow:hidden;}
+.dash .dhead{background:var(--navy);color:#fff;padding:10px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+.dash .dhead b{font-size:16px;} .dash .dhead span{font-size:12.5px;opacity:.85;flex:1;}
+.dash .dhead select{font:inherit;font-size:13px;border-radius:8px;padding:4px 8px;border:0;}
+.dtabs{display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--line);background:var(--surface);padding:0 8px;}
+.dtabs button{font:inherit;font-size:13.5px;font-weight:700;color:var(--ink-soft);background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;cursor:pointer;}
+.dtabs button.on{color:var(--navy);border-bottom-color:var(--accent-bright,#E39A2D);}
+.dash .pane{padding:10px 14px 14px;}
+.fc{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line);}
+.fc div{background:#FFF9EE;padding:7px 12px;} .fc small{display:block;font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--grey);}
+.fc b{font-size:17px;color:var(--navy);font-variant-numeric:tabular-nums;} .fc b.neg,.neg{color:#B00020;}
+.ch{width:100%;height:auto;display:block;margin:10px 0 2px;} .ch .ct{font-size:13px;font-weight:800;fill:var(--navy);} .ch .ax{font-size:11px;fill:#5A6478;} .ch .ax.me{font-weight:800;fill:var(--navy);}
+.ch .gl{stroke:#E6E9EF;} .ch .zl{stroke:#8A93A3;}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin:2px 0 10px;} .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;}
+.shbar{display:flex;height:26px;border-radius:7px;overflow:hidden;margin:6px 0;} .shbar div{height:100%;} .shbar .none{background:#E4E7EC;}
+.tbl tr.tot td{background:#F6F7F9;font-weight:700;} .tbl th.meh{background:#FFF0D6;} .tbl td.mec{background:#FFF9EE;}
 .pill{display:inline-block;font-size:11px;font-weight:800;border-radius:20px;padding:2px 8px;background:var(--surface);color:var(--navy);}
 .pill.H{background:#FDECEE;color:#B00020;} .pill.M{background:#FFF6E5;color:#8A5A00;} .pill.L{background:#EAF5EC;color:#2F6B3A;}
 .rowbtn{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;}
@@ -153,7 +169,7 @@ details.rules summary{cursor:pointer;font-weight:800;color:var(--navy);font-size
     <span class="tick">✅</span>
     <span class="clock">Step 3 · ten rounds</span>
     <h2>Play the rounds: read the news, decide, send, then read your results</h2>
-    <p>Each round: (1) read the news card; it changes the market for this month only; (2) the team discusses and fills in the decisions; (3) press <b>Send our decisions</b> before the time on the blue bar ends (you can send again until the round closes; a team that sends nothing keeps its decisions of the previous round); (4) when the instructor closes the round, read your results and the ranking, and ask what made the difference.</p>
+    <p>Each round works like a business simulation in two dashboards. <b>The decisions dashboard</b> (on the team's laptop) has four tabs: 1 the market outlook (this month's news and last month's market), 2 your content creators (posts and format), 3 price and marketing, 4 the forecast of your profit and the button <b>Send our decisions</b>. Send before the time on the blue bar ends; you can send again until the round closes; a team that sends nothing keeps its decisions of the previous round. When the instructor closes the round, <b>the results dashboard</b> compares every brand: overview, income statements, market report, ratios, your brand in detail, and the ranking. Ask after each round what made the difference.</p>
     <div id="roundBox"><div class="wait">The rounds start after the auction.</div></div>
     <div id="repBox"></div>
     <div id="histBox"></div>
@@ -309,30 +325,44 @@ function newsCard(id,scandal,r){var n=BG.NEWSID[id]||BG.NEWSID.quiet;
 function ownerName(c){var sim=RES&&RES.sim||{};for(var s in sim){if((sim[s].roster||[]).some(function(r){return r.c===c;}))return teamName(s);}return 'no brand';}
 function freeCreators(){var used={};var sim=RES&&RES.sim||{};Object.keys(sim).forEach(function(s){(sim[s].roster||[]).forEach(function(r){used[r.c]=1;});});return BG.POOL.filter(function(c){return !used[c.id];});}
 function lastDec(sid){var rs=RES&&RES.rounds||{},best=null,bn=0;Object.keys(rs).forEach(function(k){var n=+k.slice(1);if(n>bn&&rs[k].rep&&rs[k].rep[sid]){bn=n;best=rs[k].rep[sid].dec;}});return best;}
-var DRAFT=null,draftKey='';
+var DRAFT=null,draftKey='',DTAB=LS.get('dtab','out');
+function dashTabs(id,tabs,cur){return '<div class="dtabs" id="'+id+'">'+tabs.map(function(t){return '<button type="button" data-tab="'+t[0]+'" class="'+(t[0]===cur?'on':'')+'">'+t[1]+'</button>';}).join('')+'</div>';}
+function wireTabs(box,id,set){var bar=$(id);if(!bar)return;bar.querySelectorAll('button').forEach(function(b){b.onclick=function(){set(b.dataset.tab);bar.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});box.querySelectorAll('[data-pane]').forEach(function(p){p.style.display=p.dataset.pane===b.dataset.tab?'':'none';});};});}
+function pane(k,cur,html){return '<div class="pane" data-pane="'+k+'"'+(k===cur?'':' style="display:none"')+'>'+html+'</div>';}
+/* the market of the last closed round, for the outlook tab */
+function outlookHtml(r){
+  var n=r-1,R=RES&&RES.rounds&&RES.rounds['r'+n];
+  var h='';
+  if(!R){h+='<p style="font-size:13.5px">This is the first month, so there are no results yet. Every brand starts with the same reputation (70), no awareness and no website stock. The market wants about '+F(BG.K.demPerTeam*Object.keys(RES.teams||{}).length)+' bottles a month in a normal month ('+F(BG.K.demPerTeam)+' per brand in the room). The usual price is CHF '+BG.PRODUCT.ref+'.</p>';return h;}
+  var rows=league(n),tot=0,ap=0;rows.forEach(function(o){tot+=o.x.sales;ap+=o.x.unit*o.x.sales;});
+  h+='<div class="sub">The market last month (round '+n+')</div>';
+  h+='<div class="out"><div><small>Bottles wanted</small><b>'+F(R.market.demand)+'</b></div><div><small>Sold by the brands</small><b>'+F(R.market.sold)+'</b></div><div><small>Took no brand</small><b>'+F(R.market.none)+'</b></div><div><small>Average price paid</small><b>'+chf(tot?Math.round(ap/tot*100)/100:0)+'</b></div></div>';
+  h+='<div class="tbl"><table><tr><th>Brand</th><th class="r">Market share</th><th class="r">Bottles</th><th class="r">Price</th><th class="r">Posts</th><th class="r">Marketing spent</th><th class="r">Reputation</th></tr>'+
+    rows.map(function(o){var x=o.x;return '<tr'+(o.s===mySid()?' class="me"':'')+'><td>'+esc(teamName(o.s))+'</td><td class="r">'+x.share+' %</td><td class="r">'+F(x.sales)+'</td><td class="r">'+chf(x.price)+(x.dec&&x.dec.disc?' −'+x.dec.disc+' %':'')+'</td><td class="r">'+posts(x)+'</td><td class="r">'+chf(x.mkt)+'</td><td class="r">'+x.rep+'</td></tr>';}).join('')+'</table></div>';
+  h+='<p style="font-size:12.5px;color:var(--grey)">The other brands decide this month at the same time as you. Their prices and spending above are those of last month.</p>';
+  return h;
+}
+function posts(x){return (x.crs||[]).reduce(function(a,c){return a+(c.p||0);},0);}
 function paintRound(){
   var box=$('roundBox');
   if(!ST||!ST.g||['round','results','end'].indexOf(ST.phase)<0){box.innerHTML='<div class="wait">The rounds start after the auction.</div>';return;}
   var r=ST.r,s=mySid(),st=RES&&RES.sim&&RES.sim[s];
-  if(ST.phase!=='round'){box.innerHTML=ST.phase==='results'?'<div class="wait">Round '+r+' is closed. Read your results below. The next round starts on the instructor\'s screen.</div>':'';return;}
-  var h=newsCard(ST.news,ST.scandal,r);
-  if(!st){box.innerHTML=h+'<div class="warn">This device is not registered for a brand, so it cannot send decisions. Follow your team\'s brand in Step 1.</div>';return;}
+  if(ST.phase!=='round'){box.innerHTML=ST.phase==='results'?'<div class="wait">Round '+r+' is closed. Read your results in the results dashboard below. The next round starts on the instructor\'s screen.</div>':'';return;}
+  var news=newsCard(ST.news,ST.scandal,r);
+  if(!st){box.innerHTML=news+'<div class="warn">This device is not registered for a brand, so it cannot send decisions. Follow your team\'s brand in Step 1.</div>';return;}
   var cap=amCaptain()&&auth()&&auth().sid===s;
   var key=G()+':'+r;
   if(draftKey!==key){draftKey=key;DRAFT=LS.get('draft_'+key,null);if(!DRAFT){DRAFT=BG.clean(lastDec(s)||BG.defaultDec(st,null),st);DRAFT.hires=[];DRAFT.drop={};}if(!DRAFT.hires)DRAFT.hires=[];if(!DRAFT.drop)DRAFT.drop={};
-    /* a creator hired since the draft was saved has no row yet */
     st.roster.forEach(function(ro){if(!DRAFT.cr[ro.c])DRAFT.cr[ro.c]={p:1,f:BG.CR[ro.c].best};});}
   var d=DRAFT,free=freeCreators();
-  h+='<div class="sub">Your decisions for round '+r+(cap?'':' (entered on your team\'s laptop)')+'</div>';
-  h+='<div class="kv">'+
-    '<div><label for="d_price">Price of one bottle (CHF '+BG.PRODUCT.priceMin+'–'+BG.PRODUCT.priceMax+')</label><input id="d_price" type="number" min="'+BG.PRODUCT.priceMin+'" max="'+BG.PRODUCT.priceMax+'" step="1" value="'+d.price+'"><div class="hint">The usual price in the market is CHF 49. Making and shipping a bottle costs CHF 11.</div></div>'+
-    '<div><label for="d_disc">Discount code for buyers</label><select id="d_disc"><option value="0">No discount code</option><option value="10">10 % off with a code</option><option value="20">20 % off with a code</option></select><div class="hint">A code attracts buyers, but every buyer pays less, and a 20 % code costs reputation.</div></div>'+
-    '<div><label for="d_label">Do your content creators label the posts "Paid partnership"?</label><select id="d_label"><option value="1">Yes: every post is labelled</option><option value="0">No: posts look like personal opinions</option></select><div class="hint">Without the label: +15 % reactions, −2 reputation a month, and a CHF 8,000 fine plus −15 reputation if the Fairness Commission checks that month.</div></div>'+
-    '<div><label for="d_boost">Paid boost this month (CHF 0–40,000)</label><input id="d_boost" type="number" min="0" max="40000" step="500" value="'+d.boost+'"><div class="hint">Money paid to the platforms to show your posts to more people: CHF 9 for 1,000 views (more when the news says so).</div></div>'+
-    '<div><label for="d_seo">Website and search this month (CHF 0–20,000)</label><input id="d_seo" type="number" min="0" max="20000" step="500" value="'+d.seo+'"><div class="hint">Builds a stock that lasts (85 % kept each month): more buyers find your brand without a post.</div></div>'+
-    '</div>';
-  /* creators */
-  h+='<div class="tbl"><table><tr><th>Your content creator</th><th class="r">Fee per post (best format)</th><th>Posts in the last 2 months</th><th>Posts this month</th><th>Format</th><th class="r">Cost this month</th><th>End the contract</th></tr>'+
+  var h='<div class="dash"><div class="dhead"><b>Decisions · round '+r+' of '+(ST.rounds||BG.ROUNDS)+'</b><span>'+esc(teamName(s))+(cap?'':' · this device follows the brand; decisions are sent from the team\'s laptop')+'</span></div>';
+  h+='<div class="fc" id="d_fc"></div>';
+  h+=dashTabs('dtabs',[['out','1 · Market outlook'],['cr','2 · Content creators'],['mk','3 · Price and marketing'],['chk','4 · Forecast and send']],DTAB);
+  /* 1 outlook */
+  h+=pane('out',DTAB,news+outlookHtml(r)+'<p style="font-size:13px"><b>Next:</b> tab 2, then tab 3, then tab 4 to send.</p>');
+  /* 2 creators */
+  var t='<p style="font-size:13px">Choose how many posts each content creator makes this month (0 to 4) and in which format. ★ = the content creator\'s best format (15 % more views). Two posts are not twice one post, and every post of the last two months costs 7 % of the views (fatigue).</p>';
+  t+='<div class="tbl"><table><tr><th>Your content creator</th><th class="r">Fee per post (best format)</th><th>Posts in the last 2 months</th><th>Posts this month</th><th>Format</th><th class="r">Cost this month</th><th>End the contract</th></tr>'+
     st.roster.map(function(ro){var c=BG.CR[ro.c],x=d.cr[ro.c]||{p:1,f:c.best},hh=ro.h||[],prev=(hh[hh.length-1]||0)+(hh[hh.length-2]||0),fat=Math.max(BG.K.fatMin,1-BG.K.fatigue*prev);
       var dropped=!!d.drop[ro.c],sc=ST.scandal===ro.c;
       return '<tr'+(dropped?' class="gone"':'')+'><td><b>'+esc(c.h)+'</b> <span class="pill '+c.risk+'">'+{L:'low',M:'medium',H:'high'}[c.risk]+' risk</span>'+(sc?' <span class="pill H">the scandal</span>':'')+'<br><span style="font-size:11.5px;color:var(--grey)">'+F(c.mv)+' median views · '+c.ch+' % in Switzerland · '+c.fit+' % buy skincare · '+c.er+' % engagement · best: '+esc(BG.FMT[c.best].n.split(' (')[0])+'</span></td>'+
@@ -343,18 +373,31 @@ function paintRound(){
       '<td><label style="font-size:12px;white-space:nowrap"><input type="checkbox" data-drop="'+ro.c+'"'+(dropped?' checked':'')+'> end</label><br><span style="font-size:11px;color:var(--grey)">'+(sc&&BG.NEWSID[ST.news]&&BG.NEWSID[ST.news].eff.scandal?'no cost (conduct clause)':'costs '+chf(ro.fee))+'</span></td></tr>';}).join('')+'</table></div>';
   var slots=BG.MAXCR-st.roster.length+Object.keys(d.drop).length;
   if(slots>0){
-    h+='<div class="sub">Hire free content creators ('+slots+' place'+(slots>1?'s':'')+' free; fee = what the content creator asks + 15 %)</div>';
-    h+='<div class="tbl"><table><tr><th>Content creator</th><th>Posts this month</th><th>Format</th></tr>';
+    t+='<div class="sub">Hire free content creators ('+slots+' place'+(slots>1?'s':'')+' free; fee = what the content creator asks + 15 %)</div>';
+    t+='<div class="tbl"><table><tr><th>Content creator</th><th>Posts this month</th><th>Format</th></tr>';
     for(var i=0;i<slots;i++){var hi=d.hires[i]||{c:'',p:1,f:''};
-      h+='<tr><td><select data-hc="'+i+'"><option value="">— nobody —</option>'+free.map(function(c){return '<option value="'+c.id+'"'+(hi.c===c.id?' selected':'')+'>'+esc(c.h)+' · '+F(swissBuyers(c))+' Swiss skincare buyers a post · '+chf(Math.round(c.fee*BG.K.hireMark/10)*10)+' a post · '+{L:'low',M:'medium',H:'high'}[c.risk]+' risk</option>';}).join('')+'</select></td>'+
+      t+='<tr><td><select data-hc="'+i+'"><option value="">— nobody —</option>'+free.map(function(c){return '<option value="'+c.id+'"'+(hi.c===c.id?' selected':'')+'>'+esc(c.h)+' · '+F(swissBuyers(c))+' Swiss skincare buyers a post · '+chf(Math.round(c.fee*BG.K.hireMark/10)*10)+' a post · '+{L:'low',M:'medium',H:'high'}[c.risk]+' risk</option>';}).join('')+'</select></td>'+
         '<td><select data-hp="'+i+'">'+[0,1,2,3,4].map(function(n){return '<option'+(hi.p===n?' selected':'')+'>'+n+'</option>';}).join('')+'</select></td>'+
         '<td><select data-hf="'+i+'"><option value="">the content creator\'s best format</option>'+BG.FORMATS.map(function(f){return '<option value="'+f.id+'"'+(hi.f===f.id?' selected':'')+'>'+esc(f.n.split(' (')[0])+'</option>';}).join('')+'</select></td></tr>';}
-    h+='</table></div>';
+    t+='</table></div>';
   }
-  h+='<div class="out" id="d_sum"></div>';
-  if(cap)h+='<div class="rowbtn"><button class="btn" id="decGo" type="button">Send our decisions for round '+r+'</button></div><div class="savenote" id="decNote">'+(LS.get('sent_'+key,0)?'Sent at '+new Date(LS.get('sent_'+key,0)).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'. You can change and send again until the round closes.':'Not sent yet for this round.')+'</div>';
-  else h+='<div class="warn">This device follows the brand: the decisions are entered and sent on your team\'s laptop.</div>';
+  h+=pane('cr',DTAB,t);
+  /* 3 price and marketing */
+  h+=pane('mk',DTAB,'<div class="kv">'+
+    '<div><label for="d_price">Price of one bottle (CHF '+BG.PRODUCT.priceMin+'–'+BG.PRODUCT.priceMax+')</label><input id="d_price" type="number" min="'+BG.PRODUCT.priceMin+'" max="'+BG.PRODUCT.priceMax+'" step="1" value="'+d.price+'"><div class="hint">The usual price in the market is CHF 49. Making and shipping a bottle costs CHF 11.</div></div>'+
+    '<div><label for="d_disc">Discount code for buyers</label><select id="d_disc"><option value="0">No discount code</option><option value="10">10 % off with a code</option><option value="20">20 % off with a code</option></select><div class="hint">A code attracts buyers, but every buyer pays less, and a 20 % code costs reputation.</div></div>'+
+    '<div><label for="d_label">Do your content creators label the posts "Paid partnership"?</label><select id="d_label"><option value="1">Yes: every post is labelled</option><option value="0">No: posts look like personal opinions</option></select><div class="hint">Without the label: +15 % reactions, −2 reputation a month, and a CHF 8,000 fine plus −15 reputation if the Fairness Commission checks that month.</div></div>'+
+    '<div><label for="d_boost">Paid boost this month (CHF 0–40,000)</label><input id="d_boost" type="number" min="0" max="40000" step="500" value="'+d.boost+'"><div class="hint">Money paid to the platforms to show your posts to more people: CHF 9 for 1,000 views (more when the news says so).</div></div>'+
+    '<div><label for="d_seo">Website and search this month (CHF 0–20,000)</label><input id="d_seo" type="number" min="0" max="20000" step="500" value="'+d.seo+'"><div class="hint">Builds a stock that lasts (85 % kept each month): more buyers find your brand without a post.</div></div>'+
+    '</div>');
+  /* 4 forecast and send */
+  var k='<p style="font-size:13px"><b>The forecast</b> runs the game\'s own model on your decisions, on this month\'s news, and on the assumption that every other brand repeats its decisions of last month (in round 1: the usual price, one post per content creator, no boost). The other brands decide at the same time as you, so your real result will differ. Change a decision in tabs 2 and 3 and watch the forecast move.</p>';
+  k+='<div id="d_fcx"></div><div class="sub">Your spending this month</div><div class="out" id="d_sum"></div>';
+  if(cap)k+='<div class="rowbtn"><button class="btn" id="decGo" type="button">Send our decisions for round '+r+'</button></div><div class="savenote" id="decNote">'+(LS.get('sent_'+key,0)?'Sent at '+new Date(LS.get('sent_'+key,0)).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'. You can change and send again until the round closes.':'Not sent yet for this round.')+'</div>';
+  else k+='<div class="warn">This device follows the brand: the decisions are entered and sent on your team\'s laptop.</div>';
+  h+=pane('chk',DTAB,k)+'</div>';
   box.innerHTML=h;
+  wireTabs(box,'dtabs',function(v){DTAB=v;LS.set('dtab',v);});
   $('d_disc').value=String(d.disc);$('d_label').value=d.label?'1':'0';
   box.querySelectorAll('input,select').forEach(function(el){if(!cap)el.disabled=true;el.addEventListener('change',readForm);el.addEventListener('input',readForm);});
   sumPaint();
@@ -364,8 +407,29 @@ function paintRound(){
     body.hires=hs;
     $('decNote').textContent='Sending…';
     put('r'+r,body).then(function(res){if(!res.ok){$('decNote').textContent='Not sent (answer '+res.status+'). Press again.';return;}LS.set('sent_'+key,Date.now());$('decNote').textContent='Sent ✓ at '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'. You can change and send again until the round closes.';
-      var n=LS.get('nsent_'+G(),{});n[r]=1;LS.set('nsent_'+G(),n);});
+      var n=LS.get('nsent_'+G(),{});n[r]=1;LS.set('nsent_'+G(),n);fcPaint();});
   };
+}
+/* forecast: the model on my draft, the others repeating last month */
+function forecast(){
+  var s=mySid();if(!RES||!RES.sim||!RES.sim[s]||!DRAFT||!ST)return null;
+  var sim=JSON.parse(JSON.stringify(RES.sim));BG.norm(sim);var decs={},last={};
+  Object.keys(sim).forEach(function(k){var ld=lastDec(k);if(ld)last[k]=ld;
+    if(k===s){decs[k]=JSON.parse(JSON.stringify(DRAFT));decs[k].ts=1;}
+    else if(ld){var o=JSON.parse(JSON.stringify(ld));o.hires=[];o.drop={};o.ts=2;decs[k]=o;}else decs[k]=null;});
+  try{return BG.round(sim,decs,ST.news,{scandal:ST.scandal},last).rep[s];}catch(e){return null;}
+}
+function fcPaint(){
+  var el=$('d_fc'),ex=$('d_fcx');if(!el)return;var x=forecast();if(!x){el.innerHTML='';if(ex)ex.innerHTML='';return;}
+  var sent=LS.get('sent_'+draftKey,0);
+  el.innerHTML='<div><small>Forecast · bottles</small><b>'+F(x.sales)+'</b></div><div><small>Forecast · market share</small><b>'+x.share+' %</b></div><div><small>Forecast · profit this month</small><b class="'+(x.profit<0?'neg':'')+'">'+chf(x.profit)+'</b></div><div><small>Forecast · reputation</small><b>'+x.rep0+' → '+x.rep+'</b></div><div><small>Decisions</small><b class="'+(sent?'':'neg')+'">'+(sent?'sent ✓':'not sent')+'</b></div>';
+  if(ex)ex.innerHTML='<div class="tbl"><table><tr><th>Forecasted profit and loss, round '+ST.r+'</th><th class="r">CHF</th></tr>'+
+    '<tr><td>Sales: '+F(x.sales)+' bottles × '+chf(x.unit)+'</td><td class="r">'+F(x.revenue)+'</td></tr>'+
+    '<tr><td>Making and shipping: '+F(x.sales)+' × CHF 11</td><td class="r">−'+F(x.cogs)+'</td></tr>'+
+    '<tr><td>Content creators\' fees</td><td class="r">−'+F(x.fees)+'</td></tr><tr><td>Paid boost</td><td class="r">−'+F(x.boost)+'</td></tr><tr><td>Website and search</td><td class="r">−'+F(x.seo)+'</td></tr>'+
+    (x.term?'<tr><td>Notice fees for ended contracts</td><td class="r">−'+F(x.term)+'</td></tr>':'')+(x.fine?'<tr><td>Fine of the Fairness Commission</td><td class="r">−'+F(x.fine)+'</td></tr>':'')+
+    '<tr><td><b>Forecasted profit</b></td><td class="r"><b>'+F(x.profit)+'</b></td></tr></table></div>'+
+    '<p style="font-size:12.5px">Forecast for each content creator: '+(x.crs||[]).filter(function(c){return c.p>0;}).map(function(c){return esc(BG.CR[c.c].h)+' '+F(c.act)+' people persuaded for '+chf(c.cost);}).join(' · ')+(x.boost?' · paid boost '+F(x.boostAct)+' for '+chf(x.boost):'')+'.</p>';
 }
 function readForm(){
   var d=DRAFT;if(!d)return;var box=$('roundBox');
@@ -386,6 +450,7 @@ function sumPaint(){
   var tot=fees+(+d.boost||0)+(+d.seo||0)+term;
   var be=d.price*(1-d.disc/100)-BG.PRODUCT.cost;
   el.innerHTML='<div><small>Content creators\' fees</small><b>'+chf(fees)+'</b></div><div><small>Posts this month</small><b>'+posts+'</b></div><div><small>Boost + website</small><b>'+chf((+d.boost||0)+(+d.seo||0))+'</b></div>'+(term?'<div><small>Notice fees</small><b>'+chf(term)+'</b></div>':'')+'<div><small>Marketing this month</small><b>'+chf(tot)+'</b></div><div><small>Margin on one bottle</small><b>'+chf(Math.round(be*100)/100)+'</b></div><div><small>Bottles needed to pay the marketing</small><b>'+(be>0?F(Math.ceil(tot/be)):'never')+'</b></div>';
+  fcPaint();
 }
 
 /* ---------------- results ---------------- */
@@ -396,38 +461,124 @@ function leagueTable(n,me){
   return '<div class="tbl"><table><tr><th>#</th><th>Brand</th><th class="r">Score</th><th class="r">Profit, all rounds</th><th class="r">Profit, round '+n+'</th><th class="r">Bottles sold</th><th class="r">Market share</th><th class="r">Price</th><th class="r">Reputation</th><th class="r">Marketing spent</th></tr>'+
     rows.map(function(o,i){var x=o.x;return '<tr'+(o.s===me?' class="me"':'')+'><td>'+(i+1)+'</td><td>'+esc(teamName(o.s))+(x.sent?'':' <span class="pill" title="The team sent nothing; last round\'s decisions were used">no decisions</span>')+'</td><td class="r">'+chf(x.score)+'</td><td class="r">'+chf(x.cum)+'</td><td class="r">'+chf(x.profit)+'</td><td class="r">'+F(x.sales)+'</td><td class="r">'+x.share+' %</td><td class="r">'+chf(x.price)+(x.dec.disc?' −'+x.dec.disc+' %':'')+'</td><td class="r">'+x.rep+'</td><td class="r">'+chf(x.mkt)+'</td></tr>';}).join('')+'</table></div>';
 }
+var RTAB=LS.get('rtab','ov'),RSEL=0,RLAST=0;
+var PAL=['#1F5FAD','#D4730B','#2E8B57','#B03A6E','#6A4FB3','#0E8C99','#A0522D','#5F6B7A','#C9A227','#3B7DD8'];
+function brandColor(s){var ids=Object.keys(RES&&RES.teams||{}).sort();var i=ids.indexOf(s);return PAL[(i<0?0:i)%PAL.length];}
+function sw(s){return '<span class="sw" style="background:'+brandColor(s)+'"></span>';}
+/* a line chart: series [{s, vals:[...]}] over rounds 1..n */
+function lineChart(series,n,yfmt,title){
+  var W=720,H=250,L=70,R=14,T=26,B=34;var all=[];series.forEach(function(se){se.vals.forEach(function(v){if(v!=null)all.push(v);});});
+  if(!all.length||n<1)return '';var mn=Math.min(0,Math.min.apply(null,all)),mx=Math.max.apply(null,all);if(mx===mn)mx=mn+1;
+  var X=function(i){return L+(n===1?(W-L-R)/2:(i-1)*(W-L-R)/(n-1));},Y=function(v){return T+(H-T-B)*(1-(v-mn)/(mx-mn));};
+  var g='<svg viewBox="0 0 '+W+' '+H+'" class="ch" role="img" aria-label="'+esc(title)+'"><text x="'+L+'" y="15" class="ct">'+esc(title)+'</text>';
+  for(var k=0;k<=4;k++){var v=mn+(mx-mn)*k/4,y=Y(v);g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" class="gl"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" class="ax">'+yfmt(v)+'</text>';}
+  if(mn<0){g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" class="zl"/>';}
+  for(var i=1;i<=n;i++)g+='<text x="'+X(i)+'" y="'+(H-12)+'" text-anchor="middle" class="ax">'+i+'</text>';
+  g+='<text x="'+((L+W-R)/2)+'" y="'+(H-1)+'" text-anchor="middle" class="ax">round</text>';
+  series.forEach(function(se){var me=se.s===mySid(),pts=[];se.vals.forEach(function(v,i){if(v!=null)pts.push([X(i+1),Y(v),v]);});
+    g+='<polyline fill="none" stroke="'+brandColor(se.s)+'" stroke-width="'+(me?4:2)+'" points="'+pts.map(function(p){return p[0]+','+p[1];}).join(' ')+'"/>';
+    pts.forEach(function(p,i){g+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(me?4.5:3)+'" fill="#fff" stroke="'+brandColor(se.s)+'" stroke-width="2"><title>'+esc(teamName(se.s))+', round '+(i+1)+': '+yfmt(p[2])+'</title></circle>';});});
+  return g+'</svg>'+legend(series.map(function(se){return se.s;}));
+}
+function legend(ids){return '<div class="lg">'+ids.map(function(s){return '<span>'+sw(s)+esc(teamName(s))+(s===mySid()?' (you)':'')+'</span>';}).join('')+'</div>';}
+/* income and cost structure: per brand, revenue next to the stacked costs */
+var COSTS=[['cogs','Making and shipping','#F6C445'],['fees','Content creators\' fees','#E8833A'],['boost','Paid boost','#D9534F'],['seo','Website and search','#8E5EA2'],['other','Notice fees and fines','#5F6B7A']];
+function structChart(rows){
+  var W=720,H=270,L=70,R=10,T=26,B=40,n=rows.length;if(!n)return '';
+  var vals=rows.map(function(o){var x=o.x;return {rev:x.revenue,c:[x.cogs,x.fees,x.boost,x.seo,(x.term||0)+(x.fine||0)]};});
+  var mx=Math.max.apply(null,vals.map(function(v){return Math.max(v.rev,v.c.reduce(function(a,b){return a+b;},0));}))||1;
+  var Y=function(v){return T+(H-T-B)*(1-v/mx);},gw=(W-L-R)/n,bw=Math.min(46,gw/3);
+  var g='<svg viewBox="0 0 '+W+' '+H+'" class="ch" role="img" aria-label="Revenue and costs per brand"><text x="'+L+'" y="15" class="ct">Revenue (green) and costs (stacked) per brand, CHF</text>';
+  for(var k=0;k<=4;k++){var v=mx*k/4,y=Y(v);g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" class="gl"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" class="ax">'+kfmt(v)+'</text>';}
+  rows.forEach(function(o,i){var cx=L+gw*i+gw/2,v=vals[i];
+    g+='<rect x="'+(cx-bw-2)+'" y="'+Y(v.rev)+'" width="'+bw+'" height="'+(Y(0)-Y(v.rev))+'" fill="#4E9A43"><title>'+esc(teamName(o.s))+': revenue CHF '+F(v.rev)+'</title></rect>';
+    var acc=0;v.c.forEach(function(c,j){if(!c)return;g+='<rect x="'+(cx+2)+'" y="'+Y(acc+c)+'" width="'+bw+'" height="'+(Y(acc)-Y(acc+c))+'" fill="'+COSTS[j][2]+'"><title>'+esc(teamName(o.s))+': '+COSTS[j][1]+' CHF '+F(c)+'</title></rect>';acc+=c;});
+    g+='<text x="'+cx+'" y="'+(H-22)+'" text-anchor="middle" class="ax'+(o.s===mySid()?' me':'')+'">'+esc(teamName(o.s).slice(0,16))+'</text>';});
+  g+='</svg><div class="lg"><span><span class="sw" style="background:#4E9A43"></span>Revenue</span>'+COSTS.map(function(c){return '<span><span class="sw" style="background:'+c[2]+'"></span>'+c[1]+'</span>';}).join('')+'</div>';
+  return g;
+}
+function kfmt(v){return Math.abs(v)>=1000?(Math.round(v/100)/10)+'k':String(Math.round(v));}
+function persuaded(x){return (x.crs||[]).reduce(function(a,c){return a+(c.act||0);},0)+(x.boostAct||0);}
+function brandCols(rows){return rows.map(function(o){return '<th class="r'+(o.s===mySid()?' meh':'')+'">'+sw(o.s)+esc(teamName(o.s))+'</th>';}).join('');}
+function rowOf(label,rows,f,bold){return '<tr'+(bold?' class="tot"':'')+'><td>'+label+'</td>'+rows.map(function(o){var v=f(o.x);return '<td class="r'+(o.s===mySid()?' mec':'')+'">'+v+'</td>';}).join('')+'</tr>';}
 function paintReport(){
-  var box=$('repBox'),hb=$('histBox');
-  if(!RES||!RES.rounds){box.innerHTML='';hb.innerHTML='';return;}
-  var n=lastRound();if(!n){box.innerHTML='';hb.innerHTML='';return;}
-  var s=mySid(),R=RES.rounds['r'+n],x=R.rep[s];
-  var h='<div class="sub">Results of round '+n+' · '+esc((BG.NEWSID[R.news]||{}).t||'')+'</div>';
-  h+='<p style="font-size:13px">The market this month: '+F(R.market.demand)+' bottles were wanted; the brands in the room sold '+F(R.market.sold)+'; about '+F(R.market.none)+' buyers took no brand of the room (or the supermarket\'s serum).</p>';
-  if(x){
-    h+='<div class="out"><div><small>Bottles sold</small><b>'+F(x.sales)+'</b></div><div><small>Market share</small><b>'+x.share+' %</b></div><div><small>Profit this round</small><b class="'+(x.profit<0?'neg':'')+'">'+chf(x.profit)+'</b></div><div><small>Profit, all rounds</small><b class="'+(x.cum<0?'neg':'')+'">'+chf(x.cum)+'</b></div><div><small>Reputation</small><b>'+x.rep0+' → '+x.rep+'</b></div><div><small>Score</small><b>'+chf(x.score)+'</b></div></div>';
-    if(x.notes&&x.notes.length)h+='<div class="obs">'+x.notes.map(esc).join('<br>')+'</div>';
-    if(!x.sent)h+='<div class="warn">Your team sent no decisions for this round, so the decisions of the previous round were used.</div>';
-    h+='<div class="tbl"><table><tr><th>Your profit and loss, round '+n+'</th><th class="r">CHF</th></tr>'+
-      '<tr><td>Sales: '+F(x.sales)+' bottles × '+chf(x.unit)+(x.dec.disc?' (CHF '+x.price+' − '+x.dec.disc+' %)':'')+'</td><td class="r">'+F(x.revenue)+'</td></tr>'+
-      '<tr><td>Making and shipping: '+F(x.sales)+' × CHF 11</td><td class="r">−'+F(x.cogs)+'</td></tr>'+
-      '<tr><td>Content creators\' fees</td><td class="r">−'+F(x.fees)+'</td></tr>'+
-      '<tr><td>Paid boost</td><td class="r">−'+F(x.boost)+'</td></tr>'+
-      '<tr><td>Website and search</td><td class="r">−'+F(x.seo)+'</td></tr>'+
-      (x.term?'<tr><td>Notice fees for ended contracts</td><td class="r">−'+F(x.term)+'</td></tr>':'')+
-      (x.fine?'<tr><td>Fine of the Fairness Commission</td><td class="r">−'+F(x.fine)+'</td></tr>':'')+
-      '<tr><td><b>Profit</b></td><td class="r"><b>'+F(x.profit)+'</b></td></tr></table></div>';
-    h+='<div class="tbl"><table><tr><th>Content creator</th><th class="r">Posts</th><th>Format</th><th class="r">Views</th><th class="r">Fatigue (views kept)</th><th class="r">Reactions</th><th class="r">People persuaded</th><th class="r">Cost</th><th class="r">Cost per person persuaded</th></tr>'+
+  var box=$('repBox'),hb=$('histBox');hb.innerHTML='';
+  if(!RES||!RES.rounds){box.innerHTML='';return;}
+  var last=lastRound();if(!last){box.innerHTML='';return;}
+  if(!RSEL||RSEL===RLAST||RSEL>last)RSEL=last;RLAST=last;
+  var n=RSEL,s=mySid(),R=RES.rounds['r'+n],rows=league(n),me=R.rep[s];
+  var opts='';for(var i=last;i>=1;i--)opts+='<option value="'+i+'"'+(i===n?' selected':'')+'>Round '+i+(i===last?' (latest)':'')+'</option>';
+  var h='<div class="dash res"><div class="dhead"><b>Results</b><span>'+esc((BG.NEWSID[R.news]||{}).t||'')+'</span><select id="rSel" aria-label="Choose the round">'+opts+'</select></div>';
+  h+=dashTabs('rtabs',[['ov','Overview'],['fin','Income statements'],['mkt','Market report'],['rat','Ratios'],['mine','Your brand'],['rank','Ranking']],RTAB);
+  /* overview */
+  var tot=0,ap=0,mk=0;rows.forEach(function(o){tot+=o.x.sales;ap+=o.x.unit*o.x.sales;mk+=o.x.mkt;});
+  var ov='<div class="out"><div><small>Bottles wanted</small><b>'+F(R.market.demand)+'</b></div><div><small>Sold by the brands</small><b>'+F(R.market.sold)+'</b></div><div><small>Took no brand</small><b>'+F(R.market.none)+'</b></div><div><small>Average price paid</small><b>'+chf(tot?Math.round(ap/tot*100)/100:0)+'</b></div><div><small>Marketing of all brands</small><b>'+chf(mk)+'</b></div></div>';
+  ov+='<div class="sub">Market share, round '+n+'</div><div class="shbar">'+rows.slice().sort(function(a,b){return b.x.share-a.x.share;}).map(function(o){return '<div style="width:'+Math.max(o.x.share,0.5)+'%;background:'+brandColor(o.s)+'" title="'+esc(teamName(o.s))+': '+o.x.share+' %"></div>';}).join('')+'<div class="none" style="flex:1" title="No brand of the room"></div></div>';
+  ov+='<div class="lg">'+rows.map(function(o){return '<span>'+sw(o.s)+esc(teamName(o.s))+' '+o.x.share+' %</span>';}).join('')+'<span><span class="sw" style="background:#E4E7EC"></span>no brand '+Math.round(R.market.none/R.market.demand*1000)/10+' %</span></div>';
+  if(me)ov+='<div class="sub">Your brand, round '+n+'</div><div class="out"><div><small>Rank</small><b>'+(rows.findIndex(function(o){return o.s===s;})+1)+' of '+rows.length+'</b></div><div><small>Bottles sold</small><b>'+F(me.sales)+'</b></div><div><small>Profit this round</small><b class="'+(me.profit<0?'neg':'')+'">'+chf(me.profit)+'</b></div><div><small>Profit, all rounds</small><b class="'+(me.cum<0?'neg':'')+'">'+chf(me.cum)+'</b></div><div><small>Reputation</small><b>'+me.rep+'</b></div><div><small>Score</small><b>'+chf(me.score)+'</b></div></div>';
+  h+=pane('ov',RTAB,ov);
+  /* income statements */
+  var fin=structChart(rows)+'<div class="tbl"><table><tr><th>Income statement, round '+n+', CHF</th>'+brandCols(rows)+'</tr>'+
+    rowOf('Bottles sold',rows,function(x){return F(x.sales);})+
+    rowOf('Price paid per bottle',rows,function(x){return chf(x.unit);})+
+    rowOf('<b>Sales revenue</b>',rows,function(x){return F(x.revenue);},1)+
+    rowOf('Making and shipping (CHF 11 a bottle)',rows,function(x){return x.cogs?'−'+F(x.cogs):'0';})+
+    rowOf('Content creators\' fees',rows,function(x){return x.fees?'−'+F(x.fees):'0';})+
+    rowOf('Paid boost',rows,function(x){return x.boost?'−'+F(x.boost):'0';})+
+    rowOf('Website and search',rows,function(x){return x.seo?'−'+F(x.seo):'0';})+
+    rowOf('Notice fees for ended contracts',rows,function(x){return x.term?'−'+F(x.term):'0';})+
+    rowOf('Fines',rows,function(x){return x.fine?'−'+F(x.fine):'0';})+
+    rowOf('<b>Profit this round</b>',rows,function(x){return '<span class="'+(x.profit<0?'neg':'')+'">'+F(x.profit)+'</span>';},1)+
+    rowOf('<b>Profit, all rounds</b>',rows,function(x){return '<span class="'+(x.cum<0?'neg':'')+'">'+F(x.cum)+'</span>';},1)+
+    '</table></div>';
+  h+=pane('fin',RTAB,fin);
+  /* market report: shares and prices over the rounds */
+  var ids=Object.keys(R.rep).sort(),ser=function(f){return ids.map(function(id){var v=[];for(var i=1;i<=last;i++){var Ri=RES.rounds['r'+i];v.push(Ri&&Ri.rep[id]?f(Ri.rep[id]):null);}return {s:id,vals:v};});};
+  var mr=lineChart(ser(function(x){return x.share;}),last,function(v){return Math.round(v*10)/10+' %';},'Market share by brand, round by round');
+  mr+=lineChart(ser(function(x){return x.unit;}),last,function(v){return 'CHF '+Math.round(v);},'Price paid per bottle by brand (after the discount)');
+  mr+='<div class="tbl"><table><tr><th>Round '+n+'</th>'+brandCols(rows)+'</tr>'+
+    rowOf('Price · discount code',rows,function(x){return chf(x.price)+(x.dec&&x.dec.disc?' · −'+x.dec.disc+' %':'');})+
+    rowOf('Posts labelled "Paid partnership"',rows,function(x){return x.dec&&x.dec.label===false?'<span class="neg">no</span>':'yes';})+
+    rowOf('Posts',rows,function(x){return posts(x);})+
+    rowOf('Content creators',rows,function(x){return (x.crs||[]).length;})+
+    rowOf('Awareness (people who remember the brand)',rows,function(x){return F(x.aw);})+
+    rowOf('Website and search stock',rows,function(x){return chf(x.seoStock);})+
+    rowOf('Reputation',rows,function(x){return x.rep;})+'</table></div>';
+  h+=pane('mkt',RTAB,mr);
+  /* ratios */
+  var rat='<p style="font-size:13px">Ratios make brands of different sizes comparable. The best value of each line is in bold.</p><div class="tbl"><table><tr><th>Round '+n+'</th>'+brandCols(rows)+'</tr>';
+  var RT=[['Profit margin (profit ÷ revenue)',function(x){return x.revenue?x.profit/x.revenue*100:null;},function(v){return Math.round(v*10)/10+' %';},1],
+    ['Margin on one bottle (price paid − CHF 11)',function(x){return x.unit-BG.PRODUCT.cost;},function(v){return 'CHF '+v.toFixed(2);},1],
+    ['Marketing per bottle sold',function(x){return x.sales?x.mkt/x.sales:null;},function(v){return 'CHF '+v.toFixed(2);},-1],
+    ['Marketing as a share of revenue',function(x){return x.revenue?x.mkt/x.revenue*100:null;},function(v){return Math.round(v*10)/10+' %';},-1],
+    ['People persuaded (content creators + boost)',function(x){return persuaded(x);},F,1],
+    ['Cost per person persuaded',function(x){var p=persuaded(x);return p?(x.fees+x.boost)/p:null;},function(v){return 'CHF '+v.toFixed(2);},-1],
+    ['Bottles sold per 1,000 people persuaded',function(x){var p=persuaded(x);return p?x.sales/p*1000:null;},function(v){return F(v);},1]];
+  RT.forEach(function(rt){var vs=rows.map(function(o){return rt[1](o.x);}),ok=vs.filter(function(v){return v!=null;}),best=ok.length?(rt[3]>0?Math.max.apply(null,ok):Math.min.apply(null,ok)):null;
+    rat+='<tr><td>'+rt[0]+'</td>'+rows.map(function(o,i){var v=vs[i];return '<td class="r'+(o.s===s?' mec':'')+'">'+(v==null?'—':(v===best?'<b>'+rt[2](v)+'</b>':rt[2](v)))+'</td>';}).join('')+'</tr>';});
+  rat+='</table></div>';
+  h+=pane('rat',RTAB,rat);
+  /* your brand */
+  var mb='';
+  if(me){var x=me;
+    if(x.notes&&x.notes.length)mb+='<div class="obs">'+x.notes.map(esc).join('<br>')+'</div>';
+    if(!x.sent)mb+='<div class="warn">Your team sent no decisions for round '+n+', so the decisions of the previous round were used.</div>';
+    mb+='<div class="tbl"><table><tr><th>Content creator</th><th class="r">Posts</th><th>Format</th><th class="r">Views</th><th class="r">Fatigue (views kept)</th><th class="r">Reactions</th><th class="r">People persuaded</th><th class="r">Cost</th><th class="r">Cost per person persuaded</th></tr>'+
       (x.crs||[]).map(function(c){return '<tr><td>'+esc(BG.CR[c.c].h)+'</td><td class="r">'+c.p+'</td><td>'+esc(BG.FMT[c.f].n.split(' (')[0])+'</td><td class="r">'+F(c.views)+'</td><td class="r">'+c.fat+' %</td><td class="r">'+F(c.eng)+'</td><td class="r">'+F(c.act)+'</td><td class="r">'+F(c.cost)+'</td><td class="r">'+(c.act?chf(Math.round(c.cost/c.act*10)/10):'—')+'</td></tr>';}).join('')+
       '<tr><td>Paid boost</td><td></td><td></td><td class="r">'+F(x.boostViews)+'</td><td></td><td></td><td class="r">'+F(x.boostAct)+'</td><td class="r">'+F(x.boost)+'</td><td class="r">'+(x.boostAct?chf(Math.round(x.boost/x.boostAct*10)/10):'—')+'</td></tr></table></div>';
-    h+='<p style="font-size:13px"><b>Awareness</b> (people who remember your brand): '+F(x.aw)+'. <b>Website and search stock:</b> '+chf(x.seoStock)+'.</p>';
-    if(x.repWhy&&x.repWhy.length)h+='<p style="font-size:13px"><b>Why your reputation moved</b> (besides the 12 % move back towards 65): '+x.repWhy.map(function(w){return esc(w[0]);}).join(' · ')+'.</p>';
-  }
-  h+='<div class="sub">The ranking after round '+n+'</div>'+leagueTable(n,s);
+    mb+='<p style="font-size:13px"><b>Awareness</b> (people who remember your brand): '+F(x.aw)+'. <b>Website and search stock:</b> '+chf(x.seoStock)+'. <b>Reputation:</b> '+x.rep0+' → '+x.rep+'.</p>';
+    if(x.repWhy&&x.repWhy.length)mb+='<p style="font-size:13px"><b>Why your reputation moved</b> (besides the 12 % move back towards 65): '+x.repWhy.map(function(w){return esc(w[0]);}).join(' · ')+'.</p>';
+    var hr=[];for(var j=1;j<=last;j++){var Rj=RES.rounds['r'+j];if(Rj&&Rj.rep[s])hr.push([j,Rj]);}
+    mb+='<div class="sub">Your brand round by round</div><div class="tbl"><table><tr><th>Round</th><th>News</th><th class="r">Price</th><th class="r">Posts</th><th class="r">Marketing</th><th class="r">Bottles</th><th class="r">Share</th><th class="r">Profit</th><th class="r">Reputation</th><th class="r">Rank</th></tr>'+hr.map(function(o){var y=o[1].rep[s],rank=league(o[0]).findIndex(function(z){return z.s===s;})+1;return '<tr><td>'+o[0]+'</td><td>'+esc((BG.NEWSID[o[1].news]||{}).t||'')+'</td><td class="r">'+y.price+'</td><td class="r">'+posts(y)+'</td><td class="r">'+F(y.mkt)+'</td><td class="r">'+F(y.sales)+'</td><td class="r">'+y.share+' %</td><td class="r">'+F(y.profit)+'</td><td class="r">'+y.rep+'</td><td class="r">'+rank+'</td></tr>';}).join('')+'</table></div>';
+  }else mb='<div class="wait">This device has no brand in this round. Follow your team\'s brand in Step 1.</div>';
+  h+=pane('mine',RTAB,mb);
+  /* ranking */
+  h+=pane('rank',RTAB,'<p style="font-size:13px">Score = the profit of all rounds + CHF 1,000 for every reputation point above 65 (minus below).</p>'+leagueTable(n,s)+lineChart(ser(function(x){return x.score;}),last,function(v){return 'CHF '+kfmt(v);},'Score by brand, round by round'));
+  h+='</div>';
   box.innerHTML=h;
-  /* history */
-  var rows=[];for(var i=1;i<=n;i++){var Ri=RES.rounds['r'+i];if(Ri&&Ri.rep[s])rows.push([i,Ri]);}
-  hb.innerHTML=rows.length>1?'<details class="rules"><summary>Your brand round by round</summary><div class="tbl"><table><tr><th>Round</th><th>News</th><th class="r">Price</th><th class="r">Posts</th><th class="r">Marketing</th><th class="r">Bottles</th><th class="r">Share</th><th class="r">Profit</th><th class="r">Reputation</th><th class="r">Rank</th></tr>'+rows.map(function(o){var x=o[1].rep[s],posts=(x.crs||[]).reduce(function(a,c){return a+c.p;},0),rank=league(o[0]).findIndex(function(z){return z.s===s;})+1;return '<tr><td>'+o[0]+'</td><td>'+esc((BG.NEWSID[o[1].news]||{}).t||'')+'</td><td class="r">'+x.price+'</td><td class="r">'+posts+'</td><td class="r">'+F(x.mkt)+'</td><td class="r">'+F(x.sales)+'</td><td class="r">'+x.share+' %</td><td class="r">'+F(x.profit)+'</td><td class="r">'+x.rep+'</td><td class="r">'+rank+'</td></tr>';}).join('')+'</table></div></details>':'';
-  var ns=LS.get('nsent_'+G(),{});if(n>=Math.min(5,ST&&ST.rounds||BG.ROUNDS)&&Object.keys(ns).length)markDone('s3');
+  wireTabs(box,'rtabs',function(v){RTAB=v;LS.set('rtab',v);});
+  $('rSel').onchange=function(){RSEL=+this.value;paintReport();};
+  var ns=LS.get('nsent_'+G(),{});if(last>=Math.min(5,ST&&ST.rounds||BG.ROUNDS)&&Object.keys(ns).length)markDone('s3');
 }
 function paintEnd(){
   var box=$('endBox');

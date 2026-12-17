@@ -571,3 +571,18 @@ block, progress = steps pressed. Two instructions from Jan Erik shape every page
   (one team skipping some), scandal (the owner ends the contract at no cost), the Fairness check fine,
   winner on the screen and on the team page, steps s1–s3 recorded, 390 px with no sideways scroll, no
   page error. Not tested: a real class (Firebase latency, many teams), the follower mode by hand.
+- **Cesim-style dashboards in Step 3 (17 Dec 2026, the morning of the session).** Jan Erik sent four Cesim
+  Instructor screenshots (decisions with tabs, income statements of every team with a revenue-vs-costs chart,
+  industry overview, universe decisions) and asked for "a decision dashboard for every round … a result dashboard
+  where they also see which group fares better". week7.html Step 3 is now two framed dashboards. **Decisions**
+  (`paintRound`): a forecast strip on every tab (bottles, share, profit, reputation, sent or not) + tabs 1 Market
+  outlook (news card, last month's market and every brand's share, price, posts, spending), 2 Content creators,
+  3 Price and marketing, 4 Forecast and send (forecasted P&L + Send). `forecast()` runs `BG.round` on a copy of
+  `RES.sim` with the draft and the OTHER brands repeating last round's published decisions (hires/drops removed);
+  the page says so. **Results** (`paintReport`): a round selector (follows the latest unless another is chosen),
+  tabs Overview (market, share bar, your KPIs) · Income statements (all brands in columns + SVG revenue vs stacked
+  costs) · Market report (share and price lines by brand over the rounds, decisions observable in the market) ·
+  Ratios (best value bold) · Your brand (creators, reputation reasons, history) · Ranking (league + score lines).
+  Brand colours = `PAL` by sorted sid. Tab choice kept per device (`creator_bg_dtab`, `_rtab`). The model is
+  unchanged (the e2e run gives the same results as on 16 Dec). Tested headless: five brands incl. `_jem`, ten
+  rounds, every tab screenshotted, forecast round 4 = 1,081 bottles vs 1,093 real, 390 px, no errors.
