@@ -45,9 +45,9 @@ window.CourseProgress=(function(){
     {mod:'w7',  short:'W7', name:'Session 6 · Test Meridia’s valuation',       total:7, live:true, href:'week7.html'},
     {mod:'w8',  short:'W8', name:'Session 7 · Case study: Frío Levante',      total:4, live:true, href:'week8.html'},
     {mod:'w9',  short:'W9', name:'Session 8 · The acquirers (business game)',   total:3, live:true, href:'week9.html'},
-    {mod:'w10', short:'W10',name:'Session 9 · The LBO, on paper',               total:6, live:false},
-    {mod:'w11', short:'W11',name:'Session 10 · Debt schedule, sweep, IRR',       total:6, live:false},
-    {mod:'wp',  short:'PW', name:'Presentation week · Audit, decide, present',total:4, live:false}
+    {mod:'w10', short:'S9', name:'Session 9 · The LBO, on paper',               total:6, live:false},
+    {mod:'w11', short:'S10',name:'Session 10 · Debt schedule, sweep, IRR',       total:6, live:false},
+    {mod:'wp',  short:'S11',name:'Session 11 · Audit, decide, present',total:4, live:false}
   ];
   function localDone(mod){try{var o=JSON.parse(localStorage.getItem(K+'_done_'+mod)||'{}');var n=0;for(var k in o){if(o[k])n++;}return n;}catch(e){return 0;}}
   function auth(){var a=null;try{a=JSON.parse(localStorage.getItem(K+'_auth')||'null');}catch(e){}return (a&&a.sid)?a:null;}
