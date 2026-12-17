@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The board's cyber year · the screen · Enterprise Security</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+<link rel="stylesheet" href="/GBS/bizgame/screen.css">
+<script src="/shared/adminui.js"></script>
+<script src="boardroom.js"></script>
+<!--
+  ENTERPRISE SECURITY · SESSION 10 · THE BOARD'S CYBER YEAR — the room's
+  screen and the instructor's controls (18 Dec 2026). Runs on
+  /GBS/bizgame/screen.js; the model is boardroom.js and runs HERE only.
+  Writes escwa/_release/boardroom/state and res; reads
+  escwa/<sid>/game/<g>.json with the instructor token.
+-->
+</head>
+<body>
+<script src="/shared/config.js"></script>
+<script src="/shared/admin-gate.js"></script>
+<script src="/shared/fb-auth.js"></script>
+<script src="/GBS/bizgame/screen.js"></script>
+<script>
+(function(){
+function m2(v){return v==null||!isFinite(v)?'—':(v<0?'−':'')+Math.abs(v).toFixed(2);}
+function sm(v){return (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2)+' m';}
+function rl(a){return a&&a.length?a.map(function(k){return BR.RS[k];}).join(', '):'nobody';}
+var GOVS={cio:'CIO',ceo:'CEO',board:'Board'};
+BizScreen.start({
+  ns:'escwa',gid:BR.ID,course:'Enterprise Security · Session 10',title:'The board\'s cyber year',
+  url:'janerikmeidell.com/GBS/enterprise-security/week10.html',rounds:BR.ROUNDS,noun:'company',nounPl:'companies',roundUnit:'one quarter',
+  init:BR.init,addTeam:BR.addTeam,norm:BR.norm,
+  round:function(sim,decs,r,last){return BR.round(sim,decs,r,last,{g:(BizScreen.api.S&&BizScreen.api.S.g)||''});},
+  news:function(r){var e=BR.SCEN[r];return {k:'Round '+r+' · '+e.q,t:e.t,txt:e.txt};},
+  minutes:function(r){return r===1?14:r<=3?9:7;},
+  score:BR.score,scoreFmt:sm,scoreLabel:'Profit since Q1 2027 (EUR m)',scoreStart:0,
+  cols:[['Profit this quarter',function(x){return '<span class="'+(x.profit<0?'neg':'')+'">'+m2(x.profit)+'</span>';}],['Market share',function(x){return (x.share*100).toFixed(1)+' %';}],['Reputation',function(x){return Math.round(x.rep);}],['Security (EUR m)',function(x){return m2(x.sec);}],['CISO reports to',function(x){return GOVS[x.ciso];}],['Incident',function(x){return x.inc?(BR.INC[x.inc.k].n.split(' ').slice(0,3).join(' ')+'…'+(x.inc.missing.length?' <span class="neg">report missing</span>':' ✓')):'none';}]],
+  roundTop:function(r,api){var n=0,h=0;Object.keys(api.RES.teams||{}).forEach(function(s){var st=api.RES.sim&&api.RES.sim[s];if(st&&st.inc){h++;}if(api.GAME[s]&&api.GAME[s]['r'+r])n++;});
+    return '<p class="big">Each board sets its margin and its security budget, decides how it governs security, and decides to whom it reports its incident. <b>'+h+'</b> compan'+(h===1?'y has':'ies have')+' an incident this quarter.</p>';},
+  resultsTop:function(R,r,api){var rows=api.league(r),e=BR.SCEN[r],th=Object.keys(e.th||{}).map(function(k){return BR.INC[k].n.toLowerCase()+' ×'+e.th[k];});
+    var h='<div class="sub">What the news did this quarter (hidden from the teams)</div><p class="big">'+(th.length?'Attack chances: '+api.esc(th.join(' · '))+'.':'No change to the attackers this quarter.')+(e.disc?' An unreported incident is found out 75 % of the time from now on.':'')+(e.prem?' Insurance premiums × '+e.prem+'.':'')+(e.vol!==1?' Every company traded '+Math.round((1-e.vol)*100)+' % less.':'')+'</p>';
+    var inc=rows.filter(function(o){return o.x.inc;});
+    h+='<div class="sub">The incidents of this quarter and the law</div>'+(inc.length?'<table class="lg"><tr><th>Company</th><th>Incident</th><th>The law required</th><th>Reported to</th><th>Result</th></tr>'+inc.map(function(o){var i=o.x.inc;return '<tr><td>'+api.esc(api.teamName(o.s))+'</td><td>'+api.esc(BR.INC[i.k].n)+(i.late?' (board told late)':'')+'</td><td>'+api.esc(rl(i.need))+'</td><td>'+api.esc(rl(i.sent))+'</td><td class="'+(i.missing.length?'neg':'pos')+'">'+(i.missing.length?'missing: '+api.esc(rl(i.missing))+(i.found?' · found out, '+m2(i.fine)+' m':' · not found out (yet)'):'✓ all required reports')+(i.ban?' · CEO barred':'')+'</td></tr>';}).join('')+'</table>':'<p class="big">No company had an incident this quarter.</p>');
+    return h;},
+  endNote:function(api){var RES=api.RES,ids=Object.keys(RES.teams||{});
+    var h='<div class="sub">The true level of each control at the end, and what each CISO said</div><table class="lg"><tr><th>Control</th>'+ids.map(function(s){return '<th>'+api.esc(api.teamName(s))+'</th>';}).join('')+'</tr>';
+    var n=0;Object.keys(RES.rounds).forEach(function(k){n=Math.max(n,+k.slice(1));});var R=RES.rounds['r'+n];
+    BR.CTRL.forEach(function(c){h+='<tr><td>'+api.esc(BR.CN[c])+'</td>'+ids.map(function(s){var st=RES.sim[s],x=R&&R.rep[s];return '<td>'+(st?Math.round(BR.level(st.stock[c])*100)+' %':'—')+(x?' <span class="small">(CISO '+Math.round(x.est[c]*100)+' %)</span>':'')+'</td>';}).join('')+'</tr>';});
+    h+='<tr><td><b>Incidents · with every required report</b></td>'+ids.map(function(s){var st=RES.sim[s];return '<td>'+(st?st.nInc+' · '+st.okRep:'—')+'</td>';}).join('')+'</tr></table>';
+    h+='<div class="sub">Who the law required you to tell</div><table class="lg"><tr><th>Incident</th><th>Where</th><th>Required</th></tr>'+['ddos','ransom','supplier','depot','leak','fraud'].map(function(k){var I=BR.INC[k];return '<tr><td>'+api.esc(I.n)+'</td><td>'+api.esc(I.where)+'</td><td>'+api.esc(rl(I.need))+'</td></tr>';}).join('')+'</table>'+
+      '<p class="small">In Node, 500 games each: steady security of about EUR 1.5 m a quarter, the board\'s approval and training, and every required report earned about EUR 47 m; the same reports with the starting budget about EUR 46 m; the starting budget hiding every incident about EUR 5 m; a cheap board that hides about −EUR 13 m; spending EUR 5 m a quarter on security about EUR 26 m.</p>';
+    return h;}
+});
+})();
+</script>
+</body>
+</html>

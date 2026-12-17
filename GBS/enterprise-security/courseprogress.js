@@ -29,7 +29,7 @@ window.CourseProgress=(function(){
     {mod:'w7',  short:'S7', name:'Session 07 · Hybrid threats, resilient firms',        total:6, live:true, href:'week7.html'},
     {mod:'w8',  short:'S8', name:'Session 08 · The tabletop: 72 hours',                 total:6, live:true, href:'week8.html'},
     /* Session 09 is the midterm (11 Dec) — no page, no chapter. */
-    {mod:'w10', short:'S10',name:'Session 10 · Who answers for it?',                    total:6, live:false},
+    {mod:'w10', short:'S10',name:'Session 10 · Who answers for it? The board\'s cyber year', total:3, live:true, href:'week10.html'},
     {mod:'w11', short:'S11',name:'Session 11 · Gates, guards and governments',          total:6, live:false},
     {mod:'w12', short:'S12',name:'Session 12 · Four companies, four bad days',          total:6, live:false},
     {mod:'w13', short:'S13',name:'Session 13 · What comes next — and revision',         total:5, live:false}

@@ -489,3 +489,31 @@ global `EscWall`; `courseprogress.js` a port).
 ## Midterm results (11 Dec 2026)
 
 Published to students through `/shared/results.html?course=escwa` (exam id `midterm`, out of 40): each student sees points and percent once, in a box, on their next signed-in page. The scores are only in `_private/midterm-results.csv` (from Jan Erik's marked sheets PDF, 21 students), never in a tracked file.
+
+- **Session 10 (`week10.html`, `w10`, Fri 18 Dec 2026, built 17 Dec 2026): THE BOARD'S CYBER YEAR, a Cesim-style
+  business game on the GBS game engine `/GBS/bizgame/`** (the third game on it, after finmod's acquirers and BI's
+  retention desk). Jan Erik: "now build the game for the escwa class". Title (hub `TERM`, page, courseprogress,
+  courses.json): "Who answers for it? The board's cyber year". `total:3` (s1 register + eight ideas + rules, s2 the
+  rounds, s3 the lesson `w10_lesson` + `w10_line`). The model is `boardroom.js` (`BR`, also loaded by Node); the
+  screen `boardroom-tv.html` runs it. Database: `escwa/_release/boardroom/state|res` (instructor),
+  `escwa/<sid>/game/<g>/team|r<n>` (team laptop); no rules change. ⚠ `BR.round` must return `{sim, rep, market}`:
+  the engine stores `out.sim`.
+  **The game:** each team is the board of a rival trader like Arvane (Geneva head office, Constanța terminal in the
+  EU, a Swiss fuel depot = critical infrastructure); a round = one quarter, Q1 2027–Q4 2028 (8 rounds). Each quarter:
+  trading margin (EUR 4–14/t; logit share by margin and reputation²), EUR k on six controls (NIS2 Art. 21: backups,
+  access/MFA, patching, suppliers, training, 24/7 monitoring; stock keeps 60 % a quarter, level = stock ÷ (stock +
+  0.6), ~EUR 240 k holds 50 %), governance (board approves once 0.05, trained once 0.1, CISO reports to CIO free /
+  CEO 0.05 / board 0.1 a quarter), internal audit 0.2 (true levels), insurance (bought this quarter, covers NEXT
+  quarter's incident, 60 % of damage, never fines or ransom), and the response to the incident drawn at the last
+  close: recipients (Romania CSIRT under NIS2, BACS, FDPIC, police, customers) and, for ransomware, pay EUR 1.5 m.
+  Required reports: DDoS of the website (everyone, round 1) nobody · ransomware at the terminal / vendor's poisoned
+  update: CSIRT + customers · depot: BACS + customers · stolen personal data: FDPIC + customers · fake invoice:
+  nobody (police optional, 50 % chance EUR 0.7 m back). An unreported required report is found 50 % (75 % from
+  round 5): NIS2 fine EUR 3 m (× 0.5 approved, × 0.8 trained) + CEO barred EUR 1 m if never approved; BACS EUR 0.09 m;
+  FDPIC investigation 0.3; customers hidden from a press incident −10 reputation. A CISO under the CIO rates
+  controls +18 points and tells the board late 45 % of the time (a late report can be fined). The CISO's estimate,
+  not the true level, is what teams see. Score = profit since Q1 2027 (EUR m). Calibrated in Node 17 Dec 2026, 500
+  games: good security + governance + correct reports ≈ 47; starting budget + correct reports ≈ 46; good security
+  but hiding ≈ 14; starting budget hiding ≈ 5; overspending 5.4 m a quarter ≈ 26; cheap and hiding ≈ −13 (scratch
+  `cal.js`). Every company, figure, chance and formula is invented; the legal duties are simplified (NIS2 Arts.
+  20–23, the Swiss ISA reporting duty since 1 Apr 2025 with fines since 1 Oct 2025, the Swiss FADP breach report).
