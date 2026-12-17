@@ -4,7 +4,7 @@
    a model file (its rounds, its news, its computation) + a team page
    that draws its own decision and results dashboards with the helpers
    below + a screen page on /GBS/bizgame/screen.js.
-   First game: The acquirers (finmod, Session 8). The brand game of
+   Games: The acquirers (finmod, Session 8), The retention desk (bi, Session 7). The brand game of
    creator (Session 7) predates the engine and still runs on its own copy.
 
    The database (per game, <gid> = the game's id, <g> = one play of it):

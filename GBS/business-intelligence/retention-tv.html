@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The retention desk · the screen · Business Intelligence</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+<link rel="stylesheet" href="/GBS/bizgame/screen.css">
+<script src="/shared/adminui.js"></script>
+<script src="retention.js"></script>
+<!--
+  BUSINESS INTELLIGENCE · SESSION 7 · THE RETENTION DESK — the room's screen
+  and the instructor's controls (17 Dec 2026). Runs on /GBS/bizgame/screen.js;
+  the model is retention.js and runs HERE only. Writes bi/_release/retention/
+  state and res; reads bi/<sid>/game/<g>.json with the instructor token.
+-->
+</head>
+<body>
+<script src="/shared/config.js"></script>
+<script src="/shared/admin-gate.js"></script>
+<script src="/shared/fb-auth.js"></script>
+<script src="/GBS/bizgame/screen.js"></script>
+<script>
+(function(){
+function k(v){return v==null||!isFinite(v)?'—':(v<0?'−':'')+Math.abs(v).toFixed(1);}
+function sk(v){return (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+' k';}
+function pts(v){return (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+' pts';}
+function pv(p){return p<0.001?'< 0.001':p.toFixed(3);}
+var SEGS={L:'new, riding little',H:'new, riding',S:'settled'};
+function verdict(t){return t.blur?'blurred (outage)':t.lo>0?'higher churn':t.hi<0?'real':'cannot tell';}
+var GOOD={'coach|L':1};
+BizScreen.start({
+  ns:'bi',gid:RD.ID,course:'Business Intelligence · Session 7',title:'The retention desk',
+  url:'janerikmeidell.com/GBS/business-intelligence/week8.html',rounds:RD.ROUNDS,noun:'operator',nounPl:'operators',roundUnit:'one month',
+  init:RD.init,addTeam:RD.addTeam,norm:RD.norm,
+  round:function(sim,decs,r,last){return RD.round(sim,decs,r,last,{g:(BizScreen.api.S&&BizScreen.api.S.g)||''});},
+  news:function(r){var e=RD.SCEN[r];return {k:'Round '+r+' · '+e.m,t:e.t,txt:e.txt};},
+  minutes:function(r){return r===1?12:r<=3?8:6;},
+  score:RD.score,scoreFmt:sk,scoreLabel:'Value created (EUR k)',scoreStart:0,
+  cols:[['Subscribers',function(x){return Math.round(x.n1).toLocaleString('en-US').replace(/,/g,'’');}],['Churn this month',function(x){return x.churnPct.toFixed(2)+' %';}],['Price',function(x){return 'EUR '+(+x.price).toFixed(2);}],['Profit this month',function(x){return '<span class="'+(x.profit<0?'neg':'')+'">'+k(x.profit)+'</span>';}],['Offers (EUR k)',function(x){return k(x.offer);}],['Tests',function(x){return (x.tests||[]).length;}]],
+  roundTop:function(r,api){var t=0;Object.keys(api.RES.teams||{}).forEach(function(s){var d=api.GAME[s]&&api.GAME[s]['r'+r];if(d&&d.tests)t+=(Array.isArray(d.tests)?d.tests:Object.keys(d.tests)).length;});
+    return '<p class="big">Each team sets its price and marketing, chooses which offers to give to whole groups, and may test up to two offers on samples. <b>'+t+'</b> test'+(t===1?'':'s')+' chosen so far.</p>';},
+  resultsTop:function(R,r,api){var e=RD.SCEN[r],rows=api.league(r),h='';
+    var cf=Math.round((e.c-1)*100);
+    h+='<div class="grid2"><div><div class="sub">What the season did to churn this month (hidden from the teams)</div><p class="big">'+(cf===0?'Nothing: a normal month.':'Churn was <b class="'+(cf>0?'neg':'pos')+'">'+(cf>0?'+':'')+cf+' %</b> for every operator, whatever it did.')+(cf<0?' A team that switched an offer on this month sees its churn fall even if the offer does nothing: only its control groups can tell.':'')+'</p>'+
+      (e.out?'<p class="big">The outage blurred every test on the two "new" groups this month.</p>':'')+'</div>';
+    var all=[];rows.forEach(function(o){(o.x.tests||[]).forEach(function(t){all.push({s:o.s,t:t});});});
+    h+='<div><div class="sub">The tests of this month ('+all.length+')</div>'+(all.length?'<table class="lg"><tr><th>Operator</th><th>Offer · group</th><th>Per group</th><th>Difference</th><th>95 % interval</th><th>p</th><th>Reads as</th></tr>'+all.map(function(o){var t=o.t,v=verdict(t),fp=v==='real'&&RD.OFFERS[t.o].e[t.g]===0;return '<tr><td>'+api.esc(api.teamName(o.s))+'</td><td>'+api.esc(RD.OFFERS[t.o].n)+' · '+SEGS[t.g]+'</td><td>'+t.n+'</td><td>'+pts(t.diff)+'</td><td>'+pts(t.lo)+' to '+pts(t.hi)+'</td><td>'+pv(t.p)+'</td><td class="'+(fp?'neg':'')+'">'+v+(fp?' (chance!)':'')+'</td></tr>';}).join('')+'</table><p class="small">"Real" = the whole interval is below zero. "(chance!)" marks a significant result for an offer that truly does nothing: say it out loud.</p>':'<p class="big">No team tested anything this month.</p>')+'</div></div>';
+    return h;},
+  endNote:function(api){var h='<div class="sub">The true effect of each offer (reduction of churn)</div><table class="lg"><tr><th>Offer</th><th>Cost a customer and month</th><th>New, riding little</th><th>New, riding</th><th>Settled</th></tr>';
+    RD.OKEYS.forEach(function(o){var O=RD.OFFERS[o];h+='<tr><td>'+api.esc(O.n)+'</td><td>EUR '+O.cost.toFixed(2)+'</td>'+RD.SEGS.map(function(g){var w=RD.worth(o,g,RD.K.n0[g]),good=O.e[g]>0&&w.gain>w.cost;return '<td class="'+(good?'pos':'')+'">'+(O.e[g]?'−'+Math.round(O.e[g]*100)+' %':'none')+(good?' ✓ pays':'')+'</td>';}).join('')+'</tr>';});
+    h+='</table><div class="sub">Who gave which offer to a whole group, and for how many months</div><table class="lg"><tr><th>Operator</th>'+RD.OKEYS.map(function(o){return '<th>'+api.esc(RD.OFFERS[o].n)+'</th>';}).join('')+'</tr>';
+    var RES=api.RES,n=0;Object.keys(RES.rounds).forEach(function(kk){n=Math.max(n,+kk.slice(1));});
+    Object.keys(RES.teams||{}).forEach(function(s){h+='<tr><td>'+api.esc(api.teamName(s))+'</td>'+RD.OKEYS.map(function(o){return '<td>'+RD.SEGS.map(function(g){var m=0;for(var i=1;i<=n;i++){var x=RES.rounds['r'+i]&&RES.rounds['r'+i].rep[s];if(x&&x.roll&&x.roll[o][g])m++;}return m?g+' '+m:'';}).filter(Boolean).join(' · ')+'</td>';}).join('')+'</tr>';});
+    return h+'</table><p class="small">L = new, riding little · H = new, riding · S = settled; the number = months the whole group got the offer. The onboarding coach on L pays clearly and the battery swap at home on L pays a little. The 12-month price lock and the half-price month are real and cost more than they save. Loyalty points do nothing.</p>';}
+});
+})();
+</script>
+</body>
+</html>

@@ -43,7 +43,7 @@ window.CourseProgress=(function(){
     {mod:'w5',  short:'S4', name:'Session 4 · Loading the data into the warehouse (ETL)', total:7, live:true, href:'week5.html'},
     {mod:'w6',  short:'S5', name:'Session 5 · Describing churn honestly: by city, start month and plan', total:7, live:true, href:'week6.html'},
     {mod:'w7',  short:'S6', name:"Session 6 · Read the operating dashboard: thresholds, owners and actions", total:7, live:true, href:'week7.html'},
-    {mod:'w8',  short:'S7', name:'Session 7 · Is the difference real, and does the chart show it honestly?', total:6, live:false},
+    {mod:'w8',  short:'S7', name:'Session 7 · The retention desk (business game)', total:3, live:true, href:'week8.html'},
     {mod:'w10', short:'S8',name:'Session 8 · Frame the prediction',               total:6, live:false},
     {mod:'w11', short:'S9',name:'Session 9 · Train it, then decide not to ship',  total:6, live:false},
     {mod:'wp',  short:'S10', name:'Session 10 · Adoption, ROI, the pitch', total:4, live:false}

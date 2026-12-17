@@ -468,3 +468,29 @@ namespace changed, global `BiWall`; `courseprogress.js` a port).
   individually").** week7.html no longer loads `teams.js`: no team board, no shared fields, no team hand-in.
   Each student writes the seven boxes (`w7b_*`, saved to their own node) and presses "Hand in my briefing"
   (`w7b_doc`, marks s6 for that student only). The tracker has seven items.
+- **Session 7 (`week8.html`, `w8`, Thu 17 Dec 2026, built the same day): THE RETENTION DESK, a Cesim-style
+  business game on the GBS game engine `/GBS/bizgame/`** (the second game on it, after finmod's acquirers).
+  Jan Erik: "now build the game for business intelligence class", the "retention desk" proposed that morning.
+  Title (hub `TERM`, page, courseprogress, courses.json menu): "The retention desk: test an offer on a sample
+  before you pay for it, and decide whether the difference is real" (replaces "Is the difference real, and does
+  the chart show it honestly?"; the chart part lives in the game: the vendor's chart and idea 8). `total:3`
+  (s1 register + eight ideas + rules, s2 the rounds, s3 the lesson `w8_lesson` + `w8_chart`). The model is
+  `retention.js` (`RD`, also loaded by Node); the screen `retention-tv.html` runs it. Database:
+  `bi/_release/retention/state|res` (instructor), `bi/<sid>/game/<g>/team|r<n>` (team laptop); no rules change.
+  **The game:** each team is a rival e-bike subscription operator (not ÒRBITA); a round = one month, Jan–Oct
+  2027. Start 10,000 subscribers at EUR 29: new riding little (L) 1,500 at 15 %/month, new riding (H) 1,500 at
+  4 %, settled (S) 7,000 at 2 %. Each month: price, marketing, ticks "offer × group" (cost × group size), up to
+  two tests (offer, group, 250–3,000 per arm, ≤ half the group; EUR 2 k + offer cost × n). Five offers with
+  TRUE effects hidden until the end: onboarding coach (EUR 1.50; L −35 %, H −5 %) pays clearly; battery swap at
+  home (EUR 4; −15/−15/−10 %) pays a little on L; 12-month price lock (EUR 2; −5/−15/−25 %) and half-price month
+  (EUR 14.50; −20/−12/−10 %) are real and cost more than they save; loyalty points (EUR 2) do nothing (the
+  vendor's misleading chart in rounds 1 and 5: axis from 11 %, January vs April, no interval). The season's churn
+  factor (`SCEN[r].c`: Jan 1.15 … Apr 0.82 … Aug 1.25) is NOT shown to teams; the screen reveals it after each
+  round. June = telematics outage (tests on L/H blurred). Aug–Oct the low-cost rival doubles price sensitivity.
+  Tests: binomial draws seeded by game + round + team; result = difference, 95 % interval, p-value, verdict
+  ("real" = interval below zero); a pooled table per offer × group. The team page's forecast runs the model
+  `blind` (no season, offers do nothing). Score = value created = cumulative profit + EUR 200 × (subscribers −
+  10,000), EUR k. Calibrated in Node 17 Dec 2026 (coach on L +73 k over ten months against nothing; points on
+  every group −220 k; half-price everywhere −1,500 k). Headless test 17 Dec 2026: 4 teams incl. `_jem` and a
+  late registration in round 1, 10 rounds, no page errors, 390 px no sideways scroll. Every operator, offer and
+  figure is invented.
