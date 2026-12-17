@@ -39,7 +39,8 @@ async function writeRes(){RES.ts=Date.now();if(!await putNode('res',RES))return 
 async function writeState(st){st.g=st.g||S.g;st.ts=Date.now();st.resTs=RES&&RES.ts||0;st.rounds=st.rounds||(S&&S.rounds)||C.rounds;if(!await putNode('state',st))return false;S=st;return true;}
 async function sids(){var a=await tok();var r=await fetch(DB+'/'+C.ns+'.json'+(a?a+'&':'?')+'shallow=true');if(!r.ok){needAuth();return null;}
   SIDS=Object.keys((await r.json())||{}).filter(function(k){return k.charAt(0)!=='_'||k==='_jem';});return SIDS;}
-function joinOpen(){return S&&(S.phase==='lobby'||(S.phase==='round'&&S.r===1));}
+/* cfg.lateRounds (optional): rounds in which a team that missed the start may still register (17 Dec 2026, BI) */
+function joinOpen(){return S&&(S.phase==='lobby'||(S.phase==='round'&&(S.r===1||(C.lateRounds||[]).indexOf(S.r)>=0)));}
 async function readGame(){
   if(!S||!S.g)return;await sids();if(!SIDS)return;var a=await tok();
   var rows=await Promise.all(SIDS.map(function(sid){return fetch(DB+'/'+C.ns+'/'+encodeURIComponent(sid)+'/game/'+encodeURIComponent(S.g)+'.json'+a).then(function(x){return x.ok?x.json():null;}).catch(function(){return null;}).then(function(o){return [sid,o];});}));
