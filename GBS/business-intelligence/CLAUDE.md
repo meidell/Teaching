@@ -494,3 +494,7 @@ namespace changed, global `BiWall`; `courseprogress.js` a port).
   every group −220 k; half-price everywhere −1,500 k). Headless test 17 Dec 2026: 4 teams incl. `_jem` and a
   late registration in round 1, 10 rounds, no page errors, 390 px no sideways scroll. Every operator, offer and
   figure is invented.
+- **Dates confirmed 17 Dec 2026 (Jan Erik, from the school's register):** 22 Oct, 29 Oct, 5 Nov, 12 Nov, 26 Nov,
+  3 Dec, 10 Dec, 17 Dec, then 14, 21 and 28 Jan 2027 (`schedule.dates`, 11 dates). Hub: S8 Frame the prediction
+  14 Jan, S9 Train it 21 Jan, S10 Adoption + pitch 28 Jan; the "Recovery week" row is gone. ⚠ The hub has no
+  session row for 3 Dec (the register has a class that day); the BI sessions stay numbered 1–10.

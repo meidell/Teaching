@@ -374,3 +374,7 @@ archetype: `finmod.css` = `bi.css` + additions at the END; `courseprogress.js`
   with EVA per bought company, your company, ranking. Calibrated in Node: buying wisely + integrating beats
   buybacks, which beat overpaying 40 % and idle cash. Headless test 17 Dec 2026: 4 teams incl. `_jem` and a late
   registration, 10 rounds, no page errors, 390 px no sideways scroll. Every company and figure is invented.
+- **Dates confirmed 17 Dec 2026 (Jan Erik, from the school's register):** 22 Oct, 29 Oct, 5 Nov, 12 Nov, 26 Nov,
+  3 Dec, 10 Dec, 17 Dec, then 14, 21 and 28 Jan 2027 = Sessions 1–11 (`schedule.dates`). Hub: S9 The LBO, on paper
+  14 Jan (moved after the winter break), S10 Debt schedule, sweep, IRR 21 Jan, S11 Audit, decide, present 28 Jan;
+  the "Recovery week" row is gone. Short codes in courseprogress.js are now S9, S10, S11.
