@@ -17,7 +17,7 @@ window.addEventListener('DOMContentLoaded', function () { setTimeout(syncLab, 60
 var J5_PROV = {
   mistral:    {url: 'https://api.mistral.ai/v1/chat/completions', fmt: 'openai', modele: 'mistral-small-latest'},
   gemini:     {url: 'https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent', fmt: 'gemini', modele: 'gemini-2.5-flash-lite'},
-  groq:       {url: 'https://api.groq.com/openai/v1/chat/completions', fmt: 'openai', modele: 'llama-3.3-70b-versatile'},
+  groq:       {url: 'https://api.groq.com/openai/v1/chat/completions', fmt: 'openai', modele: 'openai/gpt-oss-120b'},
   openrouter: {url: 'https://openrouter.ai/api/v1/chat/completions', fmt: 'openai', modele: 'mistralai/mistral-small-2603'}
 };
 var J5_KEY = 'llmcfg_mia506';
@@ -29,11 +29,13 @@ window.addEventListener('DOMContentLoaded', function () {
   function say(t, ok) { msg.textContent = t; msg.className = 'j5-msg' + (ok === true ? ' ok' : ok === false ? ' ko' : ''); }
   var c = j5Cfg();
   /* 17 Dec 2026: Groq's free plan allows only 100 calls a day to openai/gpt-oss-20b. A computer that
-     saved that model moves once to the new default; a student who types gpt-oss again keeps it. */
+     saved that model moves once to the new default; a student who types gpt-oss-20b again keeps it. */
   if (c.fournisseur === 'groq' && c.modele === 'openai/gpt-oss-20b' && !localStorage.getItem(J5_KEY + '_mig1')) {
     c.modele = J5_PROV.groq.modele; localStorage.setItem(J5_KEY, JSON.stringify(c));
   }
   try { localStorage.setItem(J5_KEY + '_mig1', '1'); } catch (e) {}
+  /* Groq's free plan has no access to llama-3.3-70b-versatile (404): move it to gpt-oss-120b, which has its own 100 calls a day */
+  if (c.fournisseur === 'groq' && c.modele === 'llama-3.3-70b-versatile') { c.modele = J5_PROV.groq.modele; localStorage.setItem(J5_KEY, JSON.stringify(c)); }
   if (c.fournisseur && J5_PROV[c.fournisseur]) f.value = c.fournisseur;
   m.value = c.modele || J5_PROV[f.value].modele;
   if (c.cle) { k.placeholder = 'une clé est enregistrée sur cet ordinateur (…' + c.cle.slice(-4) + ')'; say('Une clé est enregistrée sur cet ordinateur. Cliquez sur Tester pour vérifier qu’elle marche.'); }
@@ -77,7 +79,7 @@ window.addEventListener('DOMContentLoaded', function () {
         var d = JSON.parse(t), txt = '';
         try { txt = p.fmt === 'openai' ? d.choices[0].message.content : d.candidates[0].content.parts.map(function (x) { return x.text || ''; }).join(''); } catch (e) {}
         if (!(txt || '').trim()) { var fr = '', nt = ''; try { fr = d.choices[0].finish_reason; nt = d.usage.completion_tokens; } catch (e) {}
-          say('Le modèle a répondu (' + ms + ' ms) mais n’a rien écrit. Raison de l’arrêt : ' + (fr || '?') + ', jetons produits : ' + (nt || '?') + '. Si la raison est « length », le modèle a utilisé tous ses jetons pour raisonner : rechargez la page (Cmd + Maj + R sur Mac, Ctrl + F5 sur Windows), vérifiez que le modèle est llama-3.3-70b-versatile, puis Tester.', false); return; }
+          say('Le modèle a répondu (' + ms + ' ms) mais n’a rien écrit. Raison de l’arrêt : ' + (fr || '?') + ', jetons produits : ' + (nt || '?') + '. Si la raison est « length », le modèle a utilisé tous ses jetons pour raisonner : rechargez la page (Cmd + Maj + R sur Mac, Ctrl + F5 sur Windows), vérifiez que le modèle est openai/gpt-oss-120b, puis Tester.', false); return; }
         say('✓ Le modèle répond (' + ms + ' ms) : « ' + (txt || '').trim().slice(0, 160) + ' »', true);
       });
     }).catch(function (e) { say('L’appel n’a pas abouti : ' + e.message + '. Vérifiez votre connexion à Internet.', false); });
