@@ -586,3 +586,10 @@ block, progress = steps pressed. Two instructions from Jan Erik shape every page
   Brand colours = `PAL` by sorted sid. Tab choice kept per device (`creator_bg_dtab`, `_rtab`). The model is
   unchanged (the e2e run gives the same results as on 16 Dec). Tested headless: five brands incl. `_jem`, ten
   rounds, every tab screenshotted, forecast round 4 = 1,081 bottles vs 1,093 real, 390 px, no errors.
+- **Brand game: which round is active (17 Dec 2026, Jan Erik: "in step 3 and 4, make more clearly what round that is
+  actually active").** `roundStat()` in week7.html draws `#rStat3` (top of Step 3) and `#rStat4` (top of Step 4): a
+  green box "Round n of 10 is open now. Send your decisions for round n." while a round is open, an amber box
+  "Round n of 10 is closed. Read the results of round n." between rounds, a navy box at the end, and ten round
+  markers (grey played · green open · amber just closed · white to come). Step 4 says the game is not over yet
+  until the end. The results header reads "Results of round n" and says so when an earlier round is selected. The
+  decisions header was dark text on navy (unreadable): now white. Headless test: 10 rounds, no errors, 390 px fits.

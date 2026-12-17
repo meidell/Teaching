@@ -52,9 +52,22 @@
 .out b{font-size:19px;color:var(--navy);font-variant-numeric:tabular-nums;}
 .out b.neg{color:#B00020;}
 .wait{color:var(--grey);font-size:14px;padding:10px 0;}
+.rstat{margin:12px 0 14px;}
+.rstat .rs{border-radius:12px;padding:12px 16px;border:2px solid var(--navy);background:#fff;}
+.rstat .rs.open{border-color:#1F8A4C;background:#EAF7EF;}
+.rstat .rs.closed{border-color:#B7791F;background:#FFF6E5;}
+.rstat .rs.over{border-color:var(--navy);background:#EEF2F8;}
+.rstat .rs h3{margin:0 0 4px;font-size:20px;line-height:1.25;}
+.rstat .rs p{margin:0;font-size:14px;}
+.rstat .dots{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px;}
+.rstat .dots span{min-width:34px;text-align:center;padding:4px 6px;border-radius:999px;font-size:12.5px;font-weight:800;border:1.5px solid #C9D1DC;color:#8A94A3;background:#fff;}
+.rstat .dots span.done{background:#DDE4EE;border-color:#DDE4EE;color:#33415C;}
+.rstat .dots span.now{background:#1F8A4C;border-color:#1F8A4C;color:#fff;transform:scale(1.12);}
+.rstat .dots span.now.cl{background:#B7791F;border-color:#B7791F;}
+.rstat .key{font-size:12px;color:var(--grey);margin-top:4px;}
 .dash{border:2px solid var(--navy);border-radius:14px;background:#fff;margin:12px 0 16px;overflow:hidden;}
 .dash .dhead{background:var(--navy);color:#fff;padding:10px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
-.dash .dhead b{font-size:16px;} .dash .dhead span{font-size:12.5px;opacity:.85;flex:1;}
+.dash .dhead b{font-size:17px;color:#fff;} .dash .dhead span{font-size:12.5px;opacity:.85;flex:1;}
 .dash .dhead select{font:inherit;font-size:13px;border-radius:8px;padding:4px 8px;border:0;}
 .dtabs{display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--line);background:var(--surface);padding:0 8px;}
 .dtabs button{font:inherit;font-size:13.5px;font-weight:700;color:var(--ink-soft);background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;cursor:pointer;}
@@ -170,6 +183,7 @@ details.rules summary{cursor:pointer;font-weight:800;color:var(--navy);font-size
     <span class="clock">Step 3 · ten rounds</span>
     <h2>Play the rounds: read the news, decide, send, then read your results</h2>
     <p>Each round works like a business simulation in two dashboards. <b>The decisions dashboard</b> (on the team's laptop) has four tabs: 1 the market outlook (this month's news and last month's market), 2 your content creators (posts and format), 3 price and marketing, 4 the forecast of your profit and the button <b>Send our decisions</b>. Send before the time on the blue bar ends; you can send again until the round closes; a team that sends nothing keeps its decisions of the previous round. When the instructor closes the round, <b>the results dashboard</b> compares every brand: overview, income statements, market report, ratios, your brand in detail, and the ranking. Ask after each round what made the difference.</p>
+    <div id="rStat3" class="rstat"></div>
     <div id="roundBox"><div class="wait">The rounds start after the auction.</div></div>
     <div id="repBox"></div>
     <div id="histBox"></div>
@@ -180,6 +194,7 @@ details.rules summary{cursor:pointer;font-weight:800;color:var(--navy);font-size
     <span class="tick">✅</span>
     <span class="clock">Step 4 · after round 10</span>
     <h2>The winner, and the decision that mattered most</h2>
+    <div id="rStat4" class="rstat"></div>
     <div id="endBox"><div class="wait">The final ranking appears here after the last round.</div></div>
     <div class="cap">
       <label for="f_lesson">Write the decision of your team that mattered most in the game, with the numbers from your results that show it, and what you would decide differently with a real brand.</label>
@@ -508,7 +523,7 @@ function paintReport(){
   if(!RSEL||RSEL===RLAST||RSEL>last)RSEL=last;RLAST=last;
   var n=RSEL,s=mySid(),R=RES.rounds['r'+n],rows=league(n),me=R.rep[s];
   var opts='';for(var i=last;i>=1;i--)opts+='<option value="'+i+'"'+(i===n?' selected':'')+'>Round '+i+(i===last?' (latest)':'')+'</option>';
-  var h='<div class="dash res"><div class="dhead"><b>Results</b><span>'+esc((BG.NEWSID[R.news]||{}).t||'')+'</span><select id="rSel" aria-label="Choose the round">'+opts+'</select></div>';
+  var h='<div class="dash res"><div class="dhead"><b>Results of round '+n+'</b><span>'+(n!==last?'You are looking at an earlier round. The latest results are those of round '+last+'. · ':'')+esc((BG.NEWSID[R.news]||{}).t||'')+'</span><select id="rSel" aria-label="Choose the round">'+opts+'</select></div>';
   h+=dashTabs('rtabs',[['ov','Overview'],['fin','Income statements'],['mkt','Market report'],['rat','Ratios'],['mine','Your brand'],['rank','Ranking']],RTAB);
   /* overview */
   var tot=0,ap=0,mk=0;rows.forEach(function(o){tot+=o.x.sales;ap+=o.x.unit*o.x.sales;mk+=o.x.mkt;});
@@ -590,7 +605,24 @@ function paintEnd(){
   var ns=LS.get('nsent_'+G(),{});if(Object.keys(ns).length)markDone('s3');
 }
 
-function paintAll(){paintBar();paintReg();paintBids();paintRound();paintReport();paintEnd();}
+
+/* ---------------- which round is active: one panel at the top of Steps 3 and 4 ---------------- */
+function roundStat(){
+  var b3=$('rStat3'),b4=$('rStat4');if(!b3||!b4)return;
+  var N=(ST&&ST.rounds)||BG.ROUNDS;
+  if(!ST||!ST.g||['round','results','end'].indexOf(ST.phase)<0){
+    b3.innerHTML='<div class="rs"><h3>No round has started yet.</h3><p>Round 1 starts on the instructor\'s screen after the auction in Step 2.</p></div>';b4.innerHTML='';return;}
+  var r=ST.r||0,ph=ST.phase,done=ph==='round'?r-1:r;
+  var dots='<div class="dots" aria-hidden="true">';for(var i=1;i<=N;i++)dots+='<span class="'+(i===r&&ph!=='end'?'now'+(ph==='results'?' cl':''):i<=done?'done':'')+'">'+i+'</span>';dots+='</div>';
+  var key='<div class="key">Grey = rounds already played · '+(ph==='end'?'all ten rounds are played':(ph==='round'?'green = the round open now':'amber = the round just closed'))+' · white = rounds still to come</div>';
+  var h;
+  if(ph==='round')h='<div class="rs open"><h3>Round '+r+' of '+N+' is open now. Send your decisions for round '+r+'.</h3><p>Fill in the four tabs of the decisions dashboard below, then press <b>Send our decisions</b> in tab 4 before the time on the blue bar ends. The results of round '+r+' appear when the instructor closes it.</p>'+dots+key+'</div>';
+  else if(ph==='results')h='<div class="rs closed"><h3>Round '+r+' of '+N+' is closed. Read the results of round '+r+'.</h3><p>'+(r<N?'No decision can be sent now. Round '+(r+1)+' opens on the instructor\'s screen; this box turns green when it does.':'This was the last round. The instructor shows the winner next, in Step 4.')+'</p>'+dots+key+'</div>';
+  else h='<div class="rs over"><h3>The game is over: all '+N+' rounds are played.</h3><p>Read the final ranking in Step 4 and write your team\'s lesson there.</p>'+dots+key+'</div>';
+  b3.innerHTML=h;
+  b4.innerHTML=ph==='end'?'':'<div class="rs"><h3>The game is not over yet: '+(ph==='round'?'round '+r+' of '+N+' is being played in Step 3.':'round '+r+' of '+N+' has just closed.')+'</h3><p>The final ranking appears here after round '+N+'.</p></div>';
+}
+function paintAll(){roundStat();paintBar();paintReg();paintBids();paintRound();paintReport();paintEnd();}
 
 /* ---------------- polling ---------------- */
 function readRes(){return fetch(DB+'/'+NS+'/_release/brand/res.json').then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
