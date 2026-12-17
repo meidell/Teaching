@@ -73,8 +73,22 @@ BG.POOL=[
  ['bride.to.be.ch','IG','Wedding preparation',24000,10000,5.7,93,70,'L',500,'story'],
  ['shop.live.sofia','TT','Live shopping, beauty',83000,27000,7.9,61,81,'M',1600,'live'],
  ['student.saver','TT','Discounts for students',57000,47000,4.5,87,33,'M',900,'short'],
- ['raw.ruby','TT','Provocative beauty opinions',280000,210000,4.6,33,71,'H',3400,'short']
-].map(function(r,i){return {id:'c'+(i+1),h:'@'+r[0],p:r[1],k:r[2],fol:r[3],mv:r[4],er:r[5],ch:r[6],fit:r[7],risk:r[8],fee:r[9],best:r[10]};});
+ ['raw.ruby','TT','Provocative beauty opinions',280000,210000,4.6,33,71,'H',3400,'short'],
+ /* 18 Dec 2026, Jan Erik: "almost not possible to catch up after round 3". Eight more creators
+    join the market in round 4 (the 12th column), so a brand that lost the auction can hire
+    good-value creators later. They are never in the auction. */
+ ['nyon.nadia','IG','Skincare for sensitive skin',42000,24000,5.9,80,86,'L',1150,'tut',4],
+ ['fribourg.fab','TT','Men\'s skincare in 60 seconds',61000,52000,5.2,74,80,'L',1500,'short',4],
+ ['dr.ana.derma','YT','A dermatologist answers questions',88000,36000,5.4,63,92,'L',1700,'tut',4],
+ ['lugano.luce','IG','Clean beauty from Ticino',26000,13000,6.3,85,84,'L',600,'story',4],
+ ['vaud.vera','TT','Pharmacy finds under CHF 60',53000,47000,5.6,82,78,'M',1300,'short',4],
+ ['sion.sophie','IG','Make-up artist in Valais',35000,16000,5.8,88,81,'L',800,'tut',4],
+ ['live.lina.ch','TT','Live beauty shopping',47000,19000,7.6,77,83,'M',1100,'live',4],
+ ['grey.and.glow','IG','Skincare after 40',31000,14000,6.2,90,87,'L',700,'tut',4]
+].map(function(r,i){return {id:'c'+(i+1),h:'@'+r[0],p:r[1],k:r[2],fol:r[3],mv:r[4],er:r[5],ch:r[6],fit:r[7],risk:r[8],fee:r[9],best:r[10],from:r[11]||1};});
+/* can creator c be hired in round r? (r unknown = yes) */
+BG.available=function(c,r){c=typeof c==='string'?BG.CR[c]:c;return !!c&&(!r||r>=(c.from||1));};
+BG.NEWCR_ROUND=4;
 BG.CR={};BG.POOL.forEach(function(c){BG.CR[c.id]=c;});
 /* how well a creator does each format: 1.15 for the best, 0.9 for the others */
 BG.fmtFit=function(c,f){return f===c.best?1.15:0.9;};
@@ -132,6 +146,7 @@ BG.K={
   disc:{0:0,10:0.22,20:0.38},
   cpm:9, boostTarget:0.35, boostEr:0.02, boostConv:0.6, boostSat:30000,
   hidden:1.15, fine:8000,
+  cap:1200, capCost:24, /* the brand's own lab fills 1,200 bottles a month at CHF 11; above that an outside lab charges CHF 24 (18 Dec 2026) */
   fatigue:0.07, fatMin:0.55,
   hireMark:1.15,     /* a creator hired after the auction costs the asked fee × 1.15 */
   scoreRep:1000      /* the final score: profit + CHF 1,000 per reputation point above 65 */
@@ -169,7 +184,7 @@ BG.clean=function(d,st){
    five; bids are taken from the highest (relative to the asked fee) down,
    ties to the earlier submission. A team pays its own bid per post.     */
 BG.auction=function(bids){
-  var all=[];Object.keys(bids).forEach(function(sid){var b=bids[sid]||{};(b.list||[]).slice(0,BG.MAXBIDS).forEach(function(x){var c=BG.CR[x.c];if(!c)return;var fee=Math.round(+x.fee||0);if(fee<c.fee)return;all.push({sid:sid,c:x.c,fee:fee,r:fee/c.fee,ts:b.ts||0});});});
+  var all=[];Object.keys(bids).forEach(function(sid){var b=bids[sid]||{};(b.list||[]).slice(0,BG.MAXBIDS).forEach(function(x){var c=BG.CR[x.c];if(!c)return;if((c.from||1)>1)return;var fee=Math.round(+x.fee||0);if(fee<c.fee)return;all.push({sid:sid,c:x.c,fee:fee,r:fee/c.fee,ts:b.ts||0});});});
   all.sort(function(a,b){return b.r-a.r||b.fee-a.fee||a.ts-b.ts||(a.sid<b.sid?-1:1);});
   var won={},cnt={},taken={};
   all.forEach(function(x){if(taken[x.c])return;if((cnt[x.sid]||0)>=BG.MAXCR)return;taken[x.c]={sid:x.sid,fee:x.fee};cnt[x.sid]=(cnt[x.sid]||0)+1;(won[x.sid]=won[x.sid]||[]).push({c:x.c,fee:x.fee});});
@@ -220,6 +235,7 @@ BG.round=function(sim,decs,newsId,extra,lastDecs){
     });});
   order.forEach(function(s){var st=after[s],d=D[s];(d.hires||[]).forEach(function(hh){
     var c=BG.CR[hh.c];
+    if(!BG.available(c,extra.r)){notes[s].push(c.h+' joins the market only in round '+c.from+', so this hire did not happen.');return;}
     if(claimed[hh.c]){notes[s].push(c.h+' was not free (another brand hired them first), so this hire did not happen.');return;}
     if(st.roster.length>=BG.MAXCR){notes[s].push('You already had five content creators, so '+c.h+' was not hired.');return;}
     var fee=Math.round(c.fee*K.hireMark/10)*10;
@@ -264,7 +280,7 @@ BG.round=function(sim,decs,newsId,extra,lastDecs){
   var totalSales=0;
   sids.forEach(function(s){
     var st=after[s],d=D[s],a=A[s],share=Math.exp(U[s])/den,sales=Math.round(dem*share);totalSales+=sales;
-    var unit=d.price*(1-d.disc/100),revenue=Math.round(sales*unit),cogs=sales*BG.PRODUCT.cost;
+    var unit=d.price*(1-d.disc/100),revenue=Math.round(sales*unit),over=Math.max(0,sales-K.cap),cogs=(sales-over)*BG.PRODUCT.cost+over*K.capCost;
     var fine=0,r0=st.rep,dr=K.repDrift*(K.repBase-st.rep),why=[];
     if(!d.label&&a.posts>0){if(E.check){fine=K.fine;dr-=15;why.push(['Posts without the "Paid partnership" label during the check: fine and −15',-15]);}else{dr-=2;why.push(['Posts without the "Paid partnership" label: −2',-2]);}}
     if(d.disc===20){dr-=2;why.push(['A 20 % discount code (people wait for discounts): −2',-2]);}else if(d.disc===10){dr-=0.5;why.push(['A 10 % discount code: −0.5',-0.5]);}
@@ -280,7 +296,7 @@ BG.round=function(sim,decs,newsId,extra,lastDecs){
     var mkt=a.fees+d.boost+d.seo+term[s]+fine;
     var profit=revenue-cogs-mkt;st.cum+=profit;st.last=profit;
     rep[s]={sent:d.sent,dec:d,crs:a.crs,boostViews:a.bImp,boostAct:a.bAct,aw:Math.round(st.aw),seoStock:Math.round(st.seo),seoPull:Math.round(a.seoT*100)/100,
-      share:Math.round(share*1000)/10,sales:sales,price:d.price,unit:Math.round(unit*100)/100,revenue:revenue,cogs:cogs,fees:a.fees,boost:d.boost,seo:d.seo,term:term[s],fine:fine,mkt:mkt,profit:profit,cum:st.cum,
+      share:Math.round(share*1000)/10,sales:sales,price:d.price,unit:Math.round(unit*100)/100,revenue:revenue,cogs:cogs,over:over,fees:a.fees,boost:d.boost,seo:d.seo,term:term[s],fine:fine,mkt:mkt,profit:profit,cum:st.cum,
       rep0:r0,rep:st.rep,repWhy:why,notes:notes[s],score:BG.score(st)};
   });
   return {sim:after,rep:rep,market:{news:N.id,demand:dem,sold:totalSales,none:Math.round(dem*Math.exp(u0)/den),teams:n,scandal:extra.scandal||null}};

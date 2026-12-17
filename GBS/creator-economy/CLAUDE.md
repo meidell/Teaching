@@ -593,3 +593,16 @@ block, progress = steps pressed. Two instructions from Jan Erik shape every page
   markers (grey played · green open · amber just closed · white to come). Step 4 says the game is not over yet
   until the end. The results header reads "Results of round n" and says so when an earlier round is selected. The
   decisions header was dark text on navy (unreadable): now white. Headless test: 10 rounds, no errors, 390 px fits.
+- **Brand game: a way back for the teams behind (18 Dec 2026).** Jan Erik after the first run: "the difference between high
+  profits and market shares between the first 2-3 and the others went a bit too fast so it was almost not possible to catch up
+  after round 3". Replaying the real game (every team's decisions from `_release/brand/res`, identical results) showed two causes:
+  the auction fixes the rosters for the whole game (33 of 36 creators hired, only weak ones left), and the awareness stock of the
+  leaders. Two changes: (1) **eight more INVENTED creators (`c37`–`c44`, `from:4` in `BG.POOL`) join in round 4**: never in the
+  auction (`BG.auction` skips them, the auction table lists only `from` 1), hireable from round 4 (`BG.available(c,r)`; `BG.round`
+  refuses an earlier hire with a note; the TV passes `{r}` in `extra`, so does the page's forecast), a "NEW ·" mark in the hire list,
+  a box in tabs 1 and 2 from round 4 and on the TV in round 4. (2) **A production limit**: `K.cap` 1,200 bottles a month at CHF 11,
+  every bottle above at `K.capCost` CHF 24 (`rep.over`); forecast, income statement, margin ratio, Step 1 rules and the slides say so.
+  Rejected after testing: a flatter awareness curve and a "repeat buyers" penalty (both made "post once, price high, no boost" the
+  best strategy). Calibration kept (scratch `sens.js`): 2 posts, price ≈ CHF 55, boost ≈ 5k, 10 % code. On today's decisions, a
+  trailing team that plays well from round 4 now reaches 3rd (Yasmine 6th → 3rd, Oleg 4th → 3rd); nobody catches the top two, by
+  design. Headless e2e passed (five brands, ten rounds, round-4 hire race, cap hit, 390 px, no errors).
