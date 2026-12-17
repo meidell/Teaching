@@ -86,24 +86,35 @@
   };
   function decks() {
     if (!/\/(index(-en)?\.html)?$/.test(location.pathname || "")) return;
-    var dir = (location.pathname || "/").replace(/[^\/]*$/, ""), seen = {};
+    var dir = (location.pathname || "/").replace(/[^\/]*$/, "");
     function exists(u) {
       var k = "jem_deck_" + u, c = null; try { c = sessionStorage.getItem(k); } catch (e) {}
       if (c) return Promise.resolve(c === "1");
       return fetch(u, { method: "HEAD" }).then(function (r) { try { sessionStorage.setItem(k, r.ok ? "1" : "0"); } catch (e) {} return r.ok; }).catch(function () { return false; });
     }
+    /* a card on a dark background (the "next session" box) gets a white button, else it disappears */
+    function isDark(el) {
+      for (var e = el; e && e.nodeType === 1; e = e.parentElement) {
+        var m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(getComputedStyle(e).backgroundColor || "");
+        if (m && (m[4] === undefined || +m[4] > 0.5)) return (0.299 * m[1] + 0.587 * m[2] + 0.114 * m[3]) < 128;
+      }
+      return false;
+    }
     function add(card, url, label) {
       var box = card.querySelector(".jem-decks");
       if (!box) { box = document.createElement("div"); box.className = "jem-decks"; box.style.cssText = "position:relative;z-index:3;margin-top:10px;"; card.appendChild(box); }
       var b = document.createElement("span"); b.setAttribute("role", "link"); b.tabIndex = 0; b.setAttribute("data-jem-open", url); b.textContent = label;
-      b.style.cssText = "display:inline-block;margin:0 6px 0 0;background:" + ((C.theme && C.theme.bar) || "#152a5e") + ";color:#fff;padding:5px 13px;border-radius:99px;font:800 12px/1.3 'Helvetica Neue',Helvetica,Arial,sans-serif;cursor:pointer;";
+      var ink = (C.theme && C.theme.bar) || "#152a5e", dark = isDark(card);
+      b.style.cssText = "display:inline-block;margin:0 6px 0 0;background:" + (dark ? "#fff" : ink) + ";color:" + (dark ? ink : "#fff") + ";padding:5px 13px;border-radius:99px;font:800 12px/1.3 'Helvetica Neue',Helvetica,Arial,sans-serif;cursor:pointer;";
       box.appendChild(b);
     }
     Array.prototype.forEach.call(document.querySelectorAll("a[href]"), function (a) {
       var m = /^([\w-]+?)(-en)?\.html([#?].*)?$/.exec(a.getAttribute("href") || ""); if (!m || /slides|index/.test(m[1])) return;
       var card = a.closest("[class*='card']") || a; if (!/card/.test(card.className || "")) return;
-      if (card.closest(".topbar,nav") || card.querySelector("[data-slides]") || seen[m[1]]) return;
-      seen[m[1]] = 1;
+      if (card.closest(".topbar,nav") || card.querySelector("[data-slides]")) return;
+      /* once per card, not once per page: the "next session" box links the same session as its card */
+      var cs = (card.getAttribute("data-jem-decks") || "").split(" "); if (cs.indexOf(m[1]) >= 0) return;
+      cs.push(m[1]); card.setAttribute("data-jem-decks", cs.join(" ").trim());
       var deck = dir + m[1] + "-slides.html", pdf = dir + "files/" + m[1] + "-slides.pdf";
       (SKIP[deck] ? Promise.resolve(false) : exists(deck)).then(function (ok) {
         if (ok) add(card, deck, FR ? "▶ Diapositives" : "▶ Slides");
