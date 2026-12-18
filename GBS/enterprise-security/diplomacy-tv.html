@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Who did it, and what do we answer? · the screen · Enterprise Security</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+<link rel="stylesheet" href="/GBS/bizgame/screen.css">
+<script src="/shared/adminui.js"></script>
+<script src="diplomacy.js"></script>
+<!--
+  ENTERPRISE SECURITY · SESSION 10 · WHO DID IT, AND WHAT DO WE ANSWER? —
+  the room's screen and the instructor's controls (18 Dec 2026). Runs on
+  /GBS/bizgame/screen.js; the model is diplomacy.js and runs HERE only.
+  Writes escwa/_release/cyberdiplo/state and res; reads
+  escwa/<sid>/game/<g>.json with the instructor token.
+-->
+<style>
+.meter{display:flex;gap:3px;align-items:flex-end;margin:6px 0 4px;max-width:760px;}
+.meter i{flex:1;height:26px;background:#E3E5E8;border-radius:2px;}
+.meter i.on{background:#1F3A5F;} .meter i.on.w{background:#B7791F;} .meter i.on.r{background:#A3261B;}
+.truth{font-size:clamp(22px,2.8vw,36px);font-weight:700;margin:4px 0 10px;}
+.vote{display:inline-block;min-width:74px;text-align:center;border-radius:4px;padding:2px 8px;font-weight:700;font-size:.9em;}
+.vote.yes{background:#E7F1EA;color:#2E6A46;} .vote.no{background:#F6E3E1;color:#A3261B;} .vote.abstain{background:#F1F2F4;color:#666C74;}
+</style>
+</head>
+<body>
+<script src="/shared/config.js"></script>
+<script src="/shared/admin-gate.js"></script>
+<script src="/shared/fb-auth.js"></script>
+<script src="/GBS/bizgame/screen.js"></script>
+<script>
+(function(){
+function n1(v){return v==null||!isFinite(v)?'—':(v<0?'−':'')+Math.abs(v).toFixed(1);}
+function sn(v){return (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);}
+function G(){return (BizScreen.api.S&&BizScreen.api.S.g)||'';}
+function meter(E){var h='<div class="meter" aria-label="Escalation meter '+n1(E)+' of 10">';for(var i=1;i<=10;i++)h+='<i class="'+(E>=i-0.5?'on'+(i>=7?' r':i>=4?' w':''):'')+'"></i>';return h+'</div><p class="small">Escalation meter: '+n1(E)+'. From 4, every country loses EUR 5 m a quarter and the attacks grow 25 %; from 7, EUR 15 m and 50 %.</p>';}
+function world(api){var R=api.RES,n=0;Object.keys(R.rounds||{}).forEach(function(k){n=Math.max(n,+k.slice(1));});var m=n&&R.rounds['r'+n].market;return m||{E:0};}
+BizScreen.start({
+  ns:'escwa',gid:DP.ID,course:'Enterprise Security · Session 10',title:'Who did it, and what do we answer?',
+  url:'janerikmeidell.com/GBS/enterprise-security/week10.html',rounds:DP.ROUNDS,noun:'country',nounPl:'countries',roundUnit:'one quarter',
+  init:function(sids){return DP.init(sids,G());},
+  addTeam:function(sim,sid,r){DP.addTeam(sim,sid,r,G());},
+  norm:DP.norm,
+  round:function(sim,decs,r,last){return DP.round(sim,decs,r,last,{g:G(),name:function(s){return BizScreen.api.teamName(s);}});},
+  news:function(r){var e=DP.SCEN[r];return {k:'Round '+r+' · '+e.q+' · '+e.type,t:e.t,txt:e.txt};},
+  minutes:function(r){return r===1?15:r<=3?11:9;},
+  score:DP.score,scoreFmt:function(v){return n1(v);},scoreLabel:'National score',scoreStart:100,
+  cols:[['Public trust',function(x){return Math.round(x.T)+' <span class="small">('+sn(x.dT)+')</span>';}],
+        ['Standing in the alliance',function(x){return Math.round(x.A)+' <span class="small">('+sn(x.dA)+')</span>';}],
+        ['Losses so far (EUR m)',function(x){return Math.round(x.L);}],
+        ['Escalation caused',function(x){return n1(x.e);}],
+        ['Vote',function(x){return '<span class="vote '+x.vote+'">'+DP.VOTE[x.vote]+'</span>';}],
+        ['Attribution',function(x){var a=x.attr;return a.who==='none'?'none':DP.AS[a.who]+' · '+(a.how==='joint'?(a.inJoint?'joint':'alone'):a.how)+' '+(a.right?'<span class="pos">✓</span>':'<span class="neg">✗</span>');}]],
+  roundTop:function(r,api){var sim=api.RES.sim||{},e=DP.SCEN[r],hits=Object.keys(sim).filter(function(s){return s!=='_w'&&sim[s].hit&&sim[s].hit.main;});
+    return '<p class="big">Countries hit this quarter: <b>'+(hits.length?hits.map(function(s){return api.esc(api.teamName(s));}).join(', '):'none yet')+'</b>.</p>'+
+      '<div class="sub">The EU sanctions proposal of this quarter</div><p class="big">Sanction <b>'+api.esc(DP.AN[e.prop])+'</b> for this attack. It is adopted only if <b>no country votes no</b>. Abstaining does not block it.</p>'+
+      meter(world(api).E);},
+  resultsTop:function(R,r,api){var m=R.market,e=DP.SCEN[r],ids=Object.keys(R.rep);
+    var h='<div class="sub">Who really did it (the teams learn it now)</div><div class="truth">'+api.esc(DP.AN[m.truth])+'</div>'+
+      (m.truth!==e.decoy?'<p class="small">The false trail pointed to '+api.esc(DP.AN[e.decoy])+'.</p>':'');
+    h+='<div class="grid2"><div><div class="sub">The sanctions vote · '+(m.adopted?'<span class="pos">adopted</span>':'<span class="neg">not adopted</span>')+'</div><p class="big">Proposal: sanction '+api.esc(DP.AS[m.prop])+'. '+(m.propOk?'The right target.':'<b>The wrong target.</b>')+'</p><div class="chips">'+ids.map(function(s){var v=m.votes[s]||'abstain';return '<div class="chip">'+api.esc(api.teamName(s))+'<small><span class="vote '+v+'">'+DP.VOTE[v]+'</span></small></div>';}).join('')+'</div></div>';
+    h+='<div><div class="sub">Joint attribution</div><p class="big">'+(m.joint?m.joint.n+' countries named '+api.esc(DP.AS[m.joint.who])+' together: '+(m.joint.ok?'<span class="pos">right</span>':'<span class="neg">wrong</span>'):'No joint statement: fewer than half of the countries named the same actor together.')+'</p>'+
+      '<div class="sub">The escalation meter</div>'+meter(m.E)+'<p class="small">Joint protection fund this quarter: EUR '+Math.round(m.fund)+' m · countries sharing intelligence: '+m.sharers+' · NATO consultations asked: '+m.nato+'</p></div></div>';
+    return h;},
+  endNote:function(api){
+    return '<div class="sub">What the game made you choose between</div><p class="big">Naming an attacker fast or with evidence · your own defence or the fund that protects everyone · your gas or the sanctions · a strong answer at home or the escalation everyone pays for.</p>'+
+      '<p class="small">In Node, 300 games each with six countries: six countries that share intelligence, pay into the fund, attribute together only with a confident assessment and vote yes then score about 86 each; six passive countries about 42; one country that pays nothing and shares nothing among five cooperators about 58 (the others 81); one country that answers every attack with a counter-operation about 17 (and the five others fall from 86 to 66). Every country, actor, figure and formula is invented.</p>';}
+});
+})();
+</script>
+</body>
+</html>

@@ -4,6 +4,9 @@
    <ns>/_release/<gid>/state and /res with the ID token, reads each
    team's <ns>/<sid>/game/<g>.json (sids from a shallow read; "_" keys
    skipped except the hidden test student _jem).
+   18 Dec 2026, Jan Erik: "do not show the link on the TV start page before round 1" —
+   the lobby names Step 1 of the session page but prints no address; the address
+   appears, small, while a round still accepts new teams (round 1, cfg.lateRounds).
    Flow: New game → teams register (lobby) → Start round 1 (news, clock)
    → Close round 1 (the game's model runs HERE, results published) →
    Start round 2 … → Show the winner. Teams may still register during
@@ -55,7 +58,8 @@ function lastRound(){var n=0;Object.keys(RES&&RES.rounds||{}).forEach(function(k
 function league(n){var R=RES.rounds&&RES.rounds['r'+n];if(!R||!R.rep)return [];return Object.keys(R.rep).map(function(s){return {s:s,x:R.rep[s]};}).sort(function(a,b){return C.score(b.x)-C.score(a.x);});}
 
 /* ---------------- drawing ---------------- */
-var PAL=['#F2C14E','#5CC98A','#6FA8FF','#E86A6A','#C792EA','#4FD1C5','#F6A15B','#B8C0CC','#FF7AB6','#9AD45B'];
+/* 18 Dec 2026: the site's light look; the same ten colours as the team page (team.js), readable on white */
+var PAL=['#1F5FAD','#D4730B','#2E8B57','#B03A6E','#6A4FB3','#0E8C99','#A0522D','#5F6B7A','#C9A227','#3B7DD8'];
 function colorOf(s){var ids=Object.keys(RES.teams||{}).sort();return PAL[Math.max(0,ids.indexOf(s))%PAL.length];}
 function chart(n,f,fmt,title,start){
   var teams=Object.keys(RES.teams||{}).sort();if(n<1||!teams.length)return '';
@@ -65,9 +69,9 @@ function chart(n,f,fmt,title,start){
   if(mn===Infinity)return '';if(mn>0&&start!=null)mn=Math.min(mn,0);if(mx===mn)mx=mn+1;var pad=(mx-mn)*0.06;mn-=pad;mx+=pad;
   var X=function(i){return L+(W-L-R)*(i-from)/Math.max(1,n-from);},Y=function(v){return T+(H-T-B)*(1-(v-mn)/(mx-mn));};
   var g='<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="max-width:940px" role="img" aria-label="'+esc(title||C.scoreLabel)+'">';
-  for(var k=0;k<=4;k++){var v=mn+(mx-mn)*k/4;g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="rgba(255,255,255,.12)"/><text x="'+(L-8)+'" y="'+(Y(v)+4)+'" fill="rgba(255,255,255,.6)" font-size="11" text-anchor="end">'+esc(fmt(v))+'</text>';}
-  if(mn<0&&mx>0)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="rgba(255,255,255,.5)"/>';
-  for(var i=from;i<=n;i++)g+='<text x="'+X(i)+'" y="'+(H-12)+'" fill="rgba(255,255,255,.6)" font-size="11" text-anchor="middle">'+(i?'R'+i:'start')+'</text>';
+  for(var k=0;k<=4;k++){var v=mn+(mx-mn)*k/4;g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#E3E5E8"/><text x="'+(L-8)+'" y="'+(Y(v)+4)+'" fill="#666C74" font-size="11" text-anchor="end">'+esc(fmt(v))+'</text>';}
+  if(mn<0&&mx>0)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="#8A9099"/>';
+  for(var i=from;i<=n;i++)g+='<text x="'+X(i)+'" y="'+(H-12)+'" fill="#666C74" font-size="11" text-anchor="middle">'+(i?'R'+i:'start')+'</text>';
   var ends=teams.map(function(s){return {s:s,y:Y(ser[s][ser[s].length-1])};}).sort(function(a,b){return a.y-b.y;});
   for(var e=1;e<ends.length;e++)if(ends[e].y-ends[e-1].y<14)ends[e].y=ends[e-1].y+14;
   teams.forEach(function(s){g+='<polyline fill="none" stroke="'+colorOf(s)+'" stroke-width="3" stroke-linejoin="round" points="'+ser[s].map(function(v,i){return v==null?'':X(i+from)+','+Y(v);}).join(' ')+'"/>';});
@@ -94,12 +98,12 @@ function render0(){
   if(!S||!S.g){main.innerHTML='<div class="lobby"><p>No game yet. Press <b>New game</b>, then tell the teams to open the session page.</p></div>';go.textContent='New game';go.onclick=newGame;return;}
   var teams=Object.keys(RES.teams||{});
   if(S.phase==='lobby'){
-    main.innerHTML='<div class="lobby"><div class="meta" style="justify-content:center">'+esc(C.title)+' · '+esc(C.course)+'</div><p>Open this page on your team\'s laptop, signed in, and register your '+esc(C.noun)+' in Step 1:</p><div class="url">'+esc(C.url)+'</div><p>One laptop per team. Teammates can follow the '+esc(C.noun)+' on their own device.</p></div><div class="sub">'+esc(C.nounPl.charAt(0).toUpperCase()+C.nounPl.slice(1))+' registered: '+teams.length+'</div><div class="chips">'+teams.map(function(s){return '<div class="chip ok">'+esc(RES.teams[s].n)+'<small>'+esc(RES.teams[s].m||'')+'</small></div>';}).join('')+'</div>';
+    main.innerHTML='<div class="lobby"><div class="meta" style="justify-content:center">'+esc(C.title)+' · '+esc(C.course)+'</div><p>Register your '+esc(C.noun)+' in Step 1 of today\'s session page, on your team\'s laptop, signed in with your course name and password.</p><p>One laptop per team. Teammates can follow the '+esc(C.noun)+' on their own device.</p></div><div class="sub">'+esc(C.nounPl.charAt(0).toUpperCase()+C.nounPl.slice(1))+' registered: '+teams.length+'</div><div class="chips">'+teams.map(function(s){return '<div class="chip ok">'+esc(RES.teams[s].n)+'<small>'+esc(RES.teams[s].m||'')+'</small></div>';}).join('')+'</div>';
     roundControls(1);return;
   }
   if(S.phase==='round'){
     var nn=teams.filter(function(s){return GAME[s]&&GAME[s]['r'+S.r];}).length;
-    main.innerHTML='<div class="meta"><span>Round '+S.r+' of '+S.rounds+'</span>'+(C.roundUnit?'<span>'+esc(C.roundUnit)+'</span>':'')+'</div>'+newsHtml(S.r)+(C.roundTop?C.roundTop(S.r,API):'')+'<div id="clk">'+clock()+'</div><div class="sub">Decisions received from '+nn+' of '+teams.length+' '+esc(C.nounPl)+'</div><div class="chips">'+teams.map(function(s){var d=GAME[s]&&GAME[s]['r'+S.r];return '<div class="chip'+(d?' ok':'')+'">'+esc(teamName(s))+'<small>'+(d?'sent '+new Date(d.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}):'not yet (keeps last round\'s)')+'</small></div>';}).join('')+'</div>'+(S.r===1?'<p class="small">Teams can still register during round 1.</p>':'');
+    main.innerHTML='<div class="meta"><span>Round '+S.r+' of '+S.rounds+'</span>'+(C.roundUnit?'<span>'+esc(C.roundUnit)+'</span>':'')+'</div>'+newsHtml(S.r)+(C.roundTop?C.roundTop(S.r,API):'')+'<div id="clk">'+clock()+'</div><div class="sub">Decisions received from '+nn+' of '+teams.length+' '+esc(C.nounPl)+'</div><div class="chips">'+teams.map(function(s){var d=GAME[s]&&GAME[s]['r'+S.r];return '<div class="chip'+(d?' ok':'')+'">'+esc(teamName(s))+'<small>'+(d?'sent '+new Date(d.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}):'not yet (keeps last round\'s)')+'</small></div>';}).join('')+'</div>'+(joinOpen()?'<p class="small">Teams can still register during this round, in Step 1 of the session page: '+esc(C.url)+'</p>':'');
     $('bMore').style.display='';go.textContent='Close round '+S.r+' and compute the results';go.onclick=closeRound;return;
   }
   if(S.phase==='results'){

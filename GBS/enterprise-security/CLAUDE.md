@@ -517,3 +517,27 @@ Published to students through `/shared/results.html?course=escwa` (exam id `midt
   but hiding ≈ 14; starting budget hiding ≈ 5; overspending 5.4 m a quarter ≈ 26; cheap and hiding ≈ −13 (scratch
   `cal.js`). Every company, figure, chance and formula is invented; the legal duties are simplified (NIS2 Arts.
   20–23, the Swiss ISA reporting duty since 1 Apr 2025 with fines since 1 Oct 2025, the Swiss FADP breach report).
+
+- ⚠ **Session 10 REPLACED on the day (18 Dec 2026): "Who did it, and what do we answer? A cyber diplomacy game"
+  (`week10.html`, `w10`, `total:3`).** Jan Erik: "let's not do arvane … a more political situation" (many students
+  follow a master in international policy), with readings, videos and a hand-in over the winter break, then Session 11
+  goes through it in detail. Model `diplomacy.js` (`DP`, id `cyberdiplo`, 8 rounds, Q1 2027–Q4 2028), screen
+  `diplomacy-tv.html` (BizScreen). The board game (`boardroom.js`, `boardroom-tv.html`) is KEPT, UNLINKED, ready for
+  another session. Each team = the government of an invented EU + NATO state; actors Velmora's military intelligence,
+  the Krait group (proxy sheltered by Velmora), criminals with no state, Ostrania (false flags). Each quarter: EUR 40 m
+  over defence / intelligence / offensive / the joint fund (stock keeps 70 %, level = s/(s+1)), share intelligence,
+  attribution (who; private / alone / joint — joint counts when ≥ half name the same actor), answer (protest / expel /
+  counter-operation needing offensive ≥ 35 %), NATO Art. 4, the EU sanctions vote (unanimity: one "no" blocks;
+  abstain does not), a solidarity payment ≤ EUR 10 m. Six links between teams: attackers pick weak defence and weak
+  answers; the fund cuts spill for all; shared intelligence improves everyone's clue; the veto; one escalation meter
+  (losses 5/15 at 4/7, final crisis 6 × E); joint deterrence. Score = trust + standing − losses ÷ 5 − 3 × escalation
+  caused (start 100). Calibrated in Node (scratch `cal.js`, 300 games): all cooperative ≈ 86, a veto free-rider ≈ 10,
+  a hawk ≈ 17, all hawks ≈ −84, all passive ≈ 42. ⚠ The model skips only the key `_w` (world state) in `sim`, never
+  every `_` key: `_jem` is a team. Tested headless 18 Dec 2026 with a stubbed database, six countries incl. `_jem`,
+  eight rounds, 1280 and 390 px, no errors. Step 3 = `w10_lesson`, `w10_hard`, and the winter-break block `#christmas`:
+  four readings (Egloff & Smeets 2021/2023 open access; UN A/70/174 §13; Council conclusions 10474/17 of 19 Jun 2017 +
+  the 30 Jul 2020 sanctions press release on EEAS; CCDCOE toolkit pages), the CyCon 2019 panel (1:10:45, natoccdcoe)
+  and *Zero Days* (116 min, rent; trailer linked) — all checked by a sub-agent 18 Dec 2026 — and the text `w10_essay`,
+  800–1,200 words, due **Sun 10 Jan 2027 23:59** (date set by Claude, to confirm with Jan Erik). Session 11 (15 Jan)
+  is now "Attribution, norms and answers" (+ syllabus topic 13); Physical Asset Protection (12) moved to Session 12's
+  syl line. roles.html still describes a "Session 10 · governance" use of the three lines: out of date.

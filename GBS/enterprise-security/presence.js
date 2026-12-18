@@ -189,8 +189,8 @@ window.StatsPresence = (function () {
     {mod:'w7', n:7, name:'Session 07 · Hybrid threats, resilient firms', pages:['w7']},
     {mod:'w8', n:8, name:'Session 08 · The tabletop: 72 hours', pages:['w8']},
     {mod:'w9', n:9, name:'Session 09 · Midterm', pages:['w9']},
-    {mod:'w10', n:10, name:'Session 10 · Who answers for it?', pages:['w10']},
-    {mod:'w11', n:11, name:'Session 11 · Gates, guards and governments', pages:['w11']},
+    {mod:'w10', n:10, name:'Session 10 · Who did it, and what do we answer?', pages:['w10']},
+    {mod:'w11', n:11, name:'Session 11 · Attribution, norms and answers', pages:['w11']},
     {mod:'w12', n:12, name:'Session 12 · Four companies, four bad days', pages:['w12']},
     {mod:'w13', n:13, name:'Session 13 · What comes next — and revision', pages:['w13']},
     {mod:'w14', n:14, name:'Session 14 · Final exam', pages:['w14']}
