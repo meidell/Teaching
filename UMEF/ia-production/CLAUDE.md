@@ -514,3 +514,14 @@ Google's own figure); Mistral is labelled paid (prepaid credits). The Test butto
 no longer mentions an SMS. Slides regenerated (Étape 0 is Groq). Price questions still use Mistral Small's PUBLISHED
 prices (that is a price, not a free plan). ⚠ Groq's free-plan limits per model could not be read on its pages, and
 Jan Erik's free Groq key works with gpt-oss-20b (16 Dec 2026). gpt-oss reasons before answering: `demander()` and the Test button send `reasoning_effort: "low"` and 600 extra max_tokens when the model name contains "gpt-oss". The free plan's daily request limit is unknown (a docs table shows 100/day): watch for 429s in class.
+
+## Révision des journées 1 à 4 : Jeopardy + quiz (18 Dec 2026)
+
+Jan Erik: "do for this course a jeopardy for day 1 to day 4. two teams", then "do a kahoot for day 1 to 4".
+- `jeopardy.html` (?set=j14): MPM 503's engine with TWO teams, six themes × five values (J1 train, J1 online,
+  J2 artefact, J2–J3 deploy/test, J3–J4 monitoring, J4 drift/labels). Scores in the browser (`mia506_jeo_j14`).
+- `revision.html` (phone) + `revision-tv.html` (screen, instructor account) + `revision.js` (30 questions, s = journée,
+  7–8 per day, 20 s / 30 s for lvl 3): FL III's engine, state `mia506/_release/revision/state`, answers
+  `mia506/<sid>/kahoot/<g>/<q>` (existing rules). Facts are the day quizzes' and checks'. Add questions at the END.
+- Hub: panel `#revision` (quiz link for students; Jeopardy and screen links on a `jem_fb_session` device).
+  Tested headless with a stubbed database (answer sent, tally, explanation, ranking; 390 px, 1280 px).
