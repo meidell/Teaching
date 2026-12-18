@@ -545,3 +545,27 @@ janerikmeidell.com on 18 Dec 2026: OpenAI answers it; Anthropic answers it only 
 - A key with no credit (OpenAI 429 `insufficient_quota`, Anthropic "credit balance") gets its own message and no retries.
 Tested with stand-in servers (Python helper with both formats; the key card in Chrome, FR and EN, 390 px). ⚠ NOT tested
 with a real OpenAI or Anthropic key.
+
+## Exam practice: `qcm.html` + `qcm.js`, 300 questions (18 Dec 2026)
+
+Jan Erik: "create 300 multiple choice questions in categories from day 1 to day 6. allow each time a 'tirage' of
+50 questions so they can try an exam … go through all the questions one by one … a 'hint' and an 'answer' button
+… measure the score and the time", then "the questions should also include some to explain the python code".
+- `qcm.js` = `window.QCM`, 50 per day, ids `<j>-<nn>`; fields `j`, `t` (theme), `q`, optional `c` (a Python snippet
+  shown in a dark block; 57 of 300), `o` (four options, the RIGHT ONE ALWAYS `o[0]`: the page shuffles), `h` (hint), `w`
+  (explanation). `<code>` is the only HTML allowed in q/h/w/t. Written by six agents (one per day) from the day pages,
+  their config/atelier JS, the kits and this file; every calculation and snippet output recomputed. The right
+  answer is the longest option in 61 of 300 (checked: a student cannot win by picking the longest).
+- `qcm.html`: browse (one day or all; a click on an option says right or wrong and explains; Indice; Réponse;
+  "Revoir mes erreurs" replays the ones wrong at the last try, `mia506_qcm_seen`) or **tirage**: 50 questions, 8 per
+  day + 1 more on two days at random, a clock, answers changeable until "Rendre la copie"; a hint costs nothing, a
+  shown answer scores 0; result = score /50, %, time, mean per question, hints, answers shown, blanks, a per-day table,
+  every missed question with its explanation; history in `mia506_qcm_hist` (last 30). Nothing goes to Firebase.
+  Keys A–D and ←/→ work. Linked from the hub (`#qcm`, before the project).
+- ⚠ **Day 6 has no page yet**: its 50 questions follow the hub's programme and the "Facts verified" section (AI Act,
+  Omnibus dates, Annex III 5(b)) plus textbook facts (GDPR principles, Art. 22/33/35, fines 20 M€/4 %, AI Act 35 M€/7 %
+  for prohibited practices, model cards Mitchell 2019, datasheets Gebru 2021, FinOps inform/optimise/operate, MLOps
+  roles). RE-READ them against journée 6 once it is built, and change the page's footnote then.
+- To change a question: edit `qcm.js` directly (keep the right answer first).
+- Tested headless 18 Dec 2026 at 1280 and 390 px: browse, hint, a wrong pick, a code question, a tirage of 50
+  (8–9 per day, no repeat), the result (30/50, 12 min 34 s, 20 reviewed), history; no page error, no sideways scroll.
