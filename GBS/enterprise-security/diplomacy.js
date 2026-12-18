@@ -66,7 +66,7 @@ DP.PROF=[{dep:1,n:'buys 40 % of its gas from the Eastern Federation'},{dep:0.25,
 DP.SCEN={
  1:{q:'Q1 2027',t:'Ransomware stops hospitals',type:'Ransomware on hospitals',
     txt:'Criminals encrypted the computers of several hospitals in the alliance. Operations are postponed and ambulances are sent to other cities. The criminals ask for EUR 4 million per hospital. They write in the Eastern Federation\'s language and their servers are in the Eastern Federation.',
-    truth:'vproxy',decoy:'crime',base:40,k:0.5,spill:0,severe:false,trust:2,prop:'vproxy',int:1},
+    truth:'vproxy',decoy:'crime',base:40,k:0.5,spill:0,severe:false,trust:2,prop:'vproxy',int:1,ransom:true},
  2:{q:'Q2 2027',t:'An undersea cable is cut in the Baltic',type:'Undersea cable cut',
     txt:'A data and power cable between two allies was cut on the sea floor. A cargo ship registered in a third country was above the cable that night with its anchor down. Internet traffic is slower and electricity prices rise in the region.',
     truth:'vstate',decoy:'crime',base:60,k:0.35,spill:0.3,severe:true,trust:1,prop:'vstate',int:1},
@@ -84,7 +84,7 @@ DP.SCEN={
     truth:'vstate',decoy:'other',base:50,k:0.5,spill:0.2,severe:false,trust:2,prop:'vstate',int:1},
  7:{q:'Q3 2028',t:'A wave of ransomware on town halls and ports',type:'Ransomware wave',
     txt:'Town halls, a port and a water company were encrypted in one week. The criminals post on a site that the Eastern Federation has refused to close for three years, although the alliance asked it to.',
-    truth:'vproxy',decoy:'crime',base:50,k:0.6,spill:0,severe:false,trust:2,prop:'vproxy',int:1.1},
+    truth:'vproxy',decoy:'crime',base:50,k:0.6,spill:0,severe:false,trust:2,prop:'vproxy',int:1.1,ransom:true},
  8:{q:'Q4 2028',t:'A crisis: pipelines, banks and an ultimatum',type:'A combined attack in a crisis',
     txt:'The Eastern Federation masses troops at a border and, the same week, attacks gas pipelines and the payment systems of banks. The Eastern Federation\'s foreign minister says any "aggression in cyberspace" will be answered "by every means". This is the last quarter.',
     truth:'vstate',decoy:'vproxy',base:90,k:0.6,spill:0.25,severe:true,trust:3,prop:'vstate',int:1.15}
@@ -116,7 +116,7 @@ DP.pooled=pooled;
 /* draw the attack and the evidence of quarter r (done when quarter r−1 closes; for quarter 1 at the start) */
 function draw(sim,r,seed){
   var sc=DP.SCEN[r],W=sim._w,list=ids(sim),n=list.length;if(!sc||!n)return;
-  var R=rng(seed+'|draw|'+r),esc=W.E>=7?1.5:W.E>=4?1.25:1,inten=sc.int*(1-0.45*W.Al)*esc;
+  var R=rng(seed+'|draw|'+r),esc=W.E>=7?1.5:W.E>=4?1.25:1,crim=(sc.truth==='vproxy'||sc.truth==='crime')?1+(W.kr||0):1+0.4*(W.kr||0),inten=sc.int*(1-0.45*W.Al)*esc*crim;
   var k=Math.max(1,Math.round(n*sc.k)),w={};
   list.forEach(function(s){var st=sim[s],L=DP.levels(st);w[s]=Math.pow(1.15-L.def,2)*(1.3-0.8*st.dt)*(0.85+0.3*R());st.hit=null;});
   var pool=list.slice(),hits=[];
@@ -128,18 +128,18 @@ function draw(sim,r,seed){
     if(sc.spill){var others=hits.filter(function(h){return h!==s;}).length;if(others)sp=sc.base*sc.spill*(1-0.6*J)*(1-0.3*L.def)*inten*Math.min(2,others)/1.5;}
     st.hit={main:main,dmg:r1(d),spill:r1(sp)};});
   var P=pooled(sim);
-  list.forEach(function(s){var st=sim[s],Ie=Math.max(DP.lvl(st.int),P),p=0.35+0.6*Ie,R2=rng(seed+'|clue|'+r+'|'+s),ok=R2()<p;
+  list.forEach(function(s){var st=sim[s],Ie=Math.max(DP.lvl(st.int),P),p=Math.min(0.97,0.35+0.6*Ie+(st.rules==='mandatory'?0.05:0)),R2=rng(seed+'|clue|'+r+'|'+s),ok=R2()<p;
     st.clue={who:ok?sc.truth:sc.decoy,p:Math.round(p*100)/100,pool:P>DP.lvl(st.int)};});
   W.hits=hits;W.inten=r2(inten);
 }
-DP.init=function(sids,seed){var sim={_w:{E:0,Al:0,J:0.3,hits:[],inten:1}};sids.slice().sort().forEach(function(s,i){sim[s]=country(i);});
+DP.init=function(sids,seed){var sim={_w:{E:0,Al:0,J:0.3,hits:[],inten:1,kr:0}};sids.slice().sort().forEach(function(s,i){sim[s]=country(i);});
   draw(sim,1,seed||sids.join(','));return sim;};
 DP.addTeam=function(sim,sid,r,seed){var n=ids(sim).length;sim[sid]=country(n);var sc=DP.SCEN[r||1];
   var P=pooled(sim),p=0.35+0.6*Math.max(DP.lvl(K.int0),P),R=rng((seed||'')+'|late|'+sid);
   sim[sid].hit={main:false,dmg:0,spill:0};sim[sid].clue={who:R()<p?sc.truth:sc.decoy,p:Math.round(p*100)/100,pool:P>DP.lvl(K.int0)};};
 
 /* ---------------- decisions ---------------- */
-DP.defaultDec=function(st){return {budget:{def:15,int:10,off:5,fund:10},share:st?!!st.share:false,attr:{who:'none',how:'none'},resp:'none',nato:false,vote:'abstain',pay:{to:'',amt:0}};};
+DP.defaultDec=function(st){return {budget:{def:15,int:10,off:5,fund:10},share:st?!!st.share:false,attr:{who:'none',how:'none'},resp:'none',nato:false,vote:'abstain',pay:{to:'',amt:0},rules:st&&st.rules==='mandatory'?'mandatory':'voluntary',ransom:st&&st.ransom==='allow'?'allow':'ban',talk:false};};
 DP.clean=function(d,st){d=d||{};var o=DP.defaultDec(st);
   if(d.budget){var b={},t=0;['def','int','off','fund'].forEach(function(k){var v=+d.budget[k];b[k]=isFinite(v)?clamp(Math.round(v),0,K.budget):0;t+=b[k];});
     if(t>K.budget){var f=K.budget/t;Object.keys(b).forEach(function(k){b[k]=Math.floor(b[k]*f);});}o.budget=b;}
@@ -147,7 +147,7 @@ DP.clean=function(d,st){d=d||{};var o=DP.defaultDec(st);
   if(d.attr){o.attr.who=DP.ACT.indexOf(d.attr.who)>=0?d.attr.who:'none';o.attr.how=DP.HOW[d.attr.how]?d.attr.how:'none';
     if(o.attr.who==='none'||o.attr.how==='none'){o.attr.who='none';o.attr.how='none';}}
   o.resp=DP.RESP[d.resp]?d.resp:'none';if(o.attr.who==='none')o.resp='none';
-  o.nato=!!d.nato;o.vote=DP.VOTE[d.vote]?d.vote:'abstain';
+  o.nato=!!d.nato;if(d.rules)o.rules=d.rules==='mandatory'?'mandatory':'voluntary';if(d.ransom)o.ransom=d.ransom==='allow'?'allow':'ban';o.talk=!!d.talk;o.vote=DP.VOTE[d.vote]?d.vote:'abstain';
   if(d.pay&&d.pay.to&&+d.pay.amt>0)o.pay={to:String(d.pay.to),amt:clamp(Math.round(+d.pay.amt),0,10)};
   return o;};
 
@@ -156,7 +156,7 @@ DP.clean=function(d,st){d=d||{};var o=DP.defaultDec(st);
 DP.round=function(sim,decs,r,last,opt){
   opt=opt||{};var sc=DP.SCEN[r]||DP.SCEN[1],g=opt.g||'',W=sim._w,list=ids(sim),n=list.length,rep={};
   var D={},SENT={};list.forEach(function(s){var dd=decs&&decs[s];SENT[s]=!!dd;
-    if(!dd&&last&&last[s]){dd={budget:last[s].budget,share:last[s].share};}
+    if(!dd&&last&&last[s]){dd={budget:last[s].budget,share:last[s].share,rules:last[s].rules,ransom:last[s].ransom};}
     D[s]=DP.clean(dd,sim[s]);});
   var E0=W.E,Al0=W.Al,truth=sc.truth;
   /* 4 · the vote: adopted when no country votes no and at least one votes yes */
@@ -172,11 +172,16 @@ DP.round=function(sim,decs,r,last,opt){
   W.J=W.J*K.keep+fundTot/Math.max(1,n)/K.per;
   /* 3 · the pool of shared intelligence this quarter */
   var sharers=list.filter(function(s){return D[s].share;});
-  var escAdd=0;
+  var escAdd=0,talkers=list.filter(function(s){return D[s].talk;}),payers=[];
   list.forEach(function(s){
     var st=sim[s],d=D[s],x={r:r,dec:d,sent:SENT[s],notes:[]},T0=st.T,A0=st.A,L0=st.L,e0=st.e,sc0=DP.scoreOf(st);
     x.hit=st.hit||{main:false,dmg:0,spill:0};x.clue=st.clue||null;x.prof=st.prof;x.dep=st.dep;
     /* the damage of the attack that hit at the start of the quarter */
+    x.paid=false;
+    if(sc.ransom&&x.hit.main){
+      if(d.ransom==='allow'){var saved=r1(x.hit.dmg*0.5);x.hit.dmg=r1(x.hit.dmg-saved);st.L+=3;st.A-=1;x.paid=true;payers.push(s);
+        x.notes.push('Your government allowed the victims to pay the ransom: EUR 3 m paid, EUR '+saved+' m of damage avoided because systems came back sooner. The allies who pledged not to pay noticed (−1 standing), and the money makes the Krait group stronger for every country.');}
+      else{st.A+=1;st.T-=1;x.notes.push('Your government did not allow the ransom to be paid: recovery took longer (−1 public trust), and the allies welcome that you held the line (+1 standing).');}}
     var dmg=(x.hit.dmg||0)+(x.hit.spill||0);st.L+=dmg;
     if(x.hit.main){st.T-=dmg/12+sc.trust;}else if(x.hit.spill)st.T-=x.hit.spill/15;
     /* attribution */
@@ -213,6 +218,12 @@ DP.round=function(sim,decs,r,last,opt){
     else if(d.vote==='no'){if(propOk){st.A-=4;x.notes.push('Your veto blocked sanctions against the actor who really did it: −4 standing.');}else{st.A+=3;x.notes.push('Your veto blocked sanctions against an actor who did not do it: the allies thank you for asking for evidence (+3 standing).');}}
     /* solidarity payments (paid now, received below) */
     if(d.pay.amt&&d.pay.to&&list.indexOf(d.pay.to)>=0&&d.pay.to!==s){st.L+=d.pay.amt;st.A+=Math.min(3,d.pay.amt/3);}
+    /* the rules for companies */
+    st.rules=d.rules;st.ransom=d.ransom;
+    if(d.rules==='mandatory'){st.L+=3;st.def+=0.12;}
+    /* the back channel */
+    if(d.talk){if(talkers.length>=need){x.notes.push(talkers.length+' countries kept a back channel open to the Eastern Federation together: the escalation meter fell.');}
+      else{st.A-=2;x.notes.push('Your government talked to the Eastern Federation in secret while most allies did not: they found out and resent a separate deal (−2 standing).');}}
     /* capabilities: the budget of this quarter */
     st.def=st.def*K.keep+d.budget.def/K.per;st.int=st.int*K.keep+d.budget.int/K.per;st.off=st.off*K.keep+d.budget.off/K.per;st.share=d.share;
     /* 1 · deterrence of this country */
@@ -224,7 +235,9 @@ DP.round=function(sim,decs,r,last,opt){
   list.forEach(function(s){var d=D[s];if(d.pay.amt&&d.pay.to&&list.indexOf(d.pay.to)>=0&&d.pay.to!==s){sim[d.pay.to].L-=d.pay.amt;rep[d.pay.to].notes.push('You received EUR '+d.pay.amt+' m from '+(opt.name?opt.name(s):s)+'.');}});
   /* 5 · escalation, shared */
   if(adopted)escAdd+=0.6;
-  W.E=W.E*0.75+escAdd;
+  if(talkers.length>=need)escAdd-=0.25*talkers.length;
+  W.kr=r2((W.kr||0)*0.9+0.35*payers.length);
+  W.E=Math.max(0,W.E*0.75+escAdd);
   var mkt=W.E>=7?15:W.E>=4?5:0;
   /* 6 · deterrence of the alliance */
   W.Al=clamp(W.Al*0.5+(adopted&&propOk?0.4:0)+(jointWho&&jointOk?0.25:0)+(sc.severe&&natoN>=need?0.2:0)-(jointWho&&!jointOk?0.15:0),0,1);
@@ -240,7 +253,7 @@ DP.round=function(sim,decs,r,last,opt){
     x.lv={def:r2(L.def),int:r2(L.int),off:r2(L.off)};x.dt=r2(st.dt);x.share=st.share;x.vote=votes[s];
   });
   var market={r:r,truth:truth,prop:sc.prop,propOk:propOk,adopted:adopted,votes:votes,nYes:nYes,nNo:nNo,joint:jointWho?{who:jointWho,ok:jointOk,n:tally[jointWho]}:null,tally:tally,
-    E0:r1(E0),E:r1(W.E),Al0:r2(Al0),Al:r2(W.Al),J:r2(DP.lvl(W.J)),fund:fundTot,sharers:sharers.length,nato:natoN,hits:(W.hits||[]).slice(),mkt:mkt,crisis:crisis,pool:r2(pooled(sim))};
+    E0:r1(E0),E:r1(W.E),Al0:r2(Al0),Al:r2(W.Al),J:r2(DP.lvl(W.J)),fund:fundTot,sharers:sharers.length,nato:natoN,hits:(W.hits||[]).slice(),mkt:mkt,crisis:crisis,talkers:talkers.length,payers:payers.length,kr:W.kr,pool:r2(pooled(sim))};
   /* the next quarter's attack and evidence */
   if(r<DP.ROUNDS)draw(sim,r+1,g);else list.forEach(function(s){sim[s].hit=null;sim[s].clue=null;});
   market.next=r<DP.ROUNDS?{hits:(W.hits||[]).slice(),inten:W.inten}:null;
@@ -248,13 +261,13 @@ DP.round=function(sim,decs,r,last,opt){
 };
 /* restores what Firebase drops (false, empty arrays and objects) */
 DP.norm=function(res){var sim=res&&res.sim;if(!sim)return res;
-  if(!sim._w)sim._w={E:0,Al:0,J:0.3,hits:[],inten:1};sim._w.hits=sim._w.hits||[];['E','Al'].forEach(function(k){sim._w[k]=sim._w[k]||0;});
+  if(!sim._w)sim._w={E:0,Al:0,J:0.3,hits:[],inten:1,kr:0};sim._w.kr=sim._w.kr||0;sim._w.hits=sim._w.hits||[];['E','Al'].forEach(function(k){sim._w[k]=sim._w[k]||0;});
   ids(sim).forEach(function(s){var st=sim[s];['def','int','off','L','e','dt'].forEach(function(k){st[k]=st[k]||0;});st.share=!!st.share;if(st.hit===undefined)st.hit=null;if(st.hit){st.hit.dmg=st.hit.dmg||0;st.hit.spill=st.hit.spill||0;st.hit.main=!!st.hit.main;}if(st.clue===undefined)st.clue=null;});
   if(res.rounds)Object.keys(res.rounds).forEach(function(k){var R=res.rounds[k],m=R.market||{};m.votes=m.votes||{};m.tally=m.tally||{};m.hits=m.hits||[];m.adopted=!!m.adopted;m.propOk=!!m.propOk;
-    ['E','E0','Al','Al0','mkt','crisis','nYes','nNo','nato','sharers','fund'].forEach(function(q){m[q]=m[q]||0;});
+    ['E','E0','Al','Al0','mkt','crisis','nYes','nNo','nato','sharers','fund','talkers','payers','kr'].forEach(function(q){m[q]=m[q]||0;});
     Object.keys(R.rep||{}).forEach(function(s){var x=R.rep[s];x.notes=x.notes||[];x.hit=x.hit||{main:false,dmg:0,spill:0};x.hit.dmg=x.hit.dmg||0;x.hit.spill=x.hit.spill||0;x.hit.main=!!x.hit.main;
       x.attr=x.attr||{who:'none',how:'none'};x.attr.inJoint=!!x.attr.inJoint;['dT','dA','dL','de','e','L','dScore','dt'].forEach(function(q){x[q]=x[q]||0;});x.share=!!x.share;
-      if(x.dec){x.dec.budget=x.dec.budget||{};['def','int','off','fund'].forEach(function(q){x.dec.budget[q]=x.dec.budget[q]||0;});x.dec.attr=x.dec.attr||{who:'none',how:'none'};x.dec.pay=x.dec.pay||{to:'',amt:0};x.dec.pay.amt=x.dec.pay.amt||0;x.dec.share=!!x.dec.share;x.dec.nato=!!x.dec.nato;}});});
+      if(x.dec){x.dec.budget=x.dec.budget||{};['def','int','off','fund'].forEach(function(q){x.dec.budget[q]=x.dec.budget[q]||0;});x.dec.attr=x.dec.attr||{who:'none',how:'none'};x.dec.pay=x.dec.pay||{to:'',amt:0};x.dec.pay.amt=x.dec.pay.amt||0;x.dec.share=!!x.dec.share;x.dec.nato=!!x.dec.nato;x.dec.talk=!!x.dec.talk;x.dec.rules=x.dec.rules||'voluntary';x.dec.ransom=x.dec.ransom||'ban';x.paid=!!x.paid;}});});
   return res;};
 
 if(typeof module!=='undefined'&&module.exports)module.exports=DP;else root.DP=DP;

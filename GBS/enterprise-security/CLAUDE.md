@@ -541,3 +541,13 @@ Published to students through `/shared/results.html?course=escwa` (exam id `midt
   800–1,200 words, due **Sun 10 Jan 2027 23:59** (date set by Claude, to confirm with Jan Erik). Session 11 (15 Jan)
   is now "Attribution, norms and answers" (+ syllabus topic 13); Physical Asset Protection (12) moved to Session 12's
   syl line. roles.html still describes a "Session 10 · governance" use of the three lines: out of date.
+  **Three more decisions, added at 17:00 the same evening** (Jan Erik: "can we add another layer of decisions that make
+  sense? … build that now"). Tab 3: **rules for companies** (`rules` voluntary | mandatory: EUR 3 m a quarter, defence
+  stock +0.12, own clue +5 points) and **ransom policy** (`ransom` ban | allow; acts only when the country is hit in a
+  quarter with `ransom:true`, Q1 2027 and Q3 2028: allow = half the damage avoided, EUR 3 m paid, −1 standing, and
+  `_w.kr` += 0.35 per payer (×0.9 a quarter) which multiplies the next criminal attacks by 1 + kr and the state's by
+  1 + 0.4 kr; ban = −1 trust, +1 standing). Tab 4: **secret back channel** (`talk`): if ≥ half the countries talk, the
+  escalation added falls by 0.25 per talker; if fewer, each talker −2 standing. Old decisions without the fields fall
+  back to the country's last `rules`/`ransom` and no talk, so a game started before the change keeps running.
+  Calibration (`cal2.js`, 300 games): one payer 85.6 vs the others 83.7, all pay 74.6 vs none 86.2; one talker alone
+  70 vs 86, all talk 89 (meter 0); mandatory rules ≈ +2 for the country.
