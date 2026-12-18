@@ -33,7 +33,16 @@ FOURNISSEURS = {
     "openrouter": {"url": "https://openrouter.ai/api/v1/chat/completions",     "format": "openai", "pause": 1.1},
     "gemini":     {"url": "https://generativelanguage.googleapis.com/v1beta/models/{modele}:generateContent",
                    "format": "gemini", "pause": 4.1},
+    # Payants (crédits prépayés), ajoutés le 18 décembre 2026 : OpenAI (ChatGPT) et Anthropic (Claude).
+    "openai":     {"url": "https://api.openai.com/v1/chat/completions",        "format": "openai", "pause": 1.1},
+    "anthropic":  {"url": "https://api.anthropic.com/v1/messages",             "format": "anthropic", "pause": 1.3},
 }
+def _openai_raisonne(modele):
+    """Vrai pour les modèles d'OpenAI qui raisonnent avant de répondre (gpt-5…, gpt-6…, o1, o3, o4…)."""
+    m = modele.lower()
+    return m.startswith(("gpt-5", "gpt-6", "o1", "o3", "o4"))
+
+
 JOURNAL = []          # un élément par appel : modèle, jetons, millisecondes, depuis le cache ou non
 _dernier_appel = [0.0]
 
@@ -114,7 +123,35 @@ async def demander(messages, temperature=0.0, max_jetons=300, cache=True):
                             "jetons_sortie": r["jetons_sortie"], "ms": r["ms"], "cache": True})
             return r
 
-    if f["format"] == "openai":
+    if f["format"] == "openai" and cfg["fournisseur"] == "openai":
+        # L'API d'OpenAI : max_completion_tokens remplace max_tokens. Les modèles qui raisonnent
+        # (gpt-5, gpt-6, o1, o3…) refusent une température autre que celle par défaut.
+        url = f["url"]
+        entetes = {"Content-Type": "application/json", "Authorization": "Bearer " + cfg["cle"]}
+        corps = {"model": modele, "messages": messages, "max_completion_tokens": max_jetons}
+        if _openai_raisonne(modele):
+            corps["reasoning_effort"] = "low"
+            corps["max_completion_tokens"] = max_jetons + 600
+        else:
+            corps["temperature"] = temperature
+    elif f["format"] == "anthropic":
+        # L'API de Claude : la consigne « system » est un champ à part, la clé va dans x-api-key, et l'en-tête
+        # anthropic-dangerous-direct-browser-access autorise l'appel depuis une page web.
+        # Les modèles Claude actuels refusent le champ temperature : on ne l'envoie pas.
+        url = f["url"]
+        entetes = {"Content-Type": "application/json", "x-api-key": cfg["cle"], "anthropic-version": "2026-10-21",
+                   "anthropic-dangerous-direct-browser-access": "true"}
+        systeme = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
+        corps = {"model": modele, "max_tokens": max_jetons,
+                 "messages": [{"role": m["role"], "content": m["content"]} for m in messages if m["role"] != "system"]}
+        if systeme:
+            corps["system"] = systeme
+        if "haiku-5" in modele:
+            corps["thinking"] = {"type": "disabled"}          # Haiku 5.5 : pas de raisonnement caché, réponse directe
+        else:
+            corps["output_config"] = {"effort": "low"}       # les autres : raisonnement court, et des jetons en plus
+            corps["max_tokens"] = max_jetons + 1000
+    elif f["format"] == "openai":
         url = f["url"]
         entetes = {"Content-Type": "application/json", "Authorization": "Bearer " + cfg["cle"]}
         corps = {"model": modele, "messages": messages, "temperature": temperature, "max_tokens": max_jetons}
@@ -141,10 +178,17 @@ async def demander(messages, temperature=0.0, max_jetons=300, cache=True):
         _dernier_appel[0] = t0
         statut, texte = await _poster(url, entetes, corps)
         ms = round((time.time() - t0) * 1000)
+        if statut == 429 and "insufficient_quota" in texte:
+            break                                # OpenAI : le compte n'a plus de crédit, attendre n'y change rien
         if statut == 429 or statut >= 500:
             await asyncio.sleep(2 ** essai)      # trop d'appels ou serveur occupé : on attend 1, 2, 4, 8… secondes
             continue
         break
+    if statut != 200 and ("insufficient_quota" in texte or "credit balance" in texte):
+        raise RuntimeError(_t("Le compte de cette clé n'a pas de crédit. OpenAI et Anthropic demandent des crédits "
+                              "prépayés : ajoutez-en sur leur console, ou choisissez Groq dans la carte de la section 5.1.",
+                              "The account of this key has no credit. OpenAI and Anthropic need prepaid credits: "
+                              "add some in their console, or choose Groq in the card of section 5.1."))
     if statut != 200:
         raise RuntimeError(_t("Le fournisseur a répondu ", "The provider answered ") + str(statut) + " : " + texte[:400])
     d = json.loads(texte)
@@ -159,7 +203,11 @@ async def demander(messages, temperature=0.0, max_jetons=300, cache=True):
         if statut != 200:
             raise RuntimeError(_t("Le fournisseur a répondu ", "The provider answered ") + str(statut) + " : " + texte[:400])
         d = json.loads(texte)
-    if f["format"] == "openai":
+    if f["format"] == "anthropic":
+        sortie = "".join(b.get("text", "") for b in d.get("content", []) if b.get("type") == "text").strip()
+        u = d.get("usage") or {}
+        je, js_ = u.get("input_tokens", 0), u.get("output_tokens", 0)
+    elif f["format"] == "openai":
         sortie = (d["choices"][0]["message"].get("content") or "").strip()
         u = d.get("usage") or {}
         je, js_ = u.get("prompt_tokens", 0), u.get("completion_tokens", 0)
@@ -189,6 +237,10 @@ PRIX = {
     "gemini-2.5-flash-lite": (0.10, 0.40), "gemini-3.1-flash-lite": (0.25, 1.50), "gemini-3-flash": (0.50, 3.00),
     "gpt-oss-20b": (0.03, 0.13), "gpt-oss-120b": (0.09, 0.36), "llama-3.3-70b": (0.59, 0.79),
     "claude-haiku-5.5": (0.10, 0.50), "claude-sonnet-5.5": (2.00, 10.00),
+    # les noms exacts de l'API d'Anthropic (un tiret au lieu du point) et d'OpenAI, même source, 18 décembre 2026
+    "claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.00, 10.00), "claude-opus-5-5": (4.00, 20.00),
+    "gpt-4.1-nano": (0.10, 0.40), "gpt-4.1-mini": (0.40, 1.60), "gpt-4.1": (2.00, 8.00), "gpt-4o-mini": (0.15, 0.60),
+    "gpt-6-luna": (0.10, 0.50), "gpt-6.1-terra": (1.00, 5.00), "gpt-6.2-sol": (2.00, 10.00),
 }
 DOLLAR_EN_EUROS = 0.91     # le taux de la journée 2 : 1 $ = 0,91 €
 

@@ -528,3 +528,20 @@ Jan Erik: "do for this course a jeopardy for day 1 to day 4. two teams", then "d
   `mia506/<sid>/kahoot/<g>/<q>` (existing rules). Facts are the day quizzes' and checks'. Add questions at the END.
 - Hub: panel `#revision` (quiz link for students; Jeopardy and screen links on a `jem_fb_session` device).
   Tested headless with a stubbed database (answer sent, tally, explanation, ranking; 390 px, 1280 px).
+
+## Journée 5: OpenAI (ChatGPT) and Anthropic (Claude) in the provider menu (18 Dec 2026)
+
+Jan Erik: "can we add claude and or chatgpt to this list?". Both are now in the 5.1 menu (FR + EN), PAID (prepaid
+credits; a ChatGPT Plus or Claude Pro subscription gives no API access, the page says so). CORS checked from
+janerikmeidell.com on 18 Dec 2026: OpenAI answers it; Anthropic answers it only with the header
+`anthropic-dangerous-direct-browser-access: true` (the 16 Dec note "Anthropic does not" was a preflight without it).
+- `openai`: `gpt-4.1-mini` by default; `max_completion_tokens`; a name starting gpt-5 / gpt-6 / o1 / o3 / o4 gets no
+  temperature, `reasoning_effort: "low"` and 600 more tokens.
+- `anthropic`: format `anthropic` (`/v1/messages`, `x-api-key`, `anthropic-version: 2026-10-21`, `system` as its own
+  field, NO temperature — current Claude models refuse it); `claude-haiku-5-5` by default with thinking disabled;
+  any other Claude model gets `output_config.effort: "low"` and 1000 more tokens.
+- `PRIX` has the exact API names (claude-haiku-5-5, claude-sonnet-5-5, claude-opus-5-5, gpt-4.1-nano/-mini, gpt-4.1,
+  gpt-4o-mini, gpt-6-luna, gpt-6.1-terra, gpt-6.2-sol) from OpenRouter's list, 18 Dec 2026.
+- A key with no credit (OpenAI 429 `insufficient_quota`, Anthropic "credit balance") gets its own message and no retries.
+Tested with stand-in servers (Python helper with both formats; the key card in Chrome, FR and EN, 390 px). ⚠ NOT tested
+with a real OpenAI or Anthropic key.

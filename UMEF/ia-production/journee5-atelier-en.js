@@ -18,7 +18,9 @@ var J5_PROV = {
   mistral:    {url: 'https://api.mistral.ai/v1/chat/completions', fmt: 'openai', modele: 'mistral-small-latest'},
   gemini:     {url: 'https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent', fmt: 'gemini', modele: 'gemini-2.5-flash-lite'},
   groq:       {url: 'https://api.groq.com/openai/v1/chat/completions', fmt: 'openai', modele: 'openai/gpt-oss-120b'},
-  openrouter: {url: 'https://openrouter.ai/api/v1/chat/completions', fmt: 'openai', modele: 'mistralai/mistral-small-2603'}
+  openrouter: {url: 'https://openrouter.ai/api/v1/chat/completions', fmt: 'openai', modele: 'mistralai/mistral-small-2603'},
+  openai:     {url: 'https://api.openai.com/v1/chat/completions', fmt: 'openai', modele: 'gpt-4.1-mini'},
+  anthropic:  {url: 'https://api.anthropic.com/v1/messages', fmt: 'anthropic', modele: 'claude-haiku-5-5'}
 };
 var J5_KEY = 'llmcfg_mia506';
 function j5Cfg() { try { return JSON.parse(localStorage.getItem(J5_KEY) || '{}'); } catch (e) { return {}; } }
@@ -56,7 +58,15 @@ window.addEventListener('DOMContentLoaded', function () {
     var c = j5Cfg();
     if (!c.cle) { say('No key is saved: paste it, then click Save.', false); return; }
     var p = J5_PROV[c.fournisseur], q = 'Answer in English with one sentence of five words at most: who are you?', url, h, body;
-    if (p.fmt === 'openai') {
+    if (c.fournisseur === 'openai') {
+      url = p.url; h = {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + c.cle};
+      body = {model: c.modele, messages: [{role: 'user', content: q}], max_completion_tokens: 30};
+      if (/^(gpt-[56]|o[134])/i.test(c.modele)) { body.reasoning_effort = 'low'; body.max_completion_tokens = 630; } else body.temperature = 0;
+    } else if (p.fmt === 'anthropic') {
+      url = p.url; h = {'Content-Type': 'application/json', 'x-api-key': c.cle, 'anthropic-version': '2026-10-21', 'anthropic-dangerous-direct-browser-access': 'true'};
+      body = {model: c.modele, max_tokens: 30, messages: [{role: 'user', content: q}]};
+      if (/haiku-5/.test(c.modele)) body.thinking = {type: 'disabled'}; else { body.output_config = {effort: 'low'}; body.max_tokens = 1030; }
+    } else if (p.fmt === 'openai') {
       url = p.url; h = {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + c.cle};
       body = {model: c.modele, messages: [{role: 'user', content: q}], max_tokens: 30, temperature: 0};
       if (/gpt-oss/.test(c.modele)) { body.reasoning_effort = 'low'; body.max_tokens = 630; }
@@ -70,14 +80,15 @@ window.addEventListener('DOMContentLoaded', function () {
       var ms = Math.round(performance.now() - t0);
       return r.text().then(function (t) {
         if (!r.ok) {
-          var why = r.status === 401 || r.status === 403 ? 'The key is refused: paste it again, then click Save.'
+          var why = /insufficient_quota|credit balance/i.test(t) ? 'The account of this key has no credit. OpenAI and Anthropic need prepaid credits paid with a bank card: add some in their console, or choose Groq in the Provider menu.'
+            : r.status === 401 || r.status === 403 ? 'The key is refused: paste it again, then click Save.'
             : r.status === 402 ? 'This provider asks for a subscription or prepaid credits. Choose Groq in the Provider menu.'
             : r.status === 429 ? 'Too many calls: wait one minute and try again.'
             : (r.status === 400 || r.status === 404) && /model/i.test(t) ? 'This provider has no model with this name.' : '';
           say('The provider answered ' + r.status + '. ' + why + '\n' + t.slice(0, 240), false); return;
         }
         var d = JSON.parse(t), txt = '';
-        try { txt = p.fmt === 'openai' ? d.choices[0].message.content : d.candidates[0].content.parts.map(function (x) { return x.text || ''; }).join(''); } catch (e) {}
+        try { txt = p.fmt === 'anthropic' ? (d.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('') : p.fmt === 'openai' ? d.choices[0].message.content : d.candidates[0].content.parts.map(function (x) { return x.text || ''; }).join(''); } catch (e) {}
         if (!(txt || '').trim()) { var fr = '', nt = ''; try { fr = d.choices[0].finish_reason; nt = d.usage.completion_tokens; } catch (e) {}
           say('The model answered (' + ms + ' ms) but wrote nothing. Reason it stopped: ' + (fr || '?') + ', tokens produced: ' + (nt || '?') + '. If the reason is “length”, the model used all its tokens to reason: reload the page (Cmd + Shift + R on a Mac, Ctrl + F5 on Windows), check that the model is openai/gpt-oss-120b, then Test.', false); return; }
         say('✓ The model answers (' + ms + ' ms): “' + (txt || '').trim().slice(0, 160) + '”', true);
