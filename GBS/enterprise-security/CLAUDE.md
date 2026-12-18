@@ -523,8 +523,8 @@ Published to students through `/shared/results.html?course=escwa` (exam id `midt
   follow a master in international policy), with readings, videos and a hand-in over the winter break, then Session 11
   goes through it in detail. Model `diplomacy.js` (`DP`, id `cyberdiplo`, 8 rounds, Q1 2027–Q4 2028), screen
   `diplomacy-tv.html` (BizScreen). The board game (`boardroom.js`, `boardroom-tv.html`) is KEPT, UNLINKED, ready for
-  another session. Each team = the government of an invented EU + NATO state; actors Velmora's military intelligence,
-  the Krait group (proxy sheltered by Velmora), criminals with no state, Ostrania (false flags). Each quarter: EUR 40 m
+  another session. Each team = the government of an invented EU + NATO state; actors the Eastern Federation's military intelligence,
+  the Krait group (proxy sheltered by the Eastern Federation), criminals with no state, Ostrania (false flags). Each quarter: EUR 40 m
   over defence / intelligence / offensive / the joint fund (stock keeps 70 %, level = s/(s+1)), share intelligence,
   attribution (who; private / alone / joint — joint counts when ≥ half name the same actor), answer (protest / expel /
   counter-operation needing offensive ≥ 35 %), NATO Art. 4, the EU sanctions vote (unanimity: one "no" blocks;

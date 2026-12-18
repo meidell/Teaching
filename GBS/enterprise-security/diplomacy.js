@@ -8,9 +8,9 @@
    kept, unlinked) in week10.html.
 
    Every team is the government of an invented EU and NATO member state.
-   The computer plays the attackers: Velmora (an invented state), its
+   The computer plays the attackers: the Eastern Federation (an invented state), its
    military intelligence service, the Krait group (criminals who work from
-   Velmora under its protection), criminals with no state behind them,
+   the Eastern Federation under its protection), criminals with no state behind them,
    and a second invented state, Ostrania. One round = one quarter,
    Q1 2027 to Q4 2028.
 
@@ -22,7 +22,7 @@
    3 intelligence shared with the alliance makes every country's
      assessment more reliable, and costs the sharer part of its sources;
    4 EU sanctions need unanimity: one "no" blocks them; each country
-     depends on Velmora differently; solidarity payments move money;
+     depends on the Eastern Federation differently; solidarity payments move money;
    5 escalation is one meter for all: counter-operations raise it, and
      above 4 and 7 every country pays;
    6 deterrence works together: a joint attribution, sanctions adopted and
@@ -50,13 +50,14 @@ DP.lvl=function(s){return s/(s+1);};
 
 /* who can be behind an attack */
 DP.ACT=['vstate','vproxy','crime','other'];
-DP.AN={vstate:'Velmora\'s military intelligence service',vproxy:'the Krait group (criminals working from Velmora under its protection)',crime:'criminals with no state behind them',other:'Ostrania\'s intelligence service'};
-DP.AS={vstate:'Velmora (state)',vproxy:'Krait group (Velmora)',crime:'Criminals (no state)',other:'Ostrania (state)'};
+DP.AN={vstate:'the Eastern Federation\'s military intelligence service',vproxy:'the Krait group (criminals working from the Eastern Federation under its protection)',crime:'criminals with no state behind them',other:'Ostrania\'s intelligence service'};
+DP.cap=function(t){t=String(t||'');return t.charAt(0).toUpperCase()+t.slice(1);};
+DP.AS={vstate:'Eastern Federation (state)',vproxy:'Krait group (Eastern Federation)',crime:'Criminals (no state)',other:'Ostrania (state)'};
 DP.STATE={vstate:true,vproxy:true,crime:false,other:true};  /* a state can be held responsible (organ, or criminals it directs or knowingly shelters) */
 DP.TARGET={vstate:'vstate',vproxy:'vstate',other:'other',crime:null};   /* the state a counter-operation or an expulsion is aimed at */
 
-/* the dependency profiles: a share of gas and trade with Velmora */
-DP.PROF=[{dep:1,n:'buys 40 % of its gas from Velmora'},{dep:0.25,n:'buys almost nothing from Velmora'},{dep:0.6,n:'buys 20 % of its gas from Velmora'}];
+/* the dependency profiles: a share of gas and trade with the Eastern Federation */
+DP.PROF=[{dep:1,n:'buys 40 % of its gas from the Eastern Federation'},{dep:0.25,n:'buys almost nothing from the Eastern Federation'},{dep:0.6,n:'buys 20 % of its gas from the Eastern Federation'}];
 
 /* the eight quarters. truth = who really did it; decoy = where false evidence points; base = damage (EUR m)
    to a country hit with no defence; k = share of the countries hit; spill = share of the damage that reaches
@@ -64,16 +65,16 @@ DP.PROF=[{dep:1,n:'buys 40 % of its gas from Velmora'},{dep:0.25,n:'buys almost 
    trust = extra loss of public trust for a hit country; prop = the EU sanctions proposal put to the vote. */
 DP.SCEN={
  1:{q:'Q1 2027',t:'Ransomware stops hospitals',type:'Ransomware on hospitals',
-    txt:'Criminals encrypted the computers of several hospitals in the alliance. Operations are postponed and ambulances are sent to other cities. The criminals ask for EUR 4 million per hospital. They write in Velmoran and their servers are in Velmora.',
+    txt:'Criminals encrypted the computers of several hospitals in the alliance. Operations are postponed and ambulances are sent to other cities. The criminals ask for EUR 4 million per hospital. They write in the Eastern Federation\'s language and their servers are in the Eastern Federation.',
     truth:'vproxy',decoy:'crime',base:40,k:0.5,spill:0,severe:false,trust:2,prop:'vproxy',int:1},
  2:{q:'Q2 2027',t:'An undersea cable is cut in the Baltic',type:'Undersea cable cut',
     txt:'A data and power cable between two allies was cut on the sea floor. A cargo ship registered in a third country was above the cable that night with its anchor down. Internet traffic is slower and electricity prices rise in the region.',
     truth:'vstate',decoy:'crime',base:60,k:0.35,spill:0.3,severe:true,trust:1,prop:'vstate',int:1},
  3:{q:'Q3 2027',t:'Spies inside the foreign ministries',type:'Espionage at the foreign ministries',
-    txt:'Several foreign ministries found that someone had been reading their diplomats\' e-mails for months. The attackers\' tools carry comments in Velmoran and use a server already seen in a Velmoran operation.',
+    txt:'Several foreign ministries found that someone had been reading their diplomats\' e-mails for months. The attackers\' tools carry comments in the Eastern Federation\'s language and use a server already seen in an operation of the Eastern Federation.',
     truth:'other',decoy:'vstate',base:25,k:0.5,spill:0,severe:false,trust:3,prop:'vstate',int:1},
  4:{q:'Q4 2027',t:'Leaked e-mails before national elections',type:'Hack-and-leak before elections',
-    txt:'Two weeks before elections, stolen e-mails of party leaders were published, some of them altered. Thousands of fake accounts share them. Velmora\'s state television reports on them every evening.',
+    txt:'Two weeks before elections, stolen e-mails of party leaders were published, some of them altered. Thousands of fake accounts share them. The Eastern Federation\'s state television reports on them every evening.',
     truth:'vstate',decoy:'other',base:10,k:0.5,spill:0,severe:false,trust:8,prop:'vstate',int:1},
  5:{q:'Q1 2028',t:'The power grid goes dark',type:'Wiper attack on the power grid',
     txt:'A program that erases computers (a wiper) hit the control systems of electricity operators. Large areas were without power for up to two days in winter. The grids of the allies are connected, so the cut spread across borders.',
@@ -82,10 +83,10 @@ DP.SCEN={
     txt:'A company that supplies accounting software to ministries and firms across the alliance sent out an update that contained the attackers\' code. Thousands of networks are open to them. The code is very professional.',
     truth:'vstate',decoy:'other',base:50,k:0.5,spill:0.2,severe:false,trust:2,prop:'vstate',int:1},
  7:{q:'Q3 2028',t:'A wave of ransomware on town halls and ports',type:'Ransomware wave',
-    txt:'Town halls, a port and a water company were encrypted in one week. The criminals post on a site that Velmora has refused to close for three years, although the alliance asked it to.',
+    txt:'Town halls, a port and a water company were encrypted in one week. The criminals post on a site that the Eastern Federation has refused to close for three years, although the alliance asked it to.',
     truth:'vproxy',decoy:'crime',base:50,k:0.6,spill:0,severe:false,trust:2,prop:'vproxy',int:1.1},
  8:{q:'Q4 2028',t:'A crisis: pipelines, banks and an ultimatum',type:'A combined attack in a crisis',
-    txt:'Velmora masses troops at a border and, the same week, attacks gas pipelines and the payment systems of banks. Velmora\'s foreign minister says any "aggression in cyberspace" will be answered "by every means". This is the last quarter.',
+    txt:'The Eastern Federation masses troops at a border and, the same week, attacks gas pipelines and the payment systems of banks. The Eastern Federation\'s foreign minister says any "aggression in cyberspace" will be answered "by every means". This is the last quarter.',
     truth:'vstate',decoy:'vproxy',base:90,k:0.6,spill:0.25,severe:true,trust:3,prop:'vstate',int:1.15}
 };
 DP.HOW={none:'No attribution',private:'In private, to the suspected state',alone:'In public, alone',joint:'In public, together with the allies'};
@@ -207,7 +208,7 @@ DP.round=function(sim,decs,r,last,opt){
     /* 2 · the fund */
     st.A+=Math.min(2,d.budget.fund/5);
     /* 4 · the vote and its consequences */
-    if(adopted){var c=r1(st.dep*12);st.L+=c;x.notes.push('The EU sanctions were adopted. Velmora cut gas and trade in return: your country lost EUR '+c+' m.');
+    if(adopted){var c=r1(st.dep*12);st.L+=c;x.notes.push('The EU sanctions were adopted. The Eastern Federation cut gas and trade in return: your country lost EUR '+c+' m.');
       if(!propOk){st.A-=d.vote==='yes'?3:0;st.T-=1;}}
     else if(d.vote==='no'){if(propOk){st.A-=4;x.notes.push('Your veto blocked sanctions against the actor who really did it: −4 standing.');}else{st.A+=3;x.notes.push('Your veto blocked sanctions against an actor who did not do it: the allies thank you for asking for evidence (+3 standing).');}}
     /* solidarity payments (paid now, received below) */
