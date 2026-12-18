@@ -135,6 +135,13 @@ function draw(sim,r,seed){
 DP.init=function(sids,seed){var sim={_w:{E:0,Al:0,J:0.3,hits:[],inten:1,kr:0}};sids.slice().sort().forEach(function(s,i){sim[s]=country(i);});
   draw(sim,1,seed||sids.join(','));return sim;};
 DP.addTeam=function(sim,sid,r,seed){var n=ids(sim).length;sim[sid]=country(n);var sc=DP.SCEN[r||1];
+  /* 18 Dec 2026, Jan Erik: a country that joins after round 1 starts at the MEDIAN score of the others.
+     The gap to 100 is taken from trust and standing in equal halves, kept inside 0–100; losses and escalation start at 0. */
+  var oth=ids(sim).filter(function(s){return s!==sid;});
+  if((r||1)>1&&oth.length){var v=oth.map(function(s){return DP.scoreOf(sim[s]);}).sort(function(a,b){return a-b;}),m=v.length;
+    var med=m%2?v[(m-1)/2]:(v[m/2-1]+v[m/2])/2,st=sim[sid],gap=med-DP.scoreOf(st);
+    st.T=clamp(st.T+gap/2,0,100);gap=med-DP.scoreOf(st);st.A=clamp(st.A+gap,0,100);gap=med-DP.scoreOf(st);
+    if(gap<0)st.L=-gap*K.lossDiv;st.late=r;}
   var P=pooled(sim),p=0.35+0.6*Math.max(DP.lvl(K.int0),P),R=rng((seed||'')+'|late|'+sid);
   sim[sid].hit={main:false,dmg:0,spill:0};sim[sid].clue={who:R()<p?sc.truth:sc.decoy,p:Math.round(p*100)/100,pool:P>DP.lvl(K.int0)};};
 
