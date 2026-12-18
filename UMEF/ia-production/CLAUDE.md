@@ -376,6 +376,17 @@ now (edit it directly; code inside `.codelab` divs is HTML-escaped).
   (the Download entry of the file explorer, the install time), and Evidently on Python 3.14.
 - The hub says a 15-minute individual checkpoint: 11 students × 15 min = 165 min, so the page starts it at 13h30
   while the others do 4.6–4.8. No slides and no solution PDF yet; the answers are in `_private/j4-solutions.md`.
+- **Slides and cheat sheet (18 Dec 2026).** Jan Erik: "for day 4 and day 5, prepare a cheat sheet for the missing code
+  bits and give me slides — also explaining the code". `_build/j4_slides.py` (j5's template, a "Le code → ce qu'il
+  fait" table under every code block, given blocks e1/e4/e5/e8 explained too) → `_private/journee4-slides.html` +
+  `journee4-slides-enseignant.html` (47, public, unlinked; the day page's link switches to it on an instructor
+  device) + `journee4-slides.html` (38, no `k-sol`), linked from the day page's download row; the hub card's button
+  comes from topbar.js. The outputs on the slides come from a real run of the page's code with the solutions
+  (pandas 3.0.2, scikit-learn 1.8.0, 18 Dec 2026): blocked 101 · 68 · 607 · 115 · 91, recall S3 37.8 / S5 6.0 %,
+  models A 10/81, C 21/61 — a few units off the page's figures, and the slides say so. No slide overflows at
+  1280×720. **Cheat sheet for days 4 AND 5**: `_private/antiseche_pdf.py` (in `_private/` because it is an answer
+  key) → `_private/antiseche-j4-j5.html` + `.pdf` (2 pages: every line to write, what it does, the expected result,
+  the calculations, the quiz answers); a copy on the Desktop.
 
 ## Tool: `psi.html` (10 Dec 2026, the evening before day 4)
 
