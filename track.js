@@ -143,6 +143,15 @@
   }catch(e){}
 })();
 
+/* ---- readable text on the site's look (18 Dec 2026) -------------------
+   On a page that loads /shared/strict.css, /shared/contrast.js turns any
+   text under 3 : 1 against its background white or ink (Jan Erik: "Never
+   black on dark blue background"). */
+(function(){
+  if(!document.querySelector('link[href="/shared/strict.css"]'))return;
+  var s=document.createElement('script');s.src='/shared/contrast.js';s.defer=true;document.head.appendChild(s);
+})();
+
 /* ---- progress feedback (10 Nov 2026) ----------------------------------
    On a page with a session bar (#progPct), a course bar (#coursePct) or
    a homework counter (#scoreChip),
