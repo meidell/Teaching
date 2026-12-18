@@ -89,7 +89,7 @@
     var dir = (location.pathname || "/").replace(/[^\/]*$/, "");
     function exists(u) {
       var k = "jem_deck_" + u, c = null; try { c = sessionStorage.getItem(k); } catch (e) {}
-      if (c) return Promise.resolve(c === "1");
+      if (c === "1") return Promise.resolve(true); /* only a deck that exists is remembered: one published later must appear without a new tab */
       return fetch(u, { method: "HEAD" }).then(function (r) { try { sessionStorage.setItem(k, r.ok ? "1" : "0"); } catch (e) {} return r.ok; }).catch(function () { return false; });
     }
     /* a card on a dark background (the "next session" box) gets a white button, else it disappears */
