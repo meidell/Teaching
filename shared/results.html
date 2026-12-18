@@ -55,7 +55,7 @@
       <div><label for="eT">Name the student sees</label><input type="text" id="eT" value="Midterm exam" size="24"></div>
       <div><label for="eOf">Points out of</label><input type="number" id="eOf" value="40" min="1" style="width:80px"></div>
     </div>
-    <label for="paste">Paste one student per line: family name, first name, points (tab, semicolon or comma between them; a percent column after the points is ignored and computed again)</label>
+    <label for="paste">Paste one student per line: family name, first name, points (tab, semicolon or comma between them; a percent column after the points is ignored and computed again). To show each student their own answer sheet on the course page, add their answers after the points, one letter per question with no spaces, “-” for no answer: Shouna;Leen;40;CBDDBB…)</label>
     <textarea id="paste" placeholder="Shouna;Leen;40"></textarea>
     <p><button class="ab primary" id="bMatch" type="button">Match the lines with the class list</button> <span class="muted" id="matchMsg"></span></p>
   </div>
@@ -109,7 +109,10 @@ function parse() {
     var c = l.split(/\t|;|,/).map(function (x) { return x.trim(); });
     var i = c.findIndex(function (x) { return /^\d+([.,]\d+)?$/.test(x); });
     if (i < 1) return null;
-    return { fam: c[0], first: i > 1 ? c.slice(1, i).join(' ') : '', s: parseFloat(c[i].replace(',', '.')) };
+    /* 18 Dec 2026: an optional field after the points = the student's answers, one letter per question
+       ("CBDD…", "-" = no answer); it is published as `a`, and the course page shows the student their own sheet */
+    var ans = c.slice(i + 1).map(function (x) { return x.toUpperCase().replace(/\s+/g, ''); }).find(function (x) { return /^[A-H-]{5,}$/.test(x); }) || '';
+    return { fam: c[0], first: i > 1 ? c.slice(1, i).join(' ') : '', s: parseFloat(c[i].replace(',', '.')), a: ans };
   }).filter(function (x) { return x && !/^family/i.test(x.fam); });
 }
 function doMatch() {
@@ -125,11 +128,12 @@ function cur(sid) { var n = ROOT && ROOT[sid]; return n && n.res && n.res[examId
 function renderMatch() {
   var of = +$('eOf').value || 40, opts = '<option value="">— do not publish —</option>' + PEOPLE.map(function (p) { return '<option value="' + esc(p.sid) + '">' + esc(p.name) + '</option>'; }).join('');
   var used = {}; LINES.forEach(function (L) { if (L.sid) used[L.sid] = (used[L.sid] || 0) + 1; });
-  $('mT').innerHTML = '<tr><th>On the exam sheet</th><th class="n">Points</th><th class="n">Percent</th><th>Student on the site</th><th>Match</th><th>Published now</th></tr>' +
+  $('mT').innerHTML = '<tr><th>On the exam sheet</th><th class="n">Points</th><th class="n">Percent</th><th>Student on the site</th><th>Match</th><th>Answers</th><th>Published now</th></tr>' +
     LINES.map(function (L, i) { var c = L.sid && cur(L.sid);
       return '<tr><td>' + esc(L.fam + ' ' + L.first) + '</td><td class="n">' + L.s + ' / ' + of + '</td><td class="n">' + (Math.round(L.s / of * 1000) / 10) + ' %</td>' +
         '<td><select data-i="' + i + '">' + opts.replace('value="' + esc(L.sid) + '"', 'value="' + esc(L.sid) + '" selected') + '</select></td>' +
         '<td>' + (!L.sid ? '<span class="bad">no account found</span>' : used[L.sid] > 1 ? '<span class="bad">same student twice</span>' : L.sure ? '<span class="ok">name matches</span>' : '<span class="warn">check</span>') + '</td>' +
+        '<td>' + (L.a ? L.a.length + ' answers' + (c && c.a === L.a ? ' · published' : '') : '—') + '</td>' +
         '<td>' + (c ? c.s + ' / ' + (c.of || of) + (c.seen ? ' · seen' : ' · not seen yet') : '—') + '</td></tr>'; }).join('');
   Array.prototype.forEach.call($('mT').querySelectorAll('select'), function (s) { s.onchange = function () { var L = LINES[+s.dataset.i]; L.sid = s.value; L.sure = true; renderMatch(); }; });
   $('cMatch').style.display = '';
@@ -140,12 +144,17 @@ async function publish() {
   var list = LINES.filter(function (L) { return L.sid; }), dup = {};
   for (var k = 0; k < list.length; k++) { if (dup[list[k].sid]) { alert('One student is chosen for two lines. Fix the rows marked "same student twice" first.'); return; } dup[list[k].sid] = 1; }
   if (!list.length) return;
-  if (!confirm(list.length + ' students will see "' + t + '" with their points and percent in a box the next time they open a page of ' + (C.code || C.id) + ' while signed in. They see it once.\n\nA student whose result is already published with the same points is skipped (they are not shown it again).\n\nPublish?')) return;
+  if (!confirm(list.length + ' students will see "' + t + '" with their points and percent in a box the next time they open a page of ' + (C.code || C.id) + ' while signed in. They see it once.\n\nA student whose result is already published with the same points is not shown the box again; if the line carries answers, only the answers are added, and the student sees them on the course page.\n\nPublish?')) return;
   var tk; try { tk = await token(); } catch (e) { needSignIn(); return; }
   var ok = 0, skip = 0, fails = []; $('pubMsg').textContent = 'Sending…';
   for (var i = 0; i < list.length; i++) { var L = list[i], c = cur(L.sid);
-    if (c && c.s === L.s && (c.of || 40) === of) { skip++; continue; }
-    var body = { t: t, s: L.s, of: of, p: Math.round(L.s / of * 1000) / 10, ts: Date.now() };
+    if (c && c.s === L.s && (c.of || 40) === of) {
+      /* same points: the result box is not shown again; only the answer sheet is added (PATCH keeps `seen`) */
+      if (L.a && c.a !== L.a) { try { var rp = await fetch(DB + '/' + C.ns + '/' + encodeURIComponent(L.sid) + '/res/' + id + '.json?auth=' + encodeURIComponent(tk), { method: 'PATCH', body: JSON.stringify({ a: L.a }) });
+        if (rp.ok) ok++; else fails.push(L.fam + ' (' + rp.status + ')'); } catch (e) { fails.push(L.fam + ' (network)'); } }
+      else skip++;
+      continue; }
+    var body = { t: t, s: L.s, of: of, p: Math.round(L.s / of * 1000) / 10, ts: Date.now() }; if (L.a) body.a = L.a;
     try { var r = await fetch(DB + '/' + C.ns + '/' + encodeURIComponent(L.sid) + '/res/' + id + '.json?auth=' + encodeURIComponent(tk), { method: 'PUT', body: JSON.stringify(body) });
       if (r.ok) ok++; else fails.push(L.fam + ' (' + r.status + ')'); } catch (e) { fails.push(L.fam + ' (network)'); } }
   $('pubMsg').innerHTML = (fails.length ? '<span class="bad">' : '<span class="ok">') + 'Published ' + ok + (skip ? ', ' + skip + ' already published' : '') + (fails.length ? ', refused: ' + esc(fails.join(', ')) : '') + '.</span>';
