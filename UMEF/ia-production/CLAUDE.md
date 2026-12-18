@@ -520,6 +520,9 @@ Jan Erik's free Groq key works with gpt-oss-20b (16 Dec 2026). gpt-oss reasons b
 Jan Erik: "do for this course a jeopardy for day 1 to day 4. two teams", then "do a kahoot for day 1 to 4".
 - `jeopardy.html` (?set=j14): MPM 503's engine with TWO teams, six themes × five values (J1 train, J1 online,
   J2 artefact, J2–J3 deploy/test, J3–J4 monitoring, J4 drift/labels). Scores in the browser (`mia506_jeo_j14`).
+  ⚠ Same day, Jan Erik: the Jeopardy must ask 30 OTHER questions than the quiz. 24 were rewritten; the six
+  kept (get_dummies, Render asleep, the queue, blue-green, alert fatigue, week 3) are not in `revision.js`.
+  Keep the two sets apart when adding a question to either.
 - `revision.html` (phone) + `revision-tv.html` (screen, instructor account) + `revision.js` (30 questions, s = journée,
   7–8 per day, 20 s / 30 s for lvl 3): FL III's engine, state `mia506/_release/revision/state`, answers
   `mia506/<sid>/kahoot/<g>/<q>` (existing rules). Facts are the day quizzes' and checks'. Add questions at the END.
