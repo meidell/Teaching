@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>MPM 503 · The client's console (Clinique Baobab)</title>
+<!-- The client's console of the clinic project (19 Dec 2026). Jan Erik: "I am the client … build also tools
+     for me to give them instructions and feedback online". Instructor only: same gate and sign-in as the
+     other instructor pages. It reads mpm503 whole with the instructor token (each student's clin/s<n>
+     hand-in and clin/team) and writes, with the same token, to mpm503/_release/clinique/<key>:
+       m_<ts>            = {to:'A'|'B'|'AB', who, kind, title, text, sp, ts}      a message from the client
+       rev_<team>_<sp>   = {team, sp, who, items:{id:{d:'ok'|'ko'|'nv', c}}, text, next, ts}   a sprint review
+     clinique.html (the students' page) reads that node without a sign-in and shows each team its own.
+     The messages are written in French, as the client; this page's own labels are in English. -->
+<link rel="stylesheet" href="/shared/admin.css">
+<script src="/shared/adminui.js"></script>
+<style>
+  body{margin:0;background:var(--a-wash);color:var(--a-ink);font:14.5px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 16px 60px;}
+  .card{background:var(--a-card);border:1px solid var(--a-line);border-radius:4px;padding:14px 16px;margin:0 0 14px;}
+  .card h2{font-size:16px;margin:0 0 8px;} .card h3{font-size:14.5px;margin:14px 0 6px}
+  label{font-size:13px;font-weight:600;color:var(--a-grey);display:block;margin:0 0 4px}
+  input[type=text],textarea,select{font:inherit;font-size:14px;border:1px solid var(--a-line);border-radius:4px;padding:6px 8px;background:var(--a-card);color:var(--a-ink);box-sizing:border-box;max-width:100%}
+  textarea{width:100%;min-height:110px} input.w{width:100%}
+  .row{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 12px}.row>div{min-width:140px}.row>div.g{flex:1;min-width:240px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;font-size:11.5px;color:var(--a-grey);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--a-line)}td{padding:6px 8px;border-bottom:1px solid var(--a-wash);vertical-align:top}
+  .tw{overflow-x:auto}
+  .ok{color:var(--a-good);font-weight:600}.warn{color:var(--a-warn);font-weight:600}.bad{color:var(--a-bad);font-weight:600}
+  .muted{color:var(--a-grey);font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+  .hi{border:1px solid var(--a-line);border-radius:4px;padding:10px 12px}
+  .hi h4{margin:0 0 4px;font-size:14.5px}.hi p{margin:4px 0;overflow-wrap:anywhere}.hi dl{margin:6px 0;font-size:13.5px}.hi dt{font-weight:600;color:var(--a-grey);font-size:12px;margin-top:6px}.hi dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+  .chip{display:inline-block;border:1px solid var(--a-line);border-radius:4px;padding:0 5px;font-size:12px;margin:0 4px 2px 0;font-variant-numeric:tabular-nums}
+  #rItems td:first-child{width:46%} #rItems input[type=text]{width:100%} #rItems label{display:inline;font-weight:400;color:var(--a-ink);margin-right:10px;white-space:nowrap}
+  .sent{border-left:3px solid var(--a-line);padding:4px 0 4px 10px;margin:0 0 10px}.sent p{margin:2px 0;white-space:pre-wrap}
+  #locked{position:fixed;inset:0;background:var(--a-wash);z-index:500;display:none;align-items:center;justify-content:center;padding:20px}
+  #locked .lk{background:var(--a-card);border:1px solid var(--a-line);border-radius:4px;padding:30px;max-width:420px;text-align:center}
+</style>
+</head>
+<body>
+<header class="ahd"><div class="ahd-in">
+  <div class="ahd-title"><div class="ahd-k">Instructor · MPM 503 · the clinic project</div><h1>The client's console</h1></div>
+  <span class="sp"></span>
+  <div class="ahd-tools">
+    <button class="ab primary" id="bAuth" style="display:none"><i data-ic="key"></i>Sign in</button>
+    <button class="ab icon" id="bRefresh" title="Read again"><i data-ic="refresh"></i></button>
+    <a class="ab" href="clinique.html"><span class="lbl">The students' page</span></a>
+    <a class="ab" href="/shared/chat.html?course=mpm503"><i data-ic="inbox"></i><span class="lbl">Messages</span></a>
+    <a class="ab" href="/shared/admin2.html?course=mpm503"><i data-ic="dashboard"></i><span class="lbl">Dashboard</span></a>
+  </div>
+</div></header>
+<div class="wrap">
+  <div id="warn" class="card" style="display:none"></div>
+  <p class="muted" id="meta">Reading the course…</p>
+
+  <div class="card"><h2>1 · What the teams handed in</h2>
+    <p class="muted">Each box is the newest hand-in of one team for one sprint. A student sends it from the form at the bottom of the students' page. Open the platform on your phone, then press “Review this sprint”.</p>
+    <div id="teams" class="muted"></div>
+    <div id="hand" class="grid"></div>
+  </div>
+
+  <div class="card" id="cRev" style="display:none"><h2 id="rTtl">2 · Review a sprint</h2>
+    <p class="muted">Decide each element: accepted, refused, or not checked. Write the comment in French, as the client: the team reads it on its page as soon as you publish.</p>
+    <div class="row"><div><label for="rWho">Who answers</label><select id="rWho"></select></div></div>
+    <div class="tw"><table id="rItems"></table></div>
+    <p class="muted" id="rSum"></p>
+    <label for="rText">The client's general answer (French)</label><textarea id="rText"></textarea>
+    <label for="rNext" style="margin-top:10px">What the client wants in the next sprint (French)</label><textarea id="rNext" style="min-height:70px"></textarea>
+    <p style="margin-top:12px"><button class="ab primary" id="bRev" type="button">Publish the review to the team</button> <button class="ab" id="bRevDel" type="button">Withdraw this review</button> <button class="ab ghost" id="bRevClose" type="button">Close</button> <span class="muted" id="rMsg"></span></p>
+  </div>
+
+  <div class="card"><h2>3 · Send an instruction, a request or a change</h2>
+    <div class="row">
+      <div class="g"><label for="mReady">Start from a prepared message</label><select id="mReady" style="width:100%"></select></div>
+    </div>
+    <div class="row">
+      <div><label for="mTo">To</label><select id="mTo"><option value="AB">Both teams</option><option value="A">Team A</option><option value="B">Team B</option></select></div>
+      <div><label for="mWho">From</label><select id="mWho"></select></div>
+      <div><label for="mKind">Kind</label><select id="mKind"><option value="consigne">Consigne (instruction)</option><option value="demande">Nouvelle demande (new request)</option><option value="changement">Changement (change)</option><option value="contrôle">Contrôle (check)</option><option value="info">Information</option><option value="réponse">Réponse (answer to a question)</option></select></div>
+      <div><label for="mSp">Sprint</label><select id="mSp"><option>1</option><option>2</option><option>3</option></select></div>
+    </div>
+    <label for="mTitle">Title (French)</label><input type="text" class="w" id="mTitle" maxlength="140">
+    <label for="mText" style="margin-top:10px">Message (French)</label><textarea id="mText" maxlength="3000"></textarea>
+    <p style="margin-top:12px"><button class="ab primary" id="bSend" type="button">Send</button> <span class="muted" id="mMsg"></span></p>
+  </div>
+
+  <div class="card"><h2>4 · What the client has sent</h2><div id="sent" class="muted">Nothing yet.</div></div>
+</div>
+<div id="locked"><div class="lk"><h2>The client's console</h2><p>Sign in once at the admin console; this device then opens every instructor page.</p><a class="ab primary" href="/admin/">Sign in at the admin console</a></div></div>
+
+<script src="clinique-data.js"></script>
+<script src="/shared/config.js"></script>
+<script src="/shared/admin-gate.js"></script>
+<script src="/shared/fb-auth.js"></script>
+<script>
+"use strict";
+var D = window.CLIN, DB = window.CourseConfig.DB, NS = 'mpm503', REL = NS + '/_release/clinique';
+var $ = function (id) { return document.getElementById(id); };
+var ROOT = null, SENT = {}, CUR = null;
+var BYID = {}; D.stories.forEach(function (s) { BYID[s.id] = s; });
+var KINDS = { consigne: 'Consigne', demande: 'Nouvelle demande', changement: 'Changement', 'contrôle': 'Contrôle', info: 'Information', 'réponse': 'Réponse' };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function when(t) { try { return new Date(t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Zurich' }); } catch (e) { return ''; } }
+function link(u) { return /^https?:\/\/\S+$/.test(u || '') ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u) + '</a>' : esc(u || ''); }
+async function token() { return window.__fbUser ? window.__fbUser.getIdToken() : Promise.reject(new Error('signed out')); }
+function people(sel) { sel.innerHTML = Object.keys(D.people).map(function (k) { return '<option value="' + k + '">' + esc(D.people[k].n) + ' · ' + esc(D.people[k].r) + '</option>'; }).join(''); }
+
+/* ---------- read ---------- */
+function load() {
+  $('meta').textContent = 'Reading the class…';
+  token().then(function (t) { return fetch(DB + '/' + NS + '.json?auth=' + encodeURIComponent(t)); })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (root) { ROOT = root || {}; SENT = (ROOT._release && ROOT._release.clinique) || {};
+      $('meta').textContent = 'Read ' + when(Date.now()) + '.'; paintHand(); paintSent(); if (CUR) openRev(CUR.team, CUR.sp, true); })
+    .catch(function (e) { $('meta').innerHTML = '<span class="bad">The class could not be read (' + esc(e.message) + ').</span>'; if (/signed out|401/.test(e.message)) needSignIn(); });
+}
+function students() { return Object.keys(ROOT || {}).filter(function (k) { return k.charAt(0) !== '_' && ROOT[k] && ROOT[k].clin; }).map(function (k) { return { sid: k, name: ROOT[k].name || k, clin: ROOT[k].clin }; }); }
+function newest(team, sp) { var best = null; students().forEach(function (s) { var h = s.clin['s' + sp]; if (h && h.team === team && (!best || (h.ts || 0) > (best.ts || 0))) best = h; }); return best; }
+
+function paintHand() {
+  var st = students(), by = { A: [], B: [], '': [] };
+  st.forEach(function (s) { var t = s.clin.team; (by[t] || by['']).push(s.name); });
+  $('teams').innerHTML = ['A', 'B'].map(function (t) { return '<b>Team ' + t + '</b> (' + by[t].length + '): ' + (by[t].length ? esc(by[t].join(', ')) : 'nobody has chosen this team on the page yet'); }).join('<br>');
+  var out = [];
+  D.sprints.forEach(function (S) { ['A', 'B'].forEach(function (t) {
+    var h = newest(t, S.n), rev = SENT['rev_' + t + '_' + S.n];
+    if (!h) { out.push('<div class="hi"><h4>Team ' + t + ' · sprint ' + S.n + '</h4><p class="muted">Nothing handed in. Due ' + esc(when(Date.parse(S.due))) + '.</p>' + (rev ? '<p class="ok">Reviewed ' + esc(when(rev.ts)) + '.</p>' : '') + '<p><button class="ab sm" data-rev="' + t + '|' + S.n + '">Review this sprint anyway</button></p></div>'); return; }
+    var pts = (h.done || []).reduce(function (x, id) { return x + (BYID[id] ? BYID[id].pts : 0); }, 0), late = (h.ts || 0) > Date.parse(S.due);
+    out.push('<div class="hi"><h4>Team ' + t + ' · sprint ' + S.n + '</h4>' +
+      '<p class="muted">Sent ' + esc(when(h.ts)) + ' by ' + esc(h.by) + (late ? ' · <span class="warn">after the hand-in time</span>' : '') + '</p>' +
+      '<p>' + (rev ? '<span class="ok">Reviewed ' + esc(when(rev.ts)) + '</span>' + ((h.ts || 0) > (rev.ts || 0) ? ' · <span class="warn">handed in again since</span>' : '') : '<span class="warn">Waiting for the client\'s answer</span>') + '</p>' +
+      '<dl><dt>The platform</dt><dd>' + link(h.site) + '</dd>' + (h.repo ? '<dt>The repository</dt><dd>' + link(h.repo) + '</dd>' : '') + (h.video ? '<dt>The video</dt><dd>' + link(h.video) + '</dd>' : '') +
+      '<dt>Declared done · ' + pts + ' points</dt><dd>' + ((h.done || []).map(function (id) { return '<span class="chip" title="' + esc(BYID[id] ? BYID[id].t : '') + '">' + esc(id) + '</span>'; }).join('') || 'nothing') + '</dd>' +
+      (h.prs ? '<dt>Who merged what</dt><dd>' + esc(h.prs) + '</dd>' : '') + (h.notdone ? '<dt>Not done, and why</dt><dd>' + esc(h.notdone) + '</dd>' : '') +
+      (h.question ? '<dt>Their question to the client</dt><dd>' + esc(h.question) + '</dd>' : '') + (h.next ? '<dt>What they propose next</dt><dd>' + esc(h.next) + '</dd>' : '') + '</dl>' +
+      '<p><button class="ab sm primary" data-rev="' + t + '|' + S.n + '">' + (rev ? 'Change the review' : 'Review this sprint') + '</button></p></div>');
+  }); });
+  $('hand').innerHTML = out.join('');
+  $('hand').querySelectorAll('[data-rev]').forEach(function (b) { b.onclick = function () { var a = b.getAttribute('data-rev').split('|'); openRev(a[0], +a[1]); }; });
+}
+
+/* ---------- the review ---------- */
+function openRev(team, sp, keep) {
+  if (keep && $('cRev').style.display !== 'none' && CUR && CUR.team === team && CUR.sp === sp) return;   /* a refresh must not wipe what is being typed */
+  CUR = { team: team, sp: sp };
+  var h = newest(team, sp) || {}, rev = SENT['rev_' + team + '_' + sp] || {}, items = rev.items || {}, ids = [];
+  D.stories.forEach(function (s) { if (s.sp === sp || (h.done || []).indexOf(s.id) >= 0 || items[s.id]) ids.push(s.id); });
+  $('rTtl').textContent = '2 · Review of sprint ' + sp + ' · team ' + team;
+  $('rWho').value = rev.who || 'dir';
+  $('rItems').innerHTML = '<tr><th>Element</th><th>Decision</th><th>Comment for the team (French)</th></tr>' + ids.map(function (id) {
+    var s = BYID[id], it = items[id] || {}, d = it.d || 'nv', said = (h.done || []).indexOf(id) >= 0;
+    return '<tr data-id="' + id + '"><td><span class="chip">' + id + '</span><b>' + esc(s.t) + '</b> (' + s.pts + ' pts)' + (said ? ' · <span class="ok">declared done</span>' : ' · <span class="muted">not declared done</span>') +
+      '<details><summary class="muted">Acceptance criteria</summary><ul>' + s.ac.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul></details></td><td>' +
+      [['ok', 'accepted'], ['ko', 'refused'], ['nv', 'not checked']].map(function (o) { return '<label><input type="radio" name="d_' + id + '" value="' + o[0] + '"' + (d === o[0] ? ' checked' : '') + '> ' + o[1] + '</label>'; }).join('<br>') +
+      '</td><td><input type="text" maxlength="400" value="' + esc(it.c || '') + '"></td></tr>'; }).join('');
+  $('rText').value = rev.text || ''; $('rNext').value = rev.next || ''; $('rMsg').textContent = '';
+  $('bRevDel').style.display = rev.ts ? '' : 'none';
+  $('rItems').onchange = sumRev; sumRev();
+  $('cRev').style.display = 'block'; if (!keep) $('cRev').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function readRev() { var items = {}; $('rItems').querySelectorAll('tr[data-id]').forEach(function (tr) { var id = tr.getAttribute('data-id'), d = (tr.querySelector('input[type=radio]:checked') || {}).value || 'nv', c = tr.querySelector('input[type=text]').value.trim(); items[id] = c ? { d: d, c: c } : { d: d }; }); return items; }
+function sumRev() { var it = readRev(), a = 0, k = 0; Object.keys(it).forEach(function (id) { if (it[id].d === 'ok') a += BYID[id].pts; if (it[id].d === 'ko') k += BYID[id].pts; }); $('rSum').textContent = 'Accepted: ' + a + ' points. Refused: ' + k + ' points.'; }
+function saveRev() {
+  var items = readRev(), miss = Object.keys(items).filter(function (id) { return items[id].d === 'ko' && !items[id].c; });
+  if (miss.length) { $('rMsg').innerHTML = '<span class="bad">Write why you refuse ' + esc(miss.join(', ')) + ': the team must know what to correct.</span>'; return; }
+  var body = { team: CUR.team, sp: CUR.sp, who: $('rWho').value, items: items, text: $('rText').value.trim(), next: $('rNext').value.trim(), ts: Date.now() }, key = 'rev_' + CUR.team + '_' + CUR.sp;
+  $('rMsg').textContent = 'Publishing…';
+  put(key, body).then(function () { SENT[key] = body; $('rMsg').innerHTML = '<span class="ok">Published. Team ' + CUR.team + ' sees it on its page within a minute.</span>'; $('bRevDel').style.display = ''; paintHand(); paintSent(); },
+    function (e) { $('rMsg').innerHTML = '<span class="bad">The database refused the review (' + esc(e.message) + '). Nothing was published.</span>'; });
+}
+function put(key, body) { return token().then(function (t) { return fetch(DB + '/' + REL + '/' + encodeURIComponent(key) + '.json?auth=' + encodeURIComponent(t), { method: body === null ? 'DELETE' : 'PUT', body: body === null ? undefined : JSON.stringify(body) }); }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); }); }
+function del(key, msgEl) { if (!confirm('Withdraw this from the students\' page?')) return; put(key, null).then(function () { delete SENT[key]; paintHand(); paintSent(); if (msgEl) msgEl.textContent = 'Withdrawn.'; }, function (e) { alert('The database refused (' + e.message + '). Nothing was removed.'); }); }
+
+/* ---------- messages ---------- */
+function ready() {
+  $('mReady').innerHTML = '<option value="">— write a new message —</option>' + D.msgs.map(function (m, i) { return '<option value="' + i + '">Sprint ' + m.sp + ' · ' + esc(D.people[m.who].n) + ' · ' + esc(m.title) + '</option>'; }).join('');
+  $('mReady').onchange = function () { var m = D.msgs[this.value]; if (!m) return; $('mWho').value = m.who; $('mKind').value = m.kind; $('mSp').value = m.sp; $('mTitle').value = m.title; $('mText').value = m.text; $('mMsg').textContent = 'Read it, change what you want, choose the team, then press Send.'; };
+}
+function send() {
+  var title = $('mTitle').value.trim(), text = $('mText').value.trim();
+  if (!title || !text) { $('mMsg').innerHTML = '<span class="bad">Write a title and a message.</span>'; return; }
+  var ts = Date.now(), body = { to: $('mTo').value, who: $('mWho').value, kind: $('mKind').value, title: title, text: text, sp: +$('mSp').value, ts: ts }, key = 'm_' + ts;
+  $('mMsg').textContent = 'Sending…';
+  put(key, body).then(function () { SENT[key] = body; $('mMsg').innerHTML = '<span class="ok">Sent to ' + (body.to === 'AB' ? 'both teams' : 'team ' + body.to) + '. It appears on the students\' page within a minute.</span>'; $('mTitle').value = ''; $('mText').value = ''; $('mReady').value = ''; paintSent(); },
+    function (e) { $('mMsg').innerHTML = '<span class="bad">The database refused the message (' + esc(e.message) + '). Nothing was sent.</span>'; });
+}
+function paintSent() {
+  var keys = Object.keys(SENT).filter(function (k) { return SENT[k] && typeof SENT[k] === 'object'; }).sort(function (a, b) { return (SENT[b].ts || 0) - (SENT[a].ts || 0); });
+  if (!keys.length) { $('sent').textContent = 'Nothing yet.'; return; }
+  $('sent').innerHTML = keys.map(function (k) { var m = SENT[k], p = D.people[m.who] || { n: 'The client' };
+    if (k.indexOf('rev_') === 0) { var a = 0, r = 0; Object.keys(m.items || {}).forEach(function (id) { var s = BYID[id]; if (!s) return; if (m.items[id].d === 'ok') a += s.pts; if (m.items[id].d === 'ko') r += s.pts; });
+      return '<div class="sent"><p class="muted">Review · sprint ' + esc(m.sp) + ' · team ' + esc(m.team) + ' · ' + esc(p.n) + ' · ' + esc(when(m.ts)) + '</p><p><b>Accepted ' + a + ' points, refused ' + r + ' points.</b></p>' + (m.text ? '<p>' + esc(m.text) + '</p>' : '') + '<p><button class="ab sm" data-rev="' + esc(m.team) + '|' + esc(m.sp) + '">Open</button> <button class="ab sm" data-del="' + esc(k) + '">Withdraw</button></p></div>'; }
+    return '<div class="sent"><p class="muted">' + esc(KINDS[m.kind] || m.kind) + ' · sprint ' + esc(m.sp) + ' · ' + (m.to === 'AB' ? 'both teams' : 'team ' + esc(m.to)) + ' · ' + esc(p.n) + ' · ' + esc(when(m.ts)) + '</p><p><b>' + esc(m.title) + '</b></p><p>' + esc(m.text) + '</p><p><button class="ab sm" data-del="' + esc(k) + '">Withdraw</button></p></div>'; }).join('');
+  $('sent').querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { del(b.getAttribute('data-del')); }; });
+  $('sent').querySelectorAll('[data-rev]').forEach(function (b) { b.onclick = function () { var a = b.getAttribute('data-rev').split('|'); openRev(a[0], +a[1]); }; });
+}
+
+function needSignIn() { $('warn').style.display = 'block'; $('bAuth').style.display = ''; if (!$('warn').querySelector('.fba')) { $('warn').innerHTML = '<p>The console needs the signed-in instructor account.</p><div id="wf"></div>'; FBAuth.form($('wf'), function () { $('warn').style.display = 'none'; $('bAuth').style.display = 'none'; load(); }, ''); } }
+function start() {
+  people($('rWho')); people($('mWho')); ready();
+  $('bRefresh').onclick = load; $('bAuth').onclick = needSignIn; $('bSend').onclick = send; $('bRev').onclick = saveRev;
+  $('bRevDel').onclick = function () { del('rev_' + CUR.team + '_' + CUR.sp, $('rMsg')); };
+  $('bRevClose').onclick = function () { $('cRev').style.display = 'none'; CUR = null; };
+  FBAuth.restore(function (u) { if (u) load(); else needSignIn(); });
+  setInterval(function () { if (!document.hidden && window.__fbUser) load(); }, 120000);
+  if (window.AdminUI) AdminUI.icons(document);
+}
+(function () { if (AdminGate.isUnlocked()) { start(); return; } $('locked').style.display = 'flex'; })();
+</script>
+<script src="/track.js" defer></script>
+<script src="/shared/adminnav.js" defer></script>
+</body>
+</html>
