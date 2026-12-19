@@ -10,8 +10,8 @@
      other instructor pages. It reads mpm503 whole with the instructor token (each student's clin/s<n>
      hand-in and clin/team) and writes, with the same token, to mpm503/_release/clinique/<key>:
        m_<ts>            = {to:'A'|'B'|'AB', who, kind, title, text, sp, ts}      a message from the client
-       rev_<team>_<sp>   = {team, sp, who, items:{id:{d:'ok'|'ko'|'nv', c}}, text, next, ts}   a sprint review
-     clinique.html (the students' page) reads that node without a sign-in and shows each team its own.
+       rev_<team>_<sp>   = {team, sp, who, lines:[{t, d:'ok'|'ko'|'nv', c}], text, next, ts}   a sprint review
+     clinique-projet.html (the students' page; since the afternoon of 19 Dec 2026 a hand-in's `done` is a list of free lines the team wrote, no prepared backlog) reads that node without a sign-in and shows each team its own.
      The messages are written in French, as the client; this page's own labels are in English. -->
 <link rel="stylesheet" href="/shared/admin.css">
 <script src="/shared/adminui.js"></script>
@@ -45,7 +45,7 @@
   <div class="ahd-tools">
     <button class="ab primary" id="bAuth" style="display:none"><i data-ic="key"></i>Sign in</button>
     <button class="ab icon" id="bRefresh" title="Read again"><i data-ic="refresh"></i></button>
-    <a class="ab" href="clinique.html"><span class="lbl">The students' page</span></a>
+    <a class="ab" href="clinique-projet.html"><span class="lbl">The students' page</span></a>
     <a class="ab" href="/shared/chat.html?course=mpm503"><i data-ic="inbox"></i><span class="lbl">Messages</span></a>
     <a class="ab" href="/shared/admin2.html?course=mpm503"><i data-ic="dashboard"></i><span class="lbl">Dashboard</span></a>
   </div>
@@ -61,7 +61,7 @@
   </div>
 
   <div class="card" id="cRev" style="display:none"><h2 id="rTtl">2 · Review a sprint</h2>
-    <p class="muted">Decide each element: accepted, refused, or not checked. Write the comment in French, as the client: the team reads it on its page as soon as you publish.</p>
+    <p class="muted">Each line is an element the team wrote in its hand-in. Decide each one: accepted, refused, or not checked. Write the comment in French, as the client: the team reads it on its page as soon as you publish.</p>
     <div class="row"><div><label for="rWho">Who answers</label><select id="rWho"></select></div></div>
     <div class="tw"><table id="rItems"></table></div>
     <p class="muted" id="rSum"></p>
@@ -98,7 +98,6 @@
 var D = window.CLIN, DB = window.CourseConfig.DB, NS = 'mpm503', REL = NS + '/_release/clinique';
 var $ = function (id) { return document.getElementById(id); };
 var ROOT = null, SENT = {}, CUR = null;
-var BYID = {}; D.stories.forEach(function (s) { BYID[s.id] = s; });
 var KINDS = { consigne: 'Consigne', demande: 'Nouvelle demande', changement: 'Changement', 'contrôle': 'Contrôle', info: 'Information', 'réponse': 'Réponse' };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function when(t) { try { return new Date(t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Zurich' }); } catch (e) { return ''; } }
@@ -126,12 +125,12 @@ function paintHand() {
   D.sprints.forEach(function (S) { ['A', 'B'].forEach(function (t) {
     var h = newest(t, S.n), rev = SENT['rev_' + t + '_' + S.n];
     if (!h) { out.push('<div class="hi"><h4>Team ' + t + ' · sprint ' + S.n + '</h4><p class="muted">Nothing handed in. Due ' + esc(when(Date.parse(S.due))) + '.</p>' + (rev ? '<p class="ok">Reviewed ' + esc(when(rev.ts)) + '.</p>' : '') + '<p><button class="ab sm" data-rev="' + t + '|' + S.n + '">Review this sprint anyway</button></p></div>'); return; }
-    var pts = (h.done || []).reduce(function (x, id) { return x + (BYID[id] ? BYID[id].pts : 0); }, 0), late = (h.ts || 0) > Date.parse(S.due);
+    var late = (h.ts || 0) > Date.parse(S.due), dn = (h.done || []).map(String);
     out.push('<div class="hi"><h4>Team ' + t + ' · sprint ' + S.n + '</h4>' +
       '<p class="muted">Sent ' + esc(when(h.ts)) + ' by ' + esc(h.by) + (late ? ' · <span class="warn">after the hand-in time</span>' : '') + '</p>' +
       '<p>' + (rev ? '<span class="ok">Reviewed ' + esc(when(rev.ts)) + '</span>' + ((h.ts || 0) > (rev.ts || 0) ? ' · <span class="warn">handed in again since</span>' : '') : '<span class="warn">Waiting for the client\'s answer</span>') + '</p>' +
       '<dl><dt>The platform</dt><dd>' + link(h.site) + '</dd>' + (h.repo ? '<dt>The repository</dt><dd>' + link(h.repo) + '</dd>' : '') + (h.video ? '<dt>The video</dt><dd>' + link(h.video) + '</dd>' : '') +
-      (h.goal ? '<dt>The goal the team set itself</dt><dd>' + esc(h.goal) + '</dd>' : '') + '<dt>Declared done · ' + pts + ' points</dt><dd>' + ((h.done || []).map(function (id) { return '<span class="chip" title="' + esc(BYID[id] ? BYID[id].t : '') + '">' + esc(id) + '</span>'; }).join('') || 'nothing') + '</dd>' +
+      (h.goal ? '<dt>The goal the team set itself</dt><dd>' + esc(h.goal) + '</dd>' : '') + '<dt>Declared done · ' + dn.length + ' element' + (dn.length === 1 ? '' : 's') + '</dt><dd>' + (dn.length ? '<ol style="margin:0 0 0 18px;padding:0">' + dn.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : 'nothing') + '</dd>' +
       (h.prs ? '<dt>Who merged what</dt><dd>' + esc(h.prs) + '</dd>' : '') + (h.notdone ? '<dt>Not done, and why</dt><dd>' + esc(h.notdone) + '</dd>' : '') +
       (h.question ? '<dt>Their question to the client</dt><dd>' + esc(h.question) + '</dd>' : '') + (h.next ? '<dt>What they propose next</dt><dd>' + esc(h.next) + '</dd>' : '') + '</dl>' +
       '<p><button class="ab sm primary" data-rev="' + t + '|' + S.n + '">' + (rev ? 'Change the review' : 'Review this sprint') + '</button></p></div>');
@@ -144,28 +143,28 @@ function paintHand() {
 function openRev(team, sp, keep) {
   if (keep && $('cRev').style.display !== 'none' && CUR && CUR.team === team && CUR.sp === sp) return;   /* a refresh must not wipe what is being typed */
   CUR = { team: team, sp: sp };
-  var h = newest(team, sp) || {}, rev = SENT['rev_' + team + '_' + sp] || {}, items = rev.items || {}, ids = [];
-  D.stories.forEach(function (s) { if ((h.done || []).indexOf(s.id) >= 0 || items[s.id]) ids.push(s.id); });
-  if (!ids.length) ids = D.stories.map(function (s) { return s.id; });   /* nothing declared: the client may still review any element */
+  var h = newest(team, sp) || {}, rev = SENT['rev_' + team + '_' + sp] || {}, old = {}, rows = [];
+  (rev.lines || []).forEach(function (l) { old[l.t] = l; });
+  (h.done || []).map(String).forEach(function (t) { rows.push(old[t] || { t: t, d: 'nv' }); delete old[t]; });
+  Object.keys(old).forEach(function (t) { rows.push(old[t]); });   /* lines reviewed before the team handed in again */
   $('rTtl').textContent = '2 · Review of sprint ' + sp + ' · team ' + team;
   $('rWho').value = rev.who || 'dir';
-  $('rItems').innerHTML = '<tr><th>Element</th><th>Decision</th><th>Comment for the team (French)</th></tr>' + ids.map(function (id) {
-    var s = BYID[id], it = items[id] || {}, d = it.d || 'nv', said = (h.done || []).indexOf(id) >= 0;
-    return '<tr data-id="' + id + '"><td><span class="chip">' + id + '</span><b>' + esc(s.t) + '</b> (' + s.pts + ' pts)' + (said ? ' · <span class="ok">declared done</span>' : ' · <span class="muted">not declared done</span>') +
-      '<details><summary class="muted">Acceptance criteria</summary><ul>' + s.ac.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul></details></td><td>' +
-      [['ok', 'accepted'], ['ko', 'refused'], ['nv', 'not checked']].map(function (o) { return '<label><input type="radio" name="d_' + id + '" value="' + o[0] + '"' + (d === o[0] ? ' checked' : '') + '> ' + o[1] + '</label>'; }).join('<br>') +
-      '</td><td><input type="text" maxlength="400" value="' + esc(it.c || '') + '"></td></tr>'; }).join('');
+  $('rItems').innerHTML = rows.length ? '<tr><th>What the team declares done</th><th>Decision</th><th>Comment for the team (French)</th></tr>' + rows.map(function (it, i) {
+    return '<tr data-i="' + i + '"><td class="rt">' + esc(it.t) + '</td><td>' +
+      [['ok', 'accepted'], ['ko', 'refused'], ['nv', 'not checked']].map(function (o) { return '<label><input type="radio" name="d_' + i + '" value="' + o[0] + '"' + ((it.d || 'nv') === o[0] ? ' checked' : '') + '> ' + o[1] + '</label>'; }).join('<br>') +
+      '</td><td><input type="text" maxlength="400" value="' + esc(it.c || '') + '"></td></tr>'; }).join('') : '<tr><td class="muted">The team declared no element. You can still write a general answer below.</td></tr>';
   $('rText').value = rev.text || ''; $('rNext').value = rev.next || ''; $('rMsg').textContent = '';
   $('bRevDel').style.display = rev.ts ? '' : 'none';
   $('rItems').onchange = sumRev; sumRev();
   $('cRev').style.display = 'block'; if (!keep) $('cRev').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-function readRev() { var items = {}; $('rItems').querySelectorAll('tr[data-id]').forEach(function (tr) { var id = tr.getAttribute('data-id'), d = (tr.querySelector('input[type=radio]:checked') || {}).value || 'nv', c = tr.querySelector('input[type=text]').value.trim(); items[id] = c ? { d: d, c: c } : { d: d }; }); return items; }
-function sumRev() { var it = readRev(), a = 0, k = 0; Object.keys(it).forEach(function (id) { if (it[id].d === 'ok') a += BYID[id].pts; if (it[id].d === 'ko') k += BYID[id].pts; }); $('rSum').textContent = 'Accepted: ' + a + ' points. Refused: ' + k + ' points.'; }
+function readRev() { var L = []; $('rItems').querySelectorAll('tr[data-i]').forEach(function (tr) { var d = (tr.querySelector('input[type=radio]:checked') || {}).value || 'nv', c = tr.querySelector('input[type=text]').value.trim(), o = { t: tr.querySelector('.rt').textContent, d: d }; if (c) o.c = c; L.push(o); }); return L; }
+function sumRev() { var L = readRev(), a = 0, k = 0; L.forEach(function (l) { if (l.d === 'ok') a++; if (l.d === 'ko') k++; }); $('rSum').textContent = L.length ? 'Accepted: ' + a + '. Refused: ' + k + '. Not checked: ' + (L.length - a - k) + '.' : ''; }
 function saveRev() {
-  var items = readRev(), miss = Object.keys(items).filter(function (id) { return items[id].d === 'ko' && !items[id].c; });
-  if (miss.length) { $('rMsg').innerHTML = '<span class="bad">Write why you refuse ' + esc(miss.join(', ')) + ': the team must know what to correct.</span>'; return; }
-  var body = { team: CUR.team, sp: CUR.sp, who: $('rWho').value, items: items, text: $('rText').value.trim(), next: $('rNext').value.trim(), ts: Date.now() }, key = 'rev_' + CUR.team + '_' + CUR.sp;
+  var L = readRev(), miss = L.filter(function (l) { return l.d === 'ko' && !l.c; });
+  if (miss.length) { $('rMsg').innerHTML = '<span class="bad">Write why you refuse each refused element: the team must know what to correct.</span>'; return; }
+  var body = { team: CUR.team, sp: CUR.sp, who: $('rWho').value, lines: L, text: $('rText').value.trim(), next: $('rNext').value.trim(), ts: Date.now() }, key = 'rev_' + CUR.team + '_' + CUR.sp;
+  if (!L.length && !body.text) { $('rMsg').innerHTML = '<span class="bad">Write an answer first.</span>'; return; }
   $('rMsg').textContent = 'Publishing…';
   put(key, body).then(function () { SENT[key] = body; $('rMsg').innerHTML = '<span class="ok">Published. Team ' + CUR.team + ' sees it on its page within a minute.</span>'; $('bRevDel').style.display = ''; paintHand(); paintSent(); },
     function (e) { $('rMsg').innerHTML = '<span class="bad">The database refused the review (' + esc(e.message) + '). Nothing was published.</span>'; });
@@ -190,8 +189,8 @@ function paintSent() {
   var keys = Object.keys(SENT).filter(function (k) { return SENT[k] && typeof SENT[k] === 'object'; }).sort(function (a, b) { return (SENT[b].ts || 0) - (SENT[a].ts || 0); });
   if (!keys.length) { $('sent').textContent = 'Nothing yet.'; return; }
   $('sent').innerHTML = keys.map(function (k) { var m = SENT[k], p = D.people[m.who] || { n: 'The client' };
-    if (k.indexOf('rev_') === 0) { var a = 0, r = 0; Object.keys(m.items || {}).forEach(function (id) { var s = BYID[id]; if (!s) return; if (m.items[id].d === 'ok') a += s.pts; if (m.items[id].d === 'ko') r += s.pts; });
-      return '<div class="sent"><p class="muted">Review · sprint ' + esc(m.sp) + ' · team ' + esc(m.team) + ' · ' + esc(p.n) + ' · ' + esc(when(m.ts)) + '</p><p><b>Accepted ' + a + ' points, refused ' + r + ' points.</b></p>' + (m.text ? '<p>' + esc(m.text) + '</p>' : '') + '<p><button class="ab sm" data-rev="' + esc(m.team) + '|' + esc(m.sp) + '">Open</button> <button class="ab sm" data-del="' + esc(k) + '">Withdraw</button></p></div>'; }
+    if (k.indexOf('rev_') === 0) { var a = 0, r = 0; (m.lines || []).forEach(function (l) { if (l.d === 'ok') a++; if (l.d === 'ko') r++; });
+      return '<div class="sent"><p class="muted">Review · sprint ' + esc(m.sp) + ' · team ' + esc(m.team) + ' · ' + esc(p.n) + ' · ' + esc(when(m.ts)) + '</p><p><b>Accepted ' + a + ', refused ' + r + '.</b></p>' + (m.text ? '<p>' + esc(m.text) + '</p>' : '') + '<p><button class="ab sm" data-rev="' + esc(m.team) + '|' + esc(m.sp) + '">Open</button> <button class="ab sm" data-del="' + esc(k) + '">Withdraw</button></p></div>'; }
     return '<div class="sent"><p class="muted">' + esc(KINDS[m.kind] || m.kind) + ' · sprint ' + esc(m.sp) + ' · ' + (m.to === 'AB' ? 'both teams' : 'team ' + esc(m.to)) + ' · ' + esc(p.n) + ' · ' + esc(when(m.ts)) + '</p><p><b>' + esc(m.title) + '</b></p><p>' + esc(m.text) + '</p><p><button class="ab sm" data-del="' + esc(k) + '">Withdraw</button></p></div>'; }).join('');
   $('sent').querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { del(b.getAttribute('data-del')); }; });
   $('sent').querySelectorAll('[data-rev]').forEach(function (b) { b.onclick = function () { var a = b.getAttribute('data-rev').split('|'); openRev(a[0], +a[1]); }; });

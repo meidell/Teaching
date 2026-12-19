@@ -312,8 +312,8 @@ window.CLIN={
    "sp": 1,
    "who": "dir",
    "kind": "info",
-   "title": "Nos tarifs sont dans la base",
-   "text": "Les dix consultations et leurs prix sont dans le fichier supabase/01-catalogue.sql du kit. Ne changez pas les prix sans me le demander : le comptable les a validés. Affichez-les en francs CFA, avec un espace entre les milliers (10 000 FCFA)."
+   "title": "Nos tarifs",
+   "text": "Les dix consultations et leurs prix sont sur la page du projet. Ne changez pas les prix sans me le demander : le comptable les a validés. Affichez-les en francs CFA, avec un espace entre les milliers (10 000 FCFA)."
   },
   {
    "id": "m2-presse",
@@ -329,7 +329,7 @@ window.CLIN={
    "who": "dpo",
    "kind": "contrôle",
    "title": "Aucune donnée de patient en ligne sans registre",
-   "text": "Avant qu’un premier compte patient soit créé, je veux lire DONNEES.md : chaque table, ce qu’elle contient, qui la lit, combien de temps elle est gardée, et la région où Supabase héberge la base. Si la base est hors du Sénégal, écrivez ce que la loi 2008-12 demande dans ce cas. Je relis ce fichier avec la revue du sprint 2."
+   "text": "Avant qu’un premier compte patient soit créé, je veux lire, dans votre dépôt, un document sur les données : chaque table, ce qu’elle contient, qui la lit, combien de temps elle est gardée, et la région où Supabase héberge la base. Si la base est hors du Sénégal, écrivez ce que la loi 2008-12 demande dans ce cas. Je relis ce fichier avec la revue du sprint 2."
   },
   {
    "id": "m2-motdepasse",
@@ -345,7 +345,7 @@ window.CLIN={
    "who": "dpo",
    "kind": "contrôle",
    "title": "La CDP annonce un contrôle",
-   "text": "La Commission de protection des données personnelles nous contrôle en janvier. Avant le dimanche 3 janvier, montrez-moi trois choses : un patient ne peut pas lire le dossier d’un autre (le test dans TESTS.md), chaque ouverture d’un dossier est dans le journal, et personne ne peut effacer une ligne du journal."
+   "text": "La Commission de protection des données personnelles nous contrôle en janvier. Avant le dimanche 3 janvier, montrez-moi trois choses : un patient ne peut pas lire le dossier d’un autre (montrez-moi le test que vous avez fait), chaque ouverture d’un dossier est dans le journal, et personne ne peut effacer une ligne du journal."
   },
   {
    "id": "m3-depistage",
