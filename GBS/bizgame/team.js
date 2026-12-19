@@ -34,6 +34,9 @@ function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function F(n,d){n=+n||0;return n.toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}).replace(/,/g,'’');}
 B.$=$;B.esc=esc;B.F=F;
+/* 19 Dec 2026: visible strings go through tx(); cfg.tr {english: translation} localises a game. */
+function tx(s,o){var t=(B.cfg&&B.cfg.tr&&B.cfg.tr[s]!=null)?B.cfg.tr[s]:s;if(o)t=t.replace(/\{(\w+)\}/g,function(m,k){return o[k]!=null?o[k]:m;});return t;}
+B.tx=tx;
 
 /* ---------- identity, storage, writing ---------- */
 B.auth=function(){try{var a=JSON.parse(localStorage.getItem(B.cfg.key+'_auth')||'null');return a&&a.sid&&(a.sid.charAt(0)!=='_'||a.sid==='_jem')?a:null;}catch(e){return null;}};
@@ -65,7 +68,7 @@ B.pane=function(k,cur,html){return '<div class="pane" data-pane="'+k+'"'+(k===cu
 B.PAL=['#1F5FAD','#D4730B','#2E8B57','#B03A6E','#6A4FB3','#0E8C99','#A0522D','#5F6B7A','#C9A227','#3B7DD8'];
 B.color=function(s){var ids=Object.keys(B.RES&&B.RES.teams||{}).sort();var i=ids.indexOf(s);return B.PAL[(i<0?0:i)%B.PAL.length];};
 B.sw=function(s){return '<span class="sw" style="background:'+B.color(s)+'"></span>';};
-B.legend=function(ids){return '<div class="lg">'+ids.map(function(s){return '<span>'+B.sw(s)+esc(B.teamName(s))+(s===B.mySid()?' (you)':'')+'</span>';}).join('')+'</div>';};
+B.legend=function(ids){return '<div class="lg">'+ids.map(function(s){return '<span>'+B.sw(s)+esc(B.teamName(s))+(s===B.mySid()?' '+tx('(you)'):'')+'</span>';}).join('')+'</div>';};
 /* line chart: series [{s, vals:[v for round 1..n]}]; opt.x0 = a value "at the start" drawn at round 0 */
 B.lineChart=function(series,n,yfmt,title,opt){
   opt=opt||{};var W=720,H=250,L=70,R=14,T=26,B2=34,from=opt.start!=null?0:1,all=[];
@@ -76,11 +79,11 @@ B.lineChart=function(series,n,yfmt,title,opt){
   for(var k=0;k<=4;k++){var v=mn+(mx-mn)*k/4,y=Y(v);g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" class="gl"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" class="ax">'+yfmt(v)+'</text>';}
   if(mn<0&&mx>0)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" class="zl"/>';
   if(opt.ref!=null)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(opt.ref)+'" y2="'+Y(opt.ref)+'" stroke="#B00020" stroke-dasharray="5 4"/><text x="'+(W-R)+'" y="'+(Y(opt.ref)-4)+'" text-anchor="end" class="ax" fill="#B00020">'+esc(opt.refLabel||'')+'</text>';
-  for(var i=from;i<=n;i++)g+='<text x="'+X(i)+'" y="'+(H-12)+'" text-anchor="middle" class="ax">'+(i===0?'start':i)+'</text>';
-  g+='<text x="'+((L+W-R)/2)+'" y="'+(H-1)+'" text-anchor="middle" class="ax">round</text>';
+  for(var i=from;i<=n;i++)g+='<text x="'+X(i)+'" y="'+(H-12)+'" text-anchor="middle" class="ax">'+(i===0?tx('start'):i)+'</text>';
+  g+='<text x="'+((L+W-R)/2)+'" y="'+(H-1)+'" text-anchor="middle" class="ax">'+tx('round')+'</text>';
   series.forEach(function(se){var me=se.s===B.mySid(),pts=[];if(opt.start!=null)pts.push([X(0),Y(opt.start),opt.start,0]);se.vals.forEach(function(v,i){if(v!=null)pts.push([X(i+1),Y(v),v,i+1]);});
     g+='<polyline fill="none" stroke="'+B.color(se.s)+'" stroke-width="'+(me?4:2)+'" points="'+pts.map(function(p){return p[0]+','+p[1];}).join(' ')+'"/>';
-    pts.forEach(function(p){g+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(me?4.5:3)+'" fill="#fff" stroke="'+B.color(se.s)+'" stroke-width="2"><title>'+esc(B.teamName(se.s))+', '+(p[3]?'round '+p[3]:'start')+': '+yfmt(p[2])+'</title></circle>';});});
+    pts.forEach(function(p){g+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(me?4.5:3)+'" fill="#fff" stroke="'+B.color(se.s)+'" stroke-width="2"><title>'+esc(B.teamName(se.s))+', '+(p[3]?tx('round')+' '+p[3]:tx('start'))+': '+yfmt(p[2])+'</title></circle>';});});
   return g+'</svg>'+B.legend(series.map(function(se){return se.s;}));
 };
 /* bars per team, one value each (optional reference line) */
@@ -103,40 +106,43 @@ B.rowOf=function(label,rows,f,bold){return '<tr'+(bold?' class="tot"':'')+'><td>
 /* ---------- the blue bar ---------- */
 function paintBar(){
   var c=B.cfg,bx=c.boxes.bar,ST=B.ST;
-  if(!ST||!ST.g){$(bx.phase).textContent='No game is running. Wait until the instructor starts it.';$(bx.time).textContent='';$(bx.team).textContent='';return;}
-  var P=c.phases||{},t=P[ST.phase]||ST.phase;if(ST.phase==='round'||ST.phase==='results')t+=' '+ST.r+' of '+(ST.rounds||c.rounds);
+  if(!ST||!ST.g){$(bx.phase).textContent=tx('No game is running. Wait until the instructor starts it.');$(bx.time).textContent='';$(bx.team).textContent='';return;}
+  var P=c.phases||{},t=P[ST.phase]||ST.phase;if(ST.phase==='round'||ST.phase==='results')t+=' '+tx('{r} of {n}',{r:ST.r,n:ST.rounds||c.rounds});
   if(c.barExtra)t+=c.barExtra(ST)||'';
   $(bx.phase).textContent=t;
-  var s=B.mySid();$(bx.team).textContent=s&&B.RES&&B.RES.teams&&B.RES.teams[s]?'· Your '+c.noun+': '+B.RES.teams[s].n:'';
+  var s=B.mySid();$(bx.team).textContent=s&&B.RES&&B.RES.teams&&B.RES.teams[s]?tx('· Your {noun}: ',{noun:c.noun})+B.RES.teams[s].n:'';
   tick();
 }
 function tick(){var el=$(B.cfg.boxes.bar.time),ST=B.ST;if(!el)return;if(!ST||!ST.deadline||ST.phase!=='round'){el.textContent='';return;}
   var left=Math.round((ST.deadline-Date.now())/1000);
-  if(left<=0){el.textContent='time is up';el.classList.add('late');return;}
+  if(left<=0){el.textContent=tx('time is up');el.classList.add('late');return;}
   el.classList.remove('late');el.textContent=Math.floor(left/60)+':'+('0'+left%60).slice(-2);}
 
 /* ---------- registration ---------- */
 function joinOpen(){var ST=B.ST;if(B.cfg.join)return B.cfg.join(ST);return ST&&(ST.phase==='lobby'||(ST.phase==='round'&&ST.r===1));}
 function paintReg(){
   var c=B.cfg,box=$(c.boxes.reg),a=B.auth(),ST=B.ST,N=c.noun;
-  if(!ST||!ST.g){box.innerHTML='<div class="wait">No game is running yet. When the instructor opens the game, the form to register your '+N+' appears here.</div>';return;}
+  if(!ST||!ST.g){box.innerHTML='<div class="wait">'+tx('No game is running yet. When the instructor opens the game, the form to register your {noun} appears here.',{noun:N})+'</div>';return;}
   var teams=B.RES&&B.RES.teams||{},mine=a&&teams[a.sid],saved=B.LS.get('team_'+B.G(),null),f=follow();
-  if(!a&&B.isInstr()){box.innerHTML='<div class="warn"><b>This device is the instructor\'s, so it cannot play a '+N+'.</b> The teams play on their own laptops, signed in with their course name and password. On this device, run the game from <a href="'+c.tvHref+'" target="_blank" rel="noopener">the game screen</a> and show that screen on the projector.<br><br><b>To try the game as a team yourself:</b> switch to 🎓 Student view at the bottom of the page (you then play as the hidden test student), or open this page in a private window and sign in as a test student.</div>';return;}
-  if(!a){box.innerHTML='<div class="warn"><b>Sign in first</b> with the button at the bottom right (your name and password for this course). The game records your team under your name.</div>';return;}
-  if(mine||saved){var t=mine||saved;box.innerHTML='<div class="good">✓ This laptop plays for the '+N+' <b>'+esc(t.n)+'</b>'+(t.m?' ('+esc(t.m)+')':'')+'. Decisions for your '+N+' are sent from this laptop only.'+(mine?'':' The screen lists your '+N+' within a few seconds.')+'</div>';if(c.onTeam)c.onTeam();return;}
-  if(f&&teams[f]){box.innerHTML='<div class="good">✓ This device follows the '+N+' <b>'+esc(teams[f].n)+'</b>. You see its news and results; its decisions are entered on its team laptop. <button class="chip" id="bzUnf" type="button">Stop following</button></div>';
+  if(!a&&B.isInstr()){box.innerHTML='<div class="warn">'+tx('<b>This device is the instructor\'s, so it cannot play a {noun}.</b> The teams play on their own laptops, signed in with their course name and password. On this device, run the game from <a href="{tv}" target="_blank" rel="noopener">the game screen</a> and show that screen on the projector.<br><br><b>To try the game as a team yourself:</b> switch to 🎓 Student view at the bottom of the page (you then play as the hidden test student), or open this page in a private window and sign in as a test student.',{noun:N,tv:c.tvHref})+'</div>';return;}
+  if(!a){box.innerHTML='<div class="warn">'+tx('<b>Sign in first</b> with the button at the bottom right (your name and password for this course). The game records your team under your name.')+'</div>';return;}
+  if(mine||saved){var t=mine||saved;box.innerHTML='<div class="good">'+tx('✓ This laptop plays for the {noun}',{noun:N})+' <b>'+esc(t.n)+'</b>'+(t.m?' ('+esc(t.m)+')':'')+'. '+tx('Decisions for your {noun} are sent from this laptop only.',{noun:N})+(mine?'':' '+tx('The screen lists your {noun} within a few seconds.',{noun:N}))+'</div>';if(c.onTeam)c.onTeam();return;}
+  if(f&&teams[f]){box.innerHTML='<div class="good">'+tx('✓ This device follows the {noun}',{noun:N})+' <b>'+esc(teams[f].n)+'</b>. '+tx('You see its news and results; its decisions are entered on its team laptop.')+' <button class="chip" id="bzUnf" type="button">'+tx('Stop following')+'</button></div>';
     $('bzUnf').onclick=function(){B.LS.set('follow_'+B.G(),'');paintAll();};if(c.onTeam)c.onTeam();return;}
   var list=Object.keys(teams),open=joinOpen();
   var h='';
-  if(open)h+='<p><b>On the team\'s laptop only:</b> one person types the name of your '+N+' and the names of the members, then presses <b>Register</b>.</p>'+
-    '<div class="kv"><div><label for="bz_n">The name of your '+N+' (at most 30 characters)</label><input id="bz_n" maxlength="30" autocomplete="off" placeholder="'+esc(c.namePh||'')+'"></div><div><label for="bz_m">The first names of the members of your team</label><input id="bz_m" maxlength="80" autocomplete="off" placeholder="e.g. Lara, Kofi, Ines"></div></div>'+
-    '<div class="rowbtn"><button class="btn" id="bz_go" type="button">Register our '+N+'</button><span class="savenote" id="bz_note"></span></div>';
-  else h+='<div class="warn">Registration is closed: the game has started. Follow your team\'s '+N+' below to see its results.</div>';
-  h+=list.length?'<p style="margin-top:14px"><b>On a teammate\'s device:</b> do not register a second '+N+'. Choose your team\'s '+N+' to follow it: <select id="bz_f"><option value="">— choose —</option>'+list.map(function(s){return '<option value="'+esc(s)+'">'+esc(teams[s].n)+'</option>';}).join('')+'</select></p>':'<p style="font-size:12.5px;color:var(--grey)">A teammate can follow your '+N+' from here once it is registered.</p>';
+  /* cfg.regForm() → html of the registration fields and cfg.regRead() → {n, m, r} or an error text replace the name + members fields (19 Dec 2026, MPM 503: a player picks a role) */
+  if(open)h+=(c.regForm?c.regForm():'<p>'+tx('<b>On the team\'s laptop only:</b> one person types the name of your {noun} and the names of the members, then presses <b>Register</b>.',{noun:N})+'</p>'+
+    '<div class="kv"><div><label for="bz_n">'+tx('The name of your {noun} (at most 30 characters)',{noun:N})+'</label><input id="bz_n" maxlength="30" autocomplete="off" placeholder="'+esc(c.namePh||'')+'"></div><div><label for="bz_m">'+tx('The first names of the members of your team')+'</label><input id="bz_m" maxlength="80" autocomplete="off" placeholder="'+tx('e.g. Lara, Kofi, Ines')+'"></div></div>')+
+    '<div class="rowbtn"><button class="btn" id="bz_go" type="button">'+tx('Register our {noun}',{noun:N})+'</button><span class="savenote" id="bz_note"></span></div>';
+  else h+='<div class="warn">'+tx('Registration is closed: the game has started. Follow your team\'s {noun} below to see its results.',{noun:N})+'</div>';
+  h+=list.length?'<p style="margin-top:14px">'+tx('<b>On a teammate\'s device:</b> do not register a second {noun}. Choose your team\'s {noun} to follow it:',{noun:N})+' <select id="bz_f"><option value="">'+tx('— choose —')+'</option>'+list.map(function(s){return '<option value="'+esc(s)+'">'+esc(teams[s].n)+'</option>';}).join('')+'</select></p>':'<p style="font-size:12.5px;color:var(--grey)">'+tx('A teammate can follow your {noun} from here once it is registered.',{noun:N})+'</p>';
   box.innerHTML=h;
-  var go=$('bz_go');if(go)go.onclick=function(){var n=$('bz_n').value.trim(),m=$('bz_m').value.trim();if(n.length<2){alert('Type a name for your '+N+'.');return;}
-    $('bz_note').textContent='Sending…';var t={n:n.slice(0,30),m:m.slice(0,80),ts:Date.now()};
-    B.put('team',t).then(function(r){if(!r.ok){$('bz_note').textContent='Not sent (answer '+r.status+'). Check that you are signed in, then press again.';return;}B.LS.set('team_'+B.G(),t);$('bz_note').textContent='Registered ✓';paintAll();});};
+  var go=$('bz_go');if(go)go.onclick=function(){var t;
+    if(c.regRead){var o=c.regRead();if(typeof o==='string'){alert(o);return;}t=Object.assign({},o,{ts:Date.now()});}
+    else{var n=$('bz_n').value.trim(),m=$('bz_m').value.trim();if(n.length<2){alert(tx('Type a name for your {noun}.',{noun:N}));return;}t={n:n.slice(0,30),m:m.slice(0,80),ts:Date.now()};}
+    $('bz_note').textContent=tx('Sending…');
+    B.put('team',t).then(function(r){if(!r.ok){$('bz_note').textContent=tx('Not sent (answer {s}). Check that you are signed in, then press again.',{s:r.status});return;}B.LS.set('team_'+B.G(),t);$('bz_note').textContent=tx('Registered ✓');paintAll();});};
   var sel=$('bz_f');if(sel)sel.onchange=function(){if(!sel.value)return;B.LS.set('follow_'+B.G(),sel.value);paintAll();};
 }
 

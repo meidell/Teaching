@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<base href="/UMEF/gestion-agile/">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Le jeu Scrum · la plateforme de rendez-vous d’une clinique de Dakar · MPM 503 · Swiss UMEF</title>
+<meta name="robots" content="noindex, follow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔁</text></svg>">
+<link rel="stylesheet" href="/shared/themes/umef-full.css">
+<script src="/shared/theme.js"></script>
+<link rel="stylesheet" href="agile.css">
+<link rel="stylesheet" href="/GBS/bizgame/team.css">
+<script src="scrum-jeu.js"></script>
+<script src="/GBS/bizgame/team.js"></script>
+<!--
+  MPM 503 · LE JEU SCRUM (19 Dec 2026, journée 4). Jan Erik: "a business game (scrum) for my
+  class today … 8 rounds real scrum … an e-commerce page for dentists and doctors … patient data,
+  reservations … the client is a small hospital in Dakar … the participants should be the
+  stakeholders of a scrum team (7-8 students) and make decisions that impact the others and the client."
+  One Scrum team, eight roles, one student per role, each on their own laptop. Engine:
+  /GBS/bizgame/team.js in French (cfg.tr, cfg.regForm/regRead); model: scrum-jeu.js; screen:
+  scrum-jeu-tv.html. Database: mpm503/_release/scrumdakar/state|res (instructor),
+  mpm503/<sid>/game/<g>/team|r<n> (the player). No module, nothing counted in the progress bar.
+-->
+<style>
+.sec{margin:26px 0;}
+.sec h2{font-size:24px;margin:0 0 8px;color:var(--accent-deep);}
+.sec p{line-height:1.6;margin:8px 0;}
+.tbl{overflow-x:auto;}
+.tbl table{border-collapse:collapse;width:100%;font-size:14px;}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top;}
+.tbl th{background:var(--surface);}
+.tbl td.c{text-align:center;white-space:nowrap;}
+.myrole{background:var(--accent-pale);border:1px solid rgba(23,107,135,.3);border-radius:8px;padding:10px 14px;margin:10px 0;}
+.opt{display:block;border:1.5px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0;cursor:pointer;line-height:1.45;background:var(--white,#fff);}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-pale);}
+.opt input{margin-right:8px;}
+.opt small{display:block;color:var(--grey);margin-left:24px;font-size:12.5px;}
+.fq{margin:14px 0;}
+.fq>b{display:block;margin-bottom:4px;color:var(--accent-deep);}
+.bl{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.bl .it{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:7px;padding:6px 8px;margin:4px 0;font-size:13.5px;background:var(--white,#fff);}
+.bl .it button{flex:none;font:700 12px inherit;border:1.5px solid var(--line);background:var(--surface);border-radius:6px;padding:3px 8px;cursor:pointer;}
+.bl .it.dis{opacity:.5;}
+.bl .meta{color:var(--grey);font-size:12px;display:block;}
+.bl h4{margin:4px 0;font-size:14px;}
+.sum{font-weight:700;margin:6px 0;}
+.sum.over{color:#B03A2E;}
+.debrief li{margin:8px 0;line-height:1.55;}
+@media(max-width:700px){.bl{grid-template-columns:1fr;}}
+</style>
+<link rel="stylesheet" href="/shared/strict.css">
+</head>
+<body data-course="mpm503">
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <img class="brand" src="swiss_umef_logo.jpg" alt="Swiss UMEF">
+    <span class="course">MPM 503 · LE JEU SCRUM</span>
+    <span class="who" id="topWho"></span>
+    <span class="tb-spacer"></span>
+    <a class="home" href="journee4.html">← Journée 4</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">Journée 4 · samedi 19 décembre 2026 · MPM 503 · un jeu de huit sprints</div>
+    <h1>Le jeu Scrum : la plateforme de rendez-vous <em>d’une clinique de Dakar</em></h1>
+    <p class="sub">Dans votre projet CAMJ, chaque équipe compte quatre personnes et chacun fait un peu de tout. Ce jeu sépare les responsabilités : chaque étudiant tient un seul rôle d’une même équipe Scrum, ou le siège d’une partie prenante. Chaque décision change ce que les autres peuvent faire. Le jeu montre pourquoi Scrum fixe qui décide quoi, et ce qui arrive quand un rôle joue seul.</p>
+  </div>
+
+  <div id="gbar"><span class="ph" id="gPhase">Chargement du jeu…</span><span class="tn" id="gTeam"></span><span class="tm" id="gTime"></span></div>
+
+  <div class="bz">
+
+  <section class="sec" id="cas">
+    <h2>Le cas : la Clinique Baobab veut que ses patients réservent en ligne</h2>
+    <p>La Clinique Baobab est une petite clinique privée de Dakar, inventée pour le jeu. Elle emploie 8 médecins et 4 dentistes. Aujourd’hui, les patients réservent par téléphone, et 30 % d’entre eux ne viennent pas au rendez-vous. Un rendez-vous manqué est une heure de cabinet payée pour rien.</p>
+    <p>La clinique commande une <b>plateforme web</b> : un site où un patient choisit une consultation, réserve un créneau libre, paie un acompte par Wave ou Orange Money (les deux services de paiement par téléphone les plus utilisés au Sénégal) et reçoit un rappel par SMS. Les praticiens y ouvrent leurs créneaux et y tiennent le dossier médical du patient.</p>
+    <p>Un dossier médical contient des <b>données de santé</b>. Au Sénégal, la loi n° 2008-12 protège les données personnelles et la Commission de protection des données personnelles (CDP) la fait respecter. Les données de santé sont des données sensibles : il faut le consentement du patient, des accès limités et une trace de chaque consultation du dossier. Le jeu simplifie ces règles.</p>
+    <p>Le budget du projet est de <b>40 millions de francs CFA</b>, environ 61 000 € (1 € = 655,957 FCFA, un taux fixe). Un sprint dure deux semaines et coûte environ 4 millions de FCFA (les salaires de l’équipe). Huit sprints vont du 4 janvier au 23 avril 2027. Les noms, les chiffres et les événements du jeu sont inventés.</p>
+  </section>
+
+  <section class="sec" id="roles">
+    <h2>Les huit rôles : qui décide quoi</h2>
+    <p>Une seule équipe joue. Chaque étudiant prend un rôle sur son propre ordinateur. Un rôle que personne ne prend joue une décision par défaut, la plus prudente. Chaque rôle a sa propre mesure, mais la mesure de l’équipe compte davantage (voir le score plus bas).</p>
+    <div class="tbl"><table>
+      <tr><th>Rôle</th><th>Ce que vous décidez à chaque sprint</th><th>Votre propre mesure</th><th>Qui votre décision touche</th></tr>
+      <tr><td><b>Product Owner</b> (membre de l’équipe Scrum)</td><td>Quels éléments du Product Backlog entrent dans le sprint, et dans quel ordre. S’il faut accepter une demande de la directrice en plein sprint.</td><td>La valeur livrée aux patients et aux praticiens</td><td>Les développeurs (la charge), la déléguée aux données (ce qui contient des données de santé), la directrice et le médecin-chef (ce qu’ils reçoivent)</td></tr>
+      <tr><td><b>Scrum Master</b> (membre de l’équipe Scrum)</td><td>Si le sprint est protégé : une demande nouvelle va alors dans le Product Backlog, pas dans le sprint en cours. Ce que l’équipe change après la rétrospective.</td><td>Le moral de l’équipe et la part du plan réellement terminée</td><td>Toute l’équipe (capacité, moral), la directrice (elle doit attendre)</td></tr>
+      <tr><td><b>Développeur·se front-end</b> (les pages que voit le patient)</td><td>Le rythme de travail (qualité, normal, vitesse, heures supplémentaires) et la part du temps passée à réduire la dette technique.</td><td>Les points terminés, moins la dette technique</td><td>Le testeur (les défauts), le Scrum Master (le moral), tous les sprints suivants (la dette)</td></tr>
+      <tr><td><b>Développeur·se back-end</b> (le serveur, la base de données, le paiement)</td><td>Les mêmes choix, plus l’hébergement de la plateforme au sprint 1 : un serveur dans la clinique, un service cloud hors du Sénégal, ou un centre de données au Sénégal.</td><td>Les points terminés, moins la dette technique</td><td>La déléguée aux données (où sont les dossiers), la directrice (le coût), les patients (les pannes)</td></tr>
+      <tr><td><b>Testeur·se</b> (qualité)</td><td>La façon de tester (à la main, automatiquement, au minimum) et une définition de « terminé » stricte ou non.</td><td>Peu de défauts arrivent chez les utilisateurs</td><td>Les développeurs (le temps des tests), le Product Owner (un élément refusé ne sort pas)</td></tr>
+      <tr><td><b>Délégué·e à la protection des données</b> (partie prenante)</td><td>Le niveau de protection demandé, et si les éléments qui contiennent des données de santé peuvent être mis en ligne.</td><td>La conformité des données de santé</td><td>Le Product Owner (des éléments bloqués), les développeurs (la protection coûte du temps), la direction (l’amende)</td></tr>
+      <tr><td><b>Directrice de la clinique</b> (la cliente, partie prenante)</td><td>Si elle demande un ajout urgent en plein sprint, le budget du sprint (renfort, maintenu, réduit), et si elle vient à la revue du sprint.</td><td>Le budget restant et sa propre satisfaction</td><td>Toute l’équipe (une demande coupe un quart de la capacité si elle entre dans le sprint)</td></tr>
+      <tr><td><b>Médecin-chef</b> (représente les praticiens, partie prenante)</td><td>S’il vient à la revue du sprint, l’élément qu’il réclame, et s’il forme les praticiens à l’outil.</td><td>La satisfaction des praticiens et leur adoption de l’outil</td><td>Le Product Owner (la priorité), la valeur de tout ce qui sort (une revue sans parties prenantes fait dériver le produit)</td></tr>
+    </table></div>
+    <p>Les termes utilisés : la <b>capacité</b> est le nombre de points que l’équipe peut terminer en un sprint (environ 20 au départ). La <b>dette technique</b> est le code écrit vite qu’il faudra reprendre : plus elle monte, plus chaque sprint suivant avance lentement. Un <b>défaut</b> est une erreur du logiciel ; s’il passe les tests, un patient ou un praticien le trouve.</p>
+  </section>
+
+  <section class="sec" id="backlog">
+    <h2>Le Product Backlog de départ</h2>
+    <p>Le Product Backlog est la liste ordonnée de tout ce que la plateforme pourrait contenir. Les points mesurent la taille de chaque élément. La valeur mesure ce qu’il apporte une fois en ligne (le total vaut 96). Un élément qui dépend d’un autre ne rapporte sa valeur que lorsque l’autre est aussi en ligne. Un élément marqué « données de santé » demande plus de travail sous une protection plus stricte, et n’est mis en ligne qu’avec l’accord de la déléguée à la protection des données.</p>
+    <div class="tbl"><table id="blTable"></table></div>
+  </section>
+
+  <section class="sec" id="score">
+    <h2>Le score : l’équipe d’abord</h2>
+    <p>Le <b>score de l’équipe</b> (sur 100) additionne six mesures : 35 % la valeur livrée, 15 % la satisfaction de la direction, 15 % la satisfaction des praticiens, 15 % la conformité des données, 10 % le moral de l’équipe et 10 % le budget (un budget dépassé fait chuter cette part).</p>
+    <p>Votre <b>score personnel</b> vaut 60 % du score de l’équipe et 40 % de la mesure de votre rôle. Un rôle qui gagne seul en faisant perdre l’équipe perd donc aussi. Le classement des joueurs s’affiche sur l’écran de la salle après chaque sprint.</p>
+    <details class="rules"><summary>Les règles de calcul en détail (pour ceux qui veulent comprendre le modèle)</summary>
+      <ul class="debrief">
+        <li>La capacité part de 24 points. Elle baisse avec la dette technique, avec un moral bas, avec le temps de nettoyage de la dette, et pendant la mise en place des tests automatiques (les deux premiers sprints). Les heures supplémentaires ou la vitesse l’augmentent, mais elles créent plus de défauts et de dette et font baisser le moral.</li>
+        <li>Une demande de la directrice en plein sprint : si le Scrum Master protège le sprint, elle va dans le Product Backlog. Sinon, si le Product Owner l’accepte, l’équipe perd un quart de sa capacité ; s’il la refuse sans protection, la discussion coûte du temps et la directrice est mécontente.</li>
+        <li>Un sprint qui prévoit beaucoup plus de points que la capacité épuise l’équipe. Sans limite du travail en cours, plus de trois éléments en même temps font perdre du temps.</li>
+        <li>Chaque élément terminé peut cacher un défaut. Le risque dépend du rythme des développeurs, de la façon de tester, de la dette et des améliorations choisies en rétrospective. Avec une définition de « terminé » stricte, un élément avec un défaut reste hors ligne et repart en correction ; sinon il sort et un utilisateur trouve le défaut. Corriger un défaut au sprint suivant coûte 1,5 point.</li>
+        <li>Une revue sans aucune partie prenante fait baisser l’« ajustement » du produit : tout ce qui sort ensuite rapporte moins de valeur. La présence du médecin-chef et de la directrice le fait monter.</li>
+        <li>Quand des données de santé sont en ligne, la conformité monte avec une protection stricte et baisse avec une protection minimale. Un incident (un mot de passe volé) devient plus probable sans chiffrement (B9), avec une protection minimale ou avec un serveur dans la clinique.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="sec" id="step1">
+    <h2>Étape 1 · Choisissez votre rôle</h2>
+    <p>Connectez-vous d’abord avec votre nom et votre mot de passe du cours (bouton en bas à droite). Choisissez ensuite le rôle que l’enseignant vous a attribué, sur votre propre ordinateur. Chacun joue sur son appareil.</p>
+    <div id="regBox"></div>
+  </section>
+
+  <section class="sec" id="step2">
+    <h2>Étape 2 · Le sprint : votre décision</h2>
+    <p>À chaque sprint, l’écran de la salle affiche l’événement du sprint et un compte à rebours. Parlez-vous avant de décider : le Sprint Planning réunit le Product Owner, le Scrum Master et les développeurs ; les parties prenantes peuvent faire pression. Envoyez ensuite votre décision. Vous pouvez la renvoyer autant de fois que vous voulez avant la fin du temps ; la dernière compte.</p>
+    <div id="roundBox"></div>
+  </section>
+
+  <section class="sec" id="step3">
+    <h2>Les résultats après chaque sprint</h2>
+    <div id="resBox"><p class="wait">Les résultats apparaissent ici quand l’enseignant clôt le premier sprint.</p></div>
+  </section>
+
+  <section class="sec" id="step4">
+    <h2>Étape 3 · Le bilan : ce que le jeu montre de Scrum</h2>
+    <div id="endBox"></div>
+    <p>Après le dernier sprint, l’équipe répond ensemble à ces cinq questions, à l’oral, en s’appuyant sur les résultats ci-dessus. Notez une phrase par question pour le dossier de votre projet CAMJ.</p>
+    <ol class="debrief">
+      <li>Quel sprint a fait le plus baisser le score de l’équipe ? Quel rôle a décidé ce qui l’a causé, et quel autre rôle aurait pu l’empêcher ?</li>
+      <li>Le Scrum Master a-t-il protégé les sprints ? Comparez les sprints avec et sans protection : capacité, moral et satisfaction de la directrice.</li>
+      <li>Les parties prenantes sont-elles venues aux revues ? Qu’est-ce que cela a changé pour la valeur livrée ?</li>
+      <li>Le jalon du sprint 4 (la réservation en ligne le 1er mars) a-t-il été tenu ? Quel ordre du Product Backlog l’a rendu possible ou impossible ?</li>
+      <li>Dans votre projet CAMJ, quelle décision de ce jeu correspond à une situation réelle de votre équipe ? Que ferez-vous autrement au sprint 4, qui commence aujourd’hui ?</li>
+    </ol>
+  </section>
+
+  </div>
+</div>
+
+<script>
+(function(){
+document.head.insertAdjacentHTML('beforeend','<style>'+SJ.CSS+'</style>');
+var K='mpm503',esc=SJ.esc,fr=SJ.fr;
+function $(id){return document.getElementById(id);}
+/* the backlog table */
+(function(){var h='<tr><th>Élément</th><th>Ce que l’utilisateur obtient</th><th>Points</th><th>Valeur</th><th>Pour qui</th><th>Données de santé</th><th>Dépend de</th></tr>';
+  var FOR={patient:'les patients',praticien:'les praticiens',direction:'la direction',donnees:'la protection des données'};
+  SJ.ITEMS.forEach(function(it){h+='<tr><td><b>'+it.id+'</b></td><td>'+esc(it.t)+'</td><td class="c">'+it.p+'</td><td class="c">'+it.v+'</td><td>'+FOR[it.c]+'</td><td class="c">'+(it.s?'oui':'')+'</td><td class="c">'+(it.need||'')+'</td></tr>';});
+  $('blTable').innerHTML=h;})();
+
+var TR={
+ 'No game is running. Wait until the instructor starts it.':'Aucune partie en cours. Attendez que l’enseignant la lance.',
+ '{r} of {n}':'{r} sur {n}','· Your {noun}: ':'· Votre {noun} : ','time is up':'temps écoulé',
+ 'No game is running yet. When the instructor opens the game, the form to register your {noun} appears here.':'Aucune partie n’est ouverte. Quand l’enseignant ouvre la partie, le choix du rôle apparaît ici.',
+ '<b>This device is the instructor\'s, so it cannot play a {noun}.</b> The teams play on their own laptops, signed in with their course name and password. On this device, run the game from <a href="{tv}" target="_blank" rel="noopener">the game screen</a> and show that screen on the projector.<br><br><b>To try the game as a team yourself:</b> switch to 🎓 Student view at the bottom of the page (you then play as the hidden test student), or open this page in a private window and sign in as a test student.':
+ '<b>Cet appareil est celui de l’enseignant : il ne joue pas de rôle.</b> Les étudiants jouent sur leur propre ordinateur, connectés avec leur nom et leur mot de passe du cours. Sur cet appareil, lancez la partie depuis <a href="{tv}" target="_blank" rel="noopener">l’écran du jeu</a> et projetez cet écran.<br><br><b>Pour essayer un rôle vous-même :</b> passez en vue 🎓 Étudiant en bas de la page (vous jouez alors comme l’étudiant de test caché), ou ouvrez cette page dans une fenêtre privée.',
+ '<b>Sign in first</b> with the button at the bottom right (your name and password for this course). The game records your team under your name.':'<b>Connectez-vous d’abord</b> avec le bouton en bas à droite (votre nom et votre mot de passe du cours). Le jeu enregistre votre rôle sous votre nom.',
+ '✓ This laptop plays for the {noun}':'✓ Cet ordinateur joue le rôle','Decisions for your {noun} are sent from this laptop only.':'Les décisions de ce rôle partent de cet ordinateur seulement.',
+ 'The screen lists your {noun} within a few seconds.':'L’écran de la salle affiche votre rôle dans quelques secondes.',
+ '✓ This device follows the {noun}':'✓ Cet appareil suit le rôle','You see its news and results; its decisions are entered on its team laptop.':'Vous voyez les événements et les résultats ; les décisions sont prises sur l’ordinateur de ce rôle.',
+ 'Stop following':'Ne plus suivre',
+ 'Register our {noun}':'Prendre ce rôle',
+ 'Registration is closed: the game has started. Follow your team\'s {noun} below to see its results.':'Les inscriptions sont fermées. Vous pouvez suivre un rôle ci-dessous pour voir les résultats.',
+ '<b>On a teammate\'s device:</b> do not register a second {noun}. Choose your team\'s {noun} to follow it:':'<b>Pour seulement regarder :</b> choisissez un rôle à suivre, sans le jouer :',
+ '— choose —':'— choisir —','A teammate can follow your {noun} from here once it is registered.':'',
+ 'Sending…':'Envoi…','Not sent (answer {s}). Check that you are signed in, then press again.':'Non envoyé (réponse {s}). Vérifiez que vous êtes connecté, puis appuyez de nouveau.',
+ 'Registered ✓':'Rôle enregistré ✓','(you)':'(vous)','start':'départ','round':'sprint'
+};
+
+var draft={};
+function myRole(B){var s=B.mySid(),t=B.RES&&B.RES.teams&&B.RES.teams[s];if(t&&t.r)return t.r;var sv=B.LS.get('team_'+B.G(),null);return sv&&sv.r||'';}
+function W(B){return B.RES&&B.RES.sim&&B.RES.sim._w||null;}
+function lastM(B){var n=B.lastRound();return n?B.RES.rounds['r'+n].market:null;}
+function radio(name,cur,opts){return opts.map(function(o){return '<label class="opt"><input type="radio" name="'+name+'" value="'+o[0]+'"'+(String(cur)===String(o[0])?' checked':'')+'>'+o[1]+(o[2]?'<small>'+o[2]+'</small>':'')+'</label>';}).join('');}
+function check(id,cur,label,help){return '<label class="opt"><input type="checkbox" id="'+id+'"'+(cur?' checked':'')+'>'+label+(help?'<small>'+help+'</small>':'')+'</label>';}
+function val(name){var x=document.querySelector('input[name="'+name+'"]:checked');return x?x.value:null;}
+
+function form(B,role,d,r){
+  var N=SJ.news(r),w=W(B)||{rel:{},ready:{},prog:{}},m=lastM(B),h='';
+  if(role==='po'){
+    var sel=(d.sel||[]).filter(function(id){return !w.rel[id];});draft.sel=sel;
+    h+='<div class="fq"><b>1. Le Sprint Backlog : choisissez et ordonnez les éléments de ce sprint.</b>Cliquez sur « Ajouter » dans la liste de gauche. L’équipe travaille dans l’ordre de la colonne de droite : un élément du bas qui n’entre pas dans la capacité reste inachevé (son travail est gardé pour le sprint suivant). Capacité du dernier sprint : <strong>'+(m?fr(m.cap,1):'environ 20')+' points</strong>.</div>';
+    h+='<div class="bl"><div><h4>Le Product Backlog</h4><div id="poLeft"></div></div><div><h4>Le Sprint Backlog, dans l’ordre</h4><div id="poRight"></div><div class="sum" id="poSum"></div></div></div>';
+    h+='<div class="fq"><b>2. Si la directrice demande un ajout en plein sprint.</b>Ce sprint, elle peut demander : « '+esc(N.req)+' »'+radio('po_acc',d.accept||'non',[['oui','L’accepter','Si le Scrum Master ne protège pas le sprint, il entre dans ce sprint et coûte un quart de la capacité. S’il protège le sprint, il va dans le Product Backlog et la directrice est rassurée.'],['non','La refuser','La capacité reste entière, mais la directrice est mécontente, surtout si le Scrum Master ne protège pas le sprint.']])+'</div>';
+  }
+  if(role==='sm'){
+    h+=check('sm_sh',d.shield,'Protéger le sprint','Toute demande nouvelle en plein sprint va dans le Product Backlog, et les appels de la clinique ne dérangent plus les développeurs. La directrice doit attendre le sprint suivant.');
+    h+='<div class="fq"><b>L’amélioration décidée à la rétrospective (elle agit sur tous les sprints suivants)</b>'+radio('sm_re',d.retro||'none',[['auto','Automatiser les tests','Moins de défauts à chaque sprint ; les deux premiers sprints coûtent un peu de capacité.'],['wip','Limiter le travail en cours','L’équipe ne perd plus de temps quand le sprint contient plus de trois éléments.'],['dod','Renforcer la définition de « terminé »','Moins de défauts (jusqu’à trois fois).'],['pair','Programmer en binôme sur le code difficile','Moins de défauts et un peu moins de dette.'],['none','Pas de rétrospective','Le moral baisse un peu.']])+'</div>';
+  }
+  if(role==='devf'||role==='devb'){
+    h+='<div class="fq"><b>Votre rythme de travail ce sprint</b> (la moyenne des deux développeurs compte)'+radio(role+'_mo',d.mode||'normal',[['qualite','Qualité d’abord','15 % de capacité en moins, presque deux fois moins de défauts, presque pas de dette.'],['normal','Rythme normal','Un peu de dette à chaque élément.'],['vitesse','Vitesse d’abord','15 % de capacité en plus, 50 % de défauts en plus, beaucoup de dette.'],['heures','Heures supplémentaires','25 % de capacité en plus, plus de défauts, le moral chute ; 0,4 M FCFA en plus.']])+'</div>';
+    h+='<div class="fq"><b>La part de votre temps passée à réduire la dette technique</b>'+radio(role+'_rf',d.refactor||0,[[0,'0 %','Toute la capacité va aux éléments du sprint.'],[10,'10 %','Un peu moins de capacité ; la dette baisse.'],[20,'20 %','Nettement moins de capacité ; la dette baisse fortement.']])+'</div>';
+    if(role==='devb')h+='<div class="fq"><b>L’hébergement de la plateforme</b> (en changer après le sprint 1 coûte une migration : 2 M FCFA et 4 points)'+radio('devb_ho',d.host||w.host||'',[['clinique','Un serveur dans la clinique','1,5 M FCFA une fois. S’arrête pendant les coupures de courant ; plus de risque d’incident.'],['cloud','Un service cloud hors du Sénégal','Fiable ; 0,2 M FCFA par sprint. Les dossiers médicaux sortent du pays : il faut l’autorisation de la CDP, que seule une protection stricte demande.'],['senegal','Un centre de données au Sénégal','Fiable ; les données restent au Sénégal ; 0,4 M FCFA par sprint.']])+'</div>';
+  }
+  if(role==='qa'){
+    h+='<div class="fq"><b>La façon de tester</b>'+radio('qa_te',d.test||'manuel',[['manuel','Tests à la main','Le risque de défaut est réduit de 20 %.'],['auto','Tests automatiques','Coûte 3 points aux deux premiers sprints, puis le risque baisse à chaque sprint.'],['minimal','Tests minimaux','Pas de temps perdu, mais 50 % de défauts en plus.']])+'</div>';
+    h+=check('qa_st',d.strict,'Une définition de « terminé » stricte','Un élément avec un défaut reste hors ligne et repart en correction. Le Product Owner livre moins, mais les utilisateurs ne trouvent pas le défaut.');
+  }
+  if(role==='dpo'){
+    h+='<div class="fq"><b>Le niveau de protection des données de santé</b>'+radio('dpo_lv',d.level||'standard',[['strict','Stricte','Les éléments avec des données de santé demandent 30 % de travail en plus ; la conformité monte ; le risque d’incident baisse.'],['standard','Standard','10 % de travail en plus ; la conformité monte un peu.'],['minimal','Minimale','Pas de travail en plus ; la conformité baisse dès que des données sont en ligne ; plus d’incidents.']])+'</div>';
+    h+=check('dpo_ap',d.approve!==false,'J’autorise la mise en ligne des éléments qui contiennent des données de santé','Sans votre accord, ces éléments terminés attendent hors ligne et ne rapportent aucune valeur.');
+  }
+  if(role==='dir'){
+    h+=check('dir_rq',d.request,'Demander un ajout urgent en plein sprint : « '+esc(N.req)+' »','Votre satisfaction monte si l’équipe accepte ; la capacité baisse d’un quart si l’ajout entre dans ce sprint.');
+    h+='<div class="fq"><b>Le budget de ce sprint</b>'+radio('dir_bu',d.budget||'maintenir',[['renfort','Payer un renfort','+2,5 M FCFA ; +5 points de capacité ; compense la développeuse malade au sprint 6.'],['maintenir','Garder le budget','Environ 4 M FCFA par sprint.'],['reduire','Réduire le budget','−1 M FCFA ; −4 points de capacité ; le moral baisse.']])+'</div>';
+    h+=check('dir_rv',d.review,'Venir à la revue du sprint','Vous voyez le produit et le corrigez tôt : ce qui sort ensuite rapporte plus de valeur, et votre satisfaction monte.');
+  }
+  if(role==='med'){
+    h+=check('med_rv',d.review,'Venir à la revue du sprint','Votre avis rend le produit plus utile : ce qui sort ensuite rapporte plus de valeur.');
+    h+='<div class="fq"><b>L’élément que vous réclamez au Product Owner</b> (s’il est mis en ligne ce sprint, les praticiens sont nettement plus satisfaits)<select id="med_pu" style="display:block;margin-top:6px;font:inherit;padding:6px;max-width:100%">'+SJ.ITEMS.filter(function(it){return !w.rel[it.id];}).map(function(it){return '<option value="'+it.id+'"'+((d.push||'B3')===it.id?' selected':'')+'>'+esc(SJ.itemName(it.id))+'</option>';}).join('')+'</select></div>';
+    h+=check('med_tr',d.train,'Former les praticiens à l’outil ce sprint (0,3 M FCFA)','Leur adoption de l’outil monte fortement, mais seulement si l’agenda des praticiens (B5) est déjà en ligne.');
+  }
+  return h;
+}
+function readForm(role){
+  switch(role){
+    case 'po':return {sel:draft.sel||[],accept:val('po_acc')||'non'};
+    case 'sm':return {shield:$('sm_sh').checked,retro:val('sm_re')||'none'};
+    case 'devf':return {mode:val('devf_mo')||'normal',refactor:+(val('devf_rf')||0)};
+    case 'devb':return {mode:val('devb_mo')||'normal',refactor:+(val('devb_rf')||0),host:val('devb_ho')||''};
+    case 'qa':return {test:val('qa_te')||'manuel',strict:$('qa_st').checked};
+    case 'dpo':return {level:val('dpo_lv')||'standard',approve:$('dpo_ap').checked};
+    case 'dir':return {request:$('dir_rq').checked,budget:val('dir_bu')||'maintenir',review:$('dir_rv').checked};
+    case 'med':return {review:$('med_rv').checked,push:$('med_pu').value,train:$('med_tr').checked};
+  }return {};
+}
+function paintPO(B){
+  var w=W(B)||{rel:{},ready:{},prog:{}},L=$('poLeft'),R=$('poRight');if(!L)return;var sel=draft.sel;
+  L.innerHTML=SJ.ITEMS.filter(function(it){return !w.rel[it.id]&&sel.indexOf(it.id)<0;}).map(function(it){var prog=w.prog&&w.prog[it.id],ready=w.ready&&w.ready[it.id];
+    return '<div class="it'+(ready?' dis':'')+'"><button type="button" data-add="'+it.id+'"'+(ready?' disabled':'')+'>Ajouter</button><div><b>'+it.id+'</b> '+esc(it.t)+'<span class="meta">'+it.p+' points · valeur '+it.v+(it.s?' · données de santé':'')+(it.need?' · dépend de '+it.need:'')+(prog&&!ready?' · '+fr(prog,1)+' points déjà faits':'')+(ready?' · terminé, attend l’accord de la protection des données':'')+'</span></div></div>';}).join('')||'<p class="wait">Tout est en ligne.</p>';
+  var pts=0;R.innerHTML=sel.map(function(id,i){var it=SJ.item(id),rem=Math.max(0,it.p-(w.prog&&w.prog[id]||0));pts+=rem;
+    return '<div class="it"><button type="button" data-up="'+i+'"'+(i?'':' disabled')+'>↑</button><button type="button" data-rm="'+i+'">✕</button><div><b>'+(i+1)+'. '+id+'</b> '+esc(it.t)+'<span class="meta">reste '+fr(rem,1)+' points</span></div></div>';}).join('')||'<p class="wait">Aucun élément. Le sprint ne livrerait rien.</p>';
+  var m=lastM(B),cap=m?m.cap:20;$('poSum').textContent='Total prévu : '+fr(pts,1)+' points pour une capacité d’environ '+fr(cap,1)+' points (plus si des données de santé sont protégées strictement).';$('poSum').className='sum'+(pts>cap*1.15?' over':'');
+  L.querySelectorAll('[data-add]').forEach(function(b){b.onclick=function(){sel.push(b.dataset.add);paintPO(B);};});
+  R.querySelectorAll('[data-rm]').forEach(function(b){b.onclick=function(){sel.splice(+b.dataset.rm,1);paintPO(B);};});
+  R.querySelectorAll('[data-up]').forEach(function(b){b.onclick=function(){var i=+b.dataset.up;var x=sel[i];sel[i]=sel[i-1];sel[i-1]=x;paintPO(B);};});
+}
+function paintRound(B){
+  var box=$('roundBox'),ST=B.ST;
+  if(!ST||!ST.g){box.innerHTML='<p class="wait">Aucune partie en cours.</p>';return;}
+  if(ST.phase==='lobby'){box.innerHTML='<p class="wait">Le sprint 1 commence quand l’enseignant le lance sur l’écran de la salle.</p>';return;}
+  if(ST.phase!=='round'){box.innerHTML='<p class="wait">'+(ST.phase==='end'?'La partie est terminée.':'Le sprint '+ST.r+' est clos. Regardez les résultats ci-dessous ; le sprint suivant commence quand l’enseignant le lance.')+'</p>';return;}
+  var N=SJ.news(ST.r),role=myRole(B),R=SJ.role(role),s=B.mySid();
+  var h='<div class="news"><div class="nh"><small>'+esc(N.k)+'</small>'+esc(N.t)+'</div><div class="nb">'+esc(N.txt)+'</div></div>';
+  if(!R){box.innerHTML=h+'<p class="wait">Choisissez d’abord un rôle à l’étape 1.</p>';return;}
+  if(!B.canSend()){box.innerHTML=h+'<div class="myrole">Cet appareil suit le rôle <b>'+esc(R.n)+'</b>. La décision se prend sur l’ordinateur de ce rôle.</div>';return;}
+  var key='dec_'+ST.g+'_'+ST.r,d=B.LS.get(key,null)||B.lastDec(s)||SJ.defaultDec(role,W(B));
+  if(role==='po'&&!B.LS.get(key,null)){d=Object.assign({},d,{sel:SJ.autoSel(W(B))});}
+  var sent=B.LS.get('sent_'+ST.g+'_'+ST.r,0);
+  h+='<div class="myrole">Votre rôle : <b>'+esc(R.n)+'</b>. Votre mesure : '+esc(R.kpi)+'.</div>'+form(B,role,d,ST.r)+
+    '<div class="rowbtn"><button class="btn" id="sjSend" type="button">Envoyer ma décision pour le sprint '+ST.r+'</button><span class="savenote" id="sjNote">'+(sent?'Décision envoyée à '+new Date(sent).toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'})+'. Vous pouvez la changer et la renvoyer.':'Pas encore envoyée.')+'</span></div>';
+  var prev=lastM(B);if(prev)h+='<details class="rules"><summary>Ce que les autres rôles ont décidé au sprint précédent</summary>'+SJ.decTable(prev,function(x){return B.teamName(x);})+'</details>';
+  box.innerHTML=h;if(role==='po')paintPO(B);
+  box.querySelectorAll('input,select').forEach(function(el){el.addEventListener('change',function(){B.LS.set(key,readForm(role));});});
+  $('sjSend').onclick=function(){var dec=readForm(role);B.LS.set(key,dec);$('sjNote').textContent='Envoi…';
+    B.put('r'+ST.r,Object.assign({},dec,{ts:Date.now()})).then(function(r){if(!r.ok){$('sjNote').textContent='Non envoyée (réponse '+r.status+'). Vérifiez que vous êtes connecté, puis appuyez de nouveau.';return;}
+      var t=Date.now();B.LS.set('sent_'+ST.g+'_'+ST.r,t);$('sjNote').textContent='Décision envoyée à '+new Date(t).toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'})+' ✓ Vous pouvez la changer et la renvoyer.';});};
+}
+function paintResults(B){
+  var box=$('resBox'),n=B.lastRound();
+  if(!n||!B.ST||B.ST.phase==='lobby'){box.innerHTML='<p class="wait">Les résultats apparaissent ici quand l’enseignant clôt le premier sprint.</p>';return;}
+  var R=B.RES.rounds['r'+n],m=R.market,me=R.rep&&R.rep[B.mySid()];
+  var h='<p><b>Après le sprint '+n+' sur '+SJ.ROUNDS+'</b> · '+esc(m.news||'')+'</p>';
+  if(me){var Ro=SJ.role(me.role);h+='<div class="myrole">Votre score personnel : <b>'+fr(me.score,1)+'</b> (60 % le score de l’équipe, '+fr(me.team,1)+' ; 40 % votre mesure de '+(Ro?esc(Ro.n):'')+', '+fr(me.kpi,1)+').'+(me.counted?'':' <i>Un autre joueur a le même rôle : c’est sa décision qui a compté.</i>')+'</div>';}
+  h+=SJ.tiles(m)+(m.req?'<div class="warn"><b>La directrice a demandé :</b> '+esc(m.req)+'</div>':'')+
+    '<div class="sub">Ce qui est arrivé pendant le sprint</div>'+SJ.eventsHtml(m)+
+    '<div class="sub">Le travail du sprint</div>'+SJ.itemsHtml(m)+
+    '<div class="sub">Qui a décidé quoi</div>'+SJ.decTable(m,function(x){return B.teamName(x);})+
+    '<div class="sub">Les indicateurs de l’équipe, sprint après sprint</div>'+SJ.trend(B.RES.rounds,n);
+  var lg=B.league(n);if(lg.length)h+='<div class="sub">Le classement des joueurs</div><div class="tbl"><table><tr><th>#</th><th>Joueur</th><th>Mesure du rôle</th><th>Score personnel</th></tr>'+lg.map(function(o,i){return '<tr'+(o.s===B.mySid()?' class="me"':'')+'><td>'+(i+1)+'</td><td>'+esc(B.teamName(o.s))+'</td><td>'+fr(o.x.kpi,1)+'</td><td>'+fr(o.x.score,1)+'</td></tr>';}).join('')+'</table></div>';
+  box.innerHTML=h;
+}
+function paintEnd(B){var box=$('endBox');if(!B.ST||B.ST.phase!=='end'){box.innerHTML='';return;}var n=B.lastRound(),m=n&&B.RES.rounds['r'+n].market;
+  box.innerHTML=m?'<div class="good">La partie est terminée. Score final de l’équipe : <b>'+fr(m.team,1)+' sur 100</b> ; valeur livrée : '+fr(m.valuePct)+' % ; budget restant : '+fr(m.budget,1)+' M FCFA.</div>':'';}
+function regForm(){var B=BizTeam,T=B.RES&&B.RES.teams||{},taken={};Object.keys(T).forEach(function(s){if(T[s].r)taken[T[s].r]=(taken[T[s].r]?taken[T[s].r]+', ':'')+T[s].m;});
+  return '<div class="kv"><div><label for="sj_r">Votre rôle</label><select id="sj_r"><option value="">— choisir —</option>'+SJ.ROLES.map(function(R){return '<option value="'+R.id+'">'+esc(R.n)+(taken[R.id]?' (déjà pris par '+esc(taken[R.id])+')':'')+'</option>';}).join('')+'</select><div class="hint">Un rôle déjà pris peut être choisi une deuxième fois, mais seule la décision d’un des deux joueurs comptera.</div></div>'+
+    '<div><label for="sj_m">Votre prénom</label><input id="sj_m" maxlength="30" autocomplete="off" placeholder="par exemple Awa"></div></div>';}
+function regRead(){var r=$('sj_r').value,m=$('sj_m').value.trim();if(!r)return 'Choisissez votre rôle.';if(m.length<2)return 'Écrivez votre prénom.';var R=SJ.role(r);return {n:(R.n.split(' (')[0]+' · '+m).slice(0,60),m:m.slice(0,30),r:r};}
+
+function gtop(){var t=document.querySelector('.topbar');$('gbar').style.top=(t?t.offsetHeight:0)+'px';}gtop();setInterval(gtop,2000);window.addEventListener('resize',gtop);
+BizTeam.start({tr:TR,join:function(ST){return ST&&(ST.phase==='lobby'||ST.phase==='round');},ns:'mpm503',key:K,gid:SJ.ID,rounds:SJ.ROUNDS,noun:'rôle',tvHref:'scrum-jeu-tv.html',
+  score:function(x){return x.score;},norm:SJ.norm,boxes:{reg:'regBox',bar:{phase:'gPhase',team:'gTeam',time:'gTime'}},
+  phases:{lobby:'Étape 1 · Choisissez votre rôle',round:'Étape 2 · Sprint',results:'Résultats du sprint',end:'La partie est terminée'},
+  regForm:regForm,regRead:regRead,paintRound:paintRound,paintResults:paintResults,paintEnd:paintEnd});
+function chip(){try{var a=JSON.parse(localStorage.getItem(K+'_auth')||'null');var w=$('topWho');if(a&&w){w.textContent='👤 '+a.name;w.classList.add('on');}}catch(e){}}
+chip();window.addEventListener('statstrack:named',chip);
+})();
+</script>
+
+<script src="/shared/config.js"></script>
+<script>if(window.AdminGate&&AdminGate.isUnlocked())window.COURSE_LOGIN_AUTO=false;</script>
+<script src="/shared/login.js" defer></script>
+<script src="/shared/progress.js" defer></script>
+<script src="/shared/announce.js" defer></script>
+<script src="/shared/chat.js" defer></script>
+<script src="/track.js" defer></script>
+</body>
+</html>

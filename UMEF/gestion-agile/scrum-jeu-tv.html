@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le jeu Scrum · l’écran de la salle · MPM 503</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔁</text></svg>">
+<link rel="stylesheet" href="/GBS/bizgame/screen.css">
+<script src="/shared/adminui.js"></script>
+<script src="scrum-jeu.js"></script>
+<!--
+  MPM 503 · LE JEU SCRUM — the room's screen and the instructor's controls (19 Dec 2026).
+  Runs on /GBS/bizgame/screen.js in French (cfg.tr); the model is scrum-jeu.js and runs
+  HERE only. Writes mpm503/_release/scrumdakar/state and res; reads mpm503/<sid>/game/<g>.json
+  with the instructor token. One player = one role of ONE Scrum team; the screen's
+  "ranking" is the players' personal scores, the team's indicators come first.
+-->
+<style>
+.sjwrap{max-width:1180px;}
+.sjwrap h3{font-size:15px;letter-spacing:1.2px;text-transform:uppercase;color:#5A6470;margin:18px 0 6px;}
+.req{background:#FFF6E5;border:1px solid #F2C46B;border-radius:6px;padding:10px 14px;margin:10px 0;font-size:clamp(15px,1.6vw,20px);max-width:1100px;}
+</style>
+</head>
+<body>
+<script src="/shared/config.js"></script>
+<script src="/shared/admin-gate.js"></script>
+<script src="/shared/fb-auth.js"></script>
+<script src="/GBS/bizgame/screen.js"></script>
+<script>
+(function(){
+document.head.insertAdjacentHTML('beforeend','<style>'+SJ.CSS+'</style>');
+var esc=SJ.esc;
+function api(){return BizScreen.api;}
+function roleOf(s){var t=api().RES&&api().RES.teams&&api().RES.teams[s];return t&&t.r||'';}
+function teamsWithRoles(){var o={},T=api().RES.teams||{};Object.keys(T).forEach(function(s){o[s]={r:T[s].r||''};});return o;}
+var TR={
+ '⚠ sign in with the instructor account':'⚠ connectez-vous avec le compte de l’enseignant',
+ '⚠ the database refused the write ({s})':'⚠ la base de données a refusé l’écriture ({s})',
+ 'R':'S','start':'départ','(sent nothing)':'(n’a rien envoyé)','time is up':'temps écoulé','Round {r}':'Sprint {r}',
+ 'No game yet. Press <b>New game</b>, then tell the teams to open the session page.':'Aucune partie. Appuyez sur <b>Nouvelle partie</b>, puis demandez à chacun d’ouvrir la page du jeu Scrum.',
+ 'New game':'Nouvelle partie',
+ 'Register your {noun} in Step 1 of today\'s session page, on your team\'s laptop, signed in with your course name and password.':'Choisissez votre rôle à l’étape 1 de la page « Le jeu Scrum », sur votre propre ordinateur, connecté avec votre nom et votre mot de passe du cours.',
+ 'One laptop per team. Teammates can follow the {noun} on their own device.':'Une personne par rôle. Les huit rôles forment une seule équipe Scrum.',
+ ' registered: ':' inscrits : ','Round {r} of {n}':'Sprint {r} sur {n}',
+ 'Decisions received from {a} of {b} {nouns}':'Décisions reçues : {a} sur {b} {nouns}',
+ 'sent ':'envoyée à ','not yet (keeps last round\'s)':'pas encore (sa décision précédente sera reprise)',
+ 'Teams can still register during this round, in Step 1 of the session page: ':'On peut encore prendre un rôle pendant ce sprint, à l’étape 1 de la page : ',
+ 'Close round {r} and compute the results':'Clore le sprint {r} et calculer les résultats',
+ 'Results of round {r} of {n}':'Résultats du sprint {r} sur {n}','The ranking after round {r}':'Le classement des joueurs après le sprint {r}',
+ ' after each round':' après chaque sprint','Show the winner':'Afficher le bilan final','The game is over · {n} rounds':'La partie est terminée · {n} sprints',
+ 'The winner':'Le meilleur score personnel','Finished':'Terminé','Minutes for round {r}':'Minutes pour le sprint {r}','Start round {r}':'Lancer le sprint {r}',
+ 'Abandon the game in progress and open a new one?':'Abandonner la partie en cours et en ouvrir une nouvelle ?',
+ 'No team has registered yet. Start round 1 anyway? (Teams can still register during round 1.)':'Personne n’a encore choisi de rôle. Lancer quand même le sprint 1 ? (On peut encore s’inscrire pendant le sprint 1.)',
+ '{n} team(s) sent nothing for this round; their decisions of the previous round are used (without a new bid). Close the round?':'{n} joueur(s) n’ont rien envoyé pour ce sprint ; leur décision du sprint précédent est reprise. Clore le sprint ?',
+ 'This device holds no copy of the game before round {r} was computed, so the round cannot be reopened here.':'Cet appareil n’a pas de copie de la partie avant le calcul du sprint {r} : on ne peut pas rouvrir ce sprint ici.',
+ 'Undo the results of round {r} and open the round again for 3 minutes? The teams can change and send their decisions again.':'Annuler les résultats du sprint {r} et rouvrir le sprint pendant 3 minutes ? Chacun pourra changer et renvoyer sa décision.',
+ 'Sign in to run {t}':'Connectez-vous pour lancer {t}',
+ 'The screen writes the state of the game and reads every team\'s decisions, so it needs the instructor account.':'L’écran écrit l’état de la partie et lit les décisions de chaque joueur : il faut le compte de l’enseignant.',
+ 'Two more minutes':'Deux minutes de plus','+2 min':'+2 min','Undo the last computed round and open it again':'Annuler le dernier sprint calculé et le rouvrir',
+ 'Reopen the last round':'Rouvrir le dernier sprint','Full screen':'Plein écran','Loading…':'Chargement…'
+};
+BizScreen.start({
+  tr:TR,ns:'mpm503',gid:SJ.ID,course:'MPM 503 · Journée 4',title:'Le jeu Scrum · la plateforme de la clinique de Dakar',
+  url:'janerikmeidell.com/UMEF/gestion-agile/scrum-jeu.html',rounds:SJ.ROUNDS,noun:'joueur',nounPl:'joueurs',roundUnit:'deux semaines',
+  lateRounds:[2,3,4,5,6,7,8],
+  init:function(){return SJ.init(teamsWithRoles());},
+  addTeam:function(sim,s,r){SJ.addTeam(sim,s,r,{r:roleOf(s)});},
+  round:function(sim,decs,r,last){return SJ.round(sim,decs,r,last,{g:api().S&&api().S.g});},
+  news:function(r){var N=SJ.news(r);return {k:N.k,t:N.t,txt:N.txt};},
+  minutes:function(r){return r===1?10:7;},
+  score:function(x){return x.score;},scoreFmt:function(v){return SJ.fr(v,1);},scoreLabel:'Score personnel',scoreStart:null,
+  norm:SJ.norm,
+  cols:[['Mesure du rôle (sur 100)',function(x){return SJ.fr(x.kpi,1);}],['Compté ?',function(x){return x.counted?'oui':'non (un autre joueur a ce rôle)';}]],
+  roundTop:function(r){var N=SJ.news(r);return '<div class="req"><b>Si la directrice le demande ce sprint :</b> '+esc(N.req)+'</div>';},
+  resultsTop:function(R,r,A){var m=R&&R.market;if(!m)return '';
+    return '<div class="sjwrap"><h3>L’équipe après le sprint '+r+'</h3>'+SJ.tiles(m)+
+      (m.req?'<div class="req"><b>La directrice a demandé :</b> '+esc(m.req)+'</div>':'')+
+      '<div class="grid2"><div><h3>Ce qui est arrivé</h3>'+SJ.eventsHtml(m)+'</div><div><h3>Le travail du sprint</h3>'+SJ.itemsHtml(m)+'</div></div>'+
+      '<h3>Qui a décidé quoi</h3>'+SJ.decTable(m,function(s){return A.teamName(s);})+
+      '<h3>Les indicateurs de l’équipe, sprint après sprint</h3>'+SJ.trend(A.RES.rounds,r)+'</div>';},
+  endNote:function(A){var n=0;Object.keys(A.RES.rounds||{}).forEach(function(k){n=Math.max(n,+k.slice(1));});var m=n&&A.RES.rounds['r'+n].market;if(!m)return '';
+    return '<div class="sjwrap"><h3>Le bilan de l’équipe après '+n+' sprints</h3>'+SJ.tiles(m)+'<h3>Les indicateurs de l’équipe, sprint après sprint</h3>'+SJ.trend(A.RES.rounds,n)+
+      '<p class="big">Le score de l’équipe compte pour 60 % du score de chacun. Un rôle qui a gagné seul contre l’équipe a fait baisser son propre score.</p></div>';}
+});
+})();
+</script>
+</body>
+</html>
