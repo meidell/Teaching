@@ -27,7 +27,6 @@ window.CLIN={
    "due": "2026-12-19T16:30:00+01:00",
    "hand": "samedi 19 décembre à 16h30, en classe",
    "answer": "dimanche 20 décembre à 12h00",
-   "goal": "La plateforme est en ligne sur Render, et un patient y voit les consultations avec leurs prix, les praticiens et leurs créneaux libres.",
    "plan": "En classe, au début de l’après-midi, avec l’enseignant dans la salle."
   },
   {
@@ -38,7 +37,6 @@ window.CLIN={
    "due": "2026-12-27T20:00:00+01:00",
    "hand": "dimanche 27 décembre à 20h00",
    "answer": "mardi 29 décembre à 12h00",
-   "goal": "Un patient crée son compte, donne son consentement et réserve un créneau ; le praticien voit ses rendez-vous.",
    "plan": "Le lundi 21 décembre, en appel vidéo ou par écrit dans une issue « Planification du sprint 2 »."
   },
   {
@@ -49,14 +47,12 @@ window.CLIN={
    "due": "2027-01-03T20:00:00+01:00",
    "hand": "dimanche 3 janvier à 20h00",
    "answer": "mardi 5 janvier à 12h00",
-   "goal": "Un praticien tient le dossier médical de ses patients, chaque ouverture d’un dossier est enregistrée, et la directrice voit les chiffres de la semaine.",
    "plan": "Le lundi 28 décembre, en appel vidéo ou par écrit dans une issue « Planification du sprint 3 »."
   }
  ],
  "stories": [
   {
    "id": "T1",
-   "sp": 1,
    "ep": "technique",
    "pts": 3,
    "t": "Le dépôt, le Codespace, Render et Supabase sont reliés",
@@ -70,7 +66,6 @@ window.CLIN={
   },
   {
    "id": "B1",
-   "sp": 1,
    "ep": "patient",
    "pts": 3,
    "t": "Le catalogue des consultations et des tarifs",
@@ -83,7 +78,6 @@ window.CLIN={
   },
   {
    "id": "B5",
-   "sp": 1,
    "ep": "praticien",
    "pts": 5,
    "t": "Les praticiens et leurs créneaux libres, en lecture",
@@ -96,7 +90,6 @@ window.CLIN={
   },
   {
    "id": "B2",
-   "sp": 2,
    "ep": "patient",
    "pts": 5,
    "s": 1,
@@ -111,7 +104,6 @@ window.CLIN={
   },
   {
    "id": "B8",
-   "sp": 2,
    "ep": "donnees",
    "pts": 3,
    "s": 1,
@@ -125,7 +117,6 @@ window.CLIN={
   },
   {
    "id": "B3",
-   "sp": 2,
    "ep": "patient",
    "pts": 8,
    "s": 1,
@@ -140,7 +131,6 @@ window.CLIN={
   },
   {
    "id": "B5b",
-   "sp": 2,
    "ep": "praticien",
    "pts": 5,
    "t": "Le praticien ouvre et ferme ses créneaux",
@@ -153,7 +143,6 @@ window.CLIN={
   },
   {
    "id": "T2",
-   "sp": 2,
    "ep": "donnees",
    "pts": 3,
    "s": 1,
@@ -167,7 +156,6 @@ window.CLIN={
   },
   {
    "id": "T3",
-   "sp": 2,
    "ep": "donnees",
    "pts": 2,
    "s": 1,
@@ -180,7 +168,6 @@ window.CLIN={
   },
   {
    "id": "B7",
-   "sp": 3,
    "ep": "praticien",
    "pts": 8,
    "s": 1,
@@ -194,7 +181,6 @@ window.CLIN={
   },
   {
    "id": "B9",
-   "sp": 3,
    "ep": "donnees",
    "pts": 5,
    "s": 1,
@@ -208,7 +194,6 @@ window.CLIN={
   },
   {
    "id": "B10",
-   "sp": 3,
    "ep": "patient",
    "pts": 3,
    "t": "L’annulation d’un rendez-vous en ligne",
@@ -220,7 +205,6 @@ window.CLIN={
   },
   {
    "id": "B6",
-   "sp": 3,
    "ep": "patient",
    "pts": 5,
    "t": "L’acompte simulé par Wave ou Orange Money",
@@ -233,7 +217,6 @@ window.CLIN={
   },
   {
    "id": "B4",
-   "sp": 3,
    "ep": "patient",
    "pts": 3,
    "t": "Le rappel simulé 24 heures avant le rendez-vous",
@@ -245,7 +228,6 @@ window.CLIN={
   },
   {
    "id": "B13",
-   "sp": 3,
    "ep": "direction",
    "pts": 5,
    "t": "Le tableau de bord de la direction",
@@ -258,7 +240,6 @@ window.CLIN={
   },
   {
    "id": "B11",
-   "sp": 0,
    "ep": "patient",
    "pts": 5,
    "t": "Les pages patients en wolof",
@@ -269,7 +250,6 @@ window.CLIN={
   },
   {
    "id": "B14",
-   "sp": 0,
    "ep": "praticien",
    "pts": 5,
    "s": 1,
@@ -281,7 +261,6 @@ window.CLIN={
   },
   {
    "id": "B15",
-   "sp": 0,
    "ep": "patient",
    "pts": 8,
    "t": "La version légère pour les connexions lentes",
@@ -292,7 +271,6 @@ window.CLIN={
   },
   {
    "id": "B16",
-   "sp": 0,
    "ep": "donnees",
    "pts": 3,
    "t": "La sauvegarde et une restauration testée",
@@ -303,7 +281,6 @@ window.CLIN={
   },
   {
    "id": "B12",
-   "sp": 0,
    "ep": "praticien",
    "pts": 13,
    "s": 1,
@@ -327,8 +304,8 @@ window.CLIN={
    "sp": 1,
    "who": "dir",
    "kind": "consigne",
-   "title": "Ce que j’attends du premier sprint",
-   "text": "Bonjour à l’équipe. Aujourd’hui, je veux une seule chose : ouvrir votre adresse sur mon téléphone et voir nos consultations avec leurs prix, puis nos médecins et nos dentistes avec leurs créneaux libres. Ne construisez pas encore de compte ni de réservation. Envoyez-moi l’adresse dans le formulaire de remise avant 16h30."
+   "title": "Ce qui compte le plus pour moi au début",
+   "text": "Bonjour à l’équipe. Ce qui compte le plus pour moi au début : ouvrir votre adresse sur mon téléphone et voir nos consultations avec leurs prix, puis nos médecins et nos dentistes avec leurs créneaux libres. C’est vous qui décidez ce qui entre dans votre premier sprint et dans quel ordre. Dites-moi votre objectif dans le formulaire de remise, et envoyez-moi l’adresse avant 16h30."
   },
   {
    "id": "m1-tarifs",

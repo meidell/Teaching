@@ -38,3 +38,7 @@ Mettez à jour `DONNEES.md` dans la même pull request.
 - Jamais de vraie donnée de patient : uniquement des personnes inventées.
 - Une seule personne fusionne dans `main` : l'intégrateur du sprint.
 - Arrêtez votre Codespace après chaque séance de travail (le quota gratuit est compté en heures).
+
+## Le backlog dans GitHub
+
+`bash backlog.sh` crée les vingt éléments sous forme d'issues et trois jalons vides (Sprint 1, 2, 3). Aucun élément n'est attribué à un sprint : l'équipe planifie elle-même et met les issues choisies dans le jalon du sprint.

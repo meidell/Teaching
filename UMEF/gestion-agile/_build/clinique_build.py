@@ -180,8 +180,8 @@ EPICS = {
 # kind: consigne · demande (a new request) · changement · contrôle · info
 MSGS = [
   {'id': 'm1-bienvenue', 'sp': 1, 'who': 'dir', 'kind': 'consigne',
-   'title': 'Ce que j’attends du premier sprint',
-   'text': 'Bonjour à l’équipe. Aujourd’hui, je veux une seule chose : ouvrir votre adresse sur mon téléphone et voir nos consultations avec leurs prix, puis nos médecins et nos dentistes avec leurs créneaux libres. Ne construisez pas encore de compte ni de réservation. Envoyez-moi l’adresse dans le formulaire de remise avant 16h30.'},
+   'title': 'Ce qui compte le plus pour moi au début',
+   'text': 'Bonjour à l’équipe. Ce qui compte le plus pour moi au début : ouvrir votre adresse sur mon téléphone et voir nos consultations avec leurs prix, puis nos médecins et nos dentistes avec leurs créneaux libres. C’est vous qui décidez ce qui entre dans votre premier sprint et dans quel ordre. Dites-moi votre objectif dans le formulaire de remise, et envoyez-moi l’adresse avant 16h30.'},
   {'id': 'm1-tarifs', 'sp': 1, 'who': 'dir', 'kind': 'info',
    'title': 'Nos tarifs sont dans la base',
    'text': 'Les dix consultations et leurs prix sont dans le fichier supabase/01-catalogue.sql du kit. Ne changez pas les prix sans me le demander : le comptable les a validés. Affichez-les en francs CFA, avec un espace entre les milliers (10 000 FCFA).'},
@@ -214,7 +214,10 @@ def esc_attr(s):
 
 
 def build_data():
-    data = {'people': PEOPLE, 'sprints': SPRINTS, 'stories': STORIES,
+    # 19 Dec 2026, Jan Erik: "ne leur décide pas les sprints". The students' data carries no sprint goal and
+    # no sprint per story: the team plans. 'sp' and 'goal' stay in this file as the instructor's own idea only.
+    data = {'people': PEOPLE, 'sprints': [{k: v for k, v in sp.items() if k != 'goal'} for sp in SPRINTS],
+            'stories': [{k: v for k, v in s.items() if k != 'sp'} for s in STORIES],
             'epics': {k: v[0] for k, v in EPICS.items()}, 'msgs': MSGS,
             'kit': 'clinique-kit.zip'}
     js = ('/* Généré par _build/clinique_build.py : ne modifiez pas ce fichier à la main. */\n'
@@ -268,12 +271,12 @@ def build_backlog_sh():
     out.append('echo "2/3 · Les trois jalons (un par sprint)"')
     for sp in SPRINTS:
         out.append("gh api 'repos/{owner}/{repo}/milestones' -f title='Sprint %d' -f due_on='%sT20:00:00Z' -f description='%s' >/dev/null 2>&1 || echo \"   (le jalon Sprint %d existe déjà)\""
-                   % (sp['n'], sp['end'], esc_attr('Objectif du sprint : ' + sp['goal']), sp['n']))
+                   % (sp['n'], sp['end'], esc_attr('Objectif du sprint : à écrire par l’équipe à la planification.'), sp['n']))
     out.append('echo "3/3 · Les éléments du backlog"')
     out.append('ok=0; ko=0')
     for s in STORIES:
         labels = ['story', s['ep']] + (['donnees-sante'] if s.get('s') else [])
-        ms = (" --milestone 'Sprint %d'" % s['sp']) if s['sp'] else ''
+        ms = ''   # the team puts the issues it chooses into a milestone at its own planning
         title = '[%s] %s (%d pts)' % (s['id'], s['t'], s['pts'])
         out.append("if gh issue create --title '%s' --label '%s'%s --body-file - >/dev/null <<'FIN'"
                    % (esc_attr(title), ','.join(labels), ms))
@@ -284,6 +287,19 @@ def build_backlog_sh():
             'echo "$ok issue(s) créée(s), $ko refusée(s)."',
             'echo "Ensuite : Projects → New project → Board, ajoutez les issues, un champ Number « Points » et un champ Iteration « Sprint »."']
     return '\n'.join(out) + '\n'
+
+
+def build_jira_csv():
+    # the same backlog for a team that keeps it in Jira (import of issues from a CSV file)
+    import csv
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(['Summary', 'Issue Type', 'Story Points', 'Labels', 'Description'])
+    for s in STORIES:
+        labels = ' '.join(['clinique', s['ep']] + (['donnees-sante'] if s.get('s') else []))
+        desc = s['r'] + '\n\nCritères d’acceptation :\n' + '\n'.join('- ' + a for a in s['ac'])
+        w.writerow(['[%s] %s' % (s['id'], s['t']), 'Story', s['pts'], labels, desc])
+    return buf.getvalue()
 
 
 def build_kit():
