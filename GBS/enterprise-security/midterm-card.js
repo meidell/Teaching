@@ -28,9 +28,15 @@
   function instructorView() { try { return !!localStorage.getItem("jem_fb_session") && localStorage.getItem("jem_view") !== "student"; } catch (e) { return false; } }
   function questions() { try { return JSON.parse(decodeURIComponent(escape(atob(window.ESC_MIDTERM_D)))); } catch (e) { return null; } }
 
+  /* 19 Dec 2026, Jan Erik: "can i see the answer for a student having the view of that student?" On a device signed in as
+     instructor, index.html?mtas=<sid>&mtn=<name> (linked from /shared/results.html) draws that student's card, marked as a preview.
+     Reading <ns>/<sid>/res needs no token, so this only spares the instructor from typing the address. */
+  var PV = null;
+  try { var qs = new URLSearchParams(location.search); if (qs.get("mtas") && localStorage.getItem("jem_fb_session")) PV = { sid: qs.get("mtas"), name: qs.get("mtn") || qs.get("mtas"), preview: true }; } catch (e) {}
   var tries = 0, done = false;
   function tick() {
     if (done) return;
+    if (PV) { done = true; load(PV); setTimeout(function () { try { host.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 600); return; }
     var a = auth();
     if (a && a.sid && String(a.sid).charAt(0) !== "_" && !instructorView()) { done = true; load(a); return; }
     if (++tries < 120) setTimeout(tick, 5000);
@@ -38,7 +44,8 @@
   function load(who) {
     fetch(DB + "/" + NS + "/" + encodeURIComponent(who.sid) + "/res/" + EXAM + ".json", { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (x) { var Q = questions(); if (x && typeof x.a === "string" && Q) draw(who, x, Q); })
+      .then(function (x) { var Q = questions(); if (x && typeof x.a === "string" && Q) draw(who, x, Q);
+        else if (who.preview) host.innerHTML = '<div class="mtc" style="border:1px solid #b3261e;padding:16px;margin:18px 0">No answer sheet is published for ' + esc(who.name) + ' (' + esc(who.sid) + ').</div>'; })
       .catch(function () {});
   }
 
@@ -80,7 +87,7 @@
       ses[q.s].n++; if (ok) ses[q.s].r++;
     });
     var of = x.of || Q.length, pts = typeof x.s === "number" ? x.s : right, pc = typeof x.p === "number" ? x.p : Math.round(pts / of * 1000) / 10;
-    var h = '<div class="mtc"><h2>Your midterm exam of 11 December 2026</h2>' +
+    var h = '<div class="mtc">' + (who.preview ? '<p style="margin:0 0 12px;padding:8px 12px;border:1px dashed #b3261e;border-radius:4px;font-size:14px"><b>Instructor preview.</b> This is the card ' + esc(who.name) + ' sees when signed in. Remove <code>?mtas=…</code> from the address to leave the preview.</p>' : '') + '<h2>Your midterm exam of 11 December 2026</h2>' +
       '<p class="lead">You answered <b>' + right + ' of ' + Q.length + ' questions</b> correctly. Your result is <b>' + pts + ' points out of ' + of + ' (' + pc + ' %)</b>.</p>' +
       '<p class="sm">This card shows the answers on your own answer sheet, as the instructor read them from the paper. Only you see it: it appears on this page while you are signed in as ' + esc(who.name || who.sid) + '. If you think a letter was read wrongly, send the instructor a message with the question number.</p>' +
       (pts !== right ? '<p class="sm">Your published result (' + pts + ') differs from the count of correct letters here (' + right + '). The instructor explains the difference in your result message or in class.</p>' : '') +
