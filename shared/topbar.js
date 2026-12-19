@@ -111,7 +111,8 @@
     Array.prototype.forEach.call(document.querySelectorAll("a[href]"), function (a) {
       var m = /^([\w-]+?)(-en)?\.html([#?].*)?$/.exec(a.getAttribute("href") || ""); if (!m || /slides|index/.test(m[1])) return;
       var card = a.closest("[class*='card']") || a; if (!/card/.test(card.className || "")) return;
-      if (card.closest(".topbar,nav") || card.querySelector("[data-slides]")) return;
+      /* a card that is not a session (a break between sessions) may link a session page; it gets no deck */
+      if (card.closest(".topbar,nav") || card.querySelector("[data-slides]") || /\bnosession\b/.test(card.className)) return;
       /* once per card, not once per page: the "next session" box links the same session as its card */
       var cs = (card.getAttribute("data-jem-decks") || "").split(" "); if (cs.indexOf(m[1]) >= 0) return;
       cs.push(m[1]); card.setAttribute("data-jem-decks", cs.join(" ").trim());
