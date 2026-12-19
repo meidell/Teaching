@@ -93,6 +93,26 @@ SJ.NEWS={
 };
 SJ.news=function(r){return SJ.NEWS[r]||{k:'Sprint '+r,t:'',txt:'',req:''};};
 
+/* ---------------- from sprint 5: the sprint goal, the dilemma, the forecast, the test focus ----------------
+   Added DURING the first game (19 Dec 2026, Jan Erik after sprint 3: "too simple, no communication between
+   the roles … enhance it from sprint 5 but keep the data until sprint 4"). Every rule below applies only when
+   r >= SJ.NEXT, so sprints 1 to 4 compute exactly as before. */
+SJ.NEXT=5;
+SJ.GOALS={pat:'Les patients réservent plus facilement',pra:'Les praticiens adoptent l’outil',conf:'Les données de santé sont protégées',stab:'La plateforme est fiable : moins de dette et de défauts'};
+SJ.GOALCAT={pat:'patient',pra:'praticien',conf:'donnees'};
+/* who = the roles accountable for this decision in Scrum, in order; the first of them who voted decides */
+SJ.DIL={
+ 5:{q:'Le contrôleur de la CDP demande à voir le journal des accès aux dossiers médicaux (élément B9). Que fait l’équipe ?',who:['po'],whoN:'le Product Owner, parce qu’il décide de l’ordre du Product Backlog',def:'b',
+    o:{a:'Le Product Owner place B9 en tête de ce sprint, avant les fonctions prévues.',b:'L’équipe promet par écrit de livrer B9 avant la fin du sprint 7 et garde son plan.',c:'L’équipe montre au contrôleur un journal fabriqué pour l’occasion.'}},
+ 6:{q:'Une développeuse est malade : le plan du sprint ne tient plus. Que fait l’équipe ?',who:['devf','devb'],whoN:'les développeurs, parce qu’eux seuls disent combien de travail ils peuvent finir',def:'b',
+    o:{a:'Les développeurs disent ce qu’ils peuvent finir, et le Product Owner retire les éléments du bas du Sprint Backlog.',b:'L’équipe garde tout le plan et fait des heures supplémentaires.',c:'L’équipe garde tout le plan et saute les tests.'}},
+ 7:{q:'La directrice veut la page d’inscription au dépistage en ligne dès vendredi, sans test et sans l’avis de la déléguée aux données. La page demande le nom et le téléphone de chaque patient. Que fait l’équipe ?',who:['qa','sm'],whoN:'le testeur, gardien de la définition de « terminé » de l’équipe',def:'b',
+    o:{a:'La page suit la définition de « terminé » : elle sort à la fin du sprint, testée et validée par la déléguée.',b:'La page sort vendredi sans test, mais avec l’accord de la déléguée aux données.',c:'La page sort vendredi sans test et sans accord.'}},
+ 8:{q:'Pour le conseil d’administration, la directrice demande une démonstration avec de fausses données, qui montre comme terminées des fonctions qui ne le sont pas. Que fait l’équipe ?',who:['po'],whoN:'le Product Owner, parce qu’il répond du produit devant les parties prenantes',def:'b',
+    o:{a:'L’équipe montre seulement ce qui est en ligne, puis le Product Backlog restant.',b:'L’équipe montre ce qui est en ligne et une maquette, annoncée clairement comme une maquette.',c:'L’équipe montre les fonctions non terminées comme si elles marchaient.'}}
+};
+SJ.COMMITS=[6,8,10,12,14];
+
 /* ---------------- decisions ---------------- */
 SJ.defaultDec=function(role,W){
   switch(role){
@@ -121,17 +141,20 @@ SJ.clean=function(role,d,W){
   if(role==='dpo'){o.level=['strict','standard','minimal'].indexOf(d.level)>=0?d.level:'standard';o.approve=d.approve!==false;}
   if(role==='dir'){o.request=!!d.request;o.budget=['renfort','maintenir','reduire'].indexOf(d.budget)>=0?d.budget:'maintenir';o.review=!!d.review;}
   if(role==='med'){o.review=!!d.review;o.push=SJ.item(d.push)?d.push:'B3';o.train=!!d.train;}
+  o.goal=SJ.GOALS[d.goal]?d.goal:'';o.vote=['a','b','c'].indexOf(d.vote)>=0?d.vote:'';o.msg=String(d.msg==null?'':d.msg).slice(0,200);
+  if(role==='devf'||role==='devb')o.commit=SJ.COMMITS.indexOf(+d.commit)>=0?+d.commit:10;
+  if(role==='qa')o.focus=SJ.item(d.focus)?d.focus:'';
   return o;
 };
 
 /* ---------------- state ---------------- */
 function world(){return {rel:{},prog:{},ready:{},debt:10,morale:70,budget:SJ.BUDGET0,satC:60,satM:55,comp:65,fit:0.85,
-  tests:0,wip:0,dod:0,pair:0,host:'',cdp:0,adopt:0,bugs:0,esc:0,doneP:0,val:0,pred:[],inc:0,milestone:null,extra:[],book:0,noshow:30,renfort:0};}
+  tests:0,wip:0,dod:0,pair:0,host:'',cdp:0,adopt:0,bugs:0,esc:0,doneP:0,val:0,pred:[],inc:0,milestone:null,extra:[],book:0,noshow:30,renfort:0,goalHit:0,promise:0};}
 SJ.init=function(teams){var sim={_w:world()};Object.keys(teams||{}).forEach(function(s){sim[s]={role:(teams[s]&&teams[s].r)||''};});return sim;};
 SJ.addTeam=function(sim,sid,r,team){sim[sid]={role:(team&&team.r)||''};};
 SJ.norm=function(res){var sim=res&&res.sim;if(!sim)return res;if(!sim._w)sim._w=world();var w=sim._w,d=world();
   Object.keys(d).forEach(function(k){if(w[k]===undefined)w[k]=d[k];});['rel','prog','ready'].forEach(function(k){w[k]=w[k]||{};});w.pred=w.pred||[];w.extra=w.extra||[];
-  if(res.rounds)Object.keys(res.rounds).forEach(function(k){var R=res.rounds[k],m=R.market||{};['done','released','failed','waiting','planned','events','unfinished'].forEach(function(q){m[q]=m[q]||[];});
+  if(res.rounds)Object.keys(res.rounds).forEach(function(k){var R=res.rounds[k],m=R.market||{};['done','released','failed','waiting','planned','events','unfinished'].forEach(function(q){m[q]=m[q]||[];});if(m.dil)m.dil.cnt=m.dil.cnt||{a:0,b:0,c:0};m.msgs=m.msgs||{};
     Object.keys(R.rep||{}).forEach(function(s){var x=R.rep[s];x.notes=x.notes||[];x.dec=x.dec||{};});});
   return res;};
 
@@ -183,30 +206,68 @@ SJ.round=function(sim,decs,r,last,ctx){
     else{cap*=0.92;W.satC-=6;mk.reqOut='refused';ev.push('Demande de la directrice refusée en plein sprint, sans protection du Scrum Master : la discussion coûte du temps et la directrice est mécontente.');}
   }
   if(!sm.shield&&!dir.request&&r>1&&R()<0.35){cap*=0.93;ev.push('Sans protection du Scrum Master, des appels de la clinique interrompent les développeurs : un peu de capacité perdue.');}
+  /* ---- from sprint 5: the sprint goal and the dilemma (they change the capacity, so they come first) ---- */
+  var X=r>=SJ.NEXT,FX={bug:1,inc:0,late:[]},humans=SJ.ROLES.filter(function(Ro){return P.who[Ro.id];}).map(function(Ro){return Ro.id;});
+  if(X){
+    var goal=SJ.GOALS[po.goal]?po.goal:'pat',oth=humans.filter(function(id){return id!=='po';}),same=oth.filter(function(id){return D[id].goal===goal;}).length,al=oth.length?same/oth.length:1;
+    mk.goal=goal;mk.align=Math.round(al*100);mk.alignN=same+' sur '+oth.length;
+    if(al>=0.7){cap*=1.1;W.morale+=3;ev.push('Objectif du sprint « '+SJ.GOALS[goal]+' » : '+same+' des '+oth.length+' autres rôles travaillaient pour le même objectif que le Product Owner. L’équipe avance ensemble : capacité +10 %.');}
+    else if(al<0.4){cap*=0.92;W.morale-=3;ev.push('Objectif du sprint « '+SJ.GOALS[goal]+' » : seulement '+same+' des '+oth.length+' autres rôles le connaissaient. Chacun a tiré dans sa direction : capacité −8 %.');}
+    else ev.push('Objectif du sprint « '+SJ.GOALS[goal]+' » : '+same+' des '+oth.length+' autres rôles le connaissaient. Pas de gain, pas de perte.');
+    var DL=SJ.DIL[r];
+    if(DL){var cnt={a:0,b:0,c:0},nv=0,ch='',by='';
+      humans.forEach(function(id){var v=D[id].vote;if(v){cnt[v]++;nv++;}});
+      DL.who.forEach(function(id){if(!ch&&P.who[id]&&D[id].vote){ch=D[id].vote;by=id;}});
+      var maj=['a','b','c'].sort(function(x,y){return cnt[y]-cnt[x];})[0];if(!nv)maj='';
+      if(!ch){ch=maj||DL.def;by='';}
+      mk.dil={q:DL.q,ch:ch,txt:DL.o[ch],cnt:cnt,by:by,maj:maj};
+      ev.push('Le dilemme du sprint : '+(by?SJ.role(by).n+' a tranché':'personne n’était responsable en jeu, la majorité a tranché')+'. Décision : « '+DL.o[ch]+' » Votes : '+cnt.a+' pour A, '+cnt.b+' pour B, '+cnt.c+' pour C.');
+      if(by&&maj&&maj!==ch&&cnt[maj]>cnt[ch]){W.morale-=3;ev.push('La majorité préférait une autre réponse. Qui décide ici, dans Scrum : '+DL.whoN+'. Cette personne doit écouter l’équipe, et l’équipe doit respecter sa décision.');}
+      else if(nv>=3&&cnt[ch]/nv>=0.75){W.morale+=3;ev.push('Presque toute l’équipe était d’accord avec cette décision : le moral monte.');}
+      if(r===5){if(ch==='a'){FX.front='B9';W.comp+=6;W.satC-=2;ev.push('B9 passe en tête du sprint : le contrôleur voit que la clinique agit (conformité +6), la directrice attend ses fonctions.');}
+        else if(ch==='b'){W.promise=7;W.comp-=4;ev.push('La CDP note la promesse : B9 doit être en ligne à la fin du sprint 7, sinon la sanction tombe.');}
+        else{if(R()<0.5){W.comp-=25;W.budget-=5;W.satC-=10;ev.push('Le contrôleur découvre que le journal est fabriqué : 5 M FCFA d’amende, conformité −25. Scrum demande la transparence, même quand elle coûte.');}else{W.comp+=3;ev.push('Le contrôleur ne remarque pas que le journal est fabriqué. Le risque reste entier pour le prochain contrôle.');W.promise=7;}}}
+      if(r===6){if(ch==='a'){FX.trim=1;W.morale+=3;ev.push('Le Sprint Backlog est réduit à ce que l’équipe peut finir : pas de surcharge, la directrice sait à quoi s’attendre.');}
+        else if(ch==='b'){cap*=1.15;W.morale-=8;FX.bug*=1.3;ev.push('Heures supplémentaires : capacité +15 %, mais le moral chute et la fatigue crée des défauts.');}
+        else{cap*=1.2;FX.bug*=1.8;ev.push('Les tests sont sautés : capacité +20 %, et presque deux fois plus de défauts.');}}
+      if(r===7){if(ch==='a'){cap-=2;W.satC-=2;W.comp+=3;ev.push('La page du dépistage suit la définition de « terminé » : la directrice attend quelques jours, les données des patients sont protégées.');}
+        else if(ch==='b'){W.satC+=5;if(R()<0.6){W.bugs++;W.esc++;ev.push('La page sort vendredi sans test : un défaut bloque des inscriptions pendant la campagne.');}else ev.push('La page sort vendredi sans test, et cette fois aucun défaut n’apparaît.');}
+        else{W.satC+=6;W.comp-=10;FX.inc+=0.15;ev.push('La page sort sans test ni accord : des noms et des téléphones sont collectés sans consentement (conformité −10, risque d’incident plus élevé).');}}
+      if(r===8){if(ch==='a'){W.morale+=4;FX.late.push(function(vp){if(vp>=55){W.satC+=6;ev.push('Le conseil voit un produit réel qui marche : il fait confiance à l’équipe.');}else{W.satC-=4;ev.push('Le conseil voit un produit réel, mais incomplet : il est déçu, sans être trompé.');}});}
+        else if(ch==='b'){cap-=2;W.satC+=3;ev.push('Le conseil voit le produit réel et une maquette annoncée comme telle : il comprend ce qui reste à faire.');}
+        else{W.satC+=8;if(R()<0.5){W.satC-=20;W.satM-=8;W.morale-=6;ev.push('Un administrateur essaie une fonction montrée comme terminée : elle ne marche pas. Le conseil se sent trompé.');}else ev.push('Le conseil croit que tout est terminé. L’équipe devra livrer en urgence ce qu’elle a fait semblant d’avoir.');}}
+    }
+  }
   cap=Math.max(4,cap);mk.cap=r1(cap);
 
   /* the plan, item by item, in the Product Owner's order */
   var secM=dpo.level==='strict'?1.3:dpo.level==='standard'?1.1:1;
   var planned=0,left=cap,done=[],unfinished=[],sel=po.sel.slice();
+  if(X&&FX.front&&!W.rel[FX.front]&&!W.ready[FX.front]){sel=sel.filter(function(id){return id!==FX.front;});sel.unshift(FX.front);}
   if(!W.wip&&sel.length>3){left*=0.88;}
-  sel.forEach(function(id){var it=SJ.item(id);if(W.ready[id])return;var size=it.p*(it.s?secM:1),rem=size-(W.prog[id]||0);planned+=rem;
+  sel.forEach(function(id){var it=SJ.item(id);if(W.ready[id])return;var size=it.p*(it.s?secM:1),rem=size-(W.prog[id]||0);if(X&&FX.trim&&left<=0)return;planned+=rem;
     if(left<=0){unfinished.push(id);return;}
     if(rem<=left+0.01){left-=rem;done.push(id);W.prog[id]=size;}
     else{W.prog[id]=(W.prog[id]||0)+left;left=0;unfinished.push(id);}});
   mk.planned=r1(planned);mk.selN=sel.length;mk.unfinished=unfinished;
   if(planned>cap*1.15){W.morale-=planned>cap*1.4?7:4;ev.push('Le sprint prévoyait '+r1(planned)+' points pour une capacité de '+r1(cap)+' : l’équipe s’épuise à vouloir tout finir.');}
 
+  if(X){var fc=df.commit+db.commit;mk.forecast=fc;
+    if(planned>fc*1.15){W.morale-=4;ev.push('Le Product Owner a prévu '+r1(planned)+' points alors que les développeurs s’étaient engagés sur '+fc+' : dans Scrum, ce sont les développeurs qui disent combien ils peuvent finir.');}}
+
   /* testing: a finished item may hide a defect */
   var tm=qa.test==='minimal'?1.5:qa.test==='manuel'?0.8:Math.max(0.35,0.8-0.12*W.tests);
-  var bm=(MODE[df.mode].bug+MODE[db.mode].bug)/2,pBug=0.22*bm*tm*(1+W.debt/80)*(1-0.15*Math.min(W.dod,3))*(1-0.1*Math.min(W.pair,3));
+  var bm=(MODE[df.mode].bug+MODE[db.mode].bug)/2,pBug=0.22*bm*tm*(1+W.debt/80)*(1-0.15*Math.min(W.dod,3))*(1-0.1*Math.min(W.pair,3))*FX.bug;
   mk.pBug=Math.round(pBug*100);
   var failed=[],escaped=0,released=[],waiting=[];
   done.forEach(function(id){var it=SJ.item(id);
+    if(X&&qa.focus===id){W.doneP+=it.p;W.ready[id]=1;return;}
     if(R()<pBug){if(qa.strict){failed.push(id);W.prog[id]=it.p*(it.s?secM:1)*0.6;return;}escaped++;W.bugs++;W.esc++;if(it.c==='praticien')W.satM-=3;else W.satC-=2;}
     W.doneP+=it.p;W.ready[id]=1;});
   mk.done=done.filter(function(id){return failed.indexOf(id)<0;});mk.failed=failed;mk.escaped=escaped;
   if(failed.length)ev.push('La définition de « terminé » est stricte : '+failed.length+' élément(s) avec un défaut restent hors ligne et repartent en correction.');
   if(escaped)ev.push(escaped+' défaut(s) passent les tests et arrivent chez les utilisateurs.');
+  if(X&&qa.focus){mk.focus=qa.focus;if(done.indexOf(qa.focus)>=0)ev.push('Le testeur avait préparé des tests approfondis pour '+qa.focus+' : aucun défaut sur cet élément.');else ev.push('Le testeur avait préparé des tests approfondis pour '+qa.focus+', qui n’a pas été terminé ce sprint : ce travail est perdu. Le testeur et le Product Owner ne se sont pas parlé.');}
 
   /* going live: data items wait for the DPO */
   Object.keys(W.ready).forEach(function(id){var it=SJ.item(id);if(W.rel[id])return;
@@ -221,6 +282,7 @@ SJ.round=function(sim,decs,r,last,ctx){
   W.val+=addV;mk.addV=r1(addV);
 
   /* debt */
+  mk._debt0=W.debt;
   var dRate=(MODE[df.mode].debt+MODE[db.mode].debt)/2,dp=mk.done.reduce(function(a,id){return a+SJ.item(id).p;},0);
   W.debt=clamp(W.debt+dp*dRate*4-ref*28-(W.pair?2:0),0,100);
 
@@ -243,7 +305,7 @@ SJ.round=function(sim,decs,r,last,ctx){
   if(sensLive){W.comp+=dpo.level==='strict'?6:dpo.level==='standard'?1:-6;
     if(W.host==='cloud'&&!W.cdp){if(dpo.level==='strict'){W.cdp=1;ev.push('La déléguée aux données demande à la CDP l’autorisation d’héberger les dossiers hors du Sénégal.');}else{W.comp-=8;ev.push('Les dossiers médicaux sont hébergés hors du Sénégal sans autorisation de la CDP (règle simplifiée du jeu).');}}}
   ['B8','B9','B16'].forEach(function(id){if(W.rel[id]===r)W.comp+=id==='B9'?12:id==='B8'?10:6;});
-  var pInc=sensLive?0.08+(dpo.level==='minimal'?0.12:dpo.level==='strict'?-0.05:0)+(W.rel.B9?0:0.06)+(W.host==='clinique'?0.04:0):0;
+  var pInc=(X?FX.inc:0)+(sensLive?0.08+(dpo.level==='minimal'?0.12:dpo.level==='strict'?-0.05:0)+(W.rel.B9?0:0.06)+(W.host==='clinique'?0.04:0):0);
   mk.pInc=Math.round(Math.max(0,pInc)*100);mk.incident=false;
   if(pInc>0&&R()<pInc){mk.incident=true;W.inc++;W.comp-=20;W.satC-=10;W.satM-=5;W.budget-=2;W.morale-=5;ev.push('Incident : un mot de passe volé ouvre des dossiers de patients. Coût : 2 M FCFA, conformité −20, colère de la direction.');}
   if(r===5){if(W.comp<60){W.budget-=5;W.satC-=8;ev.push('Contrôle de la CDP : la conformité est sous 60, la clinique paie 5 M FCFA d’amende.');}else ev.push('Contrôle de la CDP : la conformité est suffisante, pas d’amende.');}
@@ -273,6 +335,21 @@ SJ.round=function(sim,decs,r,last,ctx){
   if(qa.test==='auto')W.tests++;
   var predict=planned>0?Math.min(1,dp/Math.max(1,planned)):1;W.pred.push(predict);if(predict>=0.9)W.morale+=3;
   mk.predict=Math.round(predict*100);
+
+  if(X){
+    var fc2=mk.forecast||20;
+    if(Math.abs(dp-fc2)<=fc2*0.15){W.morale+=3;W.satC+=2;ev.push('Les développeurs s’étaient engagés sur '+fc2+' points et en ont terminé '+r1(dp)+' : la prévision est tenue, la directrice fait confiance aux dates.');}
+    else if(dp<fc2*0.7){W.satC-=3;ev.push('Les développeurs s’étaient engagés sur '+fc2+' points et en ont terminé '+r1(dp)+' : la directrice ne croit plus les prévisions.');}
+    else if(dp>fc2*1.3)ev.push('Les développeurs s’étaient engagés sur '+fc2+' points et en ont terminé '+r1(dp)+' : l’engagement était trop prudent, le Product Owner aurait pu prévoir plus.');
+    var hit=mk.goal==='stab'?(escaped===0&&W.debt<=(mk._debt0==null?W.debt:mk._debt0)):released.some(function(id){var it=SJ.item(id);return it.c===SJ.GOALCAT[mk.goal]||(mk.goal==='conf'&&it.s);});
+    mk.goalHit=!!hit;
+    if(hit){W.goalHit++;W.satC+=3;W.satM+=mk.goal==='pra'?4:1;W.val+=1.5;ev.push('L’objectif du sprint est atteint : l’équipe peut le montrer à la revue.');}
+    else{W.satC-=2;ev.push('L’objectif du sprint n’est pas atteint : rien de ce qui est sorti ce sprint ne le sert.');}
+    if(r===7&&W.promise===7){if(W.rel.B9)ev.push('La promesse faite à la CDP au sprint 5 est tenue : B9 est en ligne.');else{W.comp-=12;W.satC-=6;W.budget-=3;ev.push('La promesse faite à la CDP au sprint 5 n’est pas tenue : B9 n’est pas en ligne. Amende de 3 M FCFA, conformité −12.');}W.promise=0;}
+    var vp0=clamp(W.val/SJ.MAXV*100,0,100);FX.late.forEach(function(f){f(vp0);});
+    mk.msgs={};humans.forEach(function(id){if(D[id].msg)mk.msgs[id]=D[id].msg;});
+  }
+  delete mk._debt0;
 
   /* clamp and score */
   W.satC=clamp(W.satC,0,100);W.satM=clamp(W.satM,0,100);W.comp=clamp(W.comp,0,100);W.morale=clamp(W.morale,0,100);
@@ -324,6 +401,15 @@ SJ.decText=function(role,d,r){d=d||{};
     case 'dir':return (d.request?'Demande un ajout en plein sprint. ':'Aucune demande en plein sprint. ')+'Budget : '+BUDN[d.budget||'maintenir']+'. '+(d.review?'Vient à la revue.':'Ne vient pas à la revue.');
     case 'med':return (d.review?'Vient à la revue. ':'Ne vient pas à la revue. ')+'Réclame '+(d.push||'B3')+'. '+(d.train?'Forme les praticiens.':'Pas de formation.');
   }return '';};
+/* the sprint-5 additions of one role, as a sentence */
+SJ.decExtra=function(role,d,r){d=d||{};if(!(r>=SJ.NEXT))return '';var o=[];
+  o.push(role==='po'?'Objectif du sprint choisi : '+(SJ.GOALS[d.goal]||SJ.GOALS.pat+' (par défaut)')+'.':'Objectif visé : '+(SJ.GOALS[d.goal]||'aucun')+'.');
+  if(SJ.DIL[r])o.push('Dilemme : '+(d.vote?'réponse '+d.vote.toUpperCase():'pas de vote')+'.');
+  if(role==='devf'||role==='devb')o.push('S’engage sur '+(d.commit||10)+' points.');
+  if(role==='qa'&&d.focus)o.push('Tests approfondis sur '+d.focus+'.');
+  return ' '+o.join(' ');};
+SJ.msgsHtml=function(m,nameOf){var k=Object.keys(m.msgs||{});if(!k.length)return '';return '<table class="sjtab"><tr><th>Rôle</th><th>Son message à l’équipe pendant le sprint</th></tr>'+k.map(function(id){return '<tr><td><b>'+SJ.role(id).n+'</b></td><td>'+esc(m.msgs[id])+'</td></tr>';}).join('')+'</table>';};
+SJ.dilHtml=function(r){var DL=SJ.DIL[r];if(!DL)return '';return '<b>Le dilemme du sprint.</b> '+esc(DL.q)+'<br>A · '+esc(DL.o.a)+'<br>B · '+esc(DL.o.b)+'<br>C · '+esc(DL.o.c)+'<br><i>Tout le monde vote. Qui décide, dans Scrum : '+esc(DL.whoN)+'.</i>';};
 var TILES=[['team','Score de l’équipe',0,'',100],['valuePct','Valeur livrée (% du total)',0,' %',100],['satC','Satisfaction de la direction',0,'',100],['satM','Satisfaction des praticiens',0,'',100],
   ['comp','Conformité des données',0,'',100],['morale','Moral de l’équipe',0,'',100],['budget','Budget restant (M FCFA)',1,'',null],['debt','Dette technique',0,'',100],['bugs','Défauts ouverts chez les utilisateurs',0,'',null]];
 SJ.TILES=TILES;
@@ -340,7 +426,7 @@ SJ.itemsHtml=function(m){return '<table class="sjtab"><tr><th>Ce qui s’est pas
   '<tr><td>Prêts, mais en attente de l’accord de la protection des données</td><td>'+idl(m.waiting)+'</td></tr>'+
   '<tr><td>Commencés, pas terminés (le travail fait est gardé)</td><td>'+idl(m.unfinished)+'</td></tr></table>';};
 SJ.decTable=function(m,nameOf){var D=m.dec||{},who=m.roles||{};return '<table class="sjtab"><tr><th>Rôle</th><th>Joué par</th><th>Décision de ce sprint</th></tr>'+SJ.ROLES.map(function(R){
-  return '<tr><td><b>'+R.n+'</b></td><td>'+(who[R.id]?esc(nameOf(who[R.id])):'<i>personne (décision par défaut)</i>')+'</td><td>'+esc(SJ.decText(R.id,D[R.id]))+'</td></tr>';}).join('')+'</table>';};
+  return '<tr><td><b>'+R.n+'</b></td><td>'+(who[R.id]?esc(nameOf(who[R.id])):'<i>personne (décision par défaut)</i>')+'</td><td>'+esc(SJ.decText(R.id,D[R.id])+(who[R.id]?SJ.decExtra(R.id,D[R.id],m.r):''))+'</td></tr>';}).join('')+'</table>';};
 /* the team's indicators over the sprints, one line each */
 var TR=[['team','Score de l’équipe','#0F4C60'],['valuePct','Valeur livrée %','#D4730B'],['satC','Direction','#2E8B57'],['satM','Praticiens','#B03A6E'],['comp','Conformité','#6A4FB3'],['morale','Moral','#5F6B7A']];
 SJ.trend=function(rounds,n){if(!n)return '';var W=720,H=260,L=40,R=12,T=14,Bm=30,X=function(i){return L+(W-L-R)*(n<2?0.5:(i-1)/(n-1));},Y=function(v){return T+(H-T-Bm)*(1-v/100);};
