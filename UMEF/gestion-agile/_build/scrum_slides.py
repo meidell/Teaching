@@ -16,11 +16,11 @@ SLIDES = [
      "ps": "MPM 503 · Gestion de projet agile et méthodes hybrides<br>Journée 4 · samedi 19 décembre 2026 · les règles du jeu"},
 
     S("info", "", "Pourquoi ce jeu : chaque rôle de Scrum décide seul, mais les conséquences touchent toute l’équipe",
-      '<ul><li>Dans votre projet CAMJ, chaque équipe compte quatre personnes, et chacun fait un peu de tout.</li>'
+      '<ul><li>Dans votre projet d’équipe, chaque équipe compte quatre personnes, et chacun fait un peu de tout.</li>'
       '<li>Dans ce jeu, chaque étudiant tient <b>un seul rôle</b> d’une même équipe Scrum, ou le siège d’une partie prenante.</li>'
       '<li>Une <b>partie prenante</b> est une personne qui n’est pas dans l’équipe Scrum mais que le produit touche : ici la directrice de la clinique, le médecin-chef et la déléguée à la protection des données.</li>'
       '<li>Chaque décision change ce que les autres peuvent faire. Le jeu montre pourquoi Scrum fixe qui décide quoi, et ce qui arrive quand un rôle joue seul.</li>'
-      '<li>À la fin, vous reliez ce que vous avez vu à votre sprint 4 du CAMJ, qui commence aujourd’hui.</li></ul>'),
+      '<li>À la fin, vous reliez ce que vous avez vu au sprint de votre projet qui commence aujourd’hui.</li></ul>'),
 
     S("info", "", "Le client : la Clinique Baobab, une petite clinique privée de Dakar, inventée pour le jeu",
       T(["Ce qu’il faut savoir", "Les chiffres du jeu"], [
@@ -148,7 +148,7 @@ SLIDES = [
           "Le Scrum Master a-t-il protégé les sprints ? Comparez la capacité, le moral et la satisfaction de la directrice avec et sans protection.",
           "Les parties prenantes sont-elles venues aux revues ? Qu’est-ce que cela a changé pour la valeur livrée ?",
           "Le jalon du sprint 4 a-t-il été tenu ? Quel ordre du Product Backlog l’a rendu possible ou impossible ?",
-          "Dans votre projet CAMJ, quelle décision de ce jeu correspond à une situation réelle de votre équipe ? Que ferez-vous autrement au sprint 4 ?"])
+          "Dans votre projet d’équipe, quelle décision de ce jeu correspond à une situation réelle ? Que ferez-vous autrement au prochain sprint ?"])
       + '<p>Notez une phrase par question pour le dossier de votre projet.</p>'),
 ]
 
