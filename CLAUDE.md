@@ -1134,7 +1134,11 @@ registering from now on", then "they should be able to create their own password
 
 - **`#approach`** on the root page: "How I build a course", five parts (widgets, theory cards with exercises, a business
   game in every course "like the Cesim business simulations", quiz games "in the style of Kahoot", the full progress of
-  every student). Jan Erik accepted the text as written; EN and FR.
+  every student). Jan Erik accepted the text as written; EN and FR. The lead says he teaches the courses himself and that
+  the pages are his "new slides", built so that more students take part in class. Under the five parts, **four student
+  comments** ("What students wrote to me"): real chat messages he extracted himself from `/admin/` (a console script;
+  Claude has no access to `_chat`), quoted word for word, names removed, level, course and full date kept. He was told
+  that classmates may recognise the three from one MBA class and chose to publish.
 - **The trial course** (Jan Erik: "allow one trial course that anyone can browse without registering and without it
   saving from session to session. e.g. the applied statistics course for HEG"): `trial:true` on `statistics` in
   `config.js`, and the root page's `#trial` section links to `/HEG/statistics/index.html?trial=1`. `config.js →
