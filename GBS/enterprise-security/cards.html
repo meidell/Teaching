@@ -60,16 +60,13 @@ html{scroll-padding-top:76px}
 .tc-opt.gone{opacity:.35;text-decoration:line-through}
 .tc-opt:disabled{cursor:default}
 .hint{background:#FEF3C7;border:1px solid rgba(180,83,9,.3);border-radius:10px;padding:11px 14px;font-size:14.5px;color:#5b3a06;margin:10px 0}
+.expl{background:#EAF0F7;border:1px solid #C9D6E6;border-radius:10px;padding:11px 14px;font-size:14.5px;color:#1F2D3D;margin:10px 0;line-height:1.5}
 .fb{border-radius:10px;padding:11px 14px;font-size:14.5px;margin:10px 0;font-weight:700}
 .fb.ok{background:#E7F6EE;color:#14532D}
 .fb.ko{background:#FDECEA;color:#7A1A12}
 .fb.sk{background:#EEF1F4;color:#334}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .acts .sp{flex:1}
-.grid{display:flex;flex-wrap:wrap;gap:5px;margin-top:16px}
-.grid button{font:inherit;font-size:12px;font-weight:700;width:34px;height:30px;border:1px solid var(--tc-line);border-radius:6px;background:#fff;color:var(--tc-soft);cursor:pointer;padding:0}
-.grid button.a{background:var(--tc-pale);color:var(--tc-acc);border-color:var(--tc-acc)}
-.grid button.cur{outline:2px solid var(--tc-acc)}
 .big{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
 .big div{flex:1 1 130px;border:1px solid var(--tc-line);border-radius:12px;padding:12px 14px;background:#fff}
 .big b{display:block;font-size:26px;line-height:1.1;color:var(--ink)}
@@ -119,14 +116,14 @@ html{scroll-padding-top:76px}
     <div class="modes">
       <div class="mode">
         <h3>1 · Mock test</h3>
-        <p>The page draws 50 cards at random and starts a countdown. There is no hint and no other aid, and the correction appears only at the end. You can go back to a card and change your answer until you hand in.</p>
+        <p>The page draws 50 cards at random and starts a countdown. There is no hint and no other aid, and the correction appears only at the end, with an explanation for each card you missed. The buttons “Previous card” and “Next card” let you go back and change an answer until you hand in.</p>
         <label for="exDur">Length of the countdown</label>
         <select id="exDur"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60" selected>60 minutes</option><option value="90">90 minutes</option><option value="120">120 minutes</option></select>
         <button class="tc-btn go" id="goExam">Draw 50 cards and start</button>
       </div>
       <div class="mode">
         <h3>2 · Practice on 50 cards at random</h3>
-        <p>The page draws 50 cards at random. After each answer it shows the right answer and a reminder. Each card offers two aids: <b>Hint</b> shows one sentence that points you in the right direction, and <b>50 : 50</b> removes two wrong answers. A stopwatch measures your time.</p>
+        <p>The page draws 50 cards at random. After each answer it shows the right answer and a short explanation of it. Each card offers two aids: <b>Hint</b> shows one sentence that points you in the right direction, and <b>50 : 50</b> removes two wrong answers. A stopwatch measures your time.</p>
         <button class="tc-btn go" id="goRand">Draw 50 cards and practise</button>
       </div>
       <div class="mode">
@@ -189,7 +186,7 @@ var NS='escwa';
 /* ---- the cards ---- */
 var D=window.CARDS, CARDS=[];
 D.d.forEach(function(cat,ci){cat.forEach(function(r,i){
-  CARDS.push({n:ci*20+i+1,cat:ci,lv:r[0],q:r[1],o:r[2],h:r[3],b:r[4].map(function(x){return ci*20+x;})});
+  CARDS.push({n:ci*20+i+1,cat:ci,lv:r[0],q:r[1],o:r[2],h:r[3],e:r[5]||r[3],b:r[4].map(function(x){return ci*20+x;})});
 });});
 function card(n){return CARDS[n-1];}
 function $(id){return document.getElementById(id);}
@@ -316,7 +313,7 @@ function show(){
     if(a.p===0)h+='<div class="fb ok">Right: +1 point.</div>';
     else if(a.p<0)h+='<div class="fb sk">Card skipped: 0 points. The right answer is in green.</div>';
     else h+='<div class="fb ko">Wrong: −'+fr(MALUS)+' point. The right answer is in green.</div>';
-    h+='<div class="hint"><b>Reminder.</b> '+esc(c.h)+'</div>';
+    h+='<div class="expl"><b>Why.</b> '+esc(c.e)+'</div>';
   }
   h+='<div class="acts">';
   if(ex){
@@ -329,14 +326,8 @@ function show(){
     h+='<span class="sp"></span><button class="tc-btn" id="next">'+(RUN.i<RUN.list.length-1?'Next card →':'See my result')+'</button>';
   }
   h+='</div>';
-  if(ex){
-    h+='<div class="grid" aria-label="Go to a card">';
-    RUN.list.forEach(function(m,k){var b=RUN.ans[m];h+='<button data-go="'+k+'" class="'+(b&&b.p>=0?'a':'')+(k===RUN.i?' cur':'')+'" title="Card '+(k+1)+' of the series">'+(k+1)+'</button>';});
-    h+='</div><p style="font-size:13px;color:var(--ink-soft);margin:8px 0 0">The coloured numbers are the cards you have answered. Click a number to go to that card.</p>';
-  }
   var qc=$('qc');qc.innerHTML=h;
   qc.querySelectorAll('.tc-opt').forEach(function(b){b.onclick=function(){pick(+b.getAttribute('data-o'));};});
-  qc.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){RUN.i=+b.getAttribute('data-go');save();show();};});
   var e;
   if((e=$('prev')))e.onclick=function(){RUN.i--;save();show();};
   if((e=$('clear')))e.onclick=function(){delete RUN.ans[n];save();show();};
@@ -391,7 +382,7 @@ function result(t,sec,auto){
     h+='<section class="tc-card"><h2>The cards you missed, with the right answer</h2>';
     miss.forEach(function(n){var c=card(n),a=RUN.ans[n];
       h+='<div class="rev"><div class="tags"><span class="tag num">Card '+n+'</span><span class="tag">'+esc(D.cats[c.cat])+'</span><span class="tag lv">Level '+c.lv+' of 4</span></div><p class="q">'+esc(c.q)+'</p>'+
-        '<p class="y"><b>Your answer:</b> '+(a&&a.p>0?esc(c.o[a.p]):'none')+'</p><p class="g"><b>The right answer:</b> '+esc(c.o[0])+'</p><p><b>Reminder.</b> '+esc(c.h)+'</p>'+
+        '<p class="y"><b>Your answer:</b> '+(a&&a.p>0?esc(c.o[a.p]):'none')+'</p><p class="g"><b>The right answer:</b> '+esc(c.o[0])+'</p><p><b>Why.</b> '+esc(c.e)+'</p>'+
         (c.b.length?'<p class="builds">Do first: '+(c.b.length>1?'cards ':'card ')+c.b.join(', ')+'.</p>':'')+'</div>';});
     h+='</section>';
   }
