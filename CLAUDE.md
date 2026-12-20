@@ -1133,7 +1133,7 @@ registering from now on", then "they should be able to create their own password
 ### The home page's approach section and the trial course (20 Dec 2026)
 
 - **`#approach`** on the root page: "How I build a course", five parts (widgets, theory cards with exercises, a business
-  game in every course "like the Cesim business simulations", quiz games "in the style of Kahoot", the full progress of
+  game in every course (no product named: Jan Erik had the Cesim reference removed), quiz games "in the style of Kahoot", the full progress of
   every student). Jan Erik accepted the text as written; EN and FR.
 - **The trial course** (Jan Erik: "allow one trial course that anyone can browse without registering and without it
   saving from session to session. e.g. the applied statistics course for HEG"): `trial:true` on `statistics` in
