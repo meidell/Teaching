@@ -435,6 +435,73 @@
         opacity: 0.6;
       }
 
+      /* the full list by school: one compact row per course */
+      .school-h {
+        font-size: 1.05rem;
+        font-weight: 750;
+        margin: 2rem 0 0.7rem;
+        display: flex;
+        align-items: baseline;
+        gap: 0.6rem;
+      }
+      .school-h small {
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: var(--text-dim);
+      }
+      .crow-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.6rem;
+      }
+      a.crow {
+        display: block;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 0.8rem 1rem;
+        color: var(--text);
+      }
+      a.crow:hover {
+        border-color: #8a9099;
+        text-decoration: none;
+      }
+      .crow .code {
+        font-size: 0.7rem;
+        letter-spacing: 0.1em;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      .crow .ttl {
+        font-weight: 650;
+        line-height: 1.3;
+        margin: 0.1rem 0 0.35rem;
+      }
+      .crow .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+      .crow .tags > span {
+        font-size: 0.7rem;
+        font-weight: 650;
+        color: var(--text-dim);
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 0.08rem 0.45rem;
+      }
+      .crow .tags > span.on {
+        color: #2e6a46;
+        border-color: #2e6a46;
+      }
+      @media (max-width: 760px) {
+        .crow-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
       footer {
         border-top: 1px solid var(--line);
         padding: 2.5rem 1.25rem;
@@ -482,6 +549,10 @@
               <a href="#courses"
                 ><span class="en-only">Courses</span
                 ><span class="fr-only">Cours</span></a
+              >
+              <a href="#schools"
+                ><span class="en-only">By school</span
+                ><span class="fr-only">Par école</span></a
               >
               <a
                 href="https://www.linkedin.com/in/jmeidell/"
@@ -954,6 +1025,37 @@
       </div>
     </section>
 
+    <!-- Every course of every school (20 Dec 2026). Jan Erik: "on that web page show the full
+         catalogue of all courses for all schools". Drawn from /courses.json, so a new course
+         appears here by itself. This is also where the app sends a student who has no account
+         yet: they find their course here and register on its page. -->
+    <section id="schools" class="raised">
+      <div class="wrap">
+        <div class="section-title">
+          <span class="en-only">Every course, school by school</span>
+          <span class="fr-only">Tous les cours, école par école</span>
+        </div>
+        <h2 class="section-sub">
+          <span class="en-only">Find the course you are enrolled in</span>
+          <span class="fr-only">Trouvez le cours où vous êtes inscrit·e</span>
+        </h2>
+        <p class="section-lead">
+          <span class="en-only"
+            >This list holds every course taught with this site, in every school. Find your school,
+            then press your course. On the course page you type your name and choose a password:
+            that is your registration. The same name and password then open the Insights app on
+            your phone.</span
+          ><span class="fr-only"
+            >Cette liste contient tous les cours donnés avec ce site, dans toutes les écoles.
+            Trouvez votre école, puis appuyez sur votre cours. Sur la page du cours, vous tapez
+            votre nom et choisissez un mot de passe : c’est votre inscription. Le même nom et le
+            même mot de passe ouvrent ensuite l’application Insights sur votre téléphone.</span
+          >
+        </p>
+        <div id="allCourses"><p class="section-lead" id="allWait">…</p></div>
+      </div>
+    </section>
+
     <footer>
       © 2026 Jan Erik Meidell · <span class="en-only">Built for teaching</span
       ><span class="fr-only">Conçu pour l’enseignement</span>
@@ -988,6 +1090,64 @@
       window.addEventListener("load", function () {
         CourseStatus.decorate();
       });
+    </script>
+    <script>
+      /* every course of every school, from the registry */
+      (function () {
+        var ORDER = ["GBS", "SUMAS", "HEG", "SWISS UMEF", "Kalaidos", "ESM"];
+        function esc(x) {
+          return String(x == null ? "" : x).replace(/[&<>"]/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+          });
+        }
+        function two(en, fr) {
+          return '<span class="en-only">' + esc(en) + '</span><span class="fr-only">' + esc(fr) + "</span>";
+        }
+        function text(v, l) {
+          return v && typeof v === "object" ? v[l] || v.en || v.fr || "" : v || "";
+        }
+        fetch("/courses.json", { cache: "no-cache" })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            var by = {};
+            (d.courses || []).forEach(function (c) {
+              if (!c.home || c.id === "demo" || !c.school || c.school === "Demo") return;
+              (by[c.school] = by[c.school] || []).push(c);
+            });
+            var schools = Object.keys(by).sort(function (a, b) {
+              var ia = ORDER.indexOf(a), ib = ORDER.indexOf(b);
+              return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+            });
+            var rank = { live: 0, evergreen: 1, archived: 2 };
+            var h = "";
+            schools.forEach(function (sc) {
+              var list = by[sc].slice().sort(function (a, b) {
+                return (rank[a.status] || 0) - (rank[b.status] || 0);
+              });
+              h += '<h3 class="school-h">' + esc(sc) + " <small>" +
+                two(list.length + (list.length === 1 ? " course" : " courses"), list.length + " cours") +
+                '</small></h3><div class="crow-grid">';
+              list.forEach(function (c) {
+                var st = c.status === "live" ? two("Running this year", "En cours cette année")
+                  : c.status === "archived" ? two("Ended", "Terminé") : two("Open to everyone", "Ouvert à tous");
+                var langs = String(c.lang || "").toUpperCase().replace("-", " + ");
+                h += '<a class="crow" href="/' + encodeURI(c.home) + '">' +
+                  (c.code ? '<div class="code">' + esc(c.code) + "</div>" : "") +
+                  '<div class="ttl">' + two(text(c.title, "en") || c.id, text(c.title, "fr") || text(c.title, "en") || c.id) + "</div>" +
+                  '<div class="tags"><span' + (c.status === "live" ? ' class="on"' : "") + ">" + st + "</span>" +
+                  (c.level ? "<span>" + esc(c.level) + "</span>" : "") +
+                  (langs ? "<span>" + esc(langs) + "</span>" : "") + "</div></a>";
+              });
+              h += "</div>";
+            });
+            document.getElementById("allCourses").innerHTML = h;
+          })
+          .catch(function () {
+            document.getElementById("allWait").innerHTML = two(
+              "The list of courses could not be loaded. Reload the page.",
+              "La liste des cours n’a pas pu être chargée. Rechargez la page.");
+          });
+      })();
     </script>
     <script src="/track.js" defer></script>
   </body>

@@ -1084,6 +1084,23 @@ the sender fans out to both.
   notification and Home-Screen icons — the first files in `/assets/` that
   belong to no course besides the root og-image.
 
+### The app and the home page, 20 Dec 2026
+
+Jan Erik, six points: the app's logo in the site's look, a signed-out student sent to the web to register, the full
+catalogue on the home page, staying signed in, three levels, and a notification he can answer.
+- **Root `index.html` → `#schools`**: every course of every school from `/courses.json` (not `demo`), by school, running
+  courses first; each row links to the course home. ⚠ This reverses the earlier rule that the root shows only the nine
+  open series; `robots.txt` still asks search engines to leave the cohort courses alone. The app's sign-in screen sends a
+  student without an account to this page.
+- **App (`Teaching App`, build 9, NOT built or published yet)**: icon, splash and notification icon are a white "JEM" on
+  navy `#1F3A5F`; the start screen waits for the saved sign-in before deciding anybody is signed out (before, every cold
+  start showed the sign-in screen); `src/level.ts` = admin (the site account) · instructor (a platform account that
+  teaches a course, `GET /me → teaching`) · student, and only the admin may look at a lower level (Settings → Level);
+  `src/notify.ts` = a student's message arrives with **Reply** (a text field in the notification) and **Seen**; closing
+  it counts as seen on iOS only (Android does not report a swipe).
+- **Sender (`sender/worker.js`, NOT deployed yet)**: the push of a student's message carries `categoryId:
+  'student-message'` and `data.ns`, `data.id`, `data.ts`. Until it is deployed the new app shows no buttons.
+
 ### Passwords, join codes and the hand-off (18 Oct 2026)
 
 - **A student chooses their own password** at registration — any length,
