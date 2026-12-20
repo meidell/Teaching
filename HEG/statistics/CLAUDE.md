@@ -456,3 +456,18 @@ C = slope from t × SE); bakery payment method × age (χ² independence, 2 × 3
   and give a detailed solution": each exercise in the RESULTS has "Show the solution" — never before hand-in. The
   solutions are written in the template's JS (`SOLS()`) from the same data as `key()`, so a changed number changes
   them too; they keep s and the standard errors unrounded in the steps (4 decimals shown).
+
+## 20 Dec 2026 · the trial visitor, and navy on the tool pages
+
+- **Trial course.** This course is the site's trial (`trial:true` in `/shared/config.js`; the root page links to
+  `index.html?trial=1`). See the root CLAUDE.md. `revision.html` has a play-alone mode, `SOLO`, true only in the trial:
+  Start the game, 45 questions with the 30-second bar, the answer and its explanation after each one, Next question, a
+  total, Play again; nothing is written to the database. A registered student still waits for the instructor's screen.
+- **Colours.** Jan Erik: "change colours on the red buttons and use my new site colours for this course". The eight
+  tool pages that carried their own `--gold` tokens in HEG red (practice, exam-cards, mock-exam and its template
+  `_build/mock_exam.tpl.html`, distributions, sampling-sim, sampling-machine, catch-the-mean, real-or-random) now hold
+  the site's navy (`#1F3A5F`, dark `#6497DC`). The red of a wrong answer (`--no`, `.bad`) and the chart colours stay.
+  The week pages were already navy through `/shared/strict.css`. The HEG logo keeps its red bar.
+- **Layout of the tool pages.** The course bar that `topbar.js` puts under the banner is as wide as the page column
+  (`#jemSlotRow`); on practice.html the solved count sits in a `.navright` group, so the course bar, the count and the
+  Dark button share the right end of the banner.

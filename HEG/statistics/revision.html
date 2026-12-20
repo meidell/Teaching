@@ -52,6 +52,7 @@
 .wait{text-align:center;color:var(--grey);padding:40px 10px;font-size:16px;}
 .wait .dots::after{content:'…';animation:d 1.5s infinite;}
 @keyframes d{0%{content:'';}33%{content:'.';}66%{content:'..';}100%{content:'...';}}
+.solo-go{background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:4px;padding:12px 22px;font:700 15px 'Helvetica Neue',Helvetica,Arial,sans-serif;cursor:pointer;}
 </style>
 <link rel="stylesheet" href="/shared/strict.css">
 </head>
@@ -86,9 +87,32 @@ var S=null,seenQ=null,seenAt=0,mine={},timer=null,lastKey='';
 function store(){try{if(S&&S.g)localStorage.setItem('stats_rev_'+S.g,JSON.stringify(mine));}catch(e){}}
 function load(g){try{mine=JSON.parse(localStorage.getItem('stats_rev_'+g)||'{}')||{};}catch(e){mine={};}}
 function total(){var t=0;Object.keys(mine).forEach(function(q){var m=mine[q],it=BANK[+q];if(m&&it)t+=REV_POINTS(it,m.a===it.a,m.t);});return t;}
+/* ---- the trial visitor plays alone (20 Dec 2026). Jan Erik: "in that trial, just start a game for that
+   trial user when he clicks 'open the game'". No instructor screen and no database: this page steps through
+   the same forty-five questions itself. SOLO is true only in /shared/config.js's trial mode. ---- */
+var SOLO=!!(window.CourseConfig&&CourseConfig.trial&&CourseConfig.trial());
+function soloGo(q){ if(q>=BANK.length){S={g:'solo',q:BANK.length-1,phase:'end'};paint();return;} S={g:'solo',q:q,phase:'q'};seenAt=Date.now();paint(); }
+function soloStart(){ mine={};store();soloGo(0); }
+function soloBtn(label,fn){ var p=document.createElement('p');p.style.cssText='text-align:center;margin:16px 0 0';
+  var b=document.createElement('button');b.type='button';b.className='solo-go';b.textContent=label;b.addEventListener('click',fn);p.appendChild(b);box.appendChild(p); }
 function paint(){
+  if(SOLO){ paintSolo(); return; }
+  paintGame();
+}
+function paintSolo(){
+  me.innerHTML='You are playing alone, as a trial. Your score is not saved.';
+  if(!S){
+    box.innerHTML='<div class="st">The revision game · Weeks 1 to 9</div><p style="font-size:14.5px;color:var(--ink-soft);margin:0;">In class, the instructor shows these questions on the screen of the room and the whole class answers at the same time. In this trial you play alone. There are forty-five questions on Weeks 1 to 9, from easy to difficult. Each question has four answers and 30 seconds. A right answer earns 500 points, plus up to 500 points for speed. A wrong answer or no answer earns 0 points.</p>';
+    soloBtn('Start the game',soloStart); return;
+  }
+  paintGame();
+  if(S.phase==='rev')soloBtn(S.q+1<BANK.length?'Next question':'See my total',function(){soloGo(S.q+1);});
+  if(S.phase==='end'){ var x=box.querySelector('p');if(x)x.textContent='The questions you missed are the ones to revise.'; soloBtn('Play again',soloStart); }
+}
+function paintGame(){
   var a=auth();
-  me.innerHTML=a?'You are playing as <b>'+esc(a.name||a.sid)+'</b>.':'⚠ <b>Sign in</b> (the button at the bottom right). Without a name, your answers do not count.';
+  if(SOLO)a=null;
+  if(!SOLO)me.innerHTML=a?'You are playing as <b>'+esc(a.name||a.sid)+'</b>.':'⚠ <b>Sign in</b> (the button at the bottom right). Without a name, your answers do not count.';
   var w=document.getElementById('topWho');if(w&&a){w.textContent='👤 '+(a.name||a.sid);w.classList.add('on');}
   if(!S||!S.g||S.phase==='lobby'){box.innerHTML='<div class="st">The revision game · Weeks 1 to 9</div><div class="wait">'+(S&&S.g?'The game is about to start. Look at the screen<span class="dots"></span>':'No game is running. Wait until your instructor starts it<span class="dots"></span>')+'</div><p style="font-size:13.5px;color:var(--ink-soft);margin:0;">Forty-five questions on Weeks 1 to 9, from easy to difficult. Each question has four answers and 30 seconds: tap the right one <b>as fast as you can</b>. A right answer earns 500 points, plus up to 500 points for speed. A wrong answer or no answer earns 0. The ranking is on the screen in the room.</p>';return;}
   var q=BANK[S.q];
@@ -98,7 +122,7 @@ function paint(){
   var head='<div class="st">Question '+(S.q+1)+' / '+BANK.length+' · Week '+q.s+' · '+(q.lvl===1?'easy':q.lvl===2?'medium':'difficult')+'</div><div class="qt">'+q.q+'</div>';
   if(S.phase==='q'){
     var left=Math.max(0,T-(Date.now()-seenAt));
-    box.innerHTML=head+'<div class="bar"><i id="barFill" style="width:'+(left/T*100)+'%"></i></div><div class="ans">'+q.opts.map(function(o,j){return '<button data-j="'+j+'"'+(m?' disabled':'')+(m&&m.a===j?' class="on"':'')+'><b>'+'ABCD'[j]+'</b><span>'+o+'</span></button>';}).join('')+'</div>'+(m?'<p style="text-align:center;color:var(--grey);font-size:13px;margin-top:10px;">Answer sent in '+(m.t/1000).toFixed(1)+' s. The right answer appears on the screen.</p>':'');
+    box.innerHTML=head+'<div class="bar"><i id="barFill" style="width:'+(left/T*100)+'%"></i></div><div class="ans">'+q.opts.map(function(o,j){return '<button data-j="'+j+'"'+(m?' disabled':'')+(m&&m.a===j?' class="on"':'')+'><b>'+'ABCD'[j]+'</b><span>'+o+'</span></button>';}).join('')+'</div>'+(m&&!SOLO?'<p style="text-align:center;color:var(--grey);font-size:13px;margin-top:10px;">Answer sent in '+(m.t/1000).toFixed(1)+' s. The right answer appears on the screen.</p>':'');
     box.querySelectorAll('.ans button').forEach(function(b){b.addEventListener('click',function(){answer(+b.dataset.j);});});
   }else{ /* rev */
     var ok=m&&m.a===q.a,pts=m?REV_POINTS(q,ok,m.t):0;
@@ -110,12 +134,15 @@ function paint(){
 function answer(j){
   if(!S||S.phase!=='q'||mine[S.q])return;
   var t=Math.min(REV_TIME(BANK[S.q])*1000,Date.now()-seenAt),a=auth();
-  mine[S.q]={a:j,t:t};store();paint();
+  mine[S.q]={a:j,t:t};store();
+  if(SOLO){S.phase='rev';paint();return;}
+  paint();
   if(!a)return;
   var body={a:j,t:t,n:a.name||a.sid,ts:Date.now()};
   fetch(DB+'/'+NS+'/'+encodeURIComponent(a.sid)+'/kahoot/'+encodeURIComponent(S.g)+'/'+S.q+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).catch(function(){});
 }
-function tick(){if(!S||S.phase!=='q')return;var f=document.getElementById('barFill');if(!f)return;var T=REV_TIME(BANK[S.q])*1000,left=Math.max(0,T-(Date.now()-seenAt));f.style.width=(left/T*100)+'%';}
+function tick(){if(!S||S.phase!=='q')return;var f=document.getElementById('barFill');if(!f)return;var T=REV_TIME(BANK[S.q])*1000,left=Math.max(0,T-(Date.now()-seenAt));f.style.width=(left/T*100)+'%';
+  if(SOLO&&left<=0){S.phase='rev';paint();}}
 function poll(){
   if(document.hidden)return;
   fetch(DB+'/'+NS+'/_release/revision/state.json').then(function(r){return r.ok?r.json():null;}).then(function(j){
@@ -127,7 +154,8 @@ function poll(){
     paint();
   }).catch(function(){});
 }
-poll();setInterval(poll,1000);setInterval(tick,200);
+if(SOLO)paint();else{poll();setInterval(poll,1000);}
+setInterval(tick,200);
 })();
 </script>
 <script src="/track.js" defer></script>
