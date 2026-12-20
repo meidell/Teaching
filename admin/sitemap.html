@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Site map · Admin</title>
+<link rel="icon" href="/favicon.ico">
+<!--
+  ADMIN · THE WHOLE SITE ON ONE PAGE (20 Dec 2026).
+  Jan Erik: "make also an internal page for sitemap, so that I can get an
+  overview of the whole site when in admin."
+  Every HTML page of the site, grouped by school and course, with what a search
+  engine may do with it. Four reads, none of them from the course database:
+    1. the file list of the public repository (GitHub's tree API, kept 10
+       minutes in this tab), so the page is never out of date and no index of
+       unlinked pages is committed to the web root;
+    2. /courses.json  (which folder is which course, its status, listed or not);
+    3. /sitemap.xml   (the pages offered to search engines);
+    4. /robots.txt    (the paths search engines are asked to leave alone).
+  It reads; it writes nothing. Same gate as the other instructor pages.
+-->
+<link rel="stylesheet" href="/shared/admin.css">
+<script src="/shared/adminui.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--a-font);color:var(--a-ink);background:var(--a-page);line-height:1.5;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 20px 80px;}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px;}
+.tile{background:var(--a-card);border:1px solid var(--a-line);border-radius:4px;padding:12px 14px;}
+.tile b{display:block;font-size:26px;line-height:1.1;}
+.tile span{font-size:12.5px;color:var(--a-mute);}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;}
+.bar input{flex:1;min-width:220px;font:inherit;padding:8px 10px;border:1px solid var(--a-line);border-radius:4px;background:var(--a-card);color:var(--a-ink);}
+.chip{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--a-line);border-radius:4px;background:var(--a-card);color:var(--a-ink);cursor:pointer;}
+.chip.on{background:var(--a-accent);border-color:var(--a-accent);color:#fff;}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--a-mute);margin:26px 0 8px;}
+details.c{background:var(--a-card);border:1px solid var(--a-line);border-radius:4px;margin-bottom:8px;}
+details.c>summary{cursor:pointer;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline;list-style:none;}
+details.c>summary::-webkit-details-marker{display:none;}
+details.c>summary .t{font-weight:700;}
+details.c>summary .d{color:var(--a-mute);font-size:13px;}
+details.c>summary .n{margin-left:auto;color:var(--a-mute);font-size:13px;}
+.pill{font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:4px;border:1px solid var(--a-line);color:var(--a-mute);white-space:nowrap;}
+.pill.g{color:var(--a-ok,#2E6A46);border-color:var(--a-ok,#2E6A46);}
+.pill.a{color:var(--a-accent);border-color:var(--a-accent);}
+.pill.w{color:var(--a-warn,#8A5A00);border-color:var(--a-warn,#8A5A00);}
+.tw{overflow-x:auto;border-top:1px solid var(--a-line);}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--a-mute);padding:7px 14px;font-weight:700;}
+td{padding:6px 14px;border-top:1px solid var(--a-line);vertical-align:top;}
+td a{color:var(--a-accent);text-decoration:none;word-break:break-all;}
+td a:hover{text-decoration:underline;}
+td.k{color:var(--a-mute);white-space:nowrap;}
+.note{color:var(--a-mute);font-size:13px;margin:6px 0 14px;max-width:80ch;}
+.hide{display:none !important;}
+</style>
+</head>
+<body>
+<header class="ahd"><div class="ahd-in">
+  <div class="ahd-title">
+    <div class="ahd-k">Jan Erik Meidell · instructor</div>
+    <h1>Site map</h1>
+  </div>
+  <span class="sp"></span>
+  <div class="ahd-tools">
+    <a class="ab" href="/admin/"><i data-ic="settings"></i><span class="lbl">Console</span></a>
+    <a class="ab" href="/sitemap.xml" target="_blank" rel="noopener"><i data-ic="external"></i><span class="lbl">sitemap.xml</span></a>
+    <a class="ab" href="/robots.txt" target="_blank" rel="noopener"><i data-ic="external"></i><span class="lbl">robots.txt</span></a>
+    <button class="ab icon" id="bRefresh" title="Read the file list again"><i data-ic="refresh"></i></button>
+  </div>
+</div></header>
+
+<div class="wrap">
+  <div class="awarn" id="warn" style="display:none"></div>
+  <div id="view"><p class="note">Reading the file list…</p></div>
+</div>
+
+<script src="/shared/config.js"></script>
+<script src="/shared/admin-gate.js"></script>
+<script>
+var REPO='meidell/Teaching', SITE='https://janerikmeidell.com/', CACHE='jem_sitemap_tree';
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function enc(p){return p.split('/').map(encodeURIComponent).join('/');}
+var STATE={files:[],courses:[],inMap:{},rules:[],q:'',f:'all'};
+
+/* what kind of page a file name says it is */
+function kind(p){
+  var f=p.split('/').pop().toLowerCase();
+  if(f==='index.html'||f==='index-en.html') return 'Home';
+  if(f==='admin.html') return 'Admin link';
+  if(/slides/.test(f)) return 'Slides';
+  if(/-tv\.html$|screen|host/.test(f)) return 'Room screen';
+  if(/jeopardy|millionaire|jeu|game|quiz|gauntlet/.test(f)) return 'Game';
+  if(/homework|devoir/.test(f)) return 'Homework';
+  if(/^(week|session|seance|journee|s\d|w\d|ch\d|m\d|bloc|atelier|samedi)/.test(f)) return 'Session';
+  if(/gloss|notation|teaching-plan|plan/.test(f)) return 'Reference';
+  if(/card|carte|exam|mock|practice/.test(f)) return 'Revision';
+  return 'Tool or other';
+}
+/* robots.txt, the group for every crawler: longest matching rule wins, as Google reads it */
+function parseRobots(txt){
+  var rules=[],on=false,seenRule=false;
+  txt.split(/\r?\n/).forEach(function(l){
+    l=l.replace(/#.*/,'').trim(); if(!l) return;
+    var m=l.match(/^([A-Za-z-]+)\s*:\s*(.*)$/); if(!m) return;
+    var k=m[1].toLowerCase(), v=m[2].trim();
+    if(k==='user-agent'){ if(seenRule){on=false;seenRule=false;} if(v==='*') on=true; }
+    else if(k==='allow'||k==='disallow'){ seenRule=true; if(on&&v) rules.push({a:k==='allow',p:v}); }
+  });
+  return rules;
+}
+function blocked(path){
+  var best=null;
+  STATE.rules.forEach(function(r){
+    var end=r.p.slice(-1)==='$', pat=end?r.p.slice(0,-1):r.p;
+    var re=new RegExp('^'+pat.replace(/[.+?^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*')+(end?'$':''));
+    if(re.test(path) && (!best || r.p.length>best.p.length)) best=r;
+  });
+  return !!best && !best.a;
+}
+function fileRow(p){
+  var url='/'+enc(p), isMap=!!STATE.inMap[p], isBlk=blocked('/'+p)||blocked(url);
+  return {p:p,url:url,kind:kind(p),map:isMap,blk:isBlk};
+}
+
+async function getTree(force){
+  if(!force){ try{ var c=JSON.parse(sessionStorage.getItem(CACHE)||'null'); if(c&&Date.now()-c.ts<600000) return c.files; }catch(e){} }
+  var r=await fetch('https://api.github.com/repos/'+REPO+'/git/trees/main?recursive=1',{headers:{Accept:'application/vnd.github+json'}});
+  if(!r.ok) throw new Error('GitHub answered '+r.status+(r.status===403?' (too many requests from this network in the last hour; try again later)':''));
+  var j=await r.json();
+  var files=j.tree.filter(function(t){return t.type==='blob'&&/\.html$/i.test(t.path)&&!/(^|\/)(_build|_private|node_modules)\//.test(t.path);}).map(function(t){return t.path;});
+  try{sessionStorage.setItem(CACHE,JSON.stringify({ts:Date.now(),files:files}));}catch(e){}
+  return files;
+}
+
+async function load(force){
+  $('warn').style.display='none';
+  try{
+    var res=await Promise.all([
+      getTree(force),
+      fetch('/courses.json',{cache:'no-cache'}).then(function(r){return r.json();}),
+      fetch('/sitemap.xml',{cache:'no-cache'}).then(function(r){return r.ok?r.text():'';}),
+      fetch('/robots.txt',{cache:'no-cache'}).then(function(r){return r.ok?r.text():'';})
+    ]);
+    STATE.files=res[0]; STATE.courses=res[1].courses||[];
+    STATE.inMap={};
+    (res[2].match(/<loc>[^<]+<\/loc>/g)||[]).forEach(function(l){
+      var u=decodeURIComponent(l.slice(5,-6).replace(SITE,'')); if(u===''||u.slice(-1)==='/') u+='index.html'; STATE.inMap[u]=1;
+    });
+    STATE.rules=parseRobots(res[3]);
+    render();
+  }catch(e){
+    $('warn').style.display='flex';
+    $('warn').innerHTML=AdminUI.icon('alert')+'<div>The file list could not be read: '+esc(e.message)+'.</div>';
+    $('view').innerHTML='';
+  }
+}
+
+function render(){
+  var rows=STATE.files.map(fileRow);
+  var courses=STATE.courses.slice().sort(function(a,b){return b.dir.length-a.dir.length;});
+  var by={}, rest=[];
+  rows.forEach(function(r){
+    var c=courses.find(function(c){return r.p.indexOf(c.dir+'/')===0;});
+    if(c){(by[c.id]=by[c.id]||[]).push(r);} else rest.push(r);
+  });
+  /* two registry entries can share a folder (the wind showcase): the pages go to the first, the other is named */
+  var tot=rows.length, nMap=rows.filter(function(r){return r.map;}).length, nBlk=rows.filter(function(r){return r.blk;}).length;
+  var h='<div class="tiles">'
+    +'<div class="tile"><b>'+tot+'</b><span>HTML pages on the site</span></div>'
+    +'<div class="tile"><b>'+STATE.courses.length+'</b><span>courses in the registry</span></div>'
+    +'<div class="tile"><b>'+nMap+'</b><span>pages offered to search engines (sitemap.xml)</span></div>'
+    +'<div class="tile"><b>'+nBlk+'</b><span>pages search engines are asked to leave alone (robots.txt)</span></div>'
+    +'<div class="tile"><b>'+(tot-nMap-nBlk)+'</b><span>pages in neither list</span></div></div>';
+  h+='<div class="bar"><input id="q" type="search" placeholder="Type part of a file name or a course name" value="'+esc(STATE.q)+'">'
+    +[['all','Every page'],['map','In sitemap.xml'],['blk','Blocked by robots.txt'],['none','In neither list']].map(function(x){
+      return '<button class="chip'+(STATE.f===x[0]?' on':'')+'" data-f="'+x[0]+'">'+x[1]+'</button>';}).join('')
+    +'<button class="chip" id="bOpen">Open every course</button></div>';
+  h+='<p class="note">“In neither list” means a search engine may read the page but nothing points it there. '
+    +'A page marked “blocked” can still be opened by anyone who has its address: robots.txt is a request, not a lock.</p>';
+
+  var schools={};
+  STATE.courses.forEach(function(c){var s=c.dir.indexOf('/')>0?c.dir.split('/')[0]:'Other';(schools[s]=schools[s]||[]).push(c);});
+  Object.keys(schools).sort().forEach(function(s){
+    h+='<h2>'+esc(s)+'</h2>';
+    schools[s].forEach(function(c){
+      var list=(by[c.id]||[]).slice().sort(function(a,b){return a.p.localeCompare(b.p,undefined,{numeric:true});});
+      var title=(c.title&&(c.title.en||c.title.fr))||c.name||c.id;
+      h+=block(c.id, title, c.dir, list,
+        '<span class="pill '+(c.status==='live'?'g':c.status==='archived'?'w':'')+'">'+esc(c.status||'')+'</span>'
+        +'<span class="pill '+(c.listed?'a':'')+'">'+(c.listed?'on the public catalogue':'not on the catalogue')+'</span>',
+        '<a class="ab sm" href="/shared/admin2.html?course='+encodeURIComponent(c.id)+'">Dashboard</a>');
+    });
+  });
+  var groups={};
+  rest.forEach(function(r){var g=r.p.indexOf('/')>0?r.p.split('/').slice(0,r.p.split('/').length>2?2:1).join('/'):'(web root)';(groups[g]=groups[g]||[]).push(r);});
+  h+='<h2>Pages that belong to no course</h2>';
+  Object.keys(groups).sort().forEach(function(g){h+=block('x-'+g,g,'',groups[g],'','');});
+  $('view').innerHTML=h;
+  AdminUI.icons(document);
+  $('q').oninput=function(){STATE.q=this.value;filter();};
+  document.querySelectorAll('.chip[data-f]').forEach(function(b){b.onclick=function(){STATE.f=b.dataset.f;document.querySelectorAll('.chip[data-f]').forEach(function(x){x.classList.toggle('on',x===b);});filter();};});
+  $('bOpen').onclick=function(){var all=document.querySelectorAll('details.c:not(.hide)'),open=this.textContent.indexOf('Open')===0;all.forEach(function(d){d.open=open;});this.textContent=open?'Close every course':'Open every course';};
+  filter();
+}
+function block(id,title,dir,list,pills,extra){
+  var nm=list.filter(function(r){return r.map;}).length, nb=list.filter(function(r){return r.blk;}).length;
+  var h='<details class="c" data-name="'+esc((title+' '+dir+' '+id).toLowerCase())+'"><summary><span class="t">'+esc(title)+'</span>'
+    +(dir?'<span class="d">/'+esc(dir)+'/</span>':'')+pills
+    +'<span class="n"><span class="cnt">'+list.length+'</span> pages · '+nm+' in the sitemap · '+nb+' blocked</span></summary>';
+  if(!list.length) return h+'<div class="tw"><p class="note" style="padding:10px 14px;margin:0">No page of its own: this entry shares its folder with another course.</p></div></details>';
+  h+='<div class="tw"><table><thead><tr><th>Page</th><th>Kind</th><th>Search engines</th></tr></thead><tbody>';
+  list.forEach(function(r){
+    h+='<tr data-p="'+esc(r.p.toLowerCase())+'" data-s="'+(r.map?'map':r.blk?'blk':'none')+'"><td><a href="'+esc(r.url)+'" target="_blank" rel="noopener">'
+      +esc(dir?r.p.slice(dir.length+1):r.p)+'</a></td><td class="k">'+r.kind+'</td><td>'
+      +(r.map?'<span class="pill g">in sitemap.xml</span> ':'')+(r.blk?'<span class="pill w">blocked by robots.txt</span>':'')
+      +(!r.map&&!r.blk?'<span class="pill">in neither list</span>':'')+'</td></tr>';
+  });
+  return h+'</tbody></table></div>'+(extra?'<div style="padding:8px 14px;border-top:1px solid var(--a-line)">'+extra+'</div>':'')+'</details>';
+}
+function filter(){
+  var q=STATE.q.trim().toLowerCase(), f=STATE.f;
+  document.querySelectorAll('details.c').forEach(function(d){
+    var nameHit=!q||d.dataset.name.indexOf(q)>=0, shown=0;
+    d.querySelectorAll('tbody tr').forEach(function(tr){
+      var ok=(nameHit||tr.dataset.p.indexOf(q)>=0)&&(f==='all'||tr.dataset.s===f);
+      tr.classList.toggle('hide',!ok); if(ok) shown++;
+    });
+    var cnt=d.querySelector('.cnt'); if(cnt) cnt.textContent=shown;
+    var empty=!d.querySelector('tbody');
+    d.classList.toggle('hide', empty ? !(nameHit&&f==='all') : shown===0);
+    if(q&&shown&&!nameHit) d.open=true;
+  });
+  document.querySelectorAll('#view h2').forEach(function(h){
+    var any=false; for(var n=h.nextElementSibling;n&&n.tagName!=='H2';n=n.nextElementSibling){ if(n.matches('details.c:not(.hide)')) any=true; }
+    h.classList.toggle('hide',!any);
+  });
+}
+$('bRefresh').onclick=function(){load(true);};
+AdminGate.mount({brand:'JANERIKMEIDELL.COM · ADMIN',title:'Instructor sign-in',
+  blurb:'One password for every course, dashboard and message. This device will remember it.',
+  onUnlock:function(){load(false);}});
+</script>
+<script src="/shared/adminnav.js" defer></script>
+</body>
+</html>
