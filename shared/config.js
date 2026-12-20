@@ -127,7 +127,7 @@ window.CourseConfig = (function () {
                    label:"E1410 · Advanced Project Management in AI" },
     "umef407":   { school:"UMEF", ns:"umef407",   theme:"umef",  lang:"en", login:true,
                    label:"UMEF407 · Digital Innovation" },
-    "statistics":{ school:"HEG", ns:"statistics",theme:"heg",   lang:"en", login:true, key:"stats",
+    "statistics":{ school:"HEG", ns:"statistics",theme:"heg",   lang:"en", login:true, key:"stats", trial:true,
                    label:"HEG · Applied Statistics",
                    groups:[{id:"g1",label:"Monday",short:"Mon",n:1},
                            {id:"g2",label:"Wednesday",short:"Wed",n:2}] },
@@ -382,7 +382,47 @@ window.CourseConfig = (function () {
   }
   lmsShim();
 
+  /* ---- the trial course (20 Dec 2026) --------------------------------------
+     Jan Erik: "allow one trial course that anyone can browse without
+     registering and without it saving from session to session. e.g. the
+     applied statistics course for HEG - accessible via a card/section on the
+     main page". A course with `trial:true` above, opened with ?trial=1 (the
+     card on the root page), runs as a TRIAL on that device:
+       · login.js asks nothing (the pill says the work is not saved);
+       · nothing reaches the database, because no page writes without a
+         signed-in student;
+       · the answers stay in this browser for the visit only: the trial is
+         marked by <key>_trial (a time) and a cookie that dies with the
+         browser session; when the cookie is gone, or after 24 hours, the
+         next page load deletes every <key>_ entry and reloads.
+     It never starts on a device that already holds anything of this course
+     (a student's sign-in or unsaved work), so it cannot delete real work.
+     Registering during a trial keeps the work (login.js removes the mark). */
+  var TRIAL = false;
+  function trialBoot() {
+    var id = currentId(), c = COURSES[id];
+    if (!c || !c.trial) return;
+    var K = c.key || id, ck = "jem_trial_" + K;
+    function cookie() { return document.cookie.indexOf(ck + "=1") >= 0; }
+    function keys() { var o = []; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(K + "_") === 0) o.push(k); } return o; }
+    try {
+      var mark = +localStorage.getItem(K + "_trial") || 0;
+      if (/[?&]trial=1(&|$)/.test(location.search)) {
+        try { var u = new URL(location.href); u.searchParams.delete("trial"); history.replaceState(null, "", u.pathname + u.search + u.hash); } catch (e) {}
+        if (!mark && !keys().length) { mark = Date.now(); localStorage.setItem(K + "_trial", String(mark)); document.cookie = ck + "=1;path=/;samesite=lax"; }
+      }
+      if (!mark) return;
+      if (localStorage.getItem(K + "_auth")) { localStorage.removeItem(K + "_trial"); return; }   /* they registered */
+      if (cookie() && Date.now() - mark < 864e5) { TRIAL = true; return; }
+      /* the visit is over: forget it, and draw the page again without it */
+      var ks = keys(); ks.forEach(function (k) { localStorage.removeItem(k); });
+      if (ks.length > 1) location.reload();
+    } catch (e) {}
+  }
+  if (document.body) trialBoot(); else document.addEventListener("DOMContentLoaded", trialBoot);
+
   return {
+    trial: function () { return TRIAL; },
     DB: DB,
     lmsApi: lmsApi,
     lmsMerge: lmsMerge,

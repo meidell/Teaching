@@ -62,6 +62,9 @@ a{color:inherit;}
 .wrap{max-width:1180px;margin:0 auto;padding:18px 20px 50px;}
 
 /* ---- now: what is waiting, what is open ---- */
+.req{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--a-line);flex-wrap:wrap;}
+.req .who{font-size:13px;line-height:1.4;min-width:0;} .req small{display:block;color:var(--a-ink2,#555b63);font-size:12px;} .req .rb{display:flex;gap:6px;}
+.reqp{font-size:12.5px;color:var(--a-ink2,#555b63);margin:4px 0 8px;line-height:1.45;}
 .now{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;}
 .nowc{padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-height:92px;}
 .nowc .h{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--a-grey);}
@@ -299,6 +302,12 @@ async function readCourse(c){
       var ln=s.lmsN;if(ln==null){try{ln=+sessionStorage.getItem('jem_lmsn_'+c.id)||0;}catch(e){ln=0;}}s.students=Math.max(s.students,ln||0);}),
     get(c.ns+'/_chat').then(function(j){s.waiting=waiting(c.ns,j);})
   ];
+  /* requests to join a course whose registration is on request (20 Dec 2026) */
+  jobs.push(get(c.ns+'/_regreq').then(async function(j){
+    var list=Object.keys(j||{}).filter(function(k){return j[k]&&j[k].name&&!j[k].st;}).map(function(k){return {sid:k,name:j[k].name,ts:j[k].ts||0};});
+    for(var i=0;i<list.length;i++){ try{ var e=await get(c.ns+'/_email/'+encodeURIComponent(list[i].sid)); list[i].email=(e&&e.e)||''; }catch(x){} }
+    s.reqs=list;
+  },function(){ s.reqs=[]; }));
   if((c.features||[]).indexOf('presence')>=0)
     jobs.push(get(c.ns+'/_presence_now').then(function(j){s.pres=presenceOpen(j);}));
   var res=await Promise.allSettled(jobs);
@@ -396,6 +405,17 @@ function drawNow(){
   var h='';
   if(miss.length)h+='<div class="nowc acard bad"><div class="h">'+ic('alert')+'Database rules not published<span class="v">'+miss.length+'</span></div><div class="chips">'+miss.map(function(c){
       return '<span class="chip" title="The '+esc(c.ns)+' block is in firebase-database-rules.json but not in the deployed rules: publish the file in the Firebase console"><span class="c">'+esc(c.code||c.id)+'</span><span class="l">'+esc(c.ns)+'</span></span>';}).join('')+'</div></div>';
+  var reqs=[];
+  COURSES.forEach(function(c){ var s=ST[c.id]; if(c.ns&&s&&s.reqs&&inSch(c))s.reqs.forEach(function(q){reqs.push({c:c,q:q});}); });
+  reqs.sort(function(a,b){return a.q.ts-b.q.ts;});
+  if(reqs.length)h+='<div class="nowc acard"><div class="h">'+ic('users')+'Students asking to join a course<span class="v">'+reqs.length+'</span></div>'+
+    '<p class="reqp">Registration for these courses is on request. Accept gives the student access with the name and password they chose. Refuse gives no access.</p>'+
+    reqs.map(function(x){ var q=x.q;
+      return '<div class="req"><div class="who"><b>'+esc(q.name)+'</b> asks to join <b>'+esc(x.c.code||x.c.id)+'</b> · '+esc(title(x.c))+
+        '<small>'+(q.email?esc(q.email):'no email address recorded')+(q.ts?' · '+ago(q.ts)+' ago':'')+'</small></div>'+
+        '<span class="rb"><button class="ab sm primary" data-req="ok" data-ns="'+esc(x.c.ns)+'" data-sid="'+esc(q.sid)+'">Accept</button>'+
+        '<button class="ab sm" data-req="no" data-ns="'+esc(x.c.ns)+'" data-sid="'+esc(q.sid)+'">Refuse</button></span></div>';
+    }).join('')+'</div>';
   $('now').innerHTML=h; $('nowHd').style.display=h?'':'none';
   if(window.AdminUI)AdminUI.badge($('hInbox'),nWait);
   document.title=(nWait?'('+nWait+') ':'')+'Admin · janerikmeidell.com';
@@ -469,6 +489,9 @@ function row(c){
       ?'<a class="hot" href="/shared/chat.html?course='+id+'" title="'+s.waiting+' thread'+(s.waiting===1?'':'s')+' with a student message you have not opened">'+ic('chat')+'Messages<span class="n">'+s.waiting+'</span></a>'
       :'<a href="/shared/chat.html?course='+id+'">'+ic('chat')+'Messages</a>')+
       '<a href="/shared/insights.html?course='+id+'">'+ic('insights')+'Insights</a>';
+    links+=REGC[c.ns]===false
+      ?'<a class="hot" href="#" data-reg="'+esc(c.ns)+'" title="A new student sends a request, and you accept or refuse it. Click to open registration to everyone who has the link.">'+ic('users')+'Registration · on request'+(s.reqs&&s.reqs.length?'<span class="n">'+s.reqs.length+'</span>':'')+'</a>'
+      :'<a href="#" data-reg="'+esc(c.ns)+'" title="Anyone who has the link of the course can register. Click to accept each new student yourself.">'+ic('users')+'Registration · open</a>';
   }
   var meta=[c.term,(c.schedule||{}).day,(c.schedule||{}).time,st].filter(Boolean).join(' · ');
   return '<tr class="'+PD.cls.trim()+'"><td><div class="cn"><div class="t1"><span class="ahd-code">'+esc(c.code||c.id)+'</span><span class="tt">'+esc(title(c))+'</span></div>'+
@@ -481,7 +504,35 @@ function row(c){
 
 var BUSY=false, PBUSY=false;
 var ATT={};
-async function loadAtt(){ try{ ATT=(await get('_site/attendance',null,true))||{}; }catch(e){ ATT={}; } }
+async function loadAtt(){ try{ ATT=(await get('_site/attendance',null,true))||{}; }catch(e){ ATT={}; }
+  try{ REGC=(await get('_site/reg',null,true))||{}; }catch(e){ REGC={}; } }
+/* registration per course: _site/reg/<ns> = false (on request), or removed (= open) */
+var REGC={};
+document.addEventListener('click',async function(e){
+  var a=e.target.closest&&e.target.closest('a[data-reg]');
+  if(a){ e.preventDefault();
+    var ns=a.getAttribute('data-reg'), c=COURSES.filter(function(x){return x.ns===ns;})[0]||{id:ns}, closed=REGC[ns]===false;
+    var name=(c.code||c.id)+' · '+title(c);
+    if(!confirm(closed?'Open registration for '+name+'?\n\nAnyone who has the link of the course can then register with a name, an email address and a password.'
+                      :'Put registration for '+name+' on request?\n\nA new student fills in the same form, but gets no access until you accept the request here or in the app. Students already registered keep their access.'))return;
+    try{ await put('_site/reg/'+encodeURIComponent(ns),closed?null:false); if(closed)delete REGC[ns]; else REGC[ns]=false; drawAll(); }
+    catch(err){ alert('Not saved: '+(/refused/.test(err.message)?'the database refused the change. Publish firebase-database-rules.json in the Firebase console (it has the new _site/reg block), then try again.':err.message)); }
+    return;
+  }
+  var b=e.target.closest&&e.target.closest('button[data-req]'); if(!b)return;
+  var ns2=b.getAttribute('data-ns'), sid=b.getAttribute('data-sid'), ok=b.getAttribute('data-req')==='ok', base=ns2+'/_regreq/'+encodeURIComponent(sid);
+  b.disabled=true;
+  try{
+    var q=await get(base);
+    if(!q||!q.name)throw new Error('the request is no longer there');
+    if(ok){ var rec={name:q.name,pass:String(q.pass),ts:Date.now()}; if(q.grp)rec.grp=q.grp;
+            await put(ns2+'/_roster/'+encodeURIComponent(sid),rec); }
+    else if(!confirm('Refuse '+q.name+'?\n\nThe student reads on the course page that the request was refused.')){ b.disabled=false; return; }
+    await put(base+'/st',ok?'ok':'no');
+    COURSES.forEach(function(c){ var s=ST[c.id]; if(c.ns===ns2&&s&&s.reqs){ s.reqs=s.reqs.filter(function(x){return x.sid!==sid;}); if(ok)s.students=(s.students||0)+1; } });
+    drawAll();
+  }catch(err){ b.disabled=false; alert('Not done: '+err.message); }
+});
 async function loadAll(force){
   if(BUSY)return; BUSY=true;
   await loadAtt();

@@ -1101,6 +1101,52 @@ catalogue on the home page, staying signed in, three levels, and a notification 
 - **Sender (`sender/worker.js`, NOT deployed yet)**: the push of a student's message carries `categoryId:
   'student-message'` and `data.ns`, `data.id`, `data.ts`. Until it is deployed the new app shows no buttons.
 
+### Registration open or on request, and the email (20 Dec 2026)
+
+Jan Erik: "remove the open series to everyone. either I in admin 'open' the course for registrations, or if closed then
+it sends a notification to the app to admin with accept yes/no w. student name and course. we need their email when
+registering from now on", then "they should be able to create their own password for all courses".
+- **Root page**: the "9 interactive series, open to everyone" section is gone; `#schools` is the one catalogue. A course
+  whose registration is on request carries that tag (anonymous read of `_site/reg`).
+- **`_site/reg/<ns>` = `false`** means registration is ON REQUEST; absent = open (the default, so nothing changed for a
+  running course). The switch is a button on each course row of `/admin/` ("Registration · open / on request").
+- **`login.js`**: the "First time" form asks name, **email** (required) and a password. The address goes to
+  `<ns>/_email/<sid>` = `{e, ts}`, which only the instructor reads; it is never in `_roster` (world-readable by sid). A
+  refused email write does not block the registration: the address waits on the device (`<key>_email_todo`) and is sent
+  again at the next page load. On a course on request the form writes `<ns>/_regreq/<sid>` = `{name, pass, ts, grp?}`
+  and NO roster record, keeps `<key>_pending` on the device, and calls the sender's `POST /regreq`. At each page load the
+  device looks whether the roster now holds its record (accepted: signed in, a toast says so) or `_regreq/<sid>/st` is
+  `'no'` (refused: the prompt says so). Sibling sign-in, the app hand-off and `healRoster` never write a roster record on
+  such a course. A student already in the roster signs in as before.
+- **Accept or refuse**: `/admin/` → *Needs attention* → "Students asking to join a course" (name, course, email, Accept,
+  Refuse), or the two buttons under the app's notification (`Teaching App/src/notify.ts`, category `reg-request`).
+  Accept copies the request into `_roster` and sets `st:'ok'`; refuse sets `st:'no'`.
+- **GBS's four-digit code is gone**: every course takes any password the student chooses. Old codes still work.
+- ⚠ **Rules**: `firebase-database-rules.json` has `_site/reg`, and per namespace `_regreq`, `_email`, and a `_roster`
+  write rule that refuses a new record while `_site/reg/<ns>` is false. Until the file is PUBLISHED: the switch cannot be
+  saved, emails wait on the students' devices, and nothing enforces a closed course.
+- Not covered: a course on the platform (`lms:true`, today `flc`) registers by email code and join code; the app's own
+  name-and-password form does not ask for an email.
+- Tested headless with a stand-in database (form 17 checks at 1280 and 390 px EN, FR text read; console 10 checks).
+  Sender tests 62/62. The app part (build 10) is not built.
+
+### The home page's approach section and the trial course (20 Dec 2026)
+
+- **`#approach`** on the root page: "How I build a course", five parts (widgets, theory cards with exercises, a business
+  game in every course "like the Cesim business simulations", quiz games "in the style of Kahoot", the full progress of
+  every student). Jan Erik accepted the text as written; EN and FR.
+- **The trial course** (Jan Erik: "allow one trial course that anyone can browse without registering and without it
+  saving from session to session. e.g. the applied statistics course for HEG"): `trial:true` on `statistics` in
+  `config.js`, and the root page's `#trial` section links to `/HEG/statistics/index.html?trial=1`. `config.js →
+  trialBoot()` marks the device (`stats_trial` = a time, plus the session cookie `jem_trial_stats`); `CourseConfig.trial()`
+  is then true, `login.js` asks nothing and its pill says the work is not saved (a click opens the registration form, and
+  registering keeps the work). When the cookie is gone (the browser was closed) or after 24 hours, the next page load
+  deletes every `stats_` entry and reloads. ⚠ It never starts on a device that already holds any `stats_` entry, so a
+  student's unsaved work is never deleted; test it in a private window. Nothing reaches the course's namespace (no page
+  writes without a signed-in student); the anonymous pageview of `track.js` is still sent. Another course joins by
+  `trial:true` in config.js. Tested headless, 11 checks (start, week page, same visit, end of visit, a device with real
+  work, another course, registering during a trial).
+
 ### Passwords, join codes and the hand-off (18 Oct 2026)
 
 - **A student chooses their own password** at registration — any length,

@@ -85,7 +85,18 @@ window.CourseLogin = (function () {
       needBoth:"Enter your name and your password.",
       net:"Network problem — try again in a moment.",
       refused:"The course database refused this — nothing was saved. Tell your instructor (the course's database rules may not be published yet).",
-      merged:"Signed in. Bringing your progress across…"
+      merged:"Signed in. Bringing your progress across…",
+      trialPill:"Trial: your work is not saved. Register to keep it",
+      emailL:"Your email address", emailP:"name@example.com",
+      needEmail:"Type your email address. Your instructor needs it to reach you.",
+      askGo:"Ask to join this course",
+      closedLead:"Registration for this course is not open. Your instructor accepts each request. Fill in the form below. You get access when your request is accepted.",
+      waitH:"Your request is sent",
+      waitP:"Your instructor has not answered yet. This course opens for you on this device when the request is accepted. You do not need to send it again.",
+      pillWait:"Waiting for your instructor to accept your request",
+      accepted:"Your request was accepted. You are signed in as {name}.",
+      refusedReq:"Your request to join this course was refused. Write to your instructor if you think this is a mistake.",
+      reqDupe:"A request under this name is already waiting for an answer. If another student has the same name as you, add your middle name."
     },
     fr: {
       sib:"Connecté·e en tant que {name} — même nom et même code que dans {course}.", sibDiff:"Vous êtes {name} dans {course}, mais quelqu'un nommé {name} est déjà inscrit dans ce cours avec un autre code. Entrez le code reçu pour ce cours.",
@@ -113,24 +124,21 @@ window.CourseLogin = (function () {
       needBoth:"Entrez votre nom et votre mot de passe.",
       net:"Problème de réseau — réessayez dans un instant.",
       refused:"La base de données du cours a refusé l'enregistrement — rien n'a été sauvegardé. Prévenez votre enseignant (les règles de la base ne sont peut-être pas publiées).",
-      merged:"Connecté. Récupération de votre progression…"
+      merged:"Connecté. Récupération de votre progression…",
+      trialPill:"Essai : votre travail n'est pas enregistré. Inscrivez-vous pour le garder",
+      emailL:"Votre adresse e-mail", emailP:"nom@exemple.com",
+      needEmail:"Écrivez votre adresse e-mail. Votre enseignant en a besoin pour vous joindre.",
+      askGo:"Demander à rejoindre ce cours",
+      closedLead:"Les inscriptions à ce cours ne sont pas ouvertes. Votre enseignant accepte chaque demande. Remplissez le formulaire ci-dessous. Vous aurez accès au cours quand votre demande sera acceptée.",
+      waitH:"Votre demande est envoyée",
+      waitP:"Votre enseignant n'a pas encore répondu. Ce cours s'ouvrira pour vous sur cet appareil quand la demande sera acceptée. Vous n'avez pas besoin de l'envoyer une deuxième fois.",
+      pillWait:"En attente : votre enseignant doit accepter votre demande",
+      accepted:"Votre demande a été acceptée. Vous êtes connecté·e en tant que {name}.",
+      refusedReq:"Votre demande pour rejoindre ce cours a été refusée. Écrivez à votre enseignant si vous pensez que c'est une erreur.",
+      reqDupe:"Une demande à ce nom attend déjà une réponse. Si un autre étudiant porte le même nom que vous, ajoutez votre deuxième prénom."
     }
   };
-  var GBS_STR = Object.assign({}, STR.en, {
-    sibDiff:"You are signed in as {name} in {course}. Use the code or password you already use for this course to continue.",
-    lead:"Choose a personal four-digit code the first time you sign in. This browser remembers your sign-in. On another device, use the same name and code or your previous password.",
-    tabNew:"First time", tabBack:"I already have an account",
-    pwL:"Choose your four-digit code", pwP:"Enter four digits",
-    codeL:"Your code or previous password", codeP:"Enter what you already use",
-    needPw:"Enter exactly four digits from 0 to 9.",
-    needBoth:"Enter your name and your code or previous password.",
-    dupe:"That name is already registered. Use the code or password you already have. If you share a name with another student, add your middle name.",
-    bad:"That code or password does not match. If you have forgotten it, ask your instructor.",
-    madeH:"You are signed in",
-    madeP:"This browser remembers your sign-in. Use the same name and code on another device."
-  });
   function L(){
-    if(personalCode)return GBS_STR;
     var l=document.documentElement.getAttribute('data-lang');
     return STR[(l==='fr'||l==='en')?l:(C.lang==='fr'?'fr':'en')];
   }
@@ -158,6 +166,51 @@ window.CourseLogin = (function () {
 
   function get(path){return fetch(DB+'/'+NS+'/'+path+'.json').then(function(r){return r.json();});}
   function put(path,val){return fetch(DB+'/'+NS+'/'+path+'.json',{method:'PUT',body:JSON.stringify(val)});}
+
+  /* ---- registration open or on request, and the email (20 Dec 2026) ----
+     Jan Erik: "either I in admin 'open' the course for registrations, or if
+     closed then it sends a notification to the app to admin with accept
+     yes/no w. student name and course. we need their email when registering
+     from now on."
+       _site/reg/<ns> = false     registration is on request (absent = open);
+                                  the switch is on /admin/, and the rules
+                                  refuse a new _roster record while it is false
+       <ns>/_regreq/<sid>         {name, pass, ts, grp?}  the request, written
+                                  once by the student; the instructor adds
+                                  st:'ok' (and writes the roster record) or
+                                  st:'no'
+       <ns>/_email/<sid>          {e, ts}  the address; only the instructor
+                                  can read it, so it is NOT in _roster, which
+                                  anyone who guesses a sid can read
+     The device keeps the request as <key>_pending and looks at every page
+     load whether the roster now holds it. */
+  var REG=null;
+  function regClosed(){
+    if(!REG)REG=fetch(DB+'/_site/reg/'+NS+'.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(v){return v===false;}).catch(function(){return false;});
+    return REG;
+  }
+  function pending(){ var p=null; try{p=JSON.parse(localStorage.getItem(K+'_pending')||'null');}catch(e){} return (p&&p.sid&&p.pass)?p:null; }
+  function setPending(p){ try{ if(p)localStorage.setItem(K+'_pending',JSON.stringify(p)); else localStorage.removeItem(K+'_pending'); }catch(e){} }
+  function validEmail(e){ return /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(e||''); }
+  /* the address is kept on the device until the database has taken it */
+  function saveEmail(sid,email){
+    if(!email)return;
+    function todo(){ try{localStorage.setItem(K+'_email_todo',JSON.stringify({sid:sid,e:email}));}catch(e){} }
+    put('_email/'+sid,{e:email,ts:Date.now()}).then(function(r){
+      if(r.ok){ try{localStorage.removeItem(K+'_email_todo');}catch(e){} } else todo();
+    }).catch(todo);
+  }
+  function healEmail(){
+    var v=null; try{v=JSON.parse(localStorage.getItem(K+'_email_todo')||'null');}catch(e){}
+    if(v&&v.sid&&v.e)saveEmail(v.sid,v.e);
+  }
+  /* tell the instructor's phone: the sender reads the request back itself */
+  function pingAdmin(sid){
+    fetch(DB+'/_site/push.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(cfg){
+      if(!cfg||!cfg.on||!cfg.url)return;
+      fetch(String(cfg.url).replace(/\/+$/,'')+'/regreq',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ns:NS,sid:sid}),keepalive:true}).catch(function(){});
+    }).catch(function(){});
+  }
 
   /* ---- the instructor's two hats (23 Oct 2026) ----------------------------
      Jan Erik: "a single … login as instructor for all courses … let me be
@@ -209,6 +262,7 @@ window.CourseLogin = (function () {
   function saveAuth(a){
     if(hasGroups()&&!a.grp)a.grp=defGroup();
     a.ts=Date.now();
+    try{localStorage.removeItem(K+'_trial');}catch(e){}   /* a trial visitor who registers keeps the work */
     persistAuth(a);
   }
   function persistAuth(a){
@@ -368,10 +422,10 @@ window.CourseLogin = (function () {
     else if(a){p.className='';
           p.textContent='👤 '+a.name+(hasGroups()?' · '+groupLabel(a.grp):'')+t.synced;}
     else if(instructor()){p.className='inst';p.textContent=instructor();p.title='Instructor';}
-    else{p.className='unset';p.textContent=t.pill;}
+    else{p.className='unset';p.textContent=pending()?t.pillWait:(CFG.trial&&CFG.trial()?t.trialPill:t.pill);}
   }
 
-  var mode='new';
+  var mode='new', CLOSED=false;
   function open(){
     css();
     var t=L();
@@ -383,10 +437,11 @@ window.CourseLogin = (function () {
         '<div class="cl-tabs"><button class="cl-tab on" id="cl-tnew"></button><button class="cl-tab" id="cl-tback"></button></div>'+
         '<div id="cl-form">'+
           '<label for="cl-name" id="cl-nameL"></label><input id="cl-name" autocomplete="name">'+
+          '<div id="cl-emailwrap"><label for="cl-email" id="cl-emailL"></label><input id="cl-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none"></div>'+
           '<div id="cl-grpwrap"><label id="cl-grpL"></label><div class="cl-grps" id="cl-grps"></div>'+
             '<div class="cl-ghelp" id="cl-ghelp"></div></div>'+
-          '<div id="cl-pwwrap"><label for="cl-pw" id="cl-pwL"></label><input id="cl-pw" autocomplete="new-password" autocapitalize="none"'+(personalCode?' type="password" inputmode="numeric" pattern="[0-9]{4}"':'')+'></div>'+
-          '<div id="cl-codewrap"><label for="cl-code" id="cl-codeL"></label><input id="cl-code" autocomplete="current-password" autocapitalize="none"'+(personalCode?' type="password"':'')+'></div>'+
+          '<div id="cl-pwwrap"><label for="cl-pw" id="cl-pwL"></label><input id="cl-pw" autocomplete="new-password" autocapitalize="none"></div>'+
+          '<div id="cl-codewrap"><label for="cl-code" id="cl-codeL"></label><input id="cl-code" autocomplete="current-password" autocapitalize="none"></div>'+
           '<button id="cl-go"></button><div id="cl-err"></div>'+
           '<button id="cl-later"></button>'+
         '</div>'+
@@ -412,6 +467,12 @@ window.CourseLogin = (function () {
     document.getElementById('cl-pwL').textContent=t.pwL;
     document.getElementById('cl-pw').placeholder=t.pwP;
     document.getElementById('cl-later').textContent=t.later;
+    document.getElementById('cl-emailL').textContent=t.emailL;
+    document.getElementById('cl-email').placeholder=t.emailP;
+    document.getElementById('cl-form').style.display='';
+    document.getElementById('cl-done').style.display='none';
+    if(!auth()&&pending()){ showWait(); m.classList.add('on'); return; }
+    regClosed().then(function(c){ CLOSED=c; if(c){ var keep=document.getElementById('cl-err').textContent; document.getElementById('cl-lead').textContent=t.closedLead; setMode(mode); if(keep)err(keep); } });
     if(hasGroups()){
       document.getElementById('cl-grpL').textContent=t.grpL;
       document.getElementById('cl-ghelp').textContent=t.grpHelp;
@@ -447,11 +508,12 @@ window.CourseLogin = (function () {
     document.getElementById('cl-tback').classList.toggle('on',x==='back');
     document.getElementById('cl-codewrap').style.display=(x==='back')?'block':'none';
     document.getElementById('cl-pwwrap').style.display=(x==='new')?'block':'none';
+    document.getElementById('cl-emailwrap').style.display=(x==='new')?'block':'none';
     /* Only a NEW student chooses. Coming back with a code, the group is
        whatever the register says — asking again would let a student move
        themselves out of the room they are marked absent in. */
     document.getElementById('cl-grpwrap').style.display=(hasGroups()&&x==='new')?'block':'none';
-    document.getElementById('cl-go').textContent=(x==='back')?t.back:t.go;
+    document.getElementById('cl-go').textContent=(x==='back')?t.back:(CLOSED?t.askGo:t.go);
     document.getElementById('cl-err').textContent='';
   }
   function err(m){document.getElementById('cl-err').textContent=m;}
@@ -493,10 +555,13 @@ window.CourseLogin = (function () {
     if(!name||name.indexOf(' ')<0||sid.length<3){err(t.needName);return;}
     if(hasGroups()&&!pickedGrp){err(t.needGrp);return;}
     var pw=(document.getElementById('cl-pw').value||'').trim();
-    var validPassword=personalCode?/^[0-9]{4}$/.test(pw):!!pw;
+    var validPassword=!!pw;   /* any password, in every course (20 Dec 2026) */
     if(!validPassword){err(t.needPw);return;}
+    var email=(document.getElementById('cl-email').value||'').trim();
+    if(!validEmail(email)){err(t.needEmail);return;}
     err('…');
-    get('_roster/'+sid).then(function(existing){
+    Promise.all([get('_roster/'+sid),regClosed()]).then(function(both){
+      var existing=both[0];
       if(existing&&existing.error){ err(t.refused); return; }
       if(existing&&existing.pass){ setMode('back'); err(t.dupe); return; }
       /* Keep pass as a string so leading zeroes survive and the existing
@@ -505,6 +570,7 @@ window.CourseLogin = (function () {
       var grp=hasGroups()?pickedGrp:null;
       var rec={name:name,pass:pass,ts:ts};
       if(grp)rec.grp=grp;
+      if(both[1])return askToJoin({sid:sid,name:name,pass:pass,grp:grp,email:email,ts:ts});
       var writes=[
         put('_roster/'+sid,rec),
         put(sid+'/name',name), put(sid+'/sid',sid),
@@ -524,6 +590,7 @@ window.CourseLogin = (function () {
         var a={sid:sid,name:name,pass:pass};
         if(grp)a.grp=grp;
         saveAuth(a);
+        saveEmail(sid,email);
         showCode(a);
         if(window.StatsTrack&&window.StatsTrack.setIdentity)window.StatsTrack.setIdentity(name,sid);
         renderPill();
@@ -531,12 +598,65 @@ window.CourseLogin = (function () {
     }).catch(function(){err(t.net);});
   }
 
+  /* registration on request: write the request, never the roster */
+  function askToJoin(p){
+    var t=L();
+    return get('_regreq/'+p.sid).then(function(q){
+      if(q&&q.error){ err(t.refused); return; }
+      if(q&&q.name){
+        if(q.st==='no'){ err(t.refusedReq); return; }
+        if(String(q.pass)!==p.pass){ err(t.reqDupe); return; }
+        setPending(p); showWait(); renderPill(); return;        /* the same person asking again */
+      }
+      var rec={name:p.name,pass:p.pass,ts:p.ts}; if(p.grp)rec.grp=p.grp;
+      return put('_regreq/'+p.sid,rec).then(function(r){
+        if(!r.ok){ err(t.refused); return; }
+        saveEmail(p.sid,p.email);
+        setPending(p); pingAdmin(p.sid);
+        showWait(); renderPill();
+      });
+    });
+  }
+  function showWait(){
+    var t=L();
+    document.getElementById('cl-form').style.display='none';
+    var d=document.getElementById('cl-done');
+    d.style.display='block';
+    d.innerHTML='<div class="cl-pass"><div class="t">'+esc(t.waitH)+'</div><p>'+esc(t.waitP)+'</p></div>'+
+                '<button id="cl-close" style="margin-top:14px;width:100%;background:var(--cl-acc);color:#fff;border:none;'+
+                'border-radius:4px;padding:11px;font:600 13px \'Helvetica Neue\',Arial,sans-serif;cursor:pointer">OK</button>';
+    document.getElementById('cl-close').addEventListener('click',function(){
+      document.getElementById('cl-modal').classList.remove('on');
+    });
+  }
+  /* a request is waiting on this device: 'in' = accepted and signed in,
+     'wait' = no answer yet, 'no' = refused (the prompt says so) */
+  function checkPending(){
+    var p=pending(), t=L(); if(!p)return Promise.resolve('');
+    return get('_roster/'+p.sid).then(function(rec){
+      if(rec&&rec.pass&&String(rec.pass)===String(p.pass)){
+        setPending(null);
+        var a={sid:p.sid,name:rec.name||p.name,pass:String(p.pass)}, ts=Date.now();
+        if(hasGroups())a.grp=rec.grp||p.grp||defGroup();
+        saveAuth(a); renderPill();
+        put(p.sid+'/name',a.name); put(p.sid+'/sid',p.sid); put(p.sid+'/updatedAt',ts);
+        if(a.grp)put(p.sid+'/grp',a.grp);
+        toast(fmt(t.accepted,{name:a.name,course:''}));
+        return mergeDown(p.sid).then(function(ch){ adopt(a,ch); return 'in'; });
+      }
+      return get('_regreq/'+p.sid+'/st').then(function(st){
+        if(st==='no'){ setPending(null); PREFILL={name:p.name,hint:t.refusedReq}; return 'no'; }
+        return 'wait';
+      });
+    }).catch(function(){return 'wait';});
+  }
+
   function showCode(a){
     var t=L();
     document.getElementById('cl-form').style.display='none';
     var d=document.getElementById('cl-done');
     d.style.display='block';
-    d.innerHTML='<div class="cl-pass"><div class="t">'+esc(t.madeH)+'</div>'+(personalCode?'':'<div class="v">'+esc(a.pass)+'</div>')+
+    d.innerHTML='<div class="cl-pass"><div class="t">'+esc(t.madeH)+'</div><div class="v">'+esc(a.pass)+'</div>'+
                 '<p>'+esc(t.madeP)+'</p>'+
                 (hasGroups()&&a.grp?'<p style="margin-top:9px;opacity:.9">'+esc(t.grpL)+' <b>'+esc(groupLabel(a.grp))+'</b></p>':'')+
                 '</div>'+
@@ -555,8 +675,8 @@ window.CourseLogin = (function () {
      work on a second device. */
   function healRoster(a){
     if(!a||!a.sid||!a.pass)return;
-    get('_roster/'+a.sid).then(function(rec){
-      if(rec!==null)return;
+    Promise.all([get('_roster/'+a.sid),regClosed()]).then(function(v){
+      if(v[0]!==null||v[1])return;
       var r={name:a.name||a.sid,pass:String(a.pass),ts:Date.now()};
       if(a.grp)r.grp=a.grp;
       put('_roster/'+a.sid,r);
@@ -600,8 +720,10 @@ window.CourseLogin = (function () {
     var hit=siblingAuth(); if(!hit)return Promise.resolve(false);
     var src=hit.a, from=hit.from, t=L(), sid=src.sid, name=src.name||sid, pass=String(src.pass);
     if(hasGroups()){ PREFILL={name:name}; return Promise.resolve(false); }   /* the room is theirs to choose */
-    return get('_roster/'+sid).then(function(rec){
+    return Promise.all([get('_roster/'+sid),regClosed()]).then(function(v){
+      var rec=v[0];
       if(rec&&rec.error)return false;
+      if(!(rec&&rec.pass)&&v[1]){ PREFILL={name:name}; return false; }   /* registration on request: they ask */
       if(rec&&rec.pass){
         if(String(rec.pass)!==pass){ PREFILL={name:name,mode:'back',hint:fmt(t.sibDiff,{name:name,course:from.label})}; return false; }
         var a={sid:sid,name:rec.name||name,pass:pass};
@@ -636,8 +758,10 @@ window.CourseLogin = (function () {
   function adoptHandoff(src){
     var t=L(), sid=san(src.sid)||String(src.sid), name=src.name||sid, pass=String(src.pass);
     var cur=auth(); if(cur&&cur.sid===sid)return Promise.resolve(false);   /* already this person: the normal boot merges */
-    return get('_roster/'+sid).then(function(rec){
+    return Promise.all([get('_roster/'+sid),regClosed()]).then(function(v){
+      var rec=v[0];
       if(rec&&rec.error)return false;
+      if(!(rec&&rec.pass)&&v[1]){ PREFILL={name:name}; return false; }   /* registration on request: they ask */
       if(rec&&rec.pass){
         if(String(rec.pass)!==pass){ PREFILL={name:name,mode:'back',hint:t.bad}; return false; }
         var a={sid:sid,name:rec.name||name,pass:pass};
@@ -742,11 +866,15 @@ window.CourseLogin = (function () {
       if(personalCode)persistAuth(a);
       renderPill();
       mergeDown(a.sid).then(function(ch){ adopt(a,ch); });
-      healRoster(a);
+      healRoster(a); healEmail();
     }else{
       renderPill();
       if(instructor())return;
-      adoptFromSibling().then(function(done){
+      if(CFG.trial&&CFG.trial())return;        /* the trial course: nobody is asked, the pill opens the form */
+      checkPending().then(function(st){
+        if(st==='in'||st==='wait')return true;
+        return adoptFromSibling();
+      }).then(function(done){
         if(done)return;
         if(window.COURSE_LOGIN_AUTO!==false&&window.COURSE_ACCESS!==false&&window.E1410_ACCESS!==false){
           setTimeout(function(){ if(!auth())open(); },PREFILL?200:1500);
