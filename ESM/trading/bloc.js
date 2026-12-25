@@ -611,28 +611,28 @@ function bootDay(){
    trading need after each one (23 Nov 2026). Shown by renderPlan(box, n)
    in the last section of a séance page, the current row marked. ---- */
 var PLAN=[
-  {n:1,w:'le fil rouge du cours · le jeu de la pièce biaisée · vos premières règles de mise'},
-  {n:2,w:'vos règles de risque : risque par trade, perte maximale par jour et par semaine, taille de position'},
-  {n:3,w:'le compte simulé est ouvert · le journal de trading commence et se tient jusqu’au dernier atelier'},
-  {n:4,w:'le calendrier économique : une publication choisie, l’attente du marché contre la réaction'},
-  {n:5,w:'actions, indices, obligations, devises : quel instrument pour quel scénario'},
-  {n:6,w:'CFD, futures, options, produits structurés : le coût et le risque de chacun'},
-  {n:7,w:'matières premières : les contrats, les échéances, le lien avec la macro'},
-  {n:8,w:'le marché crypto : 24 h/24, contrats perpétuels, funding, risque de contrepartie'},
-  {n:9,w:'trois actifs qualifiés (tendance, range, volatilité) et un setup complet : entrée, invalidation, objectif'},
-  {n:10,w:'votre règle choisie, écrite noir sur blanc, et la méthode de backtest'},
-  {n:11,w:'un setup de tendance et un setup de retour à la moyenne, documentés'},
-  {n:12,w:'votre seuil de rentabilité en scalping, calculé avec vos coûts réels'},
-  {n:13,w:'un spread documenté : logique, entrée, sortie, risque'},
-  {n:14,w:'votre journal relu : les biais repérés, les erreurs répétées'},
-  {n:15,w:'le test de votre règle présenté : résultat avant et après coûts, conclusion'},
-  {n:16,w:'votre plan de trading rédigé · test de connaissances'}
+  {n:1,d:'lun. 18 janvier',w:'le fil rouge du cours · le jeu de la pièce biaisée · vos premières règles de mise'},
+  {n:2,d:'mar. 19 janvier',w:'les produits d’investissement comparés : rendement, risque, diversification'},
+  {n:3,d:'lun. 25 janvier',w:'vos règles de risque et la taille de position · le compte simulé est ouvert · le journal de trading commence et se tient jusqu’au dernier atelier'},
+  {n:4,d:'mar. 26 janvier',w:'le calendrier économique : une publication choisie, l’attente du marché contre la réaction'},
+  {n:5,d:'lun. 1 février',w:'trois actifs qualifiés (tendance, range, volatilité) et un setup complet : entrée, invalidation, objectif'},
+  {n:6,d:'mar. 2 février',w:'matières premières : ce qui forme le prix, le prix au comptant et le prix à terme, le lien avec la macro'},
+  {n:7,d:'lun. 22 février',w:'actions, obligations et indices : ce qui fait bouger le prix de chacun'},
+  {n:8,d:'mar. 23 février',w:'votre règle choisie, écrite noir sur blanc, et la méthode de backtest'},
+  {n:9,d:'lun. 1 mars',w:'produits dérivés : une conviction, l’instrument choisi, ce qui prouverait que la conviction est fausse'},
+  {n:10,d:'mar. 2 mars',w:'devises et cryptomonnaies : une paire analysée, le risque de change, les coûts'},
+  {n:11,d:'lun. 8 mars',w:'un setup de tendance et un setup de retour à la moyenne, documentés'},
+  {n:12,d:'mar. 9 mars',w:'votre seuil de rentabilité en scalping, calculé avec vos coûts réels'},
+  {n:13,d:'lun. 15 mars',w:'un spread documenté : logique, entrée, sortie, risque'},
+  {n:14,d:'mar. 16 mars',w:'votre journal relu : les biais repérés, les erreurs répétées'},
+  {n:15,d:'lun. 22 mars',w:'le test de votre règle présenté : résultat avant et après coûts, conclusion'},
+  {n:16,d:'mar. 23 mars',w:'votre plan de trading rédigé · test de connaissances'}
 ];
 function renderPlan(boxId,cur){
   var el=document.getElementById(boxId);if(!el)return;
   el.innerHTML='<table class="eeacal"><tbody>'+PLAN.map(function(r){
     var c=r.n<cur?'past':(r.n===cur?'now':'');
-    return '<tr class="'+c+'"><td class="en">Séance '+r.n+'</td><td>'+r.w+(r.n===cur?' <b>← maintenant</b>':'')+'</td></tr>';
+    return '<tr class="'+c+'"><td class="en">Séance '+r.n+(r.d?'<br><span style="font-weight:400;white-space:nowrap">'+r.d+'</span>':'')+'</td><td>'+r.w+(r.n===cur?' <b>← maintenant</b>':'')+'</td></tr>';
   }).join('')+'</tbody></table>';
 }
 /* counted tick boxes: each one is a step of the page's progress */

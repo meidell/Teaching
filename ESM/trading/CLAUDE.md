@@ -7,7 +7,75 @@ Built 23 Nov 2026 from the **discussion grid** Jan Erik sent Vivian (ESM) —
 covering email. The site-wide rules (shared runtime, data model, rules,
 secrets, WRITING.md) stay in the root `CLAUDE.md`; read that first.
 
-## The course, as proposed
+## ⚠ UPDATE 25 Dec 2026: the school's final programme and dated calendar
+
+Jan Erik sent three school documents ("if we already have this class then
+updated with the info in these files"): `Grille_Discussion_Parcours_Trading_Final.pdf`,
+`Trading - Brochure 2027 - ESM x SQ.pdf` and `2027.01 Planning Trading - complete.pdf`.
+**Where this section and the older text below disagree, this section is right.**
+
+- **The product**: ESM *Executive Certificate en Trading, en partenariat avec
+  Swissquote*. 48 h of séances + 48 h of ateliers, Geneva, in person, French.
+- **Dates** (planning, "sous réserve de modification"): 16 séances Monday and
+  Tuesday 18h00–21h00; 6 ateliers Thursday 8h00–12h00 / 13h00–17h00 (all six
+  are Thursdays now, the "vendredi / mardi" question is closed).
+- **The site numbers the séances as the planning dates them** (module ids
+  w1…w16 = these numbers):
+
+| # | Date 2027 | Thème | Qui | Page |
+|---|---|---|---|---|
+| 1 | Mon 18 Jan | Formation des prix, contrepartie et coûts | JEM | **built** |
+| 2 | Tue 19 Jan | Investissement et produits d’investissement de base | ADU | locked |
+| 3 | Mon 25 Jan | Gestion du risque et money management (3a, JEM) + Plateformes, ordres, levier et marge (3b, IMA, Swissquote), ONE evening | JEM + IMA | **built** (the 3a part) |
+| 4 | Tue 26 Jan | Fondamentaux et indicateurs macroéconomiques | CBM | locked |
+| 5 | Mon 1 Feb | Analyse technique I : décrire le prix | JEM | locked |
+| 6 | Tue 2 Feb | Marchés des matières premières | LLE | locked |
+| 7 | Mon 22 Feb | Marchés actions, obligations et indices | CBM | locked |
+| 8 | Tue 23 Feb | Analyse technique II : des indicateurs aux règles testables | JEM | locked |
+| 9 | Mon 1 Mar | Produits dérivés, convictions de marché et mise en œuvre ("à discuter" in the grid) | ADU | locked |
+| 10 | Tue 2 Mar | Monnaies, cryptomonnaies et Forex | LLE | locked |
+| 11 | Mon 8 Mar | Stratégies I : tendance, breakout et retour à la moyenne | JEM | locked |
+| 12 | Tue 9 Mar | Stratégies II : scalping et intraday | JEM | locked |
+| 13 | Mon 15 Mar | Stratégies III : spreads et pair trading | JEM | locked |
+| 14 | Tue 16 Mar | Finance comportementale et discipline | LLE | locked |
+| 15 | Mon 22 Mar | Backtesting et évaluation d’une stratégie | JEM | locked |
+| 16 | Tue 23 Mar | Atelier intégratif : plan de trading · test | JEM | locked |
+
+  Ateliers: Thu 15, 22, 29 Apr, 13, 20, 27 May 2027 (themes unchanged).
+- ⚠ **The grid PDF holds TWO orders** (pages 3–4 = the calendar's order, with a
+  LU/MA column; pages 5–6 = grouped by bloc), and its atelier sheet's "Lien
+  avec les séances" column uses the bloc order. The site translates those
+  links into the calendar's numbers: A1 → 1, 3, 12 · A2 → 2, 4 · A3 → 5, 8,
+  11 · A4 → 6, 13 · A5 → 14, 15 · A6 → 16. Jan Erik was told.
+- **`seance2.html` (risk) was RENAMED `seance3.html`**: module `w3`, sections
+  3.1–3.7, fields `w3_regles`, `w3_serie`, progress key
+  `trading_w3_progress_v1`. Safe only because no student existed (rules not
+  deployed, course starts 18 Jan 2027). `w2` is now the intervenant's séance
+  2 and has no page. ⚠ The page was written for a whole 3-hour evening and
+  now shares the evening with the Swissquote part; it tells students to
+  finish at home what the class did not finish. Not shortened; whether 3a or
+  3b comes first that evening is ASSUMED (risk first, as the grid lists it).
+- **Intervenants now teach 2, 3b, 4, 6, 7, 9, 10, 14** (initials above; the
+  names are in the older table below). Séance 4 (macro) is no longer Jan
+  Erik's. Jan Erik's to build: 5, 8, 11, 12, 13, 15, 16.
+- **"CLO" is now "ISLO"** (Intended Student Learning Outcomes), same five
+  texts; defined on the hub where first used.
+- ⚠ **Live or simulated ateliers**: the brochure says the six ateliers are
+  "trading live encadrés (prise de positions réelles)" with CHF 200 of
+  trading credit from Swissquote for transaction fees; the grid's atelier
+  sheet says "en simulation toute la journée". The hub follows the BROCHURE
+  and says so in words ("La brochure du programme annonce que…"). Jan Erik
+  was asked to confirm. The gain still does not count, on either account.
+- courses.json has `period`, `schedule` (22 dates = 16 séances then 6
+  ateliers; `time` is the séances' 18:00–21:00 only, the ateliers are 8–17)
+  and the new description. No `menu` yet. Hub cards carry the dates; `PLAN`
+  in bloc.js carries them too (`d`).
+- Tested headless 25 Dec 2026 with the database stubbed (hub, séance 1,
+  séance 3, journal, dashboard at 1280 and 390 px): 16 + 6 cards, two live,
+  séance 3 writes under `w3`, its plan row is marked, no sideways scroll.
+  Not tested with a signed-in student or on the real database.
+
+## The course, as proposed on 23 Nov 2026 (superseded where the update above differs)
 
 | | |
 |---|---|
