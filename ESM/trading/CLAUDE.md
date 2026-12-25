@@ -12,7 +12,7 @@ secrets, WRITING.md) stay in the root `CLAUDE.md`; read that first.
 Jan Erik: "I want this course to run on our 'new' system in the db we created." `trading` has `lms:true` in
 `shared/config.js`: students sign in with an email code and the join code `TRAD` (courses.json `joinCode`), and
 progress, answers and quizzes go to the Teaching API. No student was ever on Firebase, so nothing was migrated.
-Presence, messages and announcements stay on Firebase: the `trading` rules block must still be published.
+Presence and announcements are on the platform too (see the root CLAUDE.md, `config.js` → `lmsShim`); only messages still need the `trading` Firebase rules block.
 The edition is made by `node scripts/import-registry.js "../Teaching Web/courses.json" --only trading` in
 `Teaching API` (`--only` and `schedule.times`, the ateliers' own hours per date, were added that day). Until that
 has run on the live database, a student who signs in gets "pas encore inscrit" and the join code is refused.
