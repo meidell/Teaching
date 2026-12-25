@@ -326,15 +326,16 @@ window.CourseConfig = (function () {
      goes to the platform's GET/PUT/PATCH/POST/DELETE
      /courses/<id>/node/<sid>/<path> (API SPEC §12), which answers as Firebase
      does. Left on Firebase: every "_" node (_roster, _chat, _release,
-     _wall, the hidden student _jem …) EXCEPT _presence, _presence_now and
-     _announce, which went to the platform on 25 Dec 2026; and, under a student,
-     chats, push, webpush and tutor. A read of the whole namespace is
+     _wall, the hidden student _jem …) EXCEPT _presence, _presence_now,
+     _announce and _chat (the messages), which went to the platform on
+     25 Dec 2026 together with the student's own list "chats"; and, under a student,
+     push, webpush and tutor. A read of the whole namespace is
      answered by Firebase and the platform together (lmsMerge, marked
      _lmsMerged so a page that merges again does nothing twice); a shallow
      read lists the students of both. The caller is the platform session on
      this device (jem_lms): the student's own node, or the instructor's. */
-  var LMS_KEEP = { chats: 1, push: 1, webpush: 1, tutor: 1 };
-  var LMS_SHARED = { _presence: 1, _presence_now: 1, _announce: 1 };
+  var LMS_KEEP = { push: 1, webpush: 1, tutor: 1 };
+  var LMS_SHARED = { _presence: 1, _presence_now: 1, _announce: 1, _chat: 1 };
   function lmsByNs(ns) {
     for (var id in COURSES) { var c = COURSES[id]; if (c.ns === ns && lmsOn(id, c)) return id; }
     return null;
@@ -379,11 +380,15 @@ window.CourseConfig = (function () {
       var sid = segs[1];
       /* presence and the announcement (25 Dec 2026): the platform's /shared/ routes answer as
          Firebase did. Reading the announcement and "which window is open" needs no session. */
-      if (LMS_SHARED[sid]) {
+      /* messages (25 Dec 2026): <ns>/_chat… and the student's own list <ns>/<sid>/chats… */
+      var chats = segs.length > 2 && segs[2] === "chats" && sid.charAt(0) !== "_";
+      if (LMS_SHARED[sid] || chats) {
         var sh = { method: method, headers: {}, keepalive: !!(init && init.keepalive) };
         if (t) sh.headers.authorization = "Bearer " + t;
         if (method !== "GET" && method !== "DELETE") { sh.headers["content-type"] = "application/json"; sh.body = (init && init.body) == null ? "null" : init.body; }
-        return raw(lmsApi() + "/courses/" + encodeURIComponent(id) + "/shared/" + segs.slice(1).map(encodeURIComponent).join("/"), sh);
+        var sp = chats ? ["chats", sid].concat(segs.slice(3)) : segs.slice(1);
+        var lim = /(?:^|&)limitToLast=(\d+)/.exec(query);
+        return raw(lmsApi() + "/courses/" + encodeURIComponent(id) + "/shared/" + sp.map(encodeURIComponent).join("/") + (lim ? "?limitToLast=" + lim[1] : ""), sh);
       }
       if (sid.charAt(0) === "_" || (segs.length > 2 && LMS_KEEP[segs[2]])) return raw(input, init);
       if (!t) return Promise.resolve(jsonResponse({ error: "Sign in to the platform first." }, 401));

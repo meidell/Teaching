@@ -235,3 +235,5 @@ calendar, expected vs observed), 9–13, 15, 16. The intervenants' séances
 
 ⚠ The `trading` rules block in `firebase-database-rules.json` must be
 DEPLOYED before the link goes to students (Jan Erik publishes it).
+
+Messages are on the platform too since 25 Dec 2026 (root CLAUDE.md, `LMS_SHARED._chat`); the alert of a new message is not yet.
