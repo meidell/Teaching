@@ -7,6 +7,17 @@ Built 23 Nov 2026 from the **discussion grid** Jan Erik sent Vivian (ESM) —
 covering email. The site-wide rules (shared runtime, data model, rules,
 secrets, WRITING.md) stay in the root `CLAUDE.md`; read that first.
 
+## ⚠ On the platform from the start (25 Dec 2026)
+
+Jan Erik: "I want this course to run on our 'new' system in the db we created." `trading` has `lms:true` in
+`shared/config.js`: students sign in with an email code and the join code `TRAD` (courses.json `joinCode`), and
+progress, answers and quizzes go to the Teaching API. No student was ever on Firebase, so nothing was migrated.
+Presence, messages and announcements stay on Firebase: the `trading` rules block must still be published.
+The edition is made by `node scripts/import-registry.js "../Teaching Web/courses.json" --only trading` in
+`Teaching API` (`--only` and `schedule.times`, the ateliers' own hours per date, were added that day). Until that
+has run on the live database, a student who signs in gets "pas encore inscrit" and the join code is refused.
+Tested 25 Dec 2026 against a local API at 390 px: email code, join code, an answer and a section saved.
+
 ## ⚠ UPDATE 25 Dec 2026: the school's final programme and dated calendar
 
 Jan Erik sent three school documents ("if we already have this class then

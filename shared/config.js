@@ -147,7 +147,7 @@ window.CourseConfig = (function () {
                    label:"Kalaidos · Financial Leadership & Controlling" },
     "fl3":       { school:"Kalaidos", ns:"fl3", theme:"kalaidos", lang:"fr", login:true,
                    label:"Kalaidos · Financial Leadership III" },
-    "trading":   { school:"ESM", ns:"trading", theme:"esm", lang:"fr", login:true,
+    "trading":   { school:"ESM", ns:"trading", theme:"esm", lang:"fr", login:true, lms:true,   /* on the platform from the start (25 Dec 2026): no student was ever on Firebase */
                    label:"ESM · Trading" },
     "qm1":       { school:"HEG", ns:"qm1",       theme:"heg",   lang:"en", login:true,
                    label:"HEG · Quantitative Methods I" },
