@@ -875,3 +875,10 @@ notes, plus a reading transcript.
   and add the video link. Not in courses.json modules nor courseprogress (no page).
 - Law points written from the course pages, not re-read in the law: scission creditors (art. 45–46 LFus) worded
   « appel publié dans la FOSC » without a count; 963b al. 4 (20 % can demand a recognised standard).
+
+## ⚠ FL&C is generated from these pages (25 Dec 2026)
+
+`Kalaidos/flc/theme1…9.html`, its decks, `bloc.js`, `flc.css` and `jeopardy.html` are written from this folder
+by `Kalaidos/flc/_build/from_fl3.py`. After a change to `seance1–8.html`, `seance10.html`, a deck, `bloc.js`,
+`fl3.css` or `jeopardy.html`, run in `Kalaidos/flc`: `python3 _build/from_fl3.py && python3 _build/blocs.py`
+(a replacement in `_build/patches.py` that no longer matches stops the build and names the text).

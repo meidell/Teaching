@@ -1,7 +1,8 @@
+/* GENERATED from Kalaidos/fl3/bloc.js by _build/from_fl3.py — do not edit */
 /* =====================================================================
    Kalaidos · Financial Leadership & Controlling — the day-page engine.
 
-   One file for the four bloc pages, so a fix reaches all of them. It is
+   One file for the ten séance pages, so a fix reaches all of them. It is
    UMEF/gen110/seance1's inline engine (navigation, progress, classify,
    the steps walker, the synchronised quiz) lifted out, French only, plus
    what a full day of four 90-minute blocks needs: the day timeline, the
@@ -9,7 +10,7 @@
 
    A page declares, BEFORE loading this file:
      var DAY = {
-       mod:'w1', key:'flc_w1_progress_v1', title:'Bloc 1 · …',
+       mod:'w1', key:'flc_w1_progress_v1', title:'Thème 1 · …',
        blocks:[{n:1,t:'09h00–10h30',name:'…',parts:[['ex',20],['do',55],['co',15]]},…],
        sections:[{id:'s1',num:'1.1',name:'…',tag:'…',mode:'ex'|'do'|'quiz',min:20,block:1},…],
        secCheck:function(api){ … api.st, api.cls, api.filled(id), api.mark(id) … }
@@ -29,6 +30,9 @@ var T=window.T||function(fr){return fr;};
 var MOD=DAY.mod, KEY=DAY.key, SECTIONS=DAY.sections;
 var EXTRA=[];                       /* step ids that count, registered by widgets */
 function need(id){if(EXTRA.indexOf(id)<0)EXTRA.push(id);}
+/* what each widget stores, so one section can be reset (17 Nov 2026) */
+var RESETS=[];
+function regReset(box,steps,picks,cls){RESETS.push({box:box,steps:steps||[],picks:picks||[],cls:cls});}
 var progress=load();
 var clsDone={};
 function load(){try{var p=JSON.parse(localStorage.getItem(KEY))||{};if(!p.done)p.done={};if(!p.steps)p.steps={};return p;}catch(e){return{done:{},steps:{}};}}
@@ -46,6 +50,9 @@ function fmt(n,d){
 var MODES={ex:['🎤',T('Exposé','Talk')],do:['🛠',T('Atelier','Workshop')],quiz:['✅','Quiz'],co:['🔁',T('Mise en commun','Debrief')]};
 function modeChip(s){var m=MODES[s.mode]||MODES.do;return '<span class="mode m-'+s.mode+'">'+m[0]+' '+m[1]+(s.min?' · '+s.min+' min':'')+'</span>';}
 
+/* FL&C: a theme is taught in part of a bloc; the menu says which sections are done in class */
+function inClassChip(s){var ic=DAY.inclass;if(!ic)return '';var b=Array.isArray(ic)?(ic.indexOf(s.id)>=0?DAY.bloc:0):(ic[s.id]||0);
+  return b?' <span class="mode m-ic">En classe · bloc '+b+'</span>':' <span class="mode m-al">Seul·e, après le bloc</span>';}
 function renderList(){
   var list=document.getElementById('sectionList');if(!list)return;list.innerHTML='';
   var blk=0;
@@ -53,12 +60,12 @@ function renderList(){
     if(s.block!==blk){
       blk=s.block;var b=DAY.blocks[blk-1];
       var h=document.createElement('div');h.className='part-head';
-      h.innerHTML='<span class="pt">Partie '+b.n+' · '+b.t+'</span><span class="pd">'+b.name+'</span>';
+      h.innerHTML='<span class="pt">'+(b.label||('Partie '+b.n))+(b.t?' · '+b.t:'')+'</span><span class="pd">'+b.name+'</span>';
       list.appendChild(h);
     }
     var done=!!progress.done[s.id];
     var c=document.createElement('div');c.className='section-card'+(done?' done':'')+(s.mode==='ex'?' is-ex':'');
-    c.innerHTML='<div class="num">'+s.num+'</div><div class="info"><div class="name">'+s.name+'</div><div class="tag">'+s.tag+'</div>'+modeChip(s)+'</div><div class="status">'+(done?'✓':'▸')+'</div>';
+    c.innerHTML='<div class="num">'+s.num+'</div><div class="info"><div class="name">'+s.name+'</div><div class="tag">'+s.tag+'</div>'+modeChip(s)+inClassChip(s)+'</div><div class="status">'+(done?'✓':'▸')+'</div>';
     c.onclick=function(){show(s.id);};list.appendChild(c);
   });
 }
@@ -76,7 +83,7 @@ function renderTimeline(){
   (T('fr','en')==='en'
    ?'<div class="tl-sum">Over the day: <b>🎤 '+tot.ex+' min</b> of talks · <b>🛠 '+(tot.do+tot.quiz)+' min</b> of workshops and quizzes where you work · <b>🔁 '+tot.co+' min</b> of debriefs. '+
     'Every talk is written out on this page: if it does not take place, read the section on your own — it is written for that.</div>'
-   :'<div class="tl-sum">Sur le bloc : <b>🎤 '+tot.ex+' min</b> d’exposé · <b>🛠 '+(tot.do+tot.quiz)+' min</b> d’atelier et de quiz où vous travaillez · <b>🔁 '+tot.co+' min</b> de mise en commun. '+
+   :'<div class="tl-sum">Sur la séance : <b>🎤 '+tot.ex+' min</b> d’exposé · <b>🛠 '+(tot.do+tot.quiz)+' min</b> d’atelier et de quiz où vous travaillez · <b>🔁 '+tot.co+' min</b> de mise en commun. '+
     'Chaque exposé est écrit sur cette page : s’il n’a pas lieu, lisez la section seul·e — elle est faite pour ça.</div>');
 }
 function totalSteps(){return EXTRA.length+document.querySelectorAll('.cl-row').length+document.querySelectorAll('.q').length+document.querySelectorAll('[data-work]').length;}
@@ -139,6 +146,7 @@ document.addEventListener('click',function(e){
 /* ---- shared classify builder (secId may be null → secCheck decides) ---- */
 function buildClassify(rowsId,capId,LEVELS,VARS,doneMsg,secId){
   var box=document.getElementById(rowsId),cap=document.getElementById(capId),done=0;if(!box)return;
+  regReset(rowsId,[],VARS.map(function(v,i){return rowsId+'-'+i;}),rowsId);
   function capText(n,full){if(cap)cap.textContent=n+T(' sur ',' of ')+VARS.length+T(' classé'+(n>1?'s':''),' sorted')+(full?' — '+doneMsg:'');}
   capText(0,false);
   var replaying=false;
@@ -177,7 +185,7 @@ function buildClassify(rowsId,capId,LEVELS,VARS,doneMsg,secId){
 /* ---- a walked procedure, one step per press; replayed on reload ---- */
 function buildSteps(boxId,btnId,steps,stepKey,onDone){
   var box=document.getElementById(boxId),btn=document.getElementById(btnId);if(!box||!btn)return;
-  need(stepKey);
+  need(stepKey);regReset(boxId,[stepKey]);
   steps.forEach(function(s){var d=document.createElement('div');d.className='step-row';d.innerHTML=s;box.appendChild(d);});
   var rows=box.querySelectorAll('.step-row'),i=0;
   function showN(n){
@@ -197,6 +205,7 @@ function num(s){s=String(s||'').trim().replace(/[\s'’ ]/g,'');if(/,\d{1,2}$/.t
 function buildNum(boxId,ITEMS){
   var box=document.getElementById(boxId);if(!box)return;
   (window.FLC_ITEMS=window.FLC_ITEMS||[]).push({t:'n',box:boxId,items:ITEMS});   /* read by the headless probe (_private) */
+  regReset(boxId,ITEMS.map(function(it){return it.id;}),ITEMS.map(function(it){return 'n_'+it.id;}));
   ITEMS.forEach(function(it){
     need(it.id);
     var d=document.createElement('div');d.className='nq';
@@ -220,10 +229,20 @@ function buildNum(boxId,ITEMS){
    page's chart of accounts (the dropdown). Each entry is a counted step.
    A wrong account or amount says which part is wrong and lets the student
    retry; the answer is saved and replayed like a numeric check. ---- */
-function buildJournal(boxId,ACCOUNTS,ITEMS){
+/* TA (optional, 17 Nov 2026 — Jan Erik: "show the actual accounts and
+   their amounts/transactions") = {open:{acc:amount}, side:{acc:'A'|'P'},
+   lead, bilan}; side A actif · P passif (default) · C charge · R produit ·
+   X compte de passage (Fusion, Scission, Assainissement…). Draws one T-account per account of ACCOUNTS under the
+   entries: the opening balance on its side, every entry once it is RIGHT
+   (with its letter), the entry the student is still composing in dashed
+   grey, and the closing balance; then, with bilan, the balance sheet
+   after the right entries. Every account of the dropdown is drawn, so the
+   T-accounts give no hint about which account is the answer. */
+function buildJournal(boxId,ACCOUNTS,ITEMS,TA){
   var box=document.getElementById(boxId);if(!box)return;
   if(ITEMS.some(function(it){return ACCOUNTS.indexOf(it.d)<0||ACCOUNTS.indexOf(it.c)<0;}))console.error('buildJournal '+boxId+': an answer account is not in the list');
   (window.FLC_ITEMS=window.FLC_ITEMS||[]).push({t:'j',box:boxId,items:ITEMS});
+  regReset(boxId,ITEMS.map(function(it){return it.id;}),ITEMS.map(function(it){return 'j_'+it.id;}));
   var opts='<option value="">— compte —</option>'+ACCOUNTS.map(function(a){return '<option>'+esc(a)+'</option>';}).join('');
   ITEMS.forEach(function(it,i){
     need(it.id);
@@ -241,8 +260,61 @@ function buildJournal(boxId,ACCOUNTS,ITEMS){
       fb.className='tfb show no';fb.innerHTML='<b>Pas encore.</b> À revoir : '+m.join(', ')+'.'+(it.hint?' '+it.hint:'');
     });
     box.appendChild(d);
+    if(TA){[sd,sc].forEach(function(x){x.addEventListener('change',function(){tDraw();});});inp.addEventListener('input',function(){tDraw();});}
+    it._ui={sd:sd,sc:sc,inp:inp,el:d};
     if(progress.steps[it.id]){var sv=window.StatsAns?StatsAns.get(progress,'j_'+it.id):null;sd.value=it.d;sc.value=it.c;inp.value=String(sv&&sv[2]!=null?sv[2]:it.a).replace('.',',');good(true);}
   });
+  if(!TA)return;
+  var tw=document.createElement('div');tw.className='tacc-wrap';box.appendChild(tw);
+  function tDraw(){
+    var op=TA.open||{},sd0=TA.side||{},L={};
+    ACCOUNTS.forEach(function(a){L[a]={D:[],C:[]};var o=op[a]||0;if(o)L[a][(sd0[a]==='A'||sd0[a]==='C')?'D':'C'].push({k:'o',a:o});});
+    ITEMS.forEach(function(it,i){
+      var u=it._ui;if(!u)return;var n=it.n||(i+1);
+      if(u.el.classList.contains('ok')){L[it.d].D.push({k:'e',n:n,a:it.a});L[it.c].C.push({k:'e',n:n,a:it.a});return;}
+      var v=num(u.inp.value);v=isNaN(v)?null:v;
+      if(u.sd.value&&L[u.sd.value])L[u.sd.value].D.push({k:'p',n:n,a:v});
+      if(u.sc.value&&L[u.sc.value])L[u.sc.value].C.push({k:'p',n:n,a:v});
+    });
+    function sum(r,pend){return r.reduce(function(t,x){return t+((x.k!=='p'||pend)&&x.a?x.a:0);},0);}
+    function cell(x){
+      if(!x)return '<td></td><td></td>';
+      if(x.k==='o')return '<td class="tl">Solde initial</td><td class="ta">'+fmt(x.a)+'</td>';
+      if(x.k==='p')return '<td class="tl tp">'+esc(x.n)+' · à vérifier</td><td class="ta tp">'+(x.a==null?'…':fmt(x.a))+'</td>';
+      return '<td class="tl">Écriture '+esc(x.n)+'</td><td class="ta">'+fmt(x.a)+'</td>';
+    }
+    var BA={A:0,P:0},rowsA=[],rowsP=[];
+    var h=ACCOUNTS.map(function(a){
+      var r=L[a],d=sum(r.D),c=sum(r.C),bal=d-c,sk=sd0[a]||'P',isA=sk==='A'||sk==='C';
+      var D=r.D.slice(),C=r.C.slice(),moved=r.D.concat(r.C).some(function(x){return x.k!=='o';});
+      /* the closing balance is written ONCE, as a line under the account —
+         not on the smaller side to make both columns equal (Jan Erik,
+         17 Nov 2026: "why do you have the same amounts on both sides?") —
+         and the column totals appear only once an entry has moved it */
+      var posted=r.D.concat(r.C).some(function(x){return x.k==='e';});
+      var n=Math.max(D.length,C.length,1),body='';
+      for(var i=0;i<n;i++)body+='<tr>'+cell(D[i])+cell(C[i])+'</tr>';
+      if(posted)body+='<tr class="tt"><td class="tl">Total</td><td class="ta">'+fmt(d)+'</td><td class="tl">Total</td><td class="ta">'+fmt(c)+'</td></tr>';
+      var sol=Math.abs(bal)<0.005?'<b>0</b>, le compte est soldé':'<b>'+fmt(Math.abs(bal))+'</b> '+(bal>0?'au débit':'au crédit');
+      var bS=isA?bal:-bal;if(sk==='A'||sk==='P'||sk==='X'){BA[isA?'A':'P']+=bS;if(bS)(isA?rowsA:rowsP).push([a,bS]);}
+      return '<div class="tacc'+(moved?' mv':'')+'"><div class="tn">'+esc(a)+'<span>'+({A:'actif',P:'passif',C:'charge',R:'produit',X:'compte de passage'}[sk])+'</span></div>'+
+        '<table><tr><th colspan="2">Débit</th><th colspan="2">Crédit</th></tr>'+body+'</table>'+
+        '<div class="tsf">Solde final : '+sol+'</div></div>';
+    }).join('');
+    var lead=TA.lead||'Les comptes en T : chaque compte montre son solde initial, puis chaque écriture dès qu’elle est juste (avec sa lettre) ; sous le compte, le solde final. Une écriture que vous préparez encore apparaît en gris pointillé, avant d’être vérifiée.';
+    var bil='';
+    if(TA.bilan){
+      var m=Math.max(rowsA.length,rowsP.length),rr='';
+      for(var j=0;j<m;j++){var x=rowsA[j],y=rowsP[j];rr+='<tr><td>'+(x?esc(x[0]):'')+'</td><td class="n">'+(x?fmt(x[1]):'')+'</td><td>'+(y?esc(y[0]):'')+'</td><td class="n">'+(y?fmt(y[1]):'')+'</td></tr>';}
+      bil='<div class="tacc-bil"><div class="tn">'+esc(TA.bilanTitle||'Le bilan après les écritures justes')+'</div><div class="tblwrap"><table class="bil"><tr><th>Actif</th><th></th><th>Passif</th><th></th></tr>'+rr+
+        '<tr class="tot"><td>Total</td><td class="n">'+fmt(BA.A)+'</td><td>Total</td><td class="n">'+fmt(BA.P)+'</td></tr></table></div>'+
+        (Math.abs(BA.A-BA.P)>0.5?'<p class="tacc-w">L’actif et le passif ne sont pas égaux : une écriture en cours ne touche peut-être qu’un côté.</p>':'')+'</div>';
+    }
+    tw.innerHTML='<div class="tacc-h">Les comptes et leurs mouvements</div><p class="tacc-l">'+lead+'</p><div class="tacc-g">'+h+'</div>'+bil;
+  }
+  /* good() marks .ok synchronously; redraw after each Vérifier click */
+  box.addEventListener('click',function(e){if(e.target.closest('button'))setTimeout(tDraw,0);});
+  tDraw();
 }
 
 /* ---- the consolidation worksheet (bloc 4) ----
@@ -257,7 +329,7 @@ function buildJournal(boxId,ACCOUNTS,ITEMS){
    counted step (cfg.id), done when every line matches. Entries are kept
    in progress.picks so a reload keeps the work. */
 function buildWorksheet(boxId,cfg){
-  var box=document.getElementById(boxId);if(!box)return;need(cfg.id);
+  var box=document.getElementById(boxId);if(!box)return;need(cfg.id);regReset(boxId,[cfg.id],['ws_'+cfg.id]);
   var R={};cfg.rows.forEach(function(r){R[r.k]=r;});
   var ent=(window.StatsAns&&StatsAns.get(progress,'ws_'+cfg.id))||[];
   function up(k){return R[k].side==='A'||R[k].side==='C';}
@@ -319,6 +391,7 @@ function buildWorksheet(boxId,cfg){
    [{id,s,opts:[[val,label,feedback]]}] — each row is a counted step. ---- */
 function buildPick(boxId,capId,ROWS,doneMsg){
   var box=document.getElementById(boxId),cap=document.getElementById(capId),n=0;if(!box)return;
+  regReset(boxId,ROWS.map(function(r){return r.id;}),ROWS.map(function(r){return r.id;}));
   function paint(){if(cap)cap.textContent=n+T(' sur ',' of ')+ROWS.length+(n===ROWS.length&&doneMsg?' — '+doneMsg:'');}
   ROWS.forEach(function(r){
     need(r.id);
@@ -390,7 +463,7 @@ function buildQuiz(QUIZ,secId,msgs){
   var box=document.getElementById('quizBox'),chip=document.getElementById('scoreChip'),
       res=document.getElementById('quizResult'),scoreEl=document.getElementById('quizScore'),msgEl=document.getElementById('quizMsg');
   if(!box)return;
-  window.COURSE_QUIZ=QUIZ;
+  window.COURSE_QUIZ=QUIZ;regReset('quizBox',[],QUIZ.map(function(q,i){return 'q'+i;}));
   var answered=0,correct=0;chip.textContent='0 / '+QUIZ.length+T(' répondues',' answered');
   var replaying=false,replayQ=[];
   QUIZ.forEach(function(item,i){
@@ -463,6 +536,46 @@ var GLOSSARY=window.GLOSSARY||{};
   });
 })();
 
+/* ---- "↺ Recommencer cette section" (17 Nov 2026, Jan Erik: "add a button
+   to reset the values/filled in fields on a section — so that they can do
+   it again"). Every widget registers what it stores (regReset); the button
+   clears, for the widgets INSIDE that section only: their counted steps,
+   their saved answers (progress.picks), the section's done mark and the
+   text of its [data-work] fields, on this device. Then the page reloads on
+   the same section, and every widget is built empty. The database keeps
+   what was already sent (the dashboard still shows it). ---- */
+function resetSection(secId){
+  var sec=document.getElementById(secId);if(!sec)return;
+  if(!confirm(T('Effacer vos réponses de cette section sur cet appareil, pour la refaire ?','Clear your answers in this section on this device, to do it again?')))return;
+  var st=progress.steps||{},pk=progress.picks||{};
+  RESETS.forEach(function(r){
+    var b=document.getElementById(r.box);if(!b||!sec.contains(b))return;
+    r.steps.forEach(function(k){delete st[k];});
+    r.picks.forEach(function(k){delete pk[k];});
+    if(r.cls)delete clsDone[r.cls];
+  });
+  sec.querySelectorAll('[data-work]').forEach(function(el){
+    el.value='';try{el.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}
+  });
+  delete progress.done[secId];save();
+  try{sessionStorage.setItem('flc_reopen_'+MOD,secId);}catch(e){}
+  location.reload();
+}
+function mountResets(){
+  SECTIONS.forEach(function(s){
+    var sec=document.getElementById(s.id);if(!sec)return;
+    var has=RESETS.some(function(r){var b=document.getElementById(r.box);return b&&sec.contains(b);})||sec.querySelector('[data-work]');
+    if(!has)return;
+    var d=document.createElement('div');d.className='sec-reset';
+    d.innerHTML='<button class="btn ghost small" type="button">'+T('↺ Recommencer cette section','↺ Start this section again')+'</button>'+
+      '<span>'+T('Efface vos réponses de cette section sur cet appareil, pour la refaire.','Clears your answers in this section on this device, so you can do it again.')+'</span>';
+    d.querySelector('button').addEventListener('click',function(){resetSection(s.id);});
+    var foot=sec.querySelector('.nav-foot');
+    if(foot)foot.parentNode.insertBefore(d,foot);else sec.appendChild(d);
+  });
+  var re=null;try{re=sessionStorage.getItem('flc_reopen_'+MOD);sessionStorage.removeItem('flc_reopen_'+MOD);}catch(e){}
+  if(re&&document.getElementById(re))show(re);
+}
 function bootDay(){
   /* before-you-start ticks */
   var RK=KEY.replace('_progress_v1','_reads'),rs={};try{rs=JSON.parse(localStorage.getItem(RK))||{};}catch(e){}
@@ -478,7 +591,7 @@ function bootDay(){
   var rl=document.getElementById('resetLink');
   if(rl)rl.addEventListener('click',function(e){
     e.preventDefault();
-    if(!confirm(T('Réinitialiser votre progression et vos réponses de ce bloc sur cet appareil ?','Reset your progress and answers for this day on this device?')))return;
+    if(!confirm(T('Réinitialiser votre progression et vos réponses de ce thème sur cet appareil ?','Reset your progress and answers for this day on this device?')))return;
     try{
       var pre='flc_'+MOD+'_';
       Object.keys(localStorage).forEach(function(k){if(k.indexOf(pre)===0||k.indexOf('flc_work_'+MOD+'_')===0)localStorage.removeItem(k);});
@@ -487,13 +600,15 @@ function bootDay(){
     document.querySelectorAll('[data-work]').forEach(function(el){el.value='';});
     progress={done:{},steps:{}};save();location.reload();
   });
-  initTimers();renderTimeline();renderList();updateBar();secCheck();
+  initTimers();renderTimeline();renderList();updateBar();secCheck();mountResets();
+  (function(){var h=(location.hash||'').slice(1);if(/^s\d+$/.test(h)&&document.getElementById(h)){try{show(h);}catch(e){}}})();
   window.addEventListener('DOMContentLoaded',function(){
     if(window.StatsTrack){StatsTrack.init({module:MOD,title:DAY.title,total:SECTIONS.length});syncDoneSections();}
-    if(window.StatsPresence)StatsPresence.mount({el:document.getElementById('presSlot'),mod:MOD,label:DAY.title});
+    if(window.StatsPresence)StatsPresence.mount({el:document.getElementById('presSlot'),mod:(DAY.bloc?'w'+DAY.bloc:MOD),label:(DAY.bloc?'Bloc '+DAY.bloc:DAY.title)});
     document.querySelectorAll('[data-work]').forEach(function(f){
       var c=function(){updateBar();secCheck();};
       f.addEventListener('input',c);setTimeout(c,900);
     });
   });
 }
+

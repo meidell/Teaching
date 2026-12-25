@@ -9,21 +9,26 @@
    /shared/progress.js), then refines from Firebase flc/<sid>/mod
    when the student is signed in through /shared/login.js (flc_auth).
 
-   Four blocs of 3 h 30, four evenings on Zoom (since 13 Dec 2026). `total` = SECTIONS.length of that bloc page. The exam (15 Mar 2027)
-   is not a chapter. Module ids w1…w4, pages bloc1.html … bloc4.html.
-   ⚠ Adding a REQUIRED chapter mid-course lowers every student's displayed
-   percentage; a tool page (the Jeopardy, a simulator) must be opt:true or
-   stay out of CHAPTERS altogether.
+   Ten THEMES under four blocs (25 Dec 2026): module ids t1…t10, pages
+   theme1.html … theme10.html. CHAPTERS is WRITTEN by _build/blocs.py
+   (`total` = the number of sections counted in each theme page): do not
+   edit it by hand. The exam (15 Mar 2027) is not a chapter.
    ===================================================================== */
 window.CourseProgress=(function(){
   var DB="https://teaching-70f1c-default-rtdb.europe-west1.firebasedatabase.app";
   var NS="flc", K="flc";
   var T=window.T||function(fr,en){return fr;};
   var CHAPTERS=[
-    {mod:'w1', short:'B1', name:'Bloc 1 · Naître, changer de forme, guérir, disparaître', total:7, live:true, href:'bloc1.html'},
-    {mod:'w2', short:'B2', name:'Bloc 2 · Évaluer une entreprise, puis fusionner', total:7, live:true, href:'bloc2.html'},
-    {mod:'w3', short:'B3', name:'Bloc 3 · Comptes consolidés I — le groupe et son capital', total:6, live:true, href:'bloc3.html'},
-    {mod:'w4', short:'B4', name:'Bloc 4 · Comptes consolidés II · coûts de processus', total:6, live:true, href:'bloc4.html'}
+    {mod:'t1', short:'T1', name:'Thème 1 · Création', total:7, live:true, href:'theme1.html'},
+    {mod:'t2', short:'T2', name:'Thème 2 · Transformation', total:5, live:true, href:'theme2.html'},
+    {mod:'t3', short:'T3', name:'Thème 3 · Assainissement', total:8, live:true, href:'theme3.html'},
+    {mod:'t4', short:'T4', name:'Thème 4 · Liquidation', total:7, live:true, href:'theme4.html'},
+    {mod:'t5', short:'T5', name:'Thème 5 · Évaluation d’entreprise', total:7, live:true, href:'theme5.html'},
+    {mod:'t6', short:'T6', name:'Thème 6 · Fusion', total:8, live:true, href:'theme6.html'},
+    {mod:'t7', short:'T7', name:'Thème 7 · Scission et transfert de patrimoine', total:9, live:true, href:'theme7.html'},
+    {mod:'t8', short:'T8', name:'Thème 8 · Comptes consolidés : le groupe et son capital', total:7, live:true, href:'theme8.html'},
+    {mod:'t9', short:'T9', name:'Thème 9 · Comptes consolidés : éliminations et mise en équivalence', total:6, live:true, href:'theme9.html'},
+    {mod:'t10', short:'T10', name:'Thème 10 · Coûts de processus · l’examen', total:4, live:true, href:'theme10.html'}
   ];
 
 
@@ -46,8 +51,8 @@ window.CourseProgress=(function(){
     }
     return (done===live.length
       ? '✓ Vous êtes à jour — tout ce qui est publié est terminé.'
-      : 'Vous avez terminé '+done+' bloc'+(done>1?'s':'')+' sur '+live.length+' publié'+(live.length>1?'s':'')+'. La barre se remplit à mesure que vous faites le travail de chaque bloc.')
-      + (up?' '+up+' bloc'+(up>1?'s':'')+' encore à venir — les segments hachurés.':'');
+      : 'Vous avez terminé '+done+' thème'+(done>1?'s':'')+' sur '+live.length+' publié'+(live.length>1?'s':'')+'. La barre se remplit à mesure que vous faites le travail de chaque thème.')
+      + (up?' '+up+' thème'+(up>1?'s':'')+' encore à venir — les segments hachurés.':'');
   }
   function buildList(data,el){
     el.innerHTML='';

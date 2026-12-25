@@ -203,11 +203,12 @@ window.StatsPresence = (function () {
      dropdown, the student's running total and the dashboard alike. */
   /* The register's sessions: one per SUMAS teaching week, one page each
      (MBA406 has no A/B parts). The final exam (Week 10) is not a session. */
+  /* written by _build/blocs.py: one session per bloc; `pages` = the theme modules taught in it */
   var SESSIONS=[
-    {mod:'w1', n:1, name:'Bloc 1 · Naître, changer de forme, guérir, disparaître', pages:['w1']},
-    {mod:'w2', n:2, name:'Bloc 2 · Évaluer une entreprise, puis fusionner', pages:['w2']},
-    {mod:'w3', n:3, name:'Bloc 3 · Comptes consolidés I — le groupe et son capital', pages:['w3']},
-    {mod:'w4', n:4, name:'Bloc 4 · Comptes consolidés II · coûts de processus', pages:['w4']}
+    {mod:'w1', n:1, name:'Bloc 1 · Création, transformation, assainissement, liquidation', pages:['t1','t2','t3','t4']},
+    {mod:'w2', n:2, name:'Bloc 2 · Évaluation d’entreprise · fusion · scission et transfert de patrimoine', pages:['t5','t6','t7']},
+    {mod:'w3', n:3, name:'Bloc 3 · Comptes consolidés I · le groupe, le capital, la mise en équivalence', pages:['t8','t9']},
+    {mod:'w4', n:4, name:'Bloc 4 · Comptes consolidés II · coûts de processus · préparation de l’examen', pages:['t9','t10']}
   ];
   function allWeeks(){ return SESSIONS.slice(); }
 

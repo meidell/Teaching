@@ -10,6 +10,41 @@ The sister module FL III (Nov 2026) has its own briefing in
 its document conventions (Python-checked figures, Swiss number format, current CO
 articles) apply here too.
 
+## ⚠ Rebuilt 25 Dec 2026 from the FL III pages: four blocs, TEN THEMES
+
+Jan Erik: "What i want is for the Financial Leadership & Controlling uses - where appropriate - the material
+from Financial Leadership III so that I allready know what to teach (since I taught Financial Leadership III
+until christmas)". Everything above this section about bloc1–4 being the lesson pages, modules `w1…w4` and
+"every atelier is written for a pair" describes the OLD site (in git before this date).
+
+- **`theme1.html … theme9.html`, the decks `themeN-slides.html`, `bloc.js`, `flc.css`, `viz45.js`, `twalk.js`,
+  `theme9-pas.js`, `theme9-nav.js` and `jeopardy.html` are GENERATED** from `Kalaidos/fl3` by
+  `python3 _build/from_fl3.py` (add `--left` to list FL III wording still in the output). Never edit them:
+  edit the FL III page, or the hand-written replacements in `_build/patches.py` (keys = FL III séance numbers;
+  a replacement that no longer matches stops the build). Séance → theme: 1→1 création, 2→2 transformation,
+  5→3 assainissement, 6→4 liquidation, 7→5 évaluation, 3→6 fusion, 4→7 scission et transfert, 8→8 consolidés
+  (groupe, capital), 10→9 éliminations et mise en équivalence. Not carried over: séance 9 (trial exam), the
+  EEA, exam-cards, revision game, the transcripts, the four-standards deck.
+- **`theme10.html`** (coûts de processus, the exam of 15 March 2027, the 15-point practice exam) is written by
+  hand from the old bloc 4; it is not generated and has no deck.
+- **Then `python3 _build/blocs.py`** writes what must agree: `bloc1–4.html` (the plan of each evening: sections
+  done in class, in order, sections done alone after, reading), `courseprogress.js` CHAPTERS, `presence.js`
+  SESSIONS, the hub's `BLOCS`, and in `/courses.json` the flc `modules`, `project.sections`,
+  `schedule.labels/hrefs`. Then `python3 _build/slides_pdf.py` prints the decks to `files/`.
+- Module ids **`t1…t10`**, keys `flc_tN_progress_v1`, workbook fields `tN_*`. Presence stays one session per
+  bloc (`w1…w4`); a theme page mounts the button of its bloc (`DAY.bloc`).
+- **What is done in class** is `INCLASS` in `_build/patches.py` (section ids per theme; theme 9 is split:
+  9.4 in bloc 3, 9.1 and 9.3 in bloc 4) and the `order` lists in `_build/blocs.py`. The theme menu shows
+  "En classe · bloc N" or "Seul·e, après le bloc" on each section (`inClassChip` in bloc.js); `themeN.html#s3`
+  opens a section. Jan Erik has not yet confirmed this selection (bloc 1 has ten sections in class).
+- Section numbers are renumbered with the theme (FL III 5.3 → 3.3); in scripts only inside string literals.
+  Checked: the code outside string literals is identical to the FL III page, and a headless probe (25 Dec 2026,
+  1280 and 390 px, database stubbed) loaded every page without error and got all 337 numeric answers accepted.
+  Journals, classify widgets and quizzes were not solved by that probe.
+- ⚠ **The platform edition's module list must be replaced** (/lms/ → FL&C → Settings → modules: t1…t10) —
+  not done. `Kalaidos/index.html` reads `schedule.labels/hrefs` for the session cards.
+- No exam weights are printed on the pages (the private synthesis has them).
+
 ## The module
 
 | | |
