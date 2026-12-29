@@ -148,7 +148,7 @@ a.card:hover .go{opacity:1;transform:translateX(3px);}
   <div class="hero">
     <div class="eyebrow">Sustainability Management School · Switzerland</div>
     <h1>Courses I teach at <em>SUMAS</em></h1>
-    <p class="sub">Everything in one place: the courses <b>running this term</b> and the <b>open ones</b> you can work through whenever you like. Each card goes straight to that course's own home page.</p>
+    <p class="sub">The courses are in three groups: the <b>Online Masters</b> courses, the <b>MBA</b> courses taught on campus, and the <b>Bachelors</b> courses. Inside each group, the courses that run this term come first. Each card opens the home page of that course.</p>
   </div>
 
   <div id="out"></div>
@@ -201,17 +201,25 @@ a.card:hover .go{opacity:1;transform:translateX(3px);}
 
   /* Three programmes at SUMAS: the online MBA courses (code OMBA…), the
      campus MBA courses, and the Bachelor courses (level "Bachelor"). */
-  var PROG={omba:{label:'Online MBA',ord:0},mba:{label:'MBA',ord:1},ba:{label:'Bachelor',ord:2}};
+  var PROG={
+    omba:{label:'Online MBA',ord:0,title:'Online Masters · OMBA',lead:'Courses of the Online MAM and MBA programmes. They have no live classes: each week opens on its Monday and you choose your hours.'},
+    mba:{label:'MBA',ord:1,title:'MBA · on campus',lead:'Courses of the MBA and Masters programmes taught in class.'},
+    ba:{label:'Bachelor',ord:2,title:'Bachelors',lead:'Courses of the Bachelor programmes.'},
+    other:{label:'Other',ord:3,title:'Other projects',lead:'Projects that belong to none of the three programmes.'}
+  };
   function prog(c){
     if(/^OMBA/i.test(c.code||'')) return 'omba';
     if(/^bach/i.test(c.level||'')) return 'ba';
-    return 'mba';
+    if(/MBA|master/i.test((c.level||'')+' '+(c.code||''))) return 'mba';
+    return 'other';
   }
+  /* inside a programme block: running courses first, then open ones, archived last */
+  var STORD={live:0,evergreen:1,archived:3};
+  function byStatus(a,b){ var x=STORD[a.status],y=STORD[b.status]; return (x==null?2:x)-(y==null?2:y); }
   function byProg(a,b){ return PROG[prog(a)].ord-PROG[prog(b)].ord; }
   function card(c){
     var PD=window.CoursePeriod?CoursePeriod.decorate(c):{cls:'',tag:''};
     var n=count(c), s=c.schedule||null, chips=[], pg=prog(c);
-    chips.push('<span class="chip p-'+pg+'">'+PROG[pg].label+'</span>');
     if(c.lang)           chips.push('<span class="chip lang">'+esc(String(c.lang).toUpperCase())+'</span>');
     if(s&&s.day&&s.time) chips.push('<span class="chip hot">'+esc(dayLabel(s.day)+daySep(s.day)+s.time)+'</span>');
     if(s&&s.sessions)    chips.push('<span class="chip">'+s.sessions+' sessions</span>');
@@ -289,15 +297,17 @@ a.card:hover .go{opacity:1;transform:translateX(3px);}
        never silently vanish from this page because of a typo in `status` */
     var rest=all.filter(function(c){return ['live','evergreen','archived'].indexOf(c.status)<0;});
 
-    out.innerHTML =
-      (live.length?'<div class="phase">Running this term</div>'+
-        '<p class="plead">For students <b>enrolled on these courses</b>. Each one unlocks session by session as the term runs — there is nothing to read ahead, because the material is what the room produces on the day.</p>'+
-        dayStrip(live)+legend(live)+'<div class="grid">'+live.slice().sort(byProg).map(card).join('')+'</div>':'')+
-      section('Open — work through any time',
-        'No cohort, no deadlines and no sign-up. Built for SUMAS students and left up for anyone who finds them useful.', open)+
-      section('Also at SUMAS','', rest)+
-      section('Archived',
-        'Previous editions, kept online because the links are in the LMS and in people’s bookmarks. Each one points at whatever replaced it.', arch);
+    /* one block per programme (25 Dec 2026): Online Masters, MBA on campus,
+       Bachelors. A course that fits none of them gets a fourth block, so it
+       never vanishes. */
+    out.innerHTML = dayStrip(live) +
+      Object.keys(PROG).sort(function(a,b){return PROG[a].ord-PROG[b].ord;}).map(function(k){
+        var list=all.filter(function(c){return prog(c)===k;});
+        if(!list.length) return '';
+        return '<div class="phase" id="prog-'+k+'">'+PROG[k].title+'</div>'+
+               '<p class="plead">'+PROG[k].lead+'</p>'+
+               '<div class="grid">'+list.slice().sort(byStatus).map(card).join('')+'</div>';
+      }).join('');
 
     instructor(all);
   }

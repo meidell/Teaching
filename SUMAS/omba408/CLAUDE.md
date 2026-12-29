@@ -17,7 +17,7 @@ videos from youtube. start the course on the new platform. build the first two w
 | Videos | YouTube channel **Edspira** (plus the syllabus's 365 Financial Analyst video in week 1). Check id and real length on the watch page before use |
 | Theme, ids | theme `sumas` · id/ns/keyPrefix `omba408` · joinCode `MACC` · modules `w1`, `w1-hw`, `w2`, `w2-hw` … |
 | Platform | `lms:true` in `shared/config.js` from the start: no student was ever on Firebase |
-| Grading | ALL on the site, nothing on Moodle: forums 10 %, Tests 1–3 10 % each (weeks 3, 6, 9; open book), essay 25 % (due 15 Mar 2027 23:59), final exam 35 % (15 Mar 09:30 – 22 Mar 09:30, closed book, one attempt) |
+| Grading | ALL on the site, nothing on Moodle (changed 25 Dec 2026, Jan Erik: "No online test. 1 big case … a part for every week … weekly homework 15% … forums x 2 = 10%"): 2 forum activities 10 %, homework weeks 1–8 15 % (share of problems solved by Sun 14 Mar 2027 23:59), course case 40 %, final exam 35 % (15 Mar 09:30 – 22 Mar 09:30, closed book, one attempt, on the site). No tests, no essay. The 40 / 35 split is Claude's choice, accepted with "good". |
 
 ## Files
 
@@ -52,7 +52,7 @@ overhead stay in inventory).
 
 ## Open
 
-- Tests 1–3, the essay hand-in, the forums and the final exam are NOT built. Test 1 is due in week 3
+- (Out of date since 25 Dec 2026, see the grading row: no tests, no essay.) The forums and the final exam are NOT built. Test 1 is due in week 3
   (25–31 Jan 2027). The platform has assessments, hand-in and marking (/lms/ → Grades), not a timed test.
 - The edition must exist on the platform before the link goes out:
   `node scripts/import-registry.js "../Teaching Web/courses.json" --only omba408` in Teaching API, on the live database.
@@ -60,3 +60,23 @@ overhead stay in inventory).
 - Tested 25 Dec 2026 headless, database stubbed, 1280 and 390 px: no page error, no dead link, no sideways
   scroll, every numeric question, both quizzes and all 49 homework problems accepted with the keyed answers.
   The sign-in on the platform was not tested for this course.
+
+## The course case (built 25 Dec 2026)
+
+- `case.html`, module `case`, sections `p1…p9`: **Sentier Packs SA** (invented, hiking backpacks, Martigny), one part per
+  week. Part n opens on the Monday of week n (the page empties a part that is not open; an instructor device sees all).
+  98 answer fields `case_p<n>_q<i>` (numbers, short texts; `…q<i>d` = the favourable/unfavourable or under/overapplied
+  choice). The page saves and never checks an answer. A part counts as done when every field has something in it.
+- **Hand-in is automatic**: on 15 Mar 2027 23:59 Swiss time the fields become read-only and the saved answers are the
+  hand-in. A student may open the case again (confirm box); that writes the field `case_late` and the case is late.
+  The lock is in the page only, so the time of a field's last change on the platform is the proof.
+- Jan Erik reads the answers per student in the dashboard (`project` in courses.json = "Course case", one section per
+  part, plus `case_late` and the three lesson predictions).
+- ⚠ **The page is GENERATED. The generator, its template and the ANSWER KEY are in `_private/`** (`case-build/gen.py`,
+  `case-build/tpl.html`, `case-key.md`): `python3 gen.py <case.html> <case-key.md> tpl.html <fields.json>`. Every key
+  figure is asserted in the script. Never put a case answer in a tracked file. Changing a figure after 11 Jan 2027
+  changes a case students have started.
+- Every student has the same figures. The syllabus Word file (`~/Documents/Jan Erik/SUMAS/`) describes the same nine
+  parts and the marking split 40 / 25 / 25 / 10.
+- Still NOT built: the forum with its two activities, the final exam, weeks 3–10, and a check that homework solved
+  after 14 March does not count.
