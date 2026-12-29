@@ -945,7 +945,11 @@ window.CourseChat = (function () {
     if(!id||/^(p-|sg-)/.test(CUR))return;
     pushCfg().then(function(cfg){
       if(!cfg||cfg.error||!cfg.on||!cfg.url||!/^https:\/\//.test(cfg.url))return;
-      try{ fetch(String(cfg.url).replace(/\/+$/,'')+'/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ns:NS,tid:CUR,id:String(id)}),keepalive:true}).catch(function(){}); }catch(e){}
+      var ev={ns:NS,tid:CUR,id:String(id)};
+      /* a course on the platform (25 Dec 2026): the message is not on Firebase, so the sender reads it on the
+         platform with this student's own session, once, and does not keep it */
+      try{ var ls=C.lms?JSON.parse(localStorage.getItem('jem_lms')||'null'):null; if(ls&&ls.t)ev.lms=ls.t; }catch(e){}
+      try{ fetch(String(cfg.url).replace(/\/+$/,'')+'/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ev),keepalive:true}).catch(function(){}); }catch(e){}
     });
   }
 
