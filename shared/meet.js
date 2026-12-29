@@ -34,7 +34,7 @@
   Promise.resolve(load).then(function (reg) {
     var list = reg && (reg.courses || reg); if (!list || !list.find) return;
     var c = list.find(function (x) { return x.id === id; }); if (!c || !c.meeting) return;
-    var m = c.meeting;
+    var m = c.meeting, testing = false;
     /* Try Meet on ONE device before a course is switched: on localhost, or on a device holding the instructor
        session, `?meet=test` in the address keeps `jem_meet_test` = this course id; `?meet=off` forgets it. */
     try {
@@ -42,7 +42,7 @@
       var mq = (location.search.match(/[?&]meet=(test|off)\b/) || [])[1];
       if (tester && mq === 'test') localStorage.setItem('jem_meet_test', id);
       if (mq === 'off') localStorage.removeItem('jem_meet_test');
-      if (tester && localStorage.getItem('jem_meet_test') === id) m = { provider: 'meet', teams: m.teams, teamsGlobal: m.teamsGlobal, teamsHome: m.teamsHome };
+      if (tester && localStorage.getItem('jem_meet_test') === id) m = { provider: 'meet', teams: m.teams, teamsGlobal: m.teamsGlobal, teamsHome: m.teamsHome }, testing = true;
     } catch (e) {}
     var jaas = m.provider === 'jaas', jitsi = (m.provider === 'jitsi' || jaas) && m.room, meetP = m.provider === 'meet'; if (!jitsi && !m.url && !meetP) return;
     var fr = c.lang === 'fr', sch = c.schedule || {}, th = (reg.themes || {})[c.theme] || {}, KP = c.keyPrefix || c.id;
@@ -344,7 +344,7 @@
     var S = fr ? { cls: 'En ligne', team: 'Équipe', cal: 'Agenda', rec: 'Enregistrements', live: 'en direct' } : { cls: 'Online', team: 'Team room', cal: 'Calendar', rec: 'Recordings', live: 'live' };
     function draw() {
       d.innerHTML = '';
-      var on = !meetP || live || instructor;
+      var on = !meetP || live || instructor || testing;   /* testing: no waiting for the session time */
       var bc = lab(document.createElement('button'), !on ? T.mOpens + ' ' + opensAt() : (jitsi || meetP) ? T.cls : 'Join the class on ' + (m.tool || 'the meeting'), !on ? (fr ? 'Ouvre ' : 'Opens ') + opensAt() : S.cls); bc.type = 'button'; bc.className = on ? 'join' : 'wait';
       bc.title = live ? T.live : next === today ? T.today : T.next;
       if (meetP) { bc.disabled = !on; bc.title = !on ? T.mOpens + ' ' + opensAt() + (fr ? ' (heure de Genève).' : ' (Geneva time).') : (live ? T.live : T.mInstr) + ' ' + T.mNew; }
@@ -390,7 +390,7 @@
     draw();
     place();
     if (meetP) {
-      if (live || instructor) warm();
+      if (live || instructor || testing) warm();
       setInterval(function () { var was = live + '|' + next; clock(); if (live + '|' + next !== was) { draw(); if (live) warm(); } }, 20000);
     }
     (m.tokenUrl ? Promise.resolve(m.tokenUrl.replace(/\/jaas$/, '')) : fetch(DB + '/_site/push.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (x) { return x && x.url ? x.url.replace(/\/+$/, '') : null; }))
