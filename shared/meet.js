@@ -20,7 +20,7 @@
      PLATFORM makes itself, one per course and one per team, the first time one is asked for (Teaching API,
      GET /meet/<course>?k=class|team-a, SPEC §15; the Google account is connected once on /lms/). The Join
      button is grey and says when the room opens; it turns active 15 minutes before a session and stays active
-     until the session ends (Geneva time, schedule.dates + time; a course without a time: the whole day). On the
+     until one hour after the session ends (Geneva time, schedule.dates + time; a course without a time: the whole day). On the
      instructor's device it is always active. A click opens Meet in a new tab: Google does not allow Meet inside
      another page. No recordings panel. On localhost or on the instructor's device, `?meet=test` on a course page tries it for that course on that device (`?meet=off` ends it).
    Loaded by /track.js on any page with <body data-course>. No page was edited. */
@@ -58,8 +58,10 @@
       var parts = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Zurich', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
         .formatToParts(window.__jemMeetNow ? new Date(window.__jemMeetNow) : new Date()).forEach(function (p) { parts[p.type] = p.value; });
       today = parts.year + '-' + parts.month + '-' + parts.day; nowMin = (+parts.hour % 24) * 60 + (+parts.minute);
-      live = dates.indexOf(today) >= 0 && (from != null ? nowMin >= from - 15 && nowMin <= to : meetP);
-      next = dates.filter(function (d) { return d > today || (d === today && (to == null || nowMin <= to)); })[0];
+      /* a Meet room stays open one hour after the session's end (29 Dec 2026) */
+      var end = to == null ? null : to + (meetP ? 60 : 0);
+      live = dates.indexOf(today) >= 0 && (from != null ? nowMin >= from - 15 && nowMin <= end : meetP);
+      next = dates.filter(function (d) { return d > today || (d === today && (end == null || nowMin <= end)); })[0];
     }
     clock();
     if (!next && !live) return;
@@ -344,7 +346,7 @@
     var S = fr ? { cls: 'En ligne', team: 'Équipe', cal: 'Agenda', rec: 'Enregistrements', live: 'en direct' } : { cls: 'Online', team: 'Team room', cal: 'Calendar', rec: 'Recordings', live: 'live' };
     function draw() {
       d.innerHTML = '';
-      var on = !meetP || live || instructor || testing;   /* testing: no waiting for the session time */
+      var on = !meetP || live || instructor;
       var bc = lab(document.createElement('button'), !on ? T.mOpens + ' ' + opensAt() : (jitsi || meetP) ? T.cls : 'Join the class on ' + (m.tool || 'the meeting'), !on ? (fr ? 'Ouvre ' : 'Opens ') + opensAt() : S.cls); bc.type = 'button'; bc.className = on ? 'join' : 'wait';
       bc.title = live ? T.live : next === today ? T.today : T.next;
       if (meetP) { bc.disabled = !on; bc.title = !on ? T.mOpens + ' ' + opensAt() + (fr ? ' (heure de Genève).' : ' (Geneva time).') : (live ? T.live : T.mInstr) + ' ' + T.mNew; }
@@ -390,7 +392,7 @@
     draw();
     place();
     if (meetP) {
-      if (live || instructor || testing) warm();
+      if (live || instructor) warm();
       setInterval(function () { var was = live + '|' + next; clock(); if (live + '|' + next !== was) { draw(); if (live) warm(); } }, 20000);
     }
     (m.tokenUrl ? Promise.resolve(m.tokenUrl.replace(/\/jaas$/, '')) : fetch(DB + '/_site/push.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (x) { return x && x.url ? x.url.replace(/\/+$/, '') : null; }))
