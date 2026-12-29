@@ -283,8 +283,8 @@ Geneva. Public and listed; shared login only, **no class password** by decision.
   is red) rather than rewriting each rule. If you edit one, use the variables,
   not literal navy/gold hexes.
 - Workbook fields are listed in `courses.json → project.sections` so the
-  dashboard's assignment reader shows the pizzeria file; there is no
-  `compile.html` yet (the E1410 one is the template).
+  dashboard's assignment reader shows the pizzeria file; since 29 Dec 2026
+  `project.html` shows them on one page and submits them (see the end of this file).
 
 - **Week 7 (Saylor ch. 8, testing hypotheses) was built on 26 Oct 2026 as a port of
   `SUMAS/mba401/week4a.html`**, written the same day, rather than from the scaffold.
@@ -471,3 +471,30 @@ C = slope from t × SE); bakery payment method × age (χ² independence, 2 × 3
 - **Layout of the tool pages.** The course bar that `topbar.js` puts under the banner is as wide as the page column
   (`#jemSlotRow`); on practice.html the solved count sits in a `.navright` group, so the course bar, the count and the
   Dark button share the right end of the banner.
+
+## The project is submitted on the site (29 Dec 2026)
+
+Jan Erik: "make a very visible card on the landing page where it shows the progress of that student and where it
+tells them how to finalize the project. the handin should be done via the site, so no need to send a pdf", then
+"make a 'submit' button to hand in the project … in that card in the landing page".
+- **`project.js`** (`StatsProject`) draws both views from `courses.json → project.sections` (34 boxes, Weeks 1 to 10),
+  the list the dashboard reads. `StatsProject.card(#pjCard)` on `index.html`, right under the presence box: boxes
+  filled out of 34, a bar, one chip per week, Submitted or Not submitted, four numbered steps, *Open my project* and
+  **Submit my project**. `StatsProject.page()` on **`project.html`**: every box on one page, editable (saved to
+  `stats_work_<id>` and `<sid>/work/<id>` with the week's own `mod`, so the week page shows the same text), an empty
+  box has a red dashed border, and the same Submit button at the bottom.
+- **Submitting** writes a COPY: `statistics/<sid>/handin/project = {ts, n, filled, of, v:{field:text}}`, then reads
+  `ts` back; a refused or lost write says "NOT submitted". Submitting again replaces the copy. No rules change (the
+  `$sid` rule). The card reads the server before it submits, so the copy holds what another device wrote.
+- **Due date**: `courses.json → project.handin = {on, due}`. `due` is `null` today, so the pages say "before the final
+  exam in Week 16" and never close. Set an ISO time with its offset (`"2027-01-18T23:59:00+01:00"`): the pages then
+  print it, and after it the boxes are read-only and the button is gone.
+- **Dashboard** (`/shared/admin2.html`, any course with `project.handin.on`): the project card says how many
+  students have submitted and names both groups; the student drawer shows the SUBMITTED copy with "changed after the
+  submission" on a box edited later; CSV columns `project_submitted`, `project_submitted_boxes`.
+- Not signed in: the card asks to sign in and has no Submit button. `project.html` loads no `progress.js` on purpose
+  (it must not create a module in the student's record). ⚠ `<sid>` is world-readable to someone who guesses a sid,
+  so a submitted copy is as exposed as the boxes are.
+- Tested headless with a stand-in database: card (count, refused write, submit, submit again), project page (34
+  boxes, typing saved under the week's module, resubmit), the week page shows the text, signed out, 1280 and 390 px;
+  dashboard card and drawer with two invented students.

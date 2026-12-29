@@ -1201,13 +1201,26 @@ function renderFunnel(){
       '<span class="vv">'+x.comp+'/'+x.reach+'</span></div>';
   }).join('')||'<div class="muted">No module activity yet.</div>';
 }
+/* the project as SUBMITTED on the course site: <sid>/handin/project =
+   {ts, n, filled, of, v:{field:text}} (first writer: HEG/statistics/project.js).
+   The copy is what is marked; the live boxes may have changed since. */
+function projHandin(node){var h=node&&node.handin&&node.handin.project;return (h&&h.ts)?h:null;}
+function projHandinOn(){return !!(PROJECT&&PROJECT.handin&&PROJECT.handin.on);}
 function renderSections(){
   if(!PROJECT||!projTotal()){$('secCard').style.display='none';return;}
   $('secCard').style.display='';
   $('secH').textContent=PROJECT.label||'The running project';
   var n=ROWS.length||1;
   $('secSub').textContent=(PROJECT.blurb||'')+' Per-student detail is in each student’s panel.';
-  $('secStrip').innerHTML=projSections().map(function(s,i){
+  var hin='';
+  if(projHandinOn()){
+    var inn=ROWS.filter(function(r){return projHandin(r.node);}),out=ROWS.filter(function(r){return !projHandin(r.node);});
+    inn.sort(function(a,b){return projHandin(b.node).ts-projHandin(a.node).ts;});
+    hin='<div class="sub" style="margin:0 0 10px"><b>'+inn.length+'</b> of '+ROWS.length+' students have submitted the project on the site.'+
+      (inn.length?' <span id="pjHin">Submitted: '+inn.map(function(r){var h=projHandin(r.node);return '<span data-jump="'+esc(r.sid)+'" style="text-decoration:underline dotted">'+esc(r.name)+'</span> ('+h.filled+'/'+h.of+', '+esc(whenAgo(h.ts))+')';}).join(', ')+'.</span>':'')+
+      (out.length&&inn.length?' <span id="pjOut">Not yet: '+out.map(function(r){return '<span data-jump="'+esc(r.sid)+'" style="text-decoration:underline dotted">'+esc(r.name)+'</span>';}).join(', ')+'.</span>':'')+'</div>';
+  }
+  $('secStrip').innerHTML=hin+projSections().map(function(s,i){
     var tot=(s.fields||[]).length,filled=0,complete=0;
     ROWS.forEach(function(r){
       var c=projCounts(r.node)[i];
@@ -1218,6 +1231,7 @@ function renderSections(){
       '<span class="bar"><i style="width:'+pct+'%"></i></span>'+
       '<span class="n">'+(LIVE[s.id]?'<b>'+complete+'</b>/'+n+' done':'not opened')+'</span></div>';
   }).join('');
+  if(hin)wireJumps($('secStrip'));
 }
 function renderQuiz(){
   var meta=ROOT&&ROOT._quizmeta;
@@ -1710,12 +1724,22 @@ function openDrawer(sid){
   var work=s.node.work;
   if(PROJECT&&projTotal()){
     h+='<div class="dsec">'+esc(PROJECT.label||'The running project')+'</div>';
+    var hi=projHandin(s.node);
+    if(projHandinOn())h+='<div class="dwmiss" style="font-style:normal">'+(hi?'<b>Submitted</b> '+esc(new Date(hi.ts).toLocaleString('en-GB',{timeZone:'Europe/Zurich',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))+' · '+hi.filled+' of '+hi.of+' boxes filled. The text below is the submitted copy; a box changed after that is marked.':'<b>Not submitted.</b> The text below is what the student has written so far.')+'</div>';
     projCounts(s.node).forEach(function(c){
       var sec=c.sec,wrote=false;
       h+='<div class="dwsec">§'+esc(sec.id)+' · '+esc(sec.label)+'<span class="c">'+c.filled+'/'+c.total+'</span></div>';
       (sec.fields||[]).forEach(function(f){
         var it=work&&work[f.id];
-        if(!it||!it.v||!String(it.v).trim())return;
+        var live=(it&&it.v!=null)?String(it.v).trim():'';
+        if(hi&&hi.v){
+          var sub=String(hi.v[f.id]==null?'':hi.v[f.id]).trim();
+          if(!sub&&!live)return;
+          wrote=true;
+          h+='<div class="dwq">'+esc(f.label)+(sub!==live?' <span style="font-weight:400">· changed after the submission</span>':'')+'</div><div class="dwa">'+(sub?esc(sub):'<i>empty in the submitted copy</i>')+'</div>';
+          return;
+        }
+        if(!live)return;
         wrote=true;
         h+='<div class="dwq">'+esc(f.label)+'</div><div class="dwa">'+esc(it.v)+'</div>';
       });
@@ -2718,6 +2742,7 @@ function exportCSV(){
   var head=['name','student_id'].concat(hasGroups()?['group']:[]).concat(WS?['how_they_work','sessions_present','sessions_held','answers_identical_to_classmate','sections_in_current_session','team','label_shown','student_answer','student_answer_text']:[]).concat(['over_time','over_time_reason','active_days','active_weeks','busiest_7_days_pct','keeping_up_pct','course_pct','selfcheck_pct','total_sections','total_time_min','last_seen']);
   MODULES.forEach(function(m){head.push(m.id+'_done');head.push(m.id+'_total');head.push(m.id+'_score');});
   if(PROJECT)projSections().forEach(function(s){head.push('sec'+s.id+'_filled');head.push('sec'+s.id+'_total');});
+  if(projHandinOn()){head.push('project_submitted');head.push('project_submitted_boxes');}
   var lines=[head.join(',')];
   visibleRows().forEach(function(s){
     var av=avgScore(s.node);
@@ -2726,6 +2751,7 @@ function exportCSV(){
            totalDone(s.node),Math.round(totalSecs(s.node)/60),s.ts?new Date(s.ts).toISOString():'']));
     MODULES.forEach(function(m){var c=s.mod[m.id];r.push(c?doneCount(c):0);r.push(c?(c.total||0):0);r.push(c&&c.score?c.score:'');});
     if(PROJECT)projCounts(s.node).forEach(function(c){r.push(c.filled);r.push(c.total);});
+    if(projHandinOn()){var ph=projHandin(s.node);r.push(ph?new Date(ph.ts).toISOString():'');r.push(ph?ph.filled:'');}
     lines.push(r.map(csv).join(','));
   });
   var blob=new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8;'});
