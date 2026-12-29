@@ -15,6 +15,14 @@
      after about 5 minutes; the new tab has no limit. The first person in a room (the instructor) is asked
      by meet.jit.si to sign in with Google or GitHub; students are not.
    - `"provider": "link"` (or no provider) with `url` keeps the plain link of the first version.
+   - `"provider": "meet"` (29 Dec 2026, Jan Erik: "that button to active before a class (15 mins before) and to
+     have a link ready so that I do not need to generate it manually"): the rooms are Google Meet rooms that the
+     PLATFORM makes itself, one per course and one per team, the first time one is asked for (Teaching API,
+     GET /meet/<course>?k=class|team-a, SPEC §15; the Google account is connected once on /lms/). The Join
+     button is grey and says when the room opens; it turns active 15 minutes before a session and stays active
+     until the session ends (Geneva time, schedule.dates + time; a course without a time: the whole day). On the
+     instructor's device it is always active. A click opens Meet in a new tab: Google does not allow Meet inside
+     another page. No recordings panel. On localhost, localStorage `jem_meet_test` = a course id tries it there.
    Loaded by /track.js on any page with <body data-course>. No page was edited. */
 (function () {
   /* a student of a course on the platform has no roster password: the
@@ -26,19 +34,26 @@
   Promise.resolve(load).then(function (reg) {
     var list = reg && (reg.courses || reg); if (!list || !list.find) return;
     var c = list.find(function (x) { return x.id === id; }); if (!c || !c.meeting) return;
-    var m = c.meeting, jaas = m.provider === 'jaas', jitsi = (m.provider === 'jitsi' || jaas) && m.room; if (!jitsi && !m.url) return;
+    var m = c.meeting;
+    try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem('jem_meet_test') === id) m = { provider: 'meet', teams: m.teams, teamsGlobal: m.teamsGlobal, teamsHome: m.teamsHome }; } catch (e) {}
+    var jaas = m.provider === 'jaas', jitsi = (m.provider === 'jitsi' || jaas) && m.room, meetP = m.provider === 'meet'; if (!jitsi && !m.url && !meetP) return;
     var fr = c.lang === 'fr', sch = c.schedule || {}, th = (reg.themes || {})[c.theme] || {}, KP = c.keyPrefix || c.id;
     var accent = th.accent || '#1d3a5f', hot = th.accentBright || accent, hotInk = th.accentBright ? '#111' : '#fff';
     function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
     var instructor = !!ls('jem_fb_session') && ls('jem_view') !== 'student';
     /* ---- now, in Geneva ---- */
-    var parts = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Zurich', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
-      .formatToParts(new Date()).forEach(function (p) { parts[p.type] = p.value; });
-    var today = parts.year + '-' + parts.month + '-' + parts.day, nowMin = (+parts.hour % 24) * 60 + (+parts.minute);
+    var today, nowMin, live, next;
     var tm = (sch.time || '').match(/(\d{1,2})[:h](\d{2})\D+(\d{1,2})[:h](\d{2})/), from = tm ? +tm[1] * 60 + +tm[2] : null, to = tm ? +tm[3] * 60 + +tm[4] : null;
     var dates = (sch.dates || []).filter(function (d, i, a) { return a.indexOf(d) === i; }).sort();
-    var live = from != null && dates.indexOf(today) >= 0 && nowMin >= from - 15 && nowMin <= to;
-    var next = dates.filter(function (d) { return d > today || (d === today && (to == null || nowMin <= to)); })[0];
+    /* read again every 20 s for a Meet course, so the button turns active by itself */
+    function clock() {
+      var parts = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Zurich', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
+        .formatToParts(window.__jemMeetNow ? new Date(window.__jemMeetNow) : new Date()).forEach(function (p) { parts[p.type] = p.value; });
+      today = parts.year + '-' + parts.month + '-' + parts.day; nowMin = (+parts.hour % 24) * 60 + (+parts.minute);
+      live = dates.indexOf(today) >= 0 && (from != null ? nowMin >= from - 15 && nowMin <= to : meetP);
+      next = dates.filter(function (d) { return d > today || (d === today && (to == null || nowMin <= to)); })[0];
+    }
+    clock();
     if (!next && !live) return;
     var dl = function (iso) { return new Date(iso + 'T12:00:00').toLocaleDateString(fr ? 'fr-CH' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); };
     var when = sch.time || '';
@@ -76,6 +91,7 @@
       live: 'Le cours a lieu maintenant, ' + when + ' (heure de Genève). Vous pouvez le suivre en ligne.',
       today: 'Le cours a lieu aujourd’hui, ' + when + ' (heure de Genève). Vous pouvez le suivre en ligne.',
       next: 'Vous pouvez suivre ce cours en ligne. Prochaine séance : ' + (next ? dl(next) : '') + (when ? ', ' + when : '') + ' (heure de Genève).',
+      mOpens: 'Le cours en ligne ouvre', mAt: 'à', mTeamOff: 'La salle de votre équipe ouvre en même temps que le cours en ligne.', mInstr: 'Sur votre appareil la salle est toujours ouverte. Pour les étudiants le bouton devient actif 15 minutes avant la séance.', mFail: 'La salle Google Meet n’a pas pu s’ouvrir. Réessayez dans une minute, ou écrivez à l’enseignant.', mNew: 'Google Meet s’ouvre dans un nouvel onglet.',
       cls: 'Rejoindre en ligne', team: 'Salle de votre équipe', pick: 'Choisir votre équipe', all: 'Salles des équipes',
       recClose: 'Fermer', rec: 'Enregistrements des séances', recT: 'Enregistrements des séances passées', recNone: 'Aucune séance n’est encore enregistrée. Une séance apparaît ici quelques minutes après la fin, si l’enseignant l’a enregistrée.', recMin: 'min', recSum: 'Résumé', recPts: 'Points principaux', recQ: 'Questions posées', recNext: 'À préparer pour la prochaine séance', recNote: 'Le résumé est écrit par une IA à partir de la transcription : vérifiez un point important dans la vidéo.', recErr: 'La liste n’a pas pu être lue',
       cal: 'Ajouter à mon agenda', calA: 'Apple Calendrier ou Outlook (abonnement)', calG: 'Google Agenda', calF: 'Télécharger le fichier (.ics)', calN: 'Un abonnement se met à jour tout seul quand une date change.',
@@ -90,6 +106,7 @@
       live: 'The class is on now, ' + when + ' (Geneva time). You can follow it online.',
       today: 'The class is today, ' + when + ' (Geneva time). You can follow it online.',
       next: 'You can follow this class online. The next session is on ' + (next ? dl(next) : '') + (when ? ', ' + when : '') + ' (Geneva time).',
+      mOpens: 'Online class opens', mAt: 'at', mTeamOff: 'Your team room opens when the online class opens.', mInstr: 'On your device the room is always open. For students the button turns active 15 minutes before the session.', mFail: 'The Google Meet room could not be opened. Try again in a minute, or write to the instructor.', mNew: 'Google Meet opens in a new tab.',
       cls: 'Join online', team: 'Your team room', pick: 'Pick your team', all: 'Team rooms',
       recClose: 'Close', rec: 'Recordings of past classes', recT: 'Recordings of past classes', recNone: 'No class has been recorded yet. A class appears here a few minutes after it ends, if the instructor recorded it.', recMin: 'min', recSum: 'Summary', recPts: 'Main points', recQ: 'Questions students asked', recNext: 'To prepare for the next class', recNote: 'An AI wrote the summary from the transcript: check an important point in the video.', recErr: 'The list could not be read',
       cal: 'Add to my calendar', calA: 'Apple Calendar or Outlook (subscribe)', calG: 'Google Calendar', calF: 'Download the file (.ics)', calN: 'A subscription updates itself when a date moves.',
@@ -117,6 +134,8 @@
       /* phones: the bar wraps and the buttons take a second line inside it */
       '.jem-host{flex-wrap:wrap!important;row-gap:6px}' +
       '@media(max-width:760px){.jem-host>.jem-meet{order:99;flex:1 1 100%;justify-content:center;padding:6px 0 2px}}' +
+      '.jem-meet button:disabled{opacity:.72;cursor:default;border-style:dashed;background:transparent}.jem-meet button:disabled:hover{background:transparent;border-color:inherit}' +
+      '.jem-meet-msg{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483000;max-width:min(92vw,520px);background:#14171A;color:#fff;font:600 13.5px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;padding:11px 15px;border-radius:4px}' +
       '.jem-meet .sh{display:none}@media(max-width:760px){.jem-meet .lg{display:none}.jem-meet .sh{display:inline}.jem-meet button,.jem-meet a.b,.jem-meet summary{padding:5px 9px;font-size:12px}.jem-meet{gap:5px}}' +
       '@keyframes jemMeetP{50%{opacity:.3}}@media(prefers-reduced-motion:reduce){.jem-meet .dot{animation:none}}' +
       '.jem-mp{position:fixed;top:0;right:0;bottom:0;width:min(46vw,760px);min-width:360px;background:#111820;z-index:2147483000;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.35)}' +
@@ -222,6 +241,7 @@
       }).catch(function () { if (!panel) return; holder.remove(); plain(); });
     }
     function open(slug, title) {
+      if (meetP) { openMeet(slug); return; }
       if (!jitsi) { window.open(m.url, '_blank', 'noopener'); return; }
       var hd = shell(title);
       if (!jaas) { frame(hd, title, embedUrl(slug, title), URL0(slug), T.lim + ' ' + T.mod, instructor ? { host: 'meet.jit.si', roomName: ROOM(slug) } : null); return; }
@@ -282,17 +302,47 @@
         : '<p>' + escH(T.recNone) + '</p>';
     }
 
+    /* ---- Google Meet rooms made by the platform ---- */
+    var MEET = {};
+    function meetUrl(slug) {
+      if (MEET[slug]) return Promise.resolve(MEET[slug]);
+      var apiBase = (window.CourseConfig && CourseConfig.lmsApi) ? CourseConfig.lmsApi() : 'https://teaching-api-1t2r.onrender.com';
+      return fetch(apiBase + '/meet/' + encodeURIComponent(c.id) + '?k=' + encodeURIComponent(slug)).then(function (r) {
+        return r.json().then(function (j) {
+          if (!r.ok || !j.url) throw new Error(j.error || ('error ' + r.status));
+          if (!/^https:\/\/meet\.google\.com\/[a-z0-9-]+$/i.test(j.url)) throw new Error('not a Meet address');
+          MEET[slug] = j.url; return j.url; }); });
+    }
+    /* asked for as soon as the button is active, so the click itself opens the tab (no pop-up blocker) */
+    function warm() { meetUrl('class').catch(function () {}); var t = myTeam(); if (t && !instructor) meetUrl('team-' + t.toLowerCase()).catch(function () {}); }
+    function say(msg) { var o = document.querySelector('.jem-meet-msg'); if (o) o.remove(); var n = document.createElement('div'); n.className = 'jem-meet-msg'; n.setAttribute('role', 'status'); n.textContent = msg; document.body.appendChild(n); setTimeout(function () { n.remove(); }, 9000); }
+    function openMeet(slug) {
+      if (MEET[slug]) { window.open(MEET[slug], '_blank', 'noopener'); return; }
+      var w = null; try { w = window.open('', '_blank'); } catch (e) {}
+      meetUrl(slug).then(function (u) { if (w) { try { w.opener = null; } catch (e) {} w.location.href = u; } else location.href = u; })
+        .catch(function (e) { if (w) w.close(); say(T.mFail + (instructor ? ' (' + e.message + ')' : '')); });
+    }
+    function opensAt() {
+      if (!next) return '';
+      var d0 = new Date(next + 'T12:00:00').toLocaleDateString(fr ? 'fr-CH' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+      if (from == null) return d0;
+      var o = from - 15, hh = Math.floor(o / 60), mm = o % 60;
+      return d0 + ' ' + T.mAt + ' ' + (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+    }
+
     /* ---- the strip ---- */
     var d = document.createElement('div'); d.className = 'jem-meet'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', fr ? 'Cours en ligne' : 'Online class');
     function lab(el, long, short) { el.innerHTML = '<span class="lg">' + escH(long) + '</span><span class="sh">' + escH(short) + '</span>'; return el; }
     var S = fr ? { cls: 'En ligne', team: 'Équipe', cal: 'Agenda', rec: 'Enregistrements', live: 'en direct' } : { cls: 'Online', team: 'Team room', cal: 'Calendar', rec: 'Recordings', live: 'live' };
     function draw() {
       d.innerHTML = '';
-      var bc = lab(document.createElement('button'), jitsi ? T.cls : 'Join the class on ' + (m.tool || 'the meeting'), S.cls); bc.type = 'button'; bc.className = 'join';
+      var on = !meetP || live || instructor;
+      var bc = lab(document.createElement('button'), !on ? T.mOpens + ' ' + opensAt() : (jitsi || meetP) ? T.cls : 'Join the class on ' + (m.tool || 'the meeting'), !on ? (fr ? 'Ouvre ' : 'Opens ') + opensAt() : S.cls); bc.type = 'button'; bc.className = on ? 'join' : 'wait';
       bc.title = live ? T.live : next === today ? T.today : T.next;
+      if (meetP) { bc.disabled = !on; bc.title = !on ? T.mOpens + ' ' + opensAt() + (fr ? ' (heure de Genève).' : ' (Geneva time).') : (live ? T.live : T.mInstr) + ' ' + T.mNew; }
       if (live) { var dot = document.createElement('i'); dot.className = 'dot'; dot.title = S.live; bc.insertBefore(dot, bc.firstChild); }
       bc.onclick = function () { open('class', c.code ? c.code + ' · ' + T.clsT : T.clsT); }; d.appendChild(bc);
-      if (jitsi && (m.teams || []).length) {
+      if ((jitsi || meetP) && (m.teams || []).length) {
         if (instructor) {
           var sel = document.createElement('select'); sel.setAttribute('aria-label', T.all);
           sel.innerHTML = '<option value="">' + T.all + '…</option>' + m.teams.map(function (t) { return '<option value="' + t + '">' + teamLabel(t).replace(/</g, '&lt;') + '</option>'; }).join('');
@@ -300,6 +350,7 @@
         } else {
           var t = myTeam();
           if (t) { var bt = lab(document.createElement('button'), T.team + ' (' + teamLabel(t) + ')', S.team); bt.type = 'button'; bt.title = T.team + ' (' + teamLabel(t) + ')';
+            if (meetP && !on) { bt.disabled = true; bt.title = T.mTeamOff; }
             bt.onclick = function () { open('team-' + t.toLowerCase(), teamLabel(t) + ' · ' + T.teamT); }; d.appendChild(bt); }
           else if (m.teamsHome) { var ap = lab(document.createElement('a'), T.pick, S.team); ap.className = 'b'; ap.href = '/' + c.dir + '/' + m.teamsHome; ap.title = T.pick; d.appendChild(ap); }
         }
@@ -330,6 +381,10 @@
     var calBase = null;
     draw();
     place();
+    if (meetP) {
+      if (live || instructor) warm();
+      setInterval(function () { var was = live + '|' + next; clock(); if (live + '|' + next !== was) { draw(); if (live) warm(); } }, 20000);
+    }
     (m.tokenUrl ? Promise.resolve(m.tokenUrl.replace(/\/jaas$/, '')) : fetch(DB + '/_site/push.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (x) { return x && x.url ? x.url.replace(/\/+$/, '') : null; }))
       .then(function (u) {
         if (u && (sch.dates || []).length) { calBase = u; draw(); }

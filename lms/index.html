@@ -300,11 +300,13 @@ async function deptView() {
         <div class="msg" id="pX"></div><p class="small muted">A teacher sees only the editions they are added to (an edition's Students tab). Admins see the whole department.</p>
       </div></div>` : ''}
     </div>
+    ${st.me.user.is_superadmin ? `<div class="asec">Google Meet rooms <small class="muted">superadmin only</small></div><div class="acard" id="gMeet"><p class="small muted" style="margin:0">Reading…</p></div>` : ''}
     ${st.me.user.is_superadmin ? `<div class="asec">Test data <small class="muted">superadmin only</small></div>
     <div class="acard"><p class="small muted" style="margin:0 0 8px">The <b>sandbox</b> is a department of made-up people built to show the planning problems: five teachers who nearly all offer Tuesday and Thursday evenings and one who entered nothing, two cohorts of ten students with Finance and Data Analysis both on Thursday 17:00, two rooms, and Strategy still to be placed. It lives in the same database as the real departments and reaches none of them; the reset rebuilds it from scratch, the delete removes it whole. Its people cannot sign in: test every view as yourself.</p>
       <div class="row"><button class="ab" id="sbR">${ic('refresh')}${st.dept.id === 'sandbox' ? 'Reset the sandbox' : 'Create or reset the sandbox'}</button>${st.dept.id === 'sandbox' ? `<button class="ab ghost" id="sbD">${ic('trash')}Delete the sandbox</button>` : ''}</div><div class="msg" id="sbX"></div></div>` : ''}`;
   AdminUI.icons(main);
   excusedNotice(); if (planner) absQueue();
+  if ($('gMeet')) meetCard();
   if ($('sbR')) $('sbR').onclick = () => act($('sbX'), () => call('POST', '/sandbox/reset'), async () => { await start(); $('pDept').value = 'sandbox'; await loadDept('sandbox'); }, r => `Sandbox ready: ${r.teachers} teachers, ${r.students} students, ${r.courses} courses, ${r.meetings} sessions.`);
   if ($('sbD')) $('sbD').onclick = () => { if (confirm('Delete the sandbox department and everyone in it?')) act($('sbX'), () => call('DELETE', '/sandbox'), async () => { await start(); }); };
   main.querySelectorAll('[data-ed]').forEach(tr => tr.onclick = () => { $('pEd').value = tr.dataset.ed; loadEd(tr.dataset.ed); });
@@ -618,6 +620,30 @@ function classDrawer(cid) {
 }
 
 /* a button's action: run, show the error or the success, then re-render */
+/* Google Meet rooms (API SPEC §15, 29 Dec 2026): one Google account is connected here once; the platform then
+   makes one permanent Meet room per course and per team the first time a course page asks for it. */
+let G_BACK = (() => { const w = new URLSearchParams(location.search); return w.get('google') ? { ok: w.get('google') === 'ok', why: w.get('why') || '' } : null; })();
+async function meetCard() {
+  const box = $('gMeet'); if (!box) return;
+  let g; try { g = await call('GET', '/google/status'); } catch (e) { box.innerHTML = `<p class="small muted" style="margin:0">The Google Meet settings could not be read: ${esc(e.message)}</p>`; return; }
+  if (!$('gMeet')) return;
+  const back = G_BACK; G_BACK = null;
+  if (back) { const u = new URL(location.href); u.searchParams.delete('google'); u.searchParams.delete('why'); history.replaceState(null, '', u); }
+  const why = `<p class="small muted" style="margin:0 0 8px">A course whose online class runs on Google Meet gets its rooms from here. You connect one Google account once. The platform then asks Google for one permanent room for the class and one for each team, the first time a course page needs it, and keeps the link. Students see the Join button turn active 15 minutes before a session.</p>`;
+  const rooms = g.rooms.length ? `<table class="t"><tr><th>Course</th><th>Room</th><th>Link</th><th></th></tr>${g.rooms.map(r => `<tr><td>${esc(r.course_id)}</td><td>${esc(r.key === 'class' ? 'class' : 'team ' + r.key.slice(5).toUpperCase())}</td><td><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url.replace('https://', ''))}</a></td><td class="n"><button class="ab sm ghost" data-groom="${esc(r.course_id)}|${esc(r.key)}" title="Forget this room. The next click on the course page makes a new one.">${ic('x')}</button></td></tr>`).join('')}</table>` : '<p class="small muted">No room has been made yet. The first click on a Join button makes one.</p>';
+  box.innerHTML = why + (!g.configured
+    ? `<div class="awarn">${ic('alert')}<div>The server does not hold the Google settings yet. In the Render dashboard, add <b>GOOGLE_CLIENT_ID</b> and <b>GOOGLE_CLIENT_SECRET</b> from your Google Cloud project. In that project, the authorised redirect address must be <b>${esc(g.redirect)}</b>.</div></div>`
+    : g.connected
+      ? `<p style="margin:0 0 8px">Connected account: <b>${esc(g.email || 'a Google account')}</b>, since ${esc(new Date(g.connected_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))}. This account is the host of every room.</p>${rooms}
+         <div class="row"><button class="ab ghost" id="gCon">${ic('refresh')}Connect another account</button><button class="ab ghost" id="gOff">${ic('trash')}Disconnect</button></div>`
+      : `<p style="margin:0 0 8px">No Google account is connected. Until one is, a Join button on a Meet course says that the room could not be opened.</p>${g.rooms.length ? rooms : ''}
+         <div class="row"><button class="ab primary" id="gCon">Connect a Google account</button></div>`)
+    + `<div class="msg ${back ? (back.ok ? 'ok' : 'err') : ''}" id="gX">${back ? esc(back.ok ? 'The Google account is connected.' : 'The Google account was not connected. ' + back.why) : ''}</div>`;
+  if ($('gCon')) $('gCon').onclick = () => act($('gX'), () => call('POST', '/google/connect'), r => { location.href = r.url; }, () => 'Opening Google…');
+  if ($('gOff')) $('gOff').onclick = () => { if (confirm('Disconnect the Google account? The rooms that exist keep working. No new room can be made until an account is connected again.')) act($('gX'), () => call('DELETE', '/google'), meetCard, () => 'Disconnected.'); };
+  box.querySelectorAll('[data-groom]').forEach(b => b.onclick = () => { const [c, k] = b.dataset.groom.split('|'); if (confirm('Forget this room? Students who open the course page after this get a new link. The old link still exists at Google.')) act($('gX'), () => call('DELETE', `/meet/${encodeURIComponent(c)}/${encodeURIComponent(k)}`), meetCard, () => 'Forgotten.'); });
+}
+
 async function act(msgEl, fn, after, okText) {
   if (msgEl) { msgEl.className = 'msg'; msgEl.textContent = '…'; }
   const say = (cls, text) => { const el = msgEl && (document.getElementById(msgEl.id) || msgEl); if (el) { el.className = 'msg ' + cls; el.textContent = text; } };
