@@ -22,7 +22,7 @@
      button is grey and says when the room opens; it turns active 15 minutes before a session and stays active
      until the session ends (Geneva time, schedule.dates + time; a course without a time: the whole day). On the
      instructor's device it is always active. A click opens Meet in a new tab: Google does not allow Meet inside
-     another page. No recordings panel. On localhost, localStorage `jem_meet_test` = a course id tries it there.
+     another page. No recordings panel. On localhost or on the instructor's device, `?meet=test` on a course page tries it for that course on that device (`?meet=off` ends it).
    Loaded by /track.js on any page with <body data-course>. No page was edited. */
 (function () {
   /* a student of a course on the platform has no roster password: the
@@ -35,7 +35,15 @@
     var list = reg && (reg.courses || reg); if (!list || !list.find) return;
     var c = list.find(function (x) { return x.id === id; }); if (!c || !c.meeting) return;
     var m = c.meeting;
-    try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem('jem_meet_test') === id) m = { provider: 'meet', teams: m.teams, teamsGlobal: m.teamsGlobal, teamsHome: m.teamsHome }; } catch (e) {}
+    /* Try Meet on ONE device before a course is switched: on localhost, or on a device holding the instructor
+       session, `?meet=test` in the address keeps `jem_meet_test` = this course id; `?meet=off` forgets it. */
+    try {
+      var tester = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || !!JSON.parse(localStorage.getItem('jem_fb_session') || 'null');
+      var mq = (location.search.match(/[?&]meet=(test|off)\b/) || [])[1];
+      if (tester && mq === 'test') localStorage.setItem('jem_meet_test', id);
+      if (mq === 'off') localStorage.removeItem('jem_meet_test');
+      if (tester && localStorage.getItem('jem_meet_test') === id) m = { provider: 'meet', teams: m.teams, teamsGlobal: m.teamsGlobal, teamsHome: m.teamsHome };
+    } catch (e) {}
     var jaas = m.provider === 'jaas', jitsi = (m.provider === 'jitsi' || jaas) && m.room, meetP = m.provider === 'meet'; if (!jitsi && !m.url && !meetP) return;
     var fr = c.lang === 'fr', sch = c.schedule || {}, th = (reg.themes || {})[c.theme] || {}, KP = c.keyPrefix || c.id;
     var accent = th.accent || '#1d3a5f', hot = th.accentBright || accent, hotInk = th.accentBright ? '#111' : '#fff';
