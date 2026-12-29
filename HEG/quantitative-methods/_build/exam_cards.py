@@ -1751,8 +1751,8 @@ for n, c in enumerate(out, 1):
 <div class="hint"><b>Hint.</b> {c['hint']}</div>
 <div class="sol"><b>Answer: {LET[c['ans']]}.</b> {c['sol']}</div></section>""")
 logo = "file://" + os.path.normpath(os.path.join(HERE, "..", "logo_heg-ge.svg"))
-doc = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>QM I · Exam cards</title><style>
-@page{{size:A4;margin:16mm 15mm 16mm;@bottom-center{{content:"Quantitative Methods I · exam cards · page " counter(page);font:8pt Helvetica,Arial,sans-serif;color:#6B7680;}}}}
+doc = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>QM I · Fall Midterm Exam Cards</title><style>
+@page{{size:A4;margin:16mm 15mm 16mm;@bottom-center{{content:"Quantitative Methods I · Fall Midterm Exam Cards · page " counter(page);font:8pt Helvetica,Arial,sans-serif;color:#6B7680;}}}}
 body{{font:10pt/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#24272A;margin:0;}}
 .cover{{border-bottom:2px solid #CC0000;padding-bottom:10px;margin-bottom:14px;}}
 .cover img{{height:26px;}} .cover h1{{font-size:20pt;color:#002C46;margin:8px 0 4px;}} .cover p{{margin:3px 0;color:#3C4650;}}
@@ -1769,7 +1769,7 @@ h2.cat span{{color:#6B7680;font-weight:normal;font-size:10pt;}}
 .fr>span:first-child{{border-bottom:1px solid currentColor;padding:0 2px 1px;}} .fr>span:last-child{{padding:1px 2px 0;}}
 .ov{{border-top:1px solid currentColor;padding:0 1px;}}
 </style></head><body>
-<div class="cover"><img src="{logo}" alt="HEG Genève"><h1>Quantitative Methods I · {len(out)} exam cards</h1>
+<div class="cover"><img src="{logo}" alt="HEG Genève"><h1>Quantitative Methods I · Fall Midterm Exam Cards · {len(out)} cards</h1>
 <p>Midterm practice in the format of the paper: five options, <b>E is always "None of the above"</b> (and is the right answer on {counts[4]} cards).</p>
 <p>Each card is followed by its hint and its worked solution. Cover them, work the card with pen, paper and calculator, then check. Every answer was recomputed in Python.</p></div>
 {''.join(rows)}</body></html>"""
