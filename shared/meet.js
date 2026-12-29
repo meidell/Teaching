@@ -147,6 +147,17 @@
       '.jem-meet button:disabled{opacity:.72;cursor:default;border-style:dashed;background:transparent}.jem-meet button:disabled:hover{background:transparent;border-color:inherit}' +
       '.jem-meet-msg{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483000;max-width:min(92vw,520px);background:#14171A;color:#fff;font:600 13.5px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;padding:11px 15px;border-radius:4px}' +
       '.jem-meet .sh{display:none}@media(max-width:760px){.jem-meet .lg{display:none}.jem-meet .sh{display:inline}.jem-meet button,.jem-meet a.b,.jem-meet summary{padding:5px 9px;font-size:12px}.jem-meet{gap:5px}}' +
+      '.jem-meet .rb .n{display:inline-block;min-width:17px;padding:0 5px;margin-left:6px;border-radius:9px;background:#e02020;color:#fff;font-size:11px;line-height:17px;text-align:center}' +
+      '.jem-rooms{position:fixed;right:12px;top:64px;z-index:2147481500;width:min(380px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow:auto;background:#fff;color:#14171A;border:1px solid #D9DEE5;border-radius:4px;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;padding:14px 16px}' +
+      '.jem-rooms h3{font:800 15px/1.3 system-ui,sans-serif;margin:0 0 2px;color:#14171A;display:flex;justify-content:space-between;gap:10px;align-items:center}' +
+      '.jem-rooms h3 button{background:none;border:1px solid #D9DEE5;border-radius:4px;color:#14171A;font:700 12px system-ui,sans-serif;padding:3px 9px;cursor:pointer}' +
+      '.jem-rooms .sub{font-size:12.5px;color:#5B6470;margin:0 0 10px}' +
+      '.jem-rooms .rm{display:grid;grid-template-columns:12px 1fr auto;gap:2px 10px;align-items:center;padding:9px 0;border-top:1px solid #E7EAEF}' +
+      '.jem-rooms .rm i{width:10px;height:10px;border-radius:50%;background:#C5CBD3}.jem-rooms .rm.on i{background:#1E8E4A}' +
+      '.jem-rooms .rm b{font-weight:700}.jem-rooms .rm .who{grid-column:2 / 3;font-size:12.5px;color:#5B6470}' +
+      '.jem-rooms .rm.on .who{color:#14171A}' +
+      '.jem-rooms .rm button{grid-row:1 / span 2;grid-column:3;background:#1F3A5F;color:#fff;border:0;border-radius:4px;font:700 12.5px system-ui,sans-serif;padding:7px 12px;cursor:pointer}' +
+      '.jem-rooms .note{font-size:12.5px;color:#5B6470;border-top:1px solid #E7EAEF;padding-top:9px;margin:0}.jem-rooms .note a{color:#1F3A5F;font-weight:700}' +
       '@keyframes jemMeetP{50%{opacity:.3}}@media(prefers-reduced-motion:reduce){.jem-meet .dot{animation:none}}' +
       '.jem-mp{position:fixed;top:0;right:0;bottom:0;width:min(46vw,760px);min-width:360px;background:#111820;z-index:2147483000;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.35)}' +
       '.jem-mp.big{width:100vw;min-width:0}' +
@@ -340,20 +351,71 @@
       return d0 + ' ' + T.mAt + ' ' + (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
     }
 
+    /* ---- is a call running now? (asked from the platform, which asks Google at most every 15 s) ---- */
+    var LIVE = null, liveErr = '', roomsBox = null;
+    function classLive() { return !!(LIVE && LIVE.rooms && LIVE.rooms['class'] && LIVE.rooms['class'].live); }
+    function liveSig() { return JSON.stringify(LIVE && LIVE.rooms); }
+    function pollLive() {
+      if (!meetP || document.hidden) return Promise.resolve();
+      var apiBase = (window.CourseConfig && CourseConfig.lmsApi) ? CourseConfig.lmsApi() : 'https://teaching-api-1t2r.onrender.com';
+      var tk = instructor ? lmsTok() : '', was = liveSig();
+      return fetch(apiBase + '/meet/' + encodeURIComponent(c.id) + '/live' + (instructor ? '?all=1' : ''), tk ? { headers: { authorization: 'Bearer ' + tk } } : {})
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || ('error ' + r.status)); LIVE = j; liveErr = ''; }); })
+        .catch(function (e) { liveErr = e.message || 'error'; })
+        .then(function () { if (liveSig() !== was) { draw(); if (classLive()) warm(); } if (roomsBox) drawRooms(); });
+    }
+    function inRoom(n) { return fr ? (n + (n > 1 ? ' personnes sont' : ' personne est') + ' dans la salle') : (n + (n === 1 ? ' person is' : ' people are') + ' in the room'); }
+    /* the instructor's view of every room: who is in it now, and one click to go in */
+    function drawRooms() {
+      if (!roomsBox) return;
+      var R = (LIVE && LIVE.rooms) || {}, names = !!(LIVE && LIVE.names);
+      var list = [{ k: 'class', t: fr ? 'Salle de classe' : 'Class room' }].concat((m.teams || []).map(function (t) { return { k: 'team-' + t.toLowerCase(), t: teamLabel(t) }; }));
+      var h = '<h3>' + (fr ? 'Les salles en ligne' : 'The online rooms') + '<button type="button" data-x>' + (fr ? 'Fermer' : 'Close') + '</button></h3>' +
+        '<p class="sub">' + (fr ? 'Cette liste se met à jour toutes les 15 secondes.' : 'This list updates every 15 seconds.') + '</p>';
+      list.forEach(function (x) {
+        var r = R[x.k], who;
+        if (!r) who = fr ? 'Personne n’a encore ouvert cette salle.' : 'Nobody has opened this room yet.';
+        else if (!r.live) who = fr ? 'Aucun appel en cours.' : 'No call is running.';
+        else who = (r.n ? inRoom(r.n) : (fr ? 'Un appel est en cours' : 'A call is running')) + (names && r.people && r.people.length ? (fr ? ' : ' : ': ') + r.people.join(', ') : '') + '.';
+        h += '<div class="rm' + (r && r.live ? ' on' : '') + '"><i></i><b>' + escH(x.t) + '</b><button type="button" data-k="' + x.k + '">' + (fr ? 'Entrer' : 'Join') + '</button><span class="who">' + escH(who) + '</span></div>';
+      });
+      if (liveErr) h += '<p class="note">' + (fr ? 'L’état des salles n’a pas pu être lu : ' : 'The state of the rooms could not be read: ') + escH(liveErr) + '</p>';
+      else if (!names) h += '<p class="note">' + (fr ? 'Pour voir les noms, connectez-vous à la plateforme sur cet appareil : ' : 'To see the names, sign in to the platform on this device: ') + '<a href="/lms/" target="_blank" rel="noopener">janerikmeidell.com/lms/</a></p>';
+      else h += '<p class="note">' + (fr ? 'Un nom est celui que la personne porte dans Google Meet.' : 'A name is the one the person carries in Google Meet.') + '</p>';
+      roomsBox.innerHTML = h;
+      roomsBox.querySelector('[data-x]').onclick = closeRooms;
+      Array.prototype.forEach.call(roomsBox.querySelectorAll('[data-k]'), function (bt) { bt.onclick = function () { openMeet(bt.getAttribute('data-k')); }; });
+    }
+    function closeRooms() { if (roomsBox) { roomsBox.remove(); roomsBox = null; } }
+    function toggleRooms() {
+      if (roomsBox) { closeRooms(); return; }
+      roomsBox = document.createElement('div'); roomsBox.className = 'jem-rooms'; roomsBox.setAttribute('role', 'dialog'); roomsBox.setAttribute('aria-label', fr ? 'Les salles en ligne' : 'The online rooms');
+      document.body.appendChild(roomsBox); drawRooms(); pollLive();
+    }
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeRooms(); });
+
     /* ---- the strip ---- */
     var d = document.createElement('div'); d.className = 'jem-meet'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', fr ? 'Cours en ligne' : 'Online class');
     function lab(el, long, short) { el.innerHTML = '<span class="lg">' + escH(long) + '</span><span class="sh">' + escH(short) + '</span>'; return el; }
     var S = fr ? { cls: 'En ligne', team: 'Équipe', cal: 'Agenda', rec: 'Enregistrements', live: 'en direct' } : { cls: 'Online', team: 'Team room', cal: 'Calendar', rec: 'Recordings', live: 'live' };
     function draw() {
       d.innerHTML = '';
-      var on = !meetP || live || instructor;
+      var cl = meetP && classLive(), cn = cl ? (LIVE.rooms['class'].n || 0) : 0;
+      var on = !meetP || live || instructor || cl;   /* a call that is running opens the button, whatever the timetable says */
       var bc = lab(document.createElement('button'), !on ? T.mOpens + ' ' + opensAt() : (jitsi || meetP) ? T.cls : 'Join the class on ' + (m.tool || 'the meeting'), !on ? (fr ? 'Ouvre ' : 'Opens ') + opensAt() : S.cls); bc.type = 'button'; bc.className = on ? 'join' : 'wait';
       bc.title = live ? T.live : next === today ? T.today : T.next;
       if (meetP) { bc.disabled = !on; bc.title = !on ? T.mOpens + ' ' + opensAt() + (fr ? ' (heure de Genève).' : ' (Geneva time).') : (live ? T.live : T.mInstr) + ' ' + T.mNew; }
-      if (live) { var dot = document.createElement('i'); dot.className = 'dot'; dot.title = S.live; bc.insertBefore(dot, bc.firstChild); }
+      if (cl) { lab(bc, (fr ? 'En direct' : 'Live now') + (cn ? ' · ' + inRoom(cn) : ''), (fr ? 'En direct' : 'Live') + (cn ? ' · ' + cn : '')); bc.title = (fr ? 'Le cours en ligne a commencé. ' : 'The online class has started. ') + T.mNew; }
+      if (live || cl) { var dot = document.createElement('i'); dot.className = 'dot'; dot.title = S.live; bc.insertBefore(dot, bc.firstChild); }
       bc.onclick = function () { open('class', c.code ? c.code + ' · ' + T.clsT : T.clsT); }; d.appendChild(bc);
-      if ((jitsi || meetP) && (m.teams || []).length) {
-        if (instructor) {
+      if (((jitsi || meetP) && (m.teams || []).length) || (instructor && meetP)) {
+        if (instructor && meetP) {
+          var nl = 0; if (LIVE && LIVE.rooms) Object.keys(LIVE.rooms).forEach(function (k) { if (LIVE.rooms[k].live) nl++; });
+          var rb = lab(document.createElement('button'), fr ? 'Les salles' : 'Rooms', fr ? 'Salles' : 'Rooms'); rb.type = 'button'; rb.className = 'rb';
+          rb.title = fr ? 'Voir qui est dans chaque salle, et entrer dans une salle.' : 'See who is in each room, and go into a room.';
+          if (nl) { var bn = document.createElement('span'); bn.className = 'n'; bn.textContent = nl; rb.appendChild(bn); }
+          rb.onclick = toggleRooms; d.appendChild(rb);
+        } else if (instructor) {
           var sel = document.createElement('select'); sel.setAttribute('aria-label', T.all);
           sel.innerHTML = '<option value="">' + T.all + '…</option>' + m.teams.map(function (t) { return '<option value="' + t + '">' + teamLabel(t).replace(/</g, '&lt;') + '</option>'; }).join('');
           sel.onchange = function () { var t = sel.value; if (t) open('team-' + t.toLowerCase(), teamLabel(t) + ' · ' + T.teamT); sel.value = ''; }; d.appendChild(sel);
@@ -394,6 +456,11 @@
     if (meetP) {
       if (live || instructor) warm();
       setInterval(function () { var was = live + '|' + next; clock(); if (live + '|' + next !== was) { draw(); if (live) warm(); } }, 20000);
+      /* the live state: every 15 s while the rooms list is open, every 30 s on a session day, every 2 minutes otherwise */
+      var lastPoll = 0;
+      pollLive();
+      setInterval(function () { var gap = roomsBox ? 15000 : (live || next === today || classLive()) ? 30000 : 120000; if (Date.now() - lastPoll >= gap - 500) { lastPoll = Date.now(); pollLive(); } }, 5000);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) { lastPoll = Date.now(); pollLive(); } });
     }
     (m.tokenUrl ? Promise.resolve(m.tokenUrl.replace(/\/jaas$/, '')) : fetch(DB + '/_site/push.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (x) { return x && x.url ? x.url.replace(/\/+$/, '') : null; }))
       .then(function (u) {
